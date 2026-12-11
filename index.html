@@ -112,7 +112,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
 <main class="vm" id="vm">
  <div class="bgblur" id="bgblur"></div>
  <div class="alley" id="alley" aria-hidden="true"></div>
- <div class="panel" id="panel">
+ <div class="panel baked" id="panel">
   <img class="pimg" id="pimg" alt="" draggable="false" src="img/home_v.webp">
   <div class="logo3" id="logo3" aria-hidden="true">IDEA BOX</div>
   <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">IDEA BOX</h1>
@@ -146,14 +146,14 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
 {
 /* 写真の中の位置（ピクセル） */
 const AL={v:{img:'img/home_room_v.webp',W:1024,H:1775,box:[205,327,812,1409]},h:{img:'img/home_room_h.webp',W:1536,H:1122,box:[257,274,1263,840]}};
-const Z={v:{img:'img/home_v.webp',W:941,H:1672,req:[44,36,897,1560],top:[57,50,886,175],win:[64,218,880,725],btnL:[269,930,88],btnR:[667,930,88],slot:[544,1070,784,1107],lamp:[512,1078,24],led:[100,1068,478,1110],masc:[650,-74,880,170],bcn:[58,-78,196,70],il:[[100,895,13],[100,965,13],[830,895,13],[830,965,13]],tv:[52,1366,262,1522],
-  plates:[[57,1152,245,1262],[270,1152,460,1262],[484,1152,672,1262],[697,1152,886,1262]],flap:[300,1350,640,1525],vents:[[80,1355,215,1520],[725,1355,860,1520]]},
- h:{img:'img/home_h.webp',W:1672,H:941,req:[28,18,1645,900],top:[40,28,1632,132],win:[67,174,932,564],btnL:[1148,287,82],btnR:[1467,286,82],slot:[1339,432,1579,466],lamp:[1306,439,22],led:[996,428,1288,470],masc:[1478,8,1616,168],bcn:[56,2,168,122],il:[[1006,262,11],[1006,332,11],[1616,262,11],[1616,332,11]],tv:[120,652,350,822],
-  plates:[[986,507,1132,598],[1151,507,1298,598],[1316,507,1464,598],[1484,507,1632,598]],flap:[560,655,1105,880],vents:[[130,680,340,815],[1335,680,1545,815]]}};
+const Z={v:{img:'img/home_v.webp',W:941,H:1672,req:[140,170,800,1290],top:[165,200,780,305],win:[180,320,770,690],btnL:[335,818,66],btnR:[605,815,66],slot:[520,918,750,942],lamp:[495,931,18],led:[190,912,478,950],masc:[640,15,790,170],bcn:[160,62,256,165],il:[],tv:[190,1150,290,1250],
+  plates:[[170,980,305,1065],[322,980,460,1065],[478,980,615,1065],[632,980,772,1065]],flap:[340,1120,605,1280],vents:[[655,1135,750,1260],[0,0,0,0]]},
+ h:{img:'img/home_h.webp',W:1672,H:941,req:[180,60,1505,820],top:[245,75,1435,190],win:[220,262,800,670],btnL:[1022,316,68],btnR:[1293,316,68],slot:[1235,440,1470,465],lamp:[1210,453,18],led:[848,432,1190,472],masc:[1300,58,1428,192],bcn:[262,86,342,184],il:[[880,288,13],[880,350,13],[1430,288,13],[1430,350,13]],tv:[862,678,975,790],
+  plates:[[845,505,995,605],[1010,505,1160,605],[1175,505,1328,605],[1343,505,1500,605]],flap:[1035,648,1305,808],vents:[[1360,665,1485,800],[0,0,0,0]]}};
 const $=s=>document.querySelector(s);let mode='';
 function place(el,x0,y0,x1,y1,z){Object.assign(el.style,{left:x0/z.W*100+'%',top:y0/z.H*100+'%',width:(x1-x0)/z.W*100+'%',height:(y1-y0)/z.H*100+'%'})}
 function layout(){const de=document.documentElement,vw=de.clientWidth||innerWidth,vh=de.clientHeight||innerHeight,m=vw/vh>1.05?'h':'v',z=Z[m];
- if(m!==mode){mode=m;$('#pimg').src=z.img;$('#bgblur').style.backgroundImage='url(img/room_bg.webp)'}
+ if(m!==mode){mode=m;$('#pimg').src=z.img;$('#bgblur').style.backgroundImage=`url(${z.img})`}
  const R=z.req,rw=R[2]-R[0],rh=R[3]-R[1],cover=Math.max(vw/z.W,vh/z.H),s=Math.min(cover,vw/rw,vh/rh),w=z.W*s,h=z.H*s;
  const fit=(v,full,r0,rl)=>{let o=v/2-(r0+rl/2)*s;return full>=v?Math.min(0,Math.max(v-full,o)):(v-full)/2};
  const pl=fit(vw,w,R[0],rw),pt=fit(vh,h,R[1],rh);Object.assign($('#panel').style,{width:w+'px',height:h+'px',left:pl+'px',top:pt+'px'});
@@ -163,8 +163,8 @@ function layout(){const de=document.documentElement,vw=de.clientWidth||innerWidt
  const ww=(z.win[2]-z.win[0])*s,wh=(z.win[3]-z.win[1])*s,k=Math.max(ww/1315,wh/980),iw=1315*k,ih=980*k;
  Object.assign($('#ic').style,{width:iw+'px',height:ih+'px',left:(ww-iw)/2+'px',top:(wh-ih)*.45+'px'});
  [['#drawBtn','btnL'],['#postBtn','btnR']].forEach(([q,n])=>{const[x,y,r]=z[n],rr=r*1.04;place($(q),x-rr,y-rr,x+rr,y+rr,z);$(q+' span').style.fontSize=r*s*.6+'px'});
- place($('#slot'),...z.slot,z);{const M=$('#masc');if(M)place(M,...z.masc,z)}document.querySelectorAll('.ilamp').forEach((e,i)=>{const[x,y,r]=z.il[i];place(e,x-r,y-r,x+r,y+r,z)});{const B=$('#bcn');if(B)place(B,...z.bcn,z);const T=$('#tv2');if(T){place(T,...z.tv,z);T.style.fontSize=(z.tv[2]-z.tv[0])*s*.085+'px'}}{const L=$('#led');if(L){place(L,...z.led,z);L.style.fontSize=(z.led[3]-z.led[1])*s*.64+'px'}}{const[x,y,r]=z.lamp;place($('#postLamp'),x-r/2,y-r/2,x+r/2,y+r/2,z)}
- document.querySelectorAll('.panel .fbtn').forEach((b,i)=>{const p=z.plates[i];place(b,...p,z);b.style.setProperty('--pb',Math.max(4,(p[3]-p[1])*s*.17)+'px');{const pb=Math.max(4,(p[3]-p[1])*s*.17);b.style.fontSize=Math.min((p[3]-p[1])*s*.32,((p[2]-p[0])*s-pb*2)/(b.textContent.length+.5))+'px'}});
+ place($('#slot'),...z.slot,z);{const M=$('#masc');if(M)place(M,...z.masc,z)}document.querySelectorAll('.ilamp').forEach((e,i)=>{const L=z.il[i];e.hidden=!L;if(L){const[x,y,r]=L;place(e,x-r,y-r,x+r,y+r,z)}});{const B=$('#bcn');if(B)place(B,...z.bcn,z);const T=$('#tv2');if(T){place(T,...z.tv,z);T.style.fontSize=(z.tv[2]-z.tv[0])*s*.14+'px'}}{const L=$('#led');if(L){place(L,...z.led,z);L.style.fontSize=(z.led[3]-z.led[1])*s*.64+'px'}}{const[x,y,r]=z.lamp;place($('#postLamp'),x-r/2,y-r/2,x+r/2,y+r/2,z)}
+ document.querySelectorAll('.panel .fbtn').forEach((b,i)=>{const p=z.plates[i];place(b,...p,z);b.style.setProperty('--pb',Math.max(4,(p[3]-p[1])*s*.17)+'px');{const pb=Math.max(4,(p[3]-p[1])*s*.2);b.style.fontSize=Math.min((p[3]-p[1])*s*.32,((p[2]-p[0])*s-pb*2)/(b.textContent.length+.5))+'px'}});
  place($('#hole'),...z.flap,z);{const f=$('#flap');Object.assign(f.style,{backgroundImage:`url(${z.img})`,backgroundSize:`${w}px ${h}px`,backgroundPosition:`${-z.flap[0]*s}px ${-z.flap[1]*s}px`})}
  document.querySelectorAll('.gvent').forEach((b,i)=>place(b,...z.vents[i],z))}
 layout();addEventListener('resize',layout);addEventListener('load',layout);addEventListener('pageshow',layout);addEventListener('orientationchange',()=>setTimeout(layout,300));
@@ -2458,6 +2458,20 @@ html.gating .bgmb,.gview.on~.bgmb{display:none}
 .tv2 .ch{color:#ffd84a!important;text-shadow:0 0 .3em rgba(255,200,60,.8)!important}
 .tv2 .ch small{color:#7fe8ff;text-shadow:0 0 .3em rgba(80,220,255,.8);line-height:1.15;font-size:.72em!important}
 .tv2 .ch .big{display:flex;align-items:baseline;gap:.08em}.tv2 .ch .u{font-size:.35em;font-style:normal}
+
+
+/* ===== ホーム（送ってもらったデザインの絵を使う版） ===== */
+.panel.baked .logo3{opacity:0!important}
+.panel.baked .cap img,.panel.baked .cap span{opacity:0!important}
+.panel.baked .cap::after{inset:0;opacity:0;mix-blend-mode:normal;animation:none;background:radial-gradient(circle,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 75%,rgba(0,0,0,0) 78%)}
+.panel.baked .cap.dn::after,.panel.baked .cap:active::after{opacity:1}
+.panel.baked .cap.dn,.panel.baked .cap:active{transform:scale(.97);background:radial-gradient(circle,rgba(0,0,0,.25),rgba(0,0,0,.05) 70%,transparent 72%)}
+.panel.baked .fbtn{background:none!important;border-width:0!important;box-shadow:none!important}
+.panel.baked .tv2{filter:none}
+.panel.baked .tv2>img{display:none}
+.panel.baked .tv2 .scr{left:0;top:0;width:100%;height:100%;border-radius:14%/16%}
+.panel.baked ~ .alley,.alley{display:none}
+.panel.baked .led{background:transparent;box-shadow:none}
 
 .xcl{justify-self:center;min-height:40px;padding:0 22px;border:0;border-radius:20px;font:400 13px/1 var(--f-ui);color:#d9c79e;background:rgba(255,255,255,.07);cursor:pointer}
 
