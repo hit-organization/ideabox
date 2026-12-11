@@ -78,7 +78,7 @@ curl -H "Content-Type: application/json" -X POST "ここにウェブフックURL
 
 | ゲーム | 置き場所 | メモ |
 |---|---|---|
-| 知王伝 | 未接続（素材の権利確認が終わるまで置かない） | 置くときは `games/chioden/index.html` に中身を変えずに入れ、`index.html` の `REG` の知王伝に `url:'games/chioden/index.html'` を足す。このリポジトリはPublicなので、置いた時点で誰でもファイルを見られることに注意 |
+| 知王伝 | `games/chioden/index.html` | R09の問題差し替え版を、中身を変えずに置いている。素材クレジットは `games/chioden/credits.html`（ゲーム広場で遊んでいる画面の左下から開ける）。開発用の入口は、IDEA BOX側で見た目だけ隠している。進行はブラウザに保存される（キー：`chiouden.gods.r01.v1`）。このリポジトリはPublicなので、ファイルは誰でも取り出せる |
 | ANT バトル | 未接続 | 本体ができたら `index.html` の `REG` に `url` を足すだけで、筐体から起動できる |
 | 光剣ビート | 未接続 | 同上 |
 
@@ -86,6 +86,7 @@ curl -H "Content-Type: application/json" -X POST "ここにウェブフックURL
 
 ```
 index.html          画面とプログラムの本体
+games/chioden/      知王伝（本体と素材クレジット）
 sync.js             Firebaseとの同期（共有するデータ）
 config.js           Firebaseの設定（公開してよい情報）
 firestore.rules     データベースの権限ルール（正本）
