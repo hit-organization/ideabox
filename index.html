@@ -1320,7 +1320,7 @@ function tally(e){const B=board(),r=e.c.map(id=>B.find(p=>p.id===id)).filter(Boo
  chars().forEach(c=>{let best=null,bs=-1;r.forEach(x=>{const s=(c.likes.includes(x.p.idea.genre)?3:0)+score(x.p)*.3+(hash(c.id+x.p.id)%10)/10;if(s>bs){bs=s;best=x}});if(best){best.a++;best.ai.push(c.name)}});
  r.forEach(x=>x.t=x.h+x.a);r.sort((a,b)=>b.t-a.t||score(b.p)-score(a.p));return r}
 function renderElec(){const e=elec(),B=board(),C=e.c.map(id=>B.find(p=>p.id===id)).filter(Boolean),M=new Date().getMonth()+1,el=$('#elec');
- el.innerHTML=`<div class="stg"><i class="curt l"></i><i class="curt r"></i><i class="beam a"></i><i class="beam b"></i><div class="stt"><small>第${new Date().getFullYear()-2025}回</small>月例IDEA総選挙<span>${M}月場所</span></div>
+ el.innerHTML=`<div class="stg"><i class="val"></i><i class="flr"></i><i class="curt l"></i><i class="curt r"></i><i class="beam a"></i><i class="beam b"></i><div class="stt"><small>第${new Date().getFullYear()-2025}回</small>月例IDEA総選挙<span>${M}月場所</span></div>
  <p class="stsub">${e.v?'投票ありがとう！ 開票で結果発表です':'推しアイデアのポスターをタップで1票！'}</p>
  <div class="posters">${C.map((p,i)=>`<button class="poster${e.v===p.id?' voted':''}" data-v="${esc(p.id)}"><span class="pno">No.${i+1}</span>${mini(p.idea)}${e.v===p.id?'<span class="vstamp">投票済</span>':''}</button>`).join('')}</div>
  <div class="stfoot"><button class="goopen" id="eOpen"${e.v?'':' disabled'} aria-label="開票スタート"><b>開票</b><small>スタート</small></button></div></div>`;
@@ -1328,7 +1328,7 @@ function renderElec(){const e=elec(),B=board(),C=e.c.map(id=>B.find(p=>p.id===id
  el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const e2=elec();if(e2.v===b.dataset.v)return;e2.v=b.dataset.v;ls.set('ideabox.elec',e2);if(SH())IBS.vote(e2.m,e2.v);thud();charin();renderElec();const st=$(`#elec [data-v="${b.dataset.v}"] .vstamp`);if(st)IB.A(st,[{transform:'translate(-50%,-50%) rotate(-14deg) scale(3)',opacity:0},{transform:'translate(-50%,-50%) rotate(-14deg) scale(1)',opacity:1}],{duration:260,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'none'})});
  $('#eOpen').onclick=()=>{if(elec().v)reveal()}}
 async function reveal(){const r=tally(elec());lbegin();const sh=document.createElement('div');sh.className='eshow';document.body.appendChild(sh);
- sh.innerHTML='<i class="curt l"></i><i class="curt r"></i><i class="beam a"></i><i class="beam b"></i><div class="ebody" id="ebody"></div>';
+ sh.innerHTML='<i class="val"></i><i class="curt l"></i><i class="curt r"></i><i class="beam a"></i><i class="beam b"></i><div class="ebody" id="ebody"></div>';
  const body=sh.querySelector('#ebody'),cnt=(el,to)=>new Promise(res=>{let v=0;const n=Math.max(1,to);if(lr&&lr.skip){el.textContent=to;return res()}const iv=setInterval(()=>{v++;el.textContent=Math.min(v,to);pon(700+v*90);if(v>=to){clearInterval(iv);res()}},Math.max(90,600/n));if(!to){clearInterval(iv);el.textContent=0;res()}});
  await LA(sh.querySelector('.curt.l'),[{transform:'translateX(0)'},{transform:'translateX(-92%)'}],{duration:900,easing:'cubic-bezier(.6,0,.3,1)'});LA(sh.querySelector('.curt.r'),[{transform:'translateX(0)'},{transform:'translateX(92%)'}],{duration:900,easing:'cubic-bezier(.6,0,.3,1)'});
  body.innerHTML='<div class="sokuho">開票速報</div>';fanfare();await LA(body.firstChild,[{transform:'scale(2.6)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,1.4,.4,1)'});await lwait(700);
@@ -1554,6 +1554,46 @@ function showCard(c){const st=STAT[c.tone]||[3,3,3],intro=(INTRO[c.tone]||INTRO.
   $('#lmodal').classList.remove('on');$('#who').innerHTML='';renderBirth();toast(c.name+'が部室へ向かいました')};
  $('#cNo').onclick=()=>{clearInterval(tw);$('#lmodal').classList.remove('on');$('#who').innerHTML='';renderBirth()}}
 OPEN.lab=()=>{renderLab();if(ltab==='f')setTimeout(()=>modeTag(lMode),350)};
+/* 工房の壁：さわると動く小物 */
+{const L=$('#lab');L.insertAdjacentHTML('beforeend','<div class="labfx" id="labfx" aria-hidden="true"></div>');const FX=$('#labfx');
+ const HS={h:{img:'img/lab_h.webp',W:1672,H:941,L:[['lamp',180,60,420,225],['gauge',1355,68,1499,212],['valve',1546,206,1614,274],['gear',1243,343,1353,453],['drawer',1442,500,1640,572],['drawer',1442,578,1640,642],['drawer',1442,648,1640,722],['vise',105,560,365,800],['cup',1262,455,1372,630],['oil',498,600,612,742],['tray',702,668,958,742]]},
+  v:{img:'img/lab_v.webp',W:941,H:1672,L:[['lamp',130,70,400,225],['gauge',707,132,843,268],['valve',890,240,941,296],['breaker',28,268,166,428],['gear',768,634,872,738],['drawer',780,955,941,1030],['drawer',780,1035,941,1100],['drawer',780,1105,941,1190],['vise',0,1040,215,1290],['cup',800,770,890,930],['oil',205,1045,308,1188],['tray',412,1118,642,1192],['can',318,1098,398,1182],['stool',182,1505,532,1650]]}};
+ const TIPS=['ちがう2つを、むりやり足してみる','「なぜ？」を3回くりかえす','いちばん面倒なことは何？','10歳の自分なら、なんて言う？','逆にしてみる（遅く・小さく・ひとりで）','昨日イラッとしたことをメモする','ほかの国ならどうしてる？','材料をひとつ減らしてみる','100円でやるなら？','だれかの「ちょっと困った」を聞く'];
+ let mode='',hs=[];
+ const lay=()=>{const m=innerWidth/innerHeight>1.05?'h':'v',D=HS[m],rw=L.clientWidth,rh=L.clientHeight;if(!rw)return;const sc=Math.max(rw/D.W,rh/D.H),ox=(rw-D.W*sc)/2,oy=(rh-D.H*sc)/2;
+  if(m!==mode){mode=m;FX.innerHTML=D.L.map(([k],i)=>`<button class="lh lh-${k}" data-k="${k}" data-i="${i}" tabindex="-1"><i></i></button>`).join('');hs=[...FX.children]}
+  hs.forEach((b,i)=>{const [k,x0,y0,x1,y1]=D.L[i];Object.assign(b.style,{left:ox+x0*sc+'px',top:oy+y0*sc+'px',width:(x1-x0)*sc+'px',height:(y1-y0)*sc+'px'});const im=b.querySelector('i');Object.assign(im.style,{backgroundImage:`url(${D.img})`,backgroundSize:`${D.W*sc}px ${D.H*sc}px`,backgroundPosition:`${-x0*sc}px ${-y0*sc}px`})});
+  // ほかのボタンや機械と重なる場所では出さない
+  FX.style.visibility='hidden';hs.forEach(b=>{const r=b.getBoundingClientRect(),pts=[[.5,.5],[.25,.3],[.75,.7],[.25,.7],[.75,.3]];let bad=0,cb=false;
+   for(const [px,py] of pts){const x=r.left+r.width*px,y=r.top+r.height*py;let blk=false;if(x<0||y<0||x>innerWidth||y>innerHeight){if(px===.5)cb=true;continue}{const e=document.elementFromPoint(x,y);blk=!!(e&&((L.contains(e)&&e.closest('button,a,input,textarea,select,img,svg,canvas,.bpanel,.capsule,#mach,.seg,.hop,.mbox,header'))||(!L.contains(e)&&!e.closest('.labfx'))))}if(blk){bad++;if(px===.5)cb=true}}
+   b.hidden=r.width<14||cb||bad>0;});FX.style.visibility=''};
+ let lt=0;const relay=()=>{clearTimeout(lt);lt=setTimeout(lay,250)};
+ const ol=OPEN.lab;OPEN.lab=()=>{ol&&ol();setTimeout(lay,120);setTimeout(lay,700)};addEventListener('resize',relay);L.addEventListener('click',e=>{if(!e.target.closest('.lh'))relay()},true);L.querySelector('.rbody')&&L.querySelector('.rbody').addEventListener('scroll',relay,{passive:true});
+ const scene=()=>L.querySelector('.scene');
+ const dark=(seq)=>{const sc=scene();if(!sc)return;sc.animate(seq.map(v=>({filter:`brightness(${v}) saturate(.95)`})),{duration:seq.length*90,easing:'steps(1)'})};
+ const buzz=(d=.35)=>{const c=IB.ac&&IB.ac();if(!c)return;const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.value=100;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.05,t+.02);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d)};
+ const clank=()=>{IB.tone&&IB.tone('square',220,160,.12,.08);setTimeout(()=>IB.tone&&IB.tone('triangle',1800,1500,.08,.06),40)};
+ const spinD={};
+ FX.addEventListener('click',e=>{const b=e.target.closest('.lh');if(!b)return;e.stopPropagation();const k=b.dataset.k,im=b.querySelector('i'),r=b.getBoundingClientRect();
+  if(k==='lamp'){buzz(.5);dark([.58,.22,.7,.3,.75,.15,.58])}
+  else if(k==='breaker'){click();b.classList.toggle('off');dark([.58,.08,.08,.08,.08,.3,.08,.58]);setTimeout(()=>{b.classList.toggle('off');click()},700)}
+  else if(k==='gauge'){IB.shh&&IB.shh(.5);im.animate([{transform:'rotate(0)'},{transform:'rotate(-4deg)'},{transform:'rotate(5deg)'},{transform:'rotate(-3deg)'},{transform:'rotate(0)'}],{duration:420});IB.steam&&IB.steam({left:r.left,top:r.bottom-r.height*.1,width:r.width,height:r.height*.3})}
+  else if(k==='valve'||k==='gear'){const d=(spinD[k+b.dataset.i]||0)+(k==='valve'?360:120);spinD[k+b.dataset.i]=d;im.style.transition='transform .9s cubic-bezier(.2,.7,.3,1)';im.style.transform=`rotate(${k==='valve'?-d:d}deg)`;
+   if(k==='valve'){IB.shh&&IB.shh(.9);const g=hs.find(x=>x.dataset.k==='gauge');if(g&&!g.hidden){const gr=g.getBoundingClientRect();IB.steam&&IB.steam({left:gr.left,top:gr.bottom,width:gr.width,height:gr.height*.3})}}else{for(let j=0;j<4;j++)setTimeout(click,j*110)}}
+  else if(k==='vise'){thud();clank();im.animate([{transform:'translate(0,0)'},{transform:'translate(-3px,1px)'},{transform:'translate(3px,-1px)'},{transform:'translate(-2px,0)'},{transform:'none'}],{duration:260})}
+  else if(k==='oil'){pon(300);setTimeout(()=>pon(260),180);im.style.transformOrigin='70% 95%';im.animate([{transform:'rotate(0)'},{transform:'rotate(-18deg)',offset:.4},{transform:'rotate(-18deg)',offset:.7},{transform:'none'}],{duration:900,easing:'ease-in-out'})}
+  else if(k==='tray'||k==='can'){clank();im.animate([{transform:'translate(0,0)'},{transform:'translate(0,-6px)'},{transform:'translate(0,0)'},{transform:'translate(0,-2px)'},{transform:'none'}],{duration:360,easing:'ease-out'})}
+  else if(k==='stool'){click();im.style.transformOrigin='50% 100%';im.animate([{transform:'rotate(0)'},{transform:'rotate(4deg)'},{transform:'rotate(-3deg)'},{transform:'rotate(2deg)'},{transform:'none'}],{duration:700,easing:'ease-out'})}
+  else if(k==='cup'){click();im.animate([{transform:'rotate(0)'},{transform:'rotate(-6deg)'},{transform:'rotate(5deg)'},{transform:'rotate(-3deg)'},{transform:'none'}],{duration:500,easing:'ease-out'})}
+  else if(k==='drawer'){if(b.classList.contains('open'))return;b.classList.add('open');IB.whir&&IB.whir(.25);
+   const tip=document.createElement('div');tip.className='ltip';tip.innerHTML=`<small>引き出しのメモ</small>${TIPS[Math.floor(Math.random()*TIPS.length)]}`;document.body.appendChild(tip);
+   const tw=Math.min(240,innerWidth*.7);tip.style.width=tw+'px';tip.style.left=Math.max(8,Math.min(innerWidth-tw-8,r.left+r.width/2-tw/2))+'px';tip.style.top=Math.max(8,r.top-92)+'px';
+   tip.animate([{transform:'translateY(30px) rotate(-6deg) scale(.6)',opacity:0},{transform:'translateY(0) rotate(-2deg) scale(1)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.4,.4,1)',fill:'forwards'});pon(820);
+   setTimeout(()=>{tip.animate([{opacity:1},{opacity:0,transform:'translateY(10px) rotate(-2deg)'}],{duration:300,fill:'forwards'}).onfinish=()=>tip.remove();b.classList.remove('open');setTimeout(thud,180)},3200)}
+ });
+ if(cur==='lab')setTimeout(lay,300);
+}
+
 const PQ={'trouble|ideal':'「{a}」の困りごと、「{b}」で解決できない？','ideal|trouble':'「{a}」があれば、「{b}」はなくせる？','news|ideal':'「{a}」の流れに乗って、「{b}」を始めるなら？','ideal|news':'「{a}」を、「{b}」と組んで実現するなら？','trend|trouble':'流行りの「{a}」で、「{b}」を楽しく解決するには？','trouble|trend':'「{a}」を、「{b}」みたいに楽しくするには？','news|trouble':'「{a}」をきっかけに、「{b}」を見直せる？','trouble|news':'「{a}」に、「{b}」がヒントにならない？','trend|ideal':'「{a}」好きに届く「{b}」って？','ideal|trend':'「{a}」を「{b}」っぽく広めるなら？','ideal|ideal':'「{a}」と「{b}」、ひとつの道具にまとめたら？','trouble|trouble':'「{a}」と「{b}」、まとめて片づける方法は？','trend|trend':'「{a}」と「{b}」、両方のいいとこ取りをするなら？','news|news':'「{a}」と「{b}」、つなげると何が見える？'};
 const GQ=['「{a}」と「{b}」、両方かなえるものを作るなら？','「{b}」のしくみを、「{a}」に持ちこむと？','「{a}」が好きな人のための「{b}」って？','「{a}」の弱点を、「{b}」で補えない？'];
 const NX=['いちばん喜ぶ人を、1人思い浮かべる','紙1枚で試作してみる','名前をつけて部室に貼ってみる','部室の誰かに10秒で説明してみる','1週間だけ試すなら何をするか書く'];
@@ -2242,7 +2282,7 @@ img.slap{position:absolute!important;z-index:4!important;width:58px;height:58px;
 .tb2:active svg{background-image:url(img/ui_brass_dn.webp);padding:12px 11px 10px}
 .tb2[aria-pressed=true] svg{fill:#b3150f;stroke:#5a0c06!important}
 .tb2.danger svg{stroke:#7a1a0e!important}
-.tb2.pri svg{background:none;padding:0;width:26px!important;height:26px!important}
+
 /* 誕生ボタン：非常停止ボタン */
 .mush{width:150px!important;height:160px!important;background:url(img/ui_mush_up.webp) center bottom/contain no-repeat;filter:drop-shadow(0 10px 12px rgba(0,0,0,.6))}
 .mush::before{display:none!important}
@@ -2278,6 +2318,84 @@ img.slap{position:absolute!important;z-index:4!important;width:58px;height:58px;
 .goopen b{position:absolute;left:18%;right:17%;top:38%;height:22%;display:grid;place-items:end center;font:400 22px/1 var(--f-sign);color:#3a2608;text-shadow:0 1px 0 rgba(255,236,170,.6)}
 .goopen small{position:absolute;left:18%;right:17%;top:60%;text-align:center;font:400 11px/1 var(--f-ui);color:#4a3210;letter-spacing:.1em}
 .goopen:disabled{filter:grayscale(.6) brightness(.7)!important;opacity:.85!important}
+
+
+/* ===== 読みやすさと質感の手直し ===== */
+/* ホームの4枚の金属プレート：刻印の文字 */
+.panel .fbtn{color:rgba(34,24,10,.92)!important;font-family:var(--f-sign)!important;letter-spacing:.08em!important;text-shadow:0 1px 0 rgba(255,236,196,.45),0 -1px 0 rgba(0,0,0,.35)!important}
+.panel .fbtn::before{display:none!important}
+/* ピアノキーの文字を大きく */
+.seg:not(#ctabs):not(#csort) button{min-height:50px!important;font:700 15px/1.1 var(--f-ui)!important;letter-spacing:.04em}
+@media (max-width:480px){.seg:not(#ctabs):not(#csort) button{font-size:13px!important;min-height:46px!important}}
+#ctabs button{font:400 15px/1 var(--f-sign)!important;color:#2b1d0a!important;text-shadow:0 1px 0 rgba(255,236,190,.55)}
+/* 選ぶボタン（ジャンルなど）：白いホーロー看板 */
+.rbody .gbtn:not(.pins .gbtn),.rbody .ib{border-image:url(img/ui_enamel_up.webp) 46 52 fill/9px 11px stretch!important;color:#1d1a17!important;font:700 14px/1 var(--f-ui)!important;text-shadow:none!important}
+.rbody .gbtn:not(.pins .gbtn):active,.rbody .ib:active{border-image-source:url(img/ui_enamel_dn.webp)!important}
+.rbody .ib[aria-pressed=true]{border-image-source:url(img/ui_enamel_red_up.webp)!important;color:#fff!important}
+.rbody .gbtn svg,.rbody .ib svg{stroke:#1d1a17!important}
+/* ふつうのボタン：ホーロー（白・赤・青） */
+.key{border:0 solid transparent!important;border-image:url(img/ui_enamel_up.webp) 46 52 fill/10px 12px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#1d1a17!important;font:700 15px/1 var(--f-ui)!important;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.key:active{border-image-source:url(img/ui_enamel_dn.webp)!important}
+.key.red{border-image-source:url(img/ui_enamel_red_up.webp)!important;color:#fff!important;text-shadow:0 1px 0 rgba(60,0,0,.6)}
+.key.red:active{border-image-source:url(img/ui_enamel_red_dn.webp)!important}
+.key.blue{border-image-source:url(img/ui_enamel_blue_up.webp)!important;color:#fff!important;text-shadow:0 1px 0 rgba(0,0,40,.6)}
+.key.blue:active{border-image-source:url(img/ui_enamel_blue_dn.webp)!important}
+/* 下の操作台：アイコンと文字を大きく */
+.tb2{font:700 12px/1.15 var(--f-ui)!important;color:#ffe6ad!important;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.6)!important;gap:4px!important}
+.tb2 svg{width:50px!important;height:50px!important;padding:13px!important;stroke-width:2.4!important}
+.tb2.pri svg{width:28px!important;height:28px!important;padding:0!important;background:none!important;stroke:#fff!important}
+/* ジャンル選び：木の引き出しに、紙のカード */
+.gs{border:16px solid transparent;border-bottom-width:0;border-image:url(img/ui_tray_plain.webp) 40 70 0 fill/14px 18px 0 stretch;background:none!important;border-radius:0!important;padding:4px 6px max(14px,env(safe-area-inset-bottom))!important}
+.gs::before{background:rgba(255,220,160,.35)!important}
+.gso{margin:6px 0;min-height:50px;border-radius:2px!important;padding:0 14px 0 10px!important;color:#2a2318!important;background:linear-gradient(#f6eedb,#e6dac0)!important;box-shadow:0 3px 6px rgba(0,0,0,.45);font:700 16px/1 var(--f-ui)!important;transform:rotate(var(--r,0deg))}
+.gso:nth-child(odd){--r:-.6deg}.gso:nth-child(even){--r:.5deg}
+.gso[aria-pressed=true]{background:linear-gradient(#fff8e6,#f1e3c2)!important;box-shadow:0 0 0 2px #c8261c,0 4px 8px rgba(0,0,0,.5)}
+.gso[aria-pressed=true]::after{width:16px!important;height:24px!important;border-radius:0!important;background:url(img/ui_pin_r.webp) center/contain no-repeat!important;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.4))}
+/* 合成！：朱肉のハンコ */
+.gomark{padding:4px 8px 3px;border:3px double #c21d15;border-radius:4px;color:#c21d15!important;font:400 15px/1 var(--f-sign)!important;letter-spacing:.12em;transform:rotate(-8deg);opacity:.88;-webkit-mask:url(img/ink_mask.png) 0 0/120px 60px;mask:url(img/ink_mask.png) 0 0/120px 60px}
+.fsh .gomark{font-size:20px!important;padding:6px 10px 5px}
+.mini .gomark{font-size:11px!important;padding:2px 5px;border-width:2px}
+/* 次の一歩：荷札 */
+.fnext{display:flex;align-items:center;gap:10px}
+.fnext::before{flex:none;width:96px;height:62px;margin:0!important;padding:0 6px 0 32px!important;display:grid!important;place-items:center;font:400 14px/1 var(--f-paper)!important;color:#3a2410!important;background-size:100% 100%!important;transform:rotate(-4deg)}
+/* キャラ棚：名前は棚の下に */
+.shelf{margin-bottom:26px!important}
+.shelf .fig .ftag{top:calc(100% + 6px)!important;height:auto!important;font:700 12px/1.2 var(--f-ui)!important;color:#f6e2b4!important;text-shadow:0 1px 2px #000!important}
+.shelf .fig.empty .ftag{opacity:.4}
+/* 生まれたキャラのカード：真鍮のふち、紙の台紙、LEDの能力メーター */
+.ccard{border:14px solid transparent;border-image:url(img/ui_plate_brass.webp) 50 64/14px 18px stretch;border-radius:0!important;box-shadow:none!important;background:url(img/paper_plain.webp) center/cover,#f3ead6!important;background-clip:padding-box!important;filter:drop-shadow(0 24px 40px rgba(0,0,0,.65))}
+.ccart{border-radius:4px!important;box-shadow:inset 0 0 0 3px rgba(60,40,10,.35),inset 0 0 24px rgba(0,0,0,.25)!important}
+.ccname{font-size:30px!important;color:#1d1408}
+.ccedit{width:40px!important;height:40px!important;border-radius:0!important;background:url(img/ui_brass_up.webp) center/contain no-repeat!important}
+.ccedit svg{stroke:#3a2608!important}
+.ccstats div{grid-template-columns:6em 1fr!important;font:700 13px/1 var(--f-ui)!important;color:#3a2a16}
+.ccstats b{height:14px!important;border-radius:2px!important;padding:2px;background:#1a140e!important;box-shadow:inset 0 1px 3px #000}
+.ccstats i{border-radius:1px;background:repeating-linear-gradient(90deg,#ffb23a 0 calc(10% - 2px),transparent calc(10% - 2px) 10%)!important;box-shadow:0 0 6px rgba(255,170,60,.6)}
+.ccsay{border-radius:2px!important;background:#fffdf6!important;box-shadow:0 2px 6px rgba(0,0,0,.25),inset 0 0 0 1px rgba(60,40,10,.12)!important}
+.ccsay::before{border-bottom-color:#fffdf6!important}
+.ccact .key{min-height:52px}
+/* 総選挙の舞台：額縁、上の飾り幕、左右の幕、木の床 */
+.stg{border:14px solid transparent;border-image:url(img/ui_plate_brass.webp) 50 64/14px 18px stretch;border-radius:0!important;background:radial-gradient(60% 45% at 50% 18%,rgba(255,214,140,.28),transparent 70%),linear-gradient(rgba(14,4,6,.82),rgba(14,4,6,.9)),url(img/ui_drape.webp) 0 0/auto 100% repeat-x!important;background-clip:padding-box!important;padding-top:clamp(64px,13vw,96px)!important;padding-bottom:40px!important;filter:drop-shadow(0 22px 40px rgba(0,0,0,.7))}
+.val{position:absolute;left:0;right:0;top:0;height:clamp(58px,12vw,92px);z-index:5;pointer-events:none;background:url(img/ui_valance.webp) 0 0/auto 100% repeat-x;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
+.flr{position:absolute;left:0;right:0;bottom:0;height:30px;z-index:1;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 1px,transparent 1px 90px),linear-gradient(#6b4423,#3b2412);box-shadow:inset 0 3px 0 #a27443,inset 0 6px 10px rgba(0,0,0,.5)}
+.curt,.curt.r{background:url(img/ui_drape.webp) center/cover!important;width:14%!important;z-index:4!important}
+.curt.l{box-shadow:inset -18px 0 24px rgba(0,0,0,.55)!important}.curt.r{background-image:url(img/ui_drape_r.webp)!important;box-shadow:inset 18px 0 24px rgba(0,0,0,.55)!important}
+.eshow .val{height:clamp(70px,14vw,120px)}
+.eshow .curt,.eshow .curt.r{width:52%!important}
+.stt{z-index:3!important}
+/* 工房の壁の小物 */
+.labfx{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.lh{position:absolute;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lh i{position:absolute;inset:0;filter:brightness(.58) saturate(.95);background-repeat:no-repeat;opacity:0;transition:opacity .2s}
+.lh-valve i,.lh-gear i{border-radius:50%;opacity:1}
+.lh-drawer i,.lh-breaker i{opacity:1;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.lh-drawer.open i{transform:translateY(14%) scale(1.04);box-shadow:0 -6px 0 #0a0705,0 10px 14px rgba(0,0,0,.6)}
+.lh-breaker.off i{transform:scaleY(-1)}
+.lh-vise i,.lh-cup i,.lh-gauge i,.lh-oil i,.lh-tray i,.lh-can i,.lh-stool i{opacity:1}
+.lh:hover i{filter:brightness(.72) saturate(1)}
+.lh:focus{outline:none}
+.ltip{position:fixed;z-index:70;padding:10px 12px 12px;font:400 15px/1.5 var(--f-paper);color:#2a2318;background:#fff3a0;box-shadow:0 10px 18px rgba(0,0,0,.5);pointer-events:none}
+.ltip small{display:block;font:700 11px/1 var(--f-ui);color:#8a6a2a;margin-bottom:4px}
 
 .xcl{justify-self:center;min-height:40px;padding:0 22px;border:0;border-radius:20px;font:400 13px/1 var(--f-ui);color:#d9c79e;background:rgba(255,255,255,.07);cursor:pointer}
 
