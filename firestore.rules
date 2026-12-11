@@ -1,0 +1,53 @@
+rules_version = '2';
+// IDEA BOX のデータベースの権限ルール
+// Firebaseコンソール → Firestore Database → 「ルール」タブに、このファイルの中身を貼って「公開」する。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function uid() { return request.auth.uid; }
+    // 部員＝合言葉を通った人（members/{自分のuid} がある人）
+    function signedIn() { return request.auth != null && exists(/databases/$(database)/documents/members/$(request.auth.uid)); }
+
+    // 合言葉。正解はここにだけ書く（GitHubのこのファイルは '__AIKOTOBA__' のまま。本物はFirebaseコンソールのルールにだけ入れる）
+    // 合言葉を変えたいときは、ここを書き換えて「公開」する。すでに入った部員はそのまま使える。
+    match /members/{u} {
+      allow get: if request.auth != null && request.auth.uid == u;
+      allow create: if request.auth != null && request.auth.uid == u && request.resource.data.code == '__AIKOTOBA__';
+    }
+    function small(field, n) { return !(field in request.resource.data) || request.resource.data[field].size() <= n; }
+
+    // 投稿されたアイデア（引くときの候補）。消せるのは投稿した本人だけ。
+    match /ideas/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.by == uid() && small('ij', 300000);
+      allow delete: if signedIn() && resource.data.by == uid();
+    }
+    // 掲示板。ステッカー・返信・AIの既読だけは誰でも足せる。紙を消せるのは貼った本人だけ。
+    match /board/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.by == 'u:' + uid() && small('ij', 300000);
+      allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx', 'reps', 'aiSeen'])
+                    && request.resource.data.reps.size() <= 300;
+      allow delete: if signedIn() && resource.data.by == 'u:' + uid();
+    }
+    // 工房で生まれたキャラ。
+    match /chars/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.by == uid();
+      allow delete: if signedIn() && resource.data.by == uid();
+    }
+    // 総選挙の候補（その月に最初に開いた人が決める）と票（1人1票、月ごと）
+    match /elec/{m} {
+      allow read: if signedIn();
+      allow create: if signedIn();
+    }
+    match /votes/{vid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.by == uid()
+                            && vid == request.resource.data.m + '_' + uid();
+    }
+    // AI部員が動く順番の記録
+    match /meta/ai {
+      allow read, write: if signedIn();
+    }
+  }
+}
