@@ -55,13 +55,17 @@ async function boot() {
   IBS.isMe = isMe;
 
   /* ---------- 引く：みんなの投稿 ---------- */
-  let pool = [];
+  let pool = [], mineShared = new Set();
   onSnapshot(query(collection(db, 'ideas'), orderBy('t', 'desc'), limit(600)), s => {
+    mineShared = new Set(s.docs.filter(d => ids.has(d.data().by)).map(d => d.id));
     pool = s.docs.map(d => d.data()).filter(x => !ids.has(x.by)).map(x => dec(x.ij)).filter(Boolean);
   }, e => console.warn('[IDEA BOX] ideas', e));
   IBS.pool = () => pool.slice();
   IBS.postIdea = idea => setDoc(doc(db, 'ideas', idea.id), { ij: JSON.stringify(idea), genre: idea.genre || 'other', by: uid, t: Date.now() }).catch(e => console.warn(e));
   IBS.unpostIdea = id => deleteDoc(doc(db, 'ideas', id)).catch(() => { });
+  // 自分の投稿が箱に入っているか／書き直したら箱の中身も入れ替える
+  IBS.isShared = id => mineShared.has(id);
+  IBS.repost = async idea => { try { await deleteDoc(doc(db, 'ideas', idea.id)) } catch (e) { } return IBS.postIdea(idea) };
 
   /* ---------- 掲示板 ---------- */
   const base = new Map();

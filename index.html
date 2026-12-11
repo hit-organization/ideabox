@@ -1090,7 +1090,10 @@ const tOf=x=>x.t||(+String(x.id).slice(1))||0;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const hash=s=>{let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
 function all(){return store.get().map(x=>{x.kind=x.kind||'mine';return x})}
-function saveAll(L){const before=store.get();store.set(L);if(window.IBS&&IBS.on){const keep=new Set(L.filter(x=>!x.deleted).map(x=>x.id));before.forEach(x=>{if((x.kind||'mine')==='mine'&&!x.deleted&&!keep.has(x.id))IBS.unpostIdea(x.id)})}}
+function saveAll(L){const before=store.get();store.set(L);if(window.IBS&&IBS.on){const keep=new Set(L.filter(x=>!x.deleted).map(x=>x.id));before.forEach(x=>{if((x.kind||'mine')==='mine'&&!x.deleted&&!keep.has(x.id))IBS.unpostIdea(x.id)});
+ /* ごみ箱から戻したら箱に戻す／書き直したら箱の中身も書き直す */
+ const B=new Map(before.map(x=>[x.id,x]));L.forEach(x=>{if((x.kind||'mine')!=='mine'||x.deleted)return;const b=B.get(x.id);if(!b)return;
+  if(b.deleted)IBS.postIdea(x);else if(IBS.isShared&&IBS.isShared(x.id)&&(b.text!==x.text||b.genre!==x.genre))IBS.repost(x)})}}
 function upd(id,fn){const L=all(),x=L.find(y=>y.id===id);if(x){fn(x);saveAll(L)}return x}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,1800)}
 
