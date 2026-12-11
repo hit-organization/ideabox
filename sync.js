@@ -29,7 +29,11 @@ function failGate() {
 
 async function boot() {
   const [A, AU, F] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')]);
-  const app = A.initializeApp(CONF), auth = AU.getAuth(app), db = F.getFirestore(app);
+  const app = A.initializeApp(CONF), auth = AU.getAuth(app);
+  // 端末にデータを残す：開き直したときの読み込みが速く・少なくなり、電波が切れているあいだの書き込みも消えない
+  let db;
+  try { db = F.initializeFirestore && F.persistentLocalCache ? F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }) : F.getFirestore(app) }
+  catch (e) { db = F.getFirestore(app) }
   const user = await new Promise((res, rej) => {
     const un = AU.onAuthStateChanged(auth, u => { if (u) { un(); res(u) } });
     AU.signInAnonymously(auth).catch(rej);
@@ -56,8 +60,9 @@ async function boot() {
 
   /* ---------- 引く：みんなの投稿 ---------- */
   let pool = [], mineShared = new Set();
-  onSnapshot(query(collection(db, 'ideas'), orderBy('t', 'desc'), limit(600)), s => {
+  onSnapshot(query(collection(db, 'ideas'), orderBy('t', 'desc'), limit(300)), s => {
     mineShared = new Set(s.docs.filter(d => ids.has(d.data().by)).map(d => d.id));
+    if (!(s.metadata && s.metadata.fromCache)) flushUnpost();
     pool = s.docs.map(d => d.data()).filter(x => !ids.has(x.by)).map(x => dec(x.ij)).filter(Boolean);
   }, e => console.warn('[IDEA BOX] ideas', e));
   IBS.pool = () => pool.slice();
@@ -65,6 +70,14 @@ async function boot() {
   IBS.unpostIdea = id => deleteDoc(doc(db, 'ideas', id)).catch(() => { });
   // 自分の投稿が箱に入っているか／書き直したら箱の中身も入れ替える
   IBS.isShared = id => mineShared.has(id);
+  // 消したのに箱に残っている自分の紙を、つながったときに消す（電波がない時に消した場合など）
+  function flushUnpost() {
+    const q = new Set(LS.get('ideabox.unpost', []) || []);
+    (LS.get('ideabox.v1', []) || []).forEach(x => { if (x && x.deleted && (x.kind || 'mine') === 'mine') q.add(x.id) });
+    const left = [];
+    q.forEach(id => { if (mineShared.has(id)) { left.push(id); deleteDoc(doc(db, 'ideas', id)).catch(() => { }) } });
+    LS.set('ideabox.unpost', left);
+  }
   IBS.repost = async idea => { try { await deleteDoc(doc(db, 'ideas', idea.id)) } catch (e) { } return IBS.postIdea(idea) };
 
   /* ---------- 掲示板 ---------- */
@@ -76,7 +89,7 @@ async function boot() {
   };
   let boardReady;
   const boardFirst = new Promise(r => boardReady = r);
-  onSnapshot(query(collection(db, 'board'), orderBy('t', 'desc'), limit(300)), s => {
+  onSnapshot(query(collection(db, 'board'), orderBy('t', 'desc'), limit(150)), s => {
     const prev = LS.get('ideabox.board', []) || [];
     const mine = Object.fromEntries(prev.map(p => [p.id, p.mine || {}]));
     base.clear();
@@ -110,8 +123,8 @@ async function boot() {
   let charsReady;
   const charsFirst = new Promise(r => charsReady = r);
   let allChars = [];
-  onSnapshot(query(collection(db, 'chars'), orderBy('t', 'asc'), limit(400)), s => {
-    allChars = s.docs.map(d => { const c = { ...d.data(), id: d.id }; if (ids.has(c.by)) c.by = uid; return c });
+  onSnapshot(query(collection(db, 'chars'), orderBy('t', 'desc'), limit(250)), s => {
+    allChars = s.docs.slice().reverse().map(d => { const c = { ...d.data(), id: d.id }; if (ids.has(c.by)) c.by = uid; return c });
     LS.set('ideabox.chars.all', allChars);
     charsReady(); refresh();
   }, e => { console.warn('[IDEA BOX] chars', e); charsReady() });

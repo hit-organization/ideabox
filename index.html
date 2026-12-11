@@ -723,7 +723,11 @@ const SAMPLES=[
  ['other','自販機の「あたり」ってもう一本もらえる以外に何があったら嬉しいか考えてみる。'],
  ['trend','短い縦動画で「1分でわかる○○」が強い。サークル紹介もこれでいける気がする。']
 ].map((s,i)=>({id:'s'+i,genre:s[0],mode:'text',text:s[1],sample:true,date:''}));
-const store={get(){try{return JSON.parse(localStorage.getItem('ideabox.v1')||'[]')}catch(e){return[]}},set(v){try{localStorage.setItem('ideabox.v1',JSON.stringify(v))}catch(e){}}};
+const store={get(){try{return JSON.parse(localStorage.getItem('ideabox.v1')||'[]')}catch(e){return[]}},set(v){
+ for(let i=0;i<40;i++){try{localStorage.setItem('ideabox.v1',JSON.stringify(v));return true}catch(e){
+  /* 容量いっぱい：お気に入りでない一番古い「引いた紙」から1枚ずつ減らす */
+  let k=-1;for(let j=v.length-1;j>=0;j--){if(v[j].kind==='drawn'&&!v[j].fav){k=j;break}}if(k<0)break;v=v.slice(0,k).concat(v.slice(k+1))}}
+ try{dispatchEvent(new Event('ib-full'))}catch(e){}return false}};
 
 /* ---------- 機械内部 ---------- */
 function gearPath(r,n,cx,cy){let d='';const t=r*.18;for(let i=0;i<n*2;i++){const a0=i/(n*2)*Math.PI*2,a1=(i+1)/(n*2)*Math.PI*2,R=i%2?r-t:r;
@@ -784,7 +788,9 @@ function press(btn){btn.classList.add('dn');click();setTimeout(()=>btn.classList
 
 /* ---------- 引く ---------- */
 let last=null;
-function pick(){const sh=window.IBS&&IBS.on?IBS.pool():[];const pool=store.get().filter(x=>x.kind!=='drawn'&&!x.deleted).concat(sh.length?sh:SAMPLES);let p;do{p=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&p.id===last);last=p.id;return p}
+function stockN(){const on=window.IBS&&IBS.on;if(on){const n=IBS.pool().length;return n||SAMPLES.length}return store.get().filter(x=>x.kind!=='drawn'&&!x.deleted).length+SAMPLES.length}
+window.stockN=stockN;
+function pick(){const on=window.IBS&&IBS.on,sh=on?IBS.pool():[];const pool=on?(sh.length?sh:SAMPLES):store.get().filter(x=>x.kind!=='drawn'&&!x.deleted).concat(SAMPLES);let p;do{p=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&p.id===last);last=p.id;return p}
 /* ---------- 引くの特殊演出（区分：通常10%・変化30%・特殊45%・超特殊15%） ---------- */
 function ov(html,css,cls){const d=document.createElement('div');d.className='fxo'+(cls?' '+cls:'');if(css)d.style.cssText=css;d.innerHTML=html||'';stage.appendChild(d);return d}
 const shakeKF=k=>[{transform:'translate(0,0)'},{transform:`translate(${-3*k}px,${4*k}px)`},{transform:`translate(${3*k}px,${-2*k}px)`},{transform:`translate(${-1*k}px,${1*k}px)`},{transform:'translate(0,0)'}];
@@ -1034,11 +1040,12 @@ function paintStrokes(c,idea){const r=c.getBoundingClientRect(),dpr=Math.min(dev
 window.addEventListener('resize',()=>{if(mode==='hand'&&$('#pad').classList.contains('on'))sizeCanvas()});
 function openPad(){if(running)return;press($('#postBtn'));$('#pad').classList.add('on');strokes=[];redo=[];$('#tarea').value='';tray();setMode(mode);if(mode==='text')setTimeout(()=>$('#tarea').focus({preventScroll:true}),60)}
 $('#postBtn').onclick=openPad;$('#pCancel').onclick=()=>$('#pad').classList.remove('on');
+function slim(S){let k=0;S.forEach((s,i)=>{if(s.clear)k=i+1});return S.slice(k).map(s=>({...s,p:s.p.map(([x,y])=>[Math.round(x*1e4)/1e4,Math.round(y*1e4)/1e4]),w:Math.round(s.w*1e5)/1e5}))}
 function hasInk(){let n=0;strokes.forEach(s=>{if(s.clear)n=0;else if(!s.e)n++});return n>0}
 async function send(){const text=$('#tarea').value.trim();if(mode==='text'?!text:!hasInk()){A($('#paper'),[{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:240,fill:'none'});return}
  const live=[];let cut=0;strokes.forEach((s,i)=>{if(s.clear)cut=i+1});strokes.slice(cut).forEach(s=>live.push({p:s.p.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4)]),c:s.c,w:s.w,e:s.e}));
- const d=new Date(),idea={id:'u'+d.getTime(),genre,mode,text:mode==='text'?text:'',strokes:mode==='hand'?live:undefined,ar:cw&&ch?cw/ch:1.3,date:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`};
- const list=store.get();list.unshift(idea);store.set(list.slice(0,300));window.IBS&&IBS.on&&IBS.postIdea(idea);
+ const d=new Date(),idea={id:'u'+d.getTime(),genre,mode,text:mode==='text'?text:'',strokes:mode==='hand'?slim(live):undefined,ar:cw&&ch?cw/ch:1.3,date:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`};
+ const list=store.get();list.unshift(idea);let L2=list;{let n=0;L2=list.filter(x=>!(x.kind==='drawn'&&!x.fav&&++n>500))}if(store.set(L2)){window.IBS&&IBS.on&&IBS.postIdea(idea)}
  begin();$('#tarea').blur();
  // 二つ折り
  const paper=$('#paper'),pr=R(paper),f=document.createElement('div');f.className='fly pp g-'+genre;Object.assign(f.style,{left:pr.left+'px',top:pr.top+'px',width:pr.width+'px',height:pr.height+'px',overflow:'hidden',perspective:'1000px'});
@@ -1090,7 +1097,8 @@ const tOf=x=>x.t||(+String(x.id).slice(1))||0;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const hash=s=>{let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
 function all(){return store.get().map(x=>{x.kind=x.kind||'mine';return x})}
-function saveAll(L){const before=store.get();store.set(L);if(window.IBS&&IBS.on){const keep=new Set(L.filter(x=>!x.deleted).map(x=>x.id));before.forEach(x=>{if((x.kind||'mine')==='mine'&&!x.deleted&&!keep.has(x.id))IBS.unpostIdea(x.id)});
+function saveAll(L){const before=store.get();if(!store.set(L))return;{const keep=new Set(L.filter(x=>!x.deleted).map(x=>x.id)),q=new Set(ls.get('ideabox.unpost',[]));before.forEach(x=>{if((x.kind||'mine')==='mine'&&!x.deleted&&!keep.has(x.id))q.add(x.id)});L.forEach(x=>{if(!x.deleted)q.delete(x.id)});ls.set('ideabox.unpost',[...q])}
+ if(window.IBS&&IBS.on){const keep=new Set(L.filter(x=>!x.deleted).map(x=>x.id));before.forEach(x=>{if((x.kind||'mine')==='mine'&&!x.deleted&&!keep.has(x.id))IBS.unpostIdea(x.id)});
  /* ごみ箱から戻したら箱に戻す／書き直したら箱の中身も書き直す */
  const B=new Map(before.map(x=>[x.id,x]));L.forEach(x=>{if((x.kind||'mine')!=='mine'||x.deleted)return;const b=B.get(x.id);if(!b)return;
   if(b.deleted)IBS.postIdea(x);else if(IBS.isShared&&IBS.isShared(x.id)&&(b.text!==x.text||b.genre!==x.genre))IBS.repost(x)})}}
@@ -1362,7 +1370,7 @@ function clubLayout(){const img=$('#clubimg');if(!img)return;const m=innerWidth/
 addEventListener('resize',clubLayout);
 /* ホームの電光掲示板 */
 function ledText(){const sh=window.IBS&&IBS.on?IBS.pool():[];const mine=store.get().filter(x=>(x.kind||'mine')==='mine'&&!x.deleted).length;
- const n=sh.length?sh.length+mine:SAMPLES.length+mine;const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),left=last-d.getDate();
+ const n=stockN();const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),left=last-d.getDate();
  const B=board(),reps=B.reduce((k,p)=>k+p.reps.filter(r=>now()-r.t<864e5).length,0);
  const items=[`アイデア在庫 ${n}枚`,left?`月例総選挙 しめきりまで あと${left}日`:'月例総選挙 本日しめきり！',reps?`部室の掲示板に 新しい返信 ${reps}件`:`部室の掲示板 ${B.length}枚 掲示中`,'ひらめき、1枚どう？'];
  const t=$('#ledt');if(!t)return;const txt='★ '+items.join('　★　')+' ★';if(t.textContent!==txt){t.textContent=txt;t.style.setProperty('--ld',Math.max(8,txt.length*.2)+'s')}}
@@ -1370,7 +1378,7 @@ ledText();setInterval(ledText,30000);if(IB)IB.ledText=ledText;
 /* ホームのAI部員：看板の上に座って、ときどきしゃべる */
 {const M=$('#masc'),C=FIXED.filter(c=>c.img),c=C[Math.floor(Math.random()*C.length)];M.querySelector('img').src=c.img;M.dataset.who=c.id;M.setAttribute('aria-label',c.name);
  const T={hot:['燃えてるか！？','試作あるのみ！','その思いつき、熱いうちに！'],soft:['むりしないでね…','ひとやすみ、しよ？','ちいさな思いつきも大歓迎だよ'],news:['速報です！','最新情報、入荷しました','今日のトレンドは…ひらめき！'],cool:['……用件は？','要点だけでいい','悪くない'],silly:['カレー食べたい！','ねえねえ、引いてみて！','ボタン押すとこ見たいな〜']};
- const info=()=>{const sh=window.IBS&&IBS.on?IBS.pool():[];const n=(sh.length||SAMPLES.length)+store.get().filter(x=>(x.kind||'mine')==='mine'&&!x.deleted).length;const d=new Date(),left=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate();
+ const info=()=>{const n=stockN();const d=new Date(),left=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate();
   const B=board(),reps=B.reduce((k,p)=>k+p.reps.filter(r=>now()-r.t<864e5).length,0);
   return [`在庫${n}枚。1枚どう？`,'機種変更は「引き継ぎ」で！',left?`総選挙、あと${left}日！`:'総選挙、今日しめきり！',reps?`部室に返信${reps}件きてるよ`:'部室の掲示板、のぞいてく？','思いついたら、青いボタン！']};
  const bub=M.querySelector('.mbub');let ht=0;
@@ -1403,7 +1411,7 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
   else{H.classList.add('blip');setTimeout(()=>H.classList.remove('blip'),420);pon(520);say('いまは、お知らせなし！')}};
  /* ブラウン管：チャンネルが切り替わる小さなテレビ */
  const C=FIXED.filter(c=>c.img);let ch=1,tvT=0;const snow=TV.querySelector('canvas'),sx=snow.getContext('2d');
- const stock=()=>{const sh=SH()?IBS.pool():[];return (sh.length||SAMPLES.length)+store.get().filter(x=>(x.kind||'mine')==='mine'&&!x.deleted).length};
+ const stock=()=>stockN();
  const CH=[
   ()=>{const c=C[Math.floor(Math.random()*C.length)],T={hot:'燃えてるか！？',soft:'むりしないでね',news:'速報、ひらめき入荷',cool:'……用件は？',silly:'カレー食べたい！'};const ln=`${c.name}「${T[c.tone]||'…'}」`;return {h:`<img src="${c.img}" alt=""><div class="cap"><span>${esc(ln)}</span></div>`,s:ln}},
   ()=>{const n=store.get().filter(x=>!x.deleted).length;return {h:`<small>保管中の<br>アイデア</small><b class="big">${n}<em class="u">枚</em></b>`,s:`保管庫に、${n}枚しまってあるよ`}},
@@ -1456,6 +1464,9 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
  IB.bgm={state:()=>({cur:curT,on,started,loaded:Object.keys(buf),gain:G?G.gain.value:null,ctx:C?C.state:null})};
  btn.onclick=e=>{e.stopPropagation();on=!on;try{localStorage.setItem('ideabox.bgm',on?'on':'off')}catch(e){}paint();click();start();tick()};
 }
+
+/* 保存できなかったときに知らせる */
+addEventListener('ib-full',()=>{try{toast('この端末の保存場所がいっぱいです。保管庫のいらない紙を消してね')}catch(e){}});
 /* 引き継ぎ（機種変更・別のブラウザへ） */
 {const X=$('#xf'),msg=t=>$('#xMsg').textContent=t||'';let sure=false;
  const tab=k=>{X.querySelectorAll('.xseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===k));X.querySelectorAll('.xp').forEach(p=>p.hidden=p.dataset.p!==k);msg('');sure=false;$('#xTake').textContent='受け取る'};
