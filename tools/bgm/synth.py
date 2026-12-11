@@ -245,3 +245,20 @@ def mbox(f, dur, vel=1.):
     n = int(2.2 * SR); t = np.arange(n) / SR
     y = np.sin(2 * np.pi * f * t) * np.exp(-t * 2.2) + .28 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t * 4) + .08 * np.sin(2 * np.pi * f * 3 * t) * np.exp(-t * 7)
     return y * np.clip(t / .002, 0, 1) * vel * .34
+
+
+def jingle(vel=1.):
+    """そりの鈴"""
+    n = int(.22 * SR); t = np.arange(n) / SR; y = np.zeros(n)
+    for b in range(5):
+        o = int(rng.uniform(0, .012) * SR); fq = rng.uniform(4800, 8800); tt = t[:n - o]
+        y[o:] += np.sin(2 * np.pi * fq * tt) * np.exp(-tt * rng.uniform(25, 45)) * rng.uniform(.5, 1)
+    y += hp(rng.standard_normal(n), 6000) * np.exp(-t * 40) * .5
+    return y * vel * .09
+
+
+def strings(f, dur, vel=1.):
+    n = int((dur + 1.) * SR); t = np.arange(n) / SR
+    vib = 1 + .004 * np.sin(2 * np.pi * 5.2 * t)
+    y = sum(((f * d * np.cumsum(vib) / SR) % 1 * 2 - 1) for d in (1, 1.003, .997, 2.0))
+    return lp(lp(y, 2600), 2600) * adsr(n, .35, .5, .85, .8, dur) * vel * .07
