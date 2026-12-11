@@ -26,7 +26,7 @@ html.gating body::before{content:"よみこみ中…";position:fixed;inset:0;dis
 <meta name="claude:search" content="IDEA BOX。画面全体が金属製の自動販売機で、赤い「引く」でアイデアの紙が出てきて、青い「投稿」で自由帳に書いた紙を投入できる。筐体の入口から、紙をめくって探す保管庫、コルク掲示板とステッカーとAIキャラのいる部室と月例総選挙、2枚の紙を合成してキャラを誕生させる昭和の発明装置風の工房、アーケード筐体が並ぶゲーム広場へ入れる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Yusei+Magic&family=Mochiy+Pop+One&family=DotGothic16&family=Klee+One:wght@400;600&family=Saira+Stencil+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Yusei+Magic&family=Mochiy+Pop+One&family=DotGothic16&family=Klee+One:wght@400;600&family=Saira+Stencil+One&family=Bungee&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 本物の機械。説明しない。触って分かる。
    IDEA: 昭和〜平成の屋外に置かれた鋼板製の自動販売機そのもの
@@ -134,7 +134,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
   <button class="tv2" id="tv2" aria-label="ブラウン管テレビ"><div class="scr"><div class="ch" id="tvch"></div><canvas class="snow" width="48" height="36"></canvas><i class="sl"></i><span class="osd" id="tvosd"></span><i class="glass"></i></div><img data-src="img/hp_tv.webp" alt=""></button>
   <button class="masc" id="masc" aria-label="AI部員"><img alt="" draggable="false"><span class="mbub" aria-live="polite"></span></button>
   <div class="dust" id="dust" aria-hidden="true"><i style="left:60.3%;top:49.2%;--d:14.6s;--dl:-15.1s;--dx:14px"></i><i style="left:85.5%;top:19.2%;--d:12.3s;--dl:-15.1s;--dx:9px"></i><i style="left:83.7%;top:22.8%;--d:12.3s;--dl:-3.9s;--dx:3px"></i><i style="left:56.2%;top:18.6%;--d:10.5s;--dl:-4.5s;--dx:25px"></i><i style="left:72.3%;top:24.7%;--d:14.6s;--dl:-2.2s;--dx:7px"></i><i style="left:18.6%;top:18.1%;--d:15.1s;--dl:-3.4s;--dx:-17px"></i><i style="left:90.5%;top:54.6%;--d:11.0s;--dl:-15.4s;--dx:2px"></i><i style="left:64.9%;top:26.6%;--d:15.6s;--dl:-11.1s;--dx:28px"></i><i style="left:83.1%;top:30.5%;--d:11.5s;--dl:-2.7s;--dx:-21px"></i><i style="left:13.5%;top:30.7%;--d:13.2s;--dl:-0.1s;--dx:11px"></i><i style="left:36.4%;top:31.0%;--d:14.7s;--dl:-7.7s;--dx:-11px"></i><i style="left:48.4%;top:47.6%;--d:9.4s;--dl:-15.6s;--dx:-29px"></i><i style="left:71.0%;top:53.5%;--d:9.1s;--dl:-12.6s;--dx:-8px"></i><i style="left:56.6%;top:18.4%;--d:9.3s;--dl:-2.9s;--dx:27px"></i></div>
-  <span class="lamp3" id="postLamp"></span>
+  <span class="lamp3" id="postLamp"></span><i class="ilamp"></i><i class="ilamp"></i><i class="ilamp"></i><i class="ilamp"></i>
   <button class="fbtn" data-f="保管庫" data-room="vault">保管庫</button>
   <button class="fbtn" data-f="部室" data-room="club">部室</button>
   <button class="fbtn" data-f="工房" data-room="lab">工房</button>
@@ -146,9 +146,9 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
 {
 /* 写真の中の位置（ピクセル） */
 const AL={v:{img:'img/home_room_v.webp',W:1024,H:1775,box:[205,327,812,1409]},h:{img:'img/home_room_h.webp',W:1536,H:1122,box:[257,274,1263,840]}};
-const Z={v:{img:'img/home_v.webp',W:941,H:1672,req:[44,36,897,1560],top:[57,50,886,175],win:[64,218,880,725],btnL:[269,930,88],btnR:[667,930,88],slot:[544,1070,784,1107],lamp:[512,1078,24],led:[100,1068,478,1110],masc:[650,-74,880,170],bcn:[58,-78,196,70],tv:[52,1366,262,1522],
+const Z={v:{img:'img/home_v.webp',W:941,H:1672,req:[44,36,897,1560],top:[57,50,886,175],win:[64,218,880,725],btnL:[269,930,88],btnR:[667,930,88],slot:[544,1070,784,1107],lamp:[512,1078,24],led:[100,1068,478,1110],masc:[650,-74,880,170],bcn:[58,-78,196,70],il:[[100,895,13],[100,965,13],[830,895,13],[830,965,13]],tv:[52,1366,262,1522],
   plates:[[57,1152,245,1262],[270,1152,460,1262],[484,1152,672,1262],[697,1152,886,1262]],flap:[300,1350,640,1525],vents:[[80,1355,215,1520],[725,1355,860,1520]]},
- h:{img:'img/home_h.webp',W:1672,H:941,req:[28,18,1645,900],top:[40,28,1632,132],win:[67,174,932,564],btnL:[1148,287,82],btnR:[1467,286,82],slot:[1339,432,1579,466],lamp:[1306,439,22],led:[996,428,1288,470],masc:[1478,8,1616,168],bcn:[56,2,168,122],tv:[120,652,350,822],
+ h:{img:'img/home_h.webp',W:1672,H:941,req:[28,18,1645,900],top:[40,28,1632,132],win:[67,174,932,564],btnL:[1148,287,82],btnR:[1467,286,82],slot:[1339,432,1579,466],lamp:[1306,439,22],led:[996,428,1288,470],masc:[1478,8,1616,168],bcn:[56,2,168,122],il:[[1006,262,11],[1006,332,11],[1616,262,11],[1616,332,11]],tv:[120,652,350,822],
   plates:[[986,507,1132,598],[1151,507,1298,598],[1316,507,1464,598],[1484,507,1632,598]],flap:[560,655,1105,880],vents:[[130,680,340,815],[1335,680,1545,815]]}};
 const $=s=>document.querySelector(s);let mode='';
 function place(el,x0,y0,x1,y1,z){Object.assign(el.style,{left:x0/z.W*100+'%',top:y0/z.H*100+'%',width:(x1-x0)/z.W*100+'%',height:(y1-y0)/z.H*100+'%'})}
@@ -158,13 +158,13 @@ function layout(){const de=document.documentElement,vw=de.clientWidth||innerWidt
  const fit=(v,full,r0,rl)=>{let o=v/2-(r0+rl/2)*s;return full>=v?Math.min(0,Math.max(v-full,o)):(v-full)/2};
  const pl=fit(vw,w,R[0],rw),pt=fit(vh,h,R[1],rh);Object.assign($('#panel').style,{width:w+'px',height:h+'px',left:pl+'px',top:pt+'px'});
  {const a=AL[m],A=$('#alley'),bx=a.box,k=w/(bx[2]-bx[0]);if(A.dataset.m!==m){A.dataset.m=m;A.style.backgroundImage=`url(${a.img})`}Object.assign(A.style,{width:a.W*k+'px',height:a.H*k+'px',left:pl-bx[0]*k+'px',top:pt-bx[1]*k+'px'})}
- place($('#logo3'),...z.top,z);$('#logo3').style.fontSize=(z.top[3]-z.top[1])*s*.62+'px';
+ place($('#logo3'),...z.top,z);{const lg=$('#logo3'),k=m==='v'?.8:1;lg.style.paddingRight=m==='v'?'19%':'0';lg.style.boxSizing='border-box';lg.style.fontSize=Math.min((z.top[3]-z.top[1])*s*.74,(z.top[2]-z.top[0])*s*k/9.6)+'px'}
  place($('#winx'),...z.win,z);
  const ww=(z.win[2]-z.win[0])*s,wh=(z.win[3]-z.win[1])*s,k=Math.max(ww/1315,wh/980),iw=1315*k,ih=980*k;
  Object.assign($('#ic').style,{width:iw+'px',height:ih+'px',left:(ww-iw)/2+'px',top:(wh-ih)*.45+'px'});
  [['#drawBtn','btnL'],['#postBtn','btnR']].forEach(([q,n])=>{const[x,y,r]=z[n],rr=r*1.04;place($(q),x-rr,y-rr,x+rr,y+rr,z);$(q+' span').style.fontSize=r*s*.6+'px'});
- place($('#slot'),...z.slot,z);{const M=$('#masc');if(M)place(M,...z.masc,z)}{const B=$('#bcn');if(B)place(B,...z.bcn,z);const T=$('#tv2');if(T){place(T,...z.tv,z);T.style.fontSize=(z.tv[2]-z.tv[0])*s*.085+'px'}}{const L=$('#led');if(L){place(L,...z.led,z);L.style.fontSize=(z.led[3]-z.led[1])*s*.64+'px'}}{const[x,y,r]=z.lamp;place($('#postLamp'),x-r/2,y-r/2,x+r/2,y+r/2,z)}
- document.querySelectorAll('.panel .fbtn').forEach((b,i)=>{const p=z.plates[i];place(b,...p,z);b.style.fontSize=Math.min((p[3]-p[1])*s*.3,(p[2]-p[0])*s/(b.textContent.length+1.2))+'px'});
+ place($('#slot'),...z.slot,z);{const M=$('#masc');if(M)place(M,...z.masc,z)}document.querySelectorAll('.ilamp').forEach((e,i)=>{const[x,y,r]=z.il[i];place(e,x-r,y-r,x+r,y+r,z)});{const B=$('#bcn');if(B)place(B,...z.bcn,z);const T=$('#tv2');if(T){place(T,...z.tv,z);T.style.fontSize=(z.tv[2]-z.tv[0])*s*.085+'px'}}{const L=$('#led');if(L){place(L,...z.led,z);L.style.fontSize=(z.led[3]-z.led[1])*s*.64+'px'}}{const[x,y,r]=z.lamp;place($('#postLamp'),x-r/2,y-r/2,x+r/2,y+r/2,z)}
+ document.querySelectorAll('.panel .fbtn').forEach((b,i)=>{const p=z.plates[i];place(b,...p,z);b.style.setProperty('--pb',Math.max(4,(p[3]-p[1])*s*.17)+'px');{const pb=Math.max(4,(p[3]-p[1])*s*.17);b.style.fontSize=Math.min((p[3]-p[1])*s*.32,((p[2]-p[0])*s-pb*2)/(b.textContent.length+.5))+'px'}});
  place($('#hole'),...z.flap,z);{const f=$('#flap');Object.assign(f.style,{backgroundImage:`url(${z.img})`,backgroundSize:`${w}px ${h}px`,backgroundPosition:`${-z.flap[0]*s}px ${-z.flap[1]*s}px`})}
  document.querySelectorAll('.gvent').forEach((b,i)=>place(b,...z.vents[i],z))}
 layout();addEventListener('resize',layout);addEventListener('load',layout);addEventListener('pageshow',layout);addEventListener('orientationchange',()=>setTimeout(layout,300));
@@ -1352,7 +1352,7 @@ function ledText(){const sh=window.IBS&&IBS.on?IBS.pool():[];const mine=store.ge
  const n=sh.length?sh.length+mine:SAMPLES.length+mine;const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),left=last-d.getDate();
  const B=board(),reps=B.reduce((k,p)=>k+p.reps.filter(r=>now()-r.t<864e5).length,0);
  const items=[`アイデア在庫 ${n}枚`,left?`月例総選挙 しめきりまで あと${left}日`:'月例総選挙 本日しめきり！',reps?`部室の掲示板に 新しい返信 ${reps}件`:`部室の掲示板 ${B.length}枚 掲示中`,'ひらめき、1枚どう？'];
- const t=$('#ledt');if(!t)return;const txt=items.join('　◆　');if(t.textContent!==txt){t.textContent=txt;t.style.setProperty('--ld',Math.max(8,txt.length*.2)+'s')}}
+ const t=$('#ledt');if(!t)return;const txt='★ '+items.join('　★　')+' ★';if(t.textContent!==txt){t.textContent=txt;t.style.setProperty('--ld',Math.max(8,txt.length*.2)+'s')}}
 ledText();setInterval(ledText,30000);if(IB)IB.ledText=ledText;
 /* ホームのAI部員：看板の上に座って、ときどきしゃべる */
 {const M=$('#masc'),C=FIXED.filter(c=>c.img),c=C[Math.floor(Math.random()*C.length)];M.querySelector('img').src=c.img;M.dataset.who=c.id;M.setAttribute('aria-label',c.name);
@@ -1389,11 +1389,12 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
   if(N.length){const n=N[0];say(n.t);thud();setTimeout(()=>{location.hash=n.go},700)}
   else{H.classList.add('blip');setTimeout(()=>H.classList.remove('blip'),420);pon(520);say('いまは、お知らせなし！')}};
  /* ブラウン管：チャンネルが切り替わる小さなテレビ */
- const C=FIXED.filter(c=>c.img);let ch=0,tvT=0;const snow=TV.querySelector('canvas'),sx=snow.getContext('2d');
+ const C=FIXED.filter(c=>c.img);let ch=1,tvT=0;const snow=TV.querySelector('canvas'),sx=snow.getContext('2d');
  const stock=()=>{const sh=SH()?IBS.pool():[];return (sh.length||SAMPLES.length)+store.get().filter(x=>(x.kind||'mine')==='mine'&&!x.deleted).length};
  const CH=[
   ()=>{const c=C[Math.floor(Math.random()*C.length)],T={hot:'燃えてるか！？',soft:'むりしないでね',news:'速報、ひらめき入荷',cool:'……用件は？',silly:'カレー食べたい！'};const ln=`${c.name}「${T[c.tone]||'…'}」`;return {h:`<img src="${c.img}" alt=""><div class="cap"><span>${esc(ln)}</span></div>`,s:ln}},
-  ()=>{const n=stock();return {h:`<small>IDEA在庫</small><b class="big">${n}</b><small>枚</small>`,s:`アイデア在庫、${n}枚あるよ`}},
+  ()=>{const n=store.get().filter(x=>!x.deleted).length;return {h:`<small>保管中の<br>アイデア</small><b class="big">${n}<em class="u">枚</em></b>`,s:`保管庫に、${n}枚しまってあるよ`}},
+  ()=>{const n=stock();return {h:`<small>IDEA在庫</small><b class="big">${n}<em class="u">枚</em></b>`,s:`アイデア在庫、${n}枚あるよ`}},
   ()=>{const d=daysLeft();return {h:d?`<small>総選挙</small><b class="big"><em>${d}</em></b><small>日でしめきり</small>`:`<small>総選挙</small><b class="big2">本日<br>〆切</b>`,s:d?`総選挙、しめきりまであと${d}日`:'総選挙、今日しめきり！'}},
   ()=>{const B=board(),r=B.reduce((k,p)=>k+p.reps.filter(x=>now()-x.t<864e5).length,0);return r?{h:`<small>部室</small><b class="big">${r}</b><small>件の返信</small>`,s:`部室に、きょう${r}件の返信`}:{h:`<small>部室</small><b class="big">${B.length}</b><small>枚 掲示中</small>`,s:`部室の掲示板に、${B.length}枚`}}];
  let last={s:''};
@@ -2435,6 +2436,28 @@ img.slap{position:absolute!important;z-index:4!important;width:58px;height:58px;
 html.gating .bgmb,.gview.on~.bgmb{display:none}
 .bgmb.home{top:auto;bottom:max(10px,env(safe-area-inset-bottom))}
 .xfb{margin-right:46px}
+
+
+/* ===== ホーム：電飾の看板、ネオンの行き先、点滅ランプ ===== */
+.logo3{mix-blend-mode:normal!important;opacity:1!important;font-family:"Bungee","Dela Gothic One",Impact,sans-serif!important;letter-spacing:.08em!important;text-shadow:none!important}
+.logo3 i{color:transparent;-webkit-text-stroke:.04em #5a2e08;background:radial-gradient(circle,#ffffff 0 18%,#fff0b0 28%,rgba(255,200,90,.35) 45%,transparent 50%) 0 0/.16em .16em,linear-gradient(#ffd27a,#f09a30 55%,#c8661a);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 .06em rgba(255,190,80,.95)) drop-shadow(0 0 .22em rgba(255,140,30,.55));animation:mq 2.4s steps(1) infinite;animation-delay:calc(var(--k,0) * .15s)}
+.logo3 i:nth-child(1){--k:0}.logo3 i:nth-child(2){--k:1}.logo3 i:nth-child(3){--k:2}.logo3 i:nth-child(4){--k:3}.logo3 i:nth-child(6){--k:4}.logo3 i:nth-child(7){--k:5}.logo3 i:nth-child(8){--k:6}
+@keyframes mq{0%,100%{filter:drop-shadow(0 0 .06em rgba(255,190,80,.95)) drop-shadow(0 0 .22em rgba(255,140,30,.55)) brightness(1)}8%{filter:drop-shadow(0 0 .1em rgba(255,220,120,1)) drop-shadow(0 0 .35em rgba(255,160,40,.8)) brightness(1.35)}16%{filter:drop-shadow(0 0 .06em rgba(255,190,80,.95)) drop-shadow(0 0 .22em rgba(255,140,30,.55)) brightness(1)}}
+.ilamp{position:absolute;z-index:4;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff4c8,#ffb52e 45%,#7a3a06 75%);box-shadow:0 0 0 2px #2b2016,0 0 10px 3px rgba(255,180,60,.55);animation:il 1.2s steps(1) infinite;pointer-events:none}
+.ilamp:nth-of-type(2n){animation-delay:-.6s}
+@keyframes il{0%{opacity:1}50%{opacity:.28;box-shadow:0 0 0 2px #2b2016}}
+.panel .fbtn{white-space:nowrap;background:radial-gradient(120% 140% at 50% 50%,#1a0f0a,#090504)!important;background-clip:padding-box!important;border:calc(var(--pb,6px)) solid transparent!important;box-shadow:inset 0 0 0 2px rgba(0,0,0,.6),inset 0 4px 12px rgba(0,0,0,.9)!important;border-radius:6px!important;font-family:var(--f-ui)!important;letter-spacing:.06em!important;--nc:#ffae42;color:#fff3dc!important;text-shadow:0 0 .06em #fff,0 0 .18em var(--nc),0 0 .42em var(--nc),0 0 .9em var(--nc)!important;overflow:hidden}
+.panel .fbtn::after{display:none!important}
+.panel .fbtn[data-room=vault]{--nc:#ff9a2a;color:#ffe0b0!important}
+.panel .fbtn[data-room=club]{--nc:#29d8ff;color:#d8f8ff!important}
+.panel .fbtn[data-room=lab]{--nc:#ff3d7a;color:#ffd6e3!important}
+.panel .fbtn[data-room=arcade]{--nc:#5cff4a;color:#e2ffd8!important}
+.panel .fbtn[data-room=lab]{animation:neonf 7s infinite}
+@keyframes neonf{0%,92%,100%{opacity:1}93%{opacity:.35}94%{opacity:1}96%{opacity:.5}97%{opacity:1}}
+.panel .fbtn:active,.panel .fbtn.dn{filter:brightness(1.35)}
+.tv2 .ch{color:#ffd84a!important;text-shadow:0 0 .3em rgba(255,200,60,.8)!important}
+.tv2 .ch small{color:#7fe8ff;text-shadow:0 0 .3em rgba(80,220,255,.8);line-height:1.15;font-size:.72em!important}
+.tv2 .ch .big{display:flex;align-items:baseline;gap:.08em}.tv2 .ch .u{font-size:.35em;font-style:normal}
 
 .xcl{justify-self:center;min-height:40px;padding:0 22px;border:0;border-radius:20px;font:400 13px/1 var(--f-ui);color:#d9c79e;background:rgba(255,255,255,.07);cursor:pointer}
 
