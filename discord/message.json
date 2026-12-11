@@ -1,1 +1,28 @@
-{"username":"IDEA BOX 自販機","avatar_url":"https://hit-organization.github.io/ideabox/img/discord/avatar.png","content":"🔔 **IDEA BOX**、本日も営業中です。","embeds":[{"title":"IDEA BOX ─ 部員だけの、ひらめき自販機","url":"https://hit-organization.github.io/ideabox/","color":13116956,"description":"思いついたら投稿、気になったら引く。\n掲示板のステッカーも、月例総選挙の1票も、ここから。\n🔑 合言葉はピン留めを見てね","image":{"url":"https://hit-organization.github.io/ideabox/img/discord/banner.jpg"},"footer":{"text":"Ver 1.0.0 ・ ボタンを押すとブラウザで開きます"}}],"components":[{"type":1,"components":[{"type":2,"style":5,"label":"引きに行く","emoji":{"name":"🎰"},"url":"https://hit-organization.github.io/ideabox/"},{"type":2,"style":5,"label":"総選挙で投票","emoji":{"name":"🗳️"},"url":"https://hit-organization.github.io/ideabox/#elec"},{"type":2,"style":5,"label":"部室の掲示板","emoji":{"name":"📌"},"url":"https://hit-organization.github.io/ideabox/#club"},{"type":2,"style":5,"label":"ゲーム広場","emoji":{"name":"🕹️"},"url":"https://hit-organization.github.io/ideabox/#arcade"}]}]}
+{
+ "username": "IDEA BOX 自販機",
+ "avatar_url": "https://hit-organization.github.io/ideabox/img/discord/avatar.png",
+ "flags": 32768,
+ "components": [
+  {
+   "type": 17,
+   "accent_color": 13116956,
+   "components": [
+    {
+     "type": 12,
+     "items": [
+      {
+       "media": {
+        "url": "https://hit-organization.github.io/ideabox/img/discord/button.jpg"
+       },
+       "description": "アイデアボックス"
+      }
+     ]
+    },
+    {
+     "type": 10,
+     "content": "# [▶ アイデアボックスをひらく](https://hit-organization.github.io/ideabox/)"
+    }
+   ]
+  }
+ ]
+}
