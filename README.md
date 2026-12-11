@@ -45,28 +45,25 @@ URLは変わりません。リポジトリの `main` ブランチを更新する
 
 ## Discordに「投票」ボタンを貼る
 
-ボタン付きのメッセージは、チャンネルのウェブフックから送ります。ウェブフックのURLは秘密なので、人に渡したり、このリポジトリに書いたりしないでください。
+メッセージの形：送り主「IDEA BOX 自販機」（赤いボタンのアイコン）＋ 大きなバナー画像のカード ＋ ボタン4つ（引きに行く／総選挙で投票／部室の掲示板／ゲーム広場）。
+バナーとアイコンは `img/discord/` にあります。メッセージの中身は `discord/message.json` です。
 
-1. チャンネルの設定 →「連携サービス」→「ウェブフック」→「新しいウェブフック」→「URLをコピー」。
-2. 下のコマンドの `WEBHOOK_URL` と `<組織名>` を書き換えて、パソコンで1回だけ実行します。
-
-Mac / Linux / Git Bash：
-
-```sh
-curl -H "Content-Type: application/json" -X POST "WEBHOOK_URL?with_components=true" -d '{
-  "content": "## 💡 IDEA BOX\n思いついたことを匿名で投稿して、みんなのアイデアを引こう。月例IDEA総選挙もここから。",
-  "components": [{"type": 1, "components": [{"type": 2, "style": 5, "label": "投票・IDEA BOXをひらく", "emoji": {"name": "🗳️"}, "url": "https://<組織名>.github.io/ideabox/"}]}]
-}'
-```
-
-Windows（PowerShell）：
+1. チャンネルの設定 →「連携サービス」→「ウェブフック」→「新しいウェブフック」→「ウェブフックURLをコピー」。このURLは秘密です。人に渡したり、このリポジトリに書いたりしないでください。
+2. このリポジトリの `discord/message.json` をパソコンに保存する（GitHubでファイルを開いて「Download raw file」）。
+3. 保存したフォルダでPowerShellを開き、`ここにウェブフックURL` を置き換えて実行する。
 
 ```powershell
-$body = @{ content = "## 💡 IDEA BOX`n思いついたことを匿名で投稿して、みんなのアイデアを引こう。月例IDEA総選挙もここから。"; components = @(@{ type = 1; components = @(@{ type = 2; style = 5; label = "投票・IDEA BOXをひらく"; emoji = @{ name = "🗳️" }; url = "https://<組織名>.github.io/ideabox/" }) }) } | ConvertTo-Json -Depth 6
-Invoke-RestMethod -Method Post -Uri "WEBHOOK_URL?with_components=true" -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($body))
+$u = "ここにウェブフックURL" + "?with_components=true"
+Invoke-RestMethod -Method Post -Uri $u -ContentType "application/json; charset=utf-8" -InFile ".\message.json"
 ```
 
-更新してもURLは変わらないので、貼り直す必要はありません。メッセージはチャンネルにピン留めしておくと、すぐに見つかります。
+Mac / Linux / Git Bash の場合：
+
+```sh
+curl -H "Content-Type: application/json" -X POST "ここにウェブフックURL?with_components=true" --data-binary @message.json
+```
+
+更新してもURLは変わらないので、貼り直す必要はありません。版を上げたときは、同じウェブフックで「更新のお知らせ」を別に送ると、部員に伝わります。
 
 ## 引き継ぎ
 

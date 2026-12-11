@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta name="ib-version" content="1.0.0">
 <script src="config.js"></script>
 <title>IDEA BOX</title>
 <meta name="claude:search" content="IDEA BOX。画面全体が金属製の自動販売機で、赤い「引く」でアイデアの紙が出てきて、青い「投稿」で自由帳に書いた紙を投入できる。筐体の入口から、紙をめくって探す保管庫、コルク掲示板とステッカーとAIキャラのいる部室と月例総選挙、2枚の紙を合成してキャラを誕生させる昭和の発明装置風の工房、アーケード筐体が並ぶゲーム広場へ入れる。">
@@ -1080,7 +1081,8 @@ async function go(r,anim){const sh=$('#shutter');
  if(anim){await new Promise(z=>setTimeout(z,110));await IB.A(sh,[{transform:'translateY(0)'},{transform:'translateY(-101%)'}],{duration:300,easing:'cubic-bezier(.2,.6,.3,1)'})}}
 $$('.fbtn').forEach(b=>b.onclick=()=>{click();b.classList.add('dn');setTimeout(()=>b.classList.remove('dn'),120);location.hash=b.dataset.room});
 $$('[data-back]').forEach(b=>b.onclick=()=>{click();location.hash=''});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);go(ROOMS.includes(h)?h:null,true)});
+const toElec=()=>{history.replaceState(null,'','#club');go('club',false);setTimeout(()=>{const t=document.querySelector('#ctabs [data-t=e]');t&&t.click()},60)};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='elec')return toElec();go(ROOMS.includes(h)?h:null,true)});
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')}));
 
 /* ---- 引いた記録・お気に入り・共有（ホームから） ---- */
@@ -1503,7 +1505,7 @@ document.querySelector('#club').insertAdjacentHTML('afterbegin','<div class="sce
 {const sp=()=>{const m=innerWidth/innerHeight>1.05?'h':'v';document.querySelectorAll('.scene.photo').forEach(x=>{const im=x.querySelector('img'),src=x.dataset[m];if(im.getAttribute('src')!==src)im.src=src})};sp();addEventListener('resize',sp)}
 document.querySelectorAll('.room').forEach(r=>{if(SC[r.id])r.insertAdjacentHTML('afterbegin',`<div class="scene" aria-hidden="true"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">${SC[r.id]()}</svg></div>`)})}
 /* 直接リンクで開いたとき */
-{const h=location.hash.slice(1);if(ROOMS.includes(h))go(h,false)}
+{const h=location.hash.slice(1);if(h==='elec')toElec();else if(ROOMS.includes(h))go(h,false)}
 }
 </script>
 <style>
