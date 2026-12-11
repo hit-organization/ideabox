@@ -63,7 +63,7 @@ async function boot() {
   onSnapshot(query(collection(db, 'ideas'), orderBy('t', 'desc'), limit(300)), s => {
     mineShared = new Set(s.docs.filter(d => ids.has(d.data().by)).map(d => d.id));
     if (!(s.metadata && s.metadata.fromCache)) flushUnpost();
-    pool = s.docs.map(d => d.data()).filter(x => !ids.has(x.by)).map(x => dec(x.ij)).filter(Boolean);
+    pool = s.docs.map(d => d.data()).filter(x => !ids.has(x.by)).map(x => dec(x.ij)).filter(Boolean).map(x => { delete x.kind; delete x.deleted; delete x.fav; return x });
   }, e => console.warn('[IDEA BOX] ideas', e));
   IBS.pool = () => pool.slice();
   IBS.postIdea = idea => setDoc(doc(db, 'ideas', idea.id), { ij: JSON.stringify(idea), genre: idea.genre || 'other', by: uid, t: Date.now() }).catch(e => console.warn(e));
@@ -97,6 +97,7 @@ async function boot() {
     LS.set('ideabox.board', B);
     boardReady(); refresh();
   }, e => { console.warn('[IDEA BOX] board', e); boardReady() });
+  IBS.unpostBoard = id => deleteDoc(doc(db, 'board', id)).catch(e => console.warn('[IDEA BOX] board delete', e));
   IBS.boardSaved = B => {
     for (const p of B) {
       if (p.sample) continue;

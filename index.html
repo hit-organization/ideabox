@@ -721,7 +721,15 @@ const SAMPLES=[
  ['trouble','講義のプリントがどこにいったか毎回わからなくなる。'],
  ['ideal','忘れ物をしたら家を出る前にスマホが教えてくれるタグ。'],
  ['other','自販機の「あたり」ってもう一本もらえる以外に何があったら嬉しいか考えてみる。'],
- ['trend','短い縦動画で「1分でわかる○○」が強い。サークル紹介もこれでいける気がする。']
+ ['trend','短い縦動画で「1分でわかる○○」が強い。サークル紹介もこれでいける気がする。'],
+ ['ideal','空きコマに同じ建物にいる人どうしで、30分だけ雑談できるマッチング。'],
+ ['trouble','バイトのシフト交代を頼むLINEが毎回気まずい。頼みやすい仕組みがほしい。'],
+ ['ideal','使わなくなった教科書を、次にその授業をとる後輩に直接ゆずれる掲示板。'],
+ ['news','市の補助金で、学生の小さな起業に数万円出してくれる制度があるらしい。'],
+ ['trend','「推し活」の遠征費をみんなで記録して見せ合うのが流行ってる。'],
+ ['other','雨の日だけ開く、学内の小さな傘のレンタル屋さん。返すと1ポイント。'],
+ ['trouble','グループ課題で、誰がどこまでやったか分からなくなる。'],
+ ['ideal','部室の冷蔵庫の中身を、写真1枚で「誰の何がいつまで」か分かるようにする。']
 ].map((s,i)=>({id:'s'+i,genre:s[0],mode:'text',text:s[1],sample:true,date:''}));
 const store={get(){try{return JSON.parse(localStorage.getItem('ideabox.v1')||'[]')}catch(e){return[]}},set(v){
  for(let i=0;i<40;i++){try{localStorage.setItem('ideabox.v1',JSON.stringify(v));return true}catch(e){
@@ -788,9 +796,12 @@ function press(btn){btn.classList.add('dn');click();setTimeout(()=>btn.classList
 
 /* ---------- 引く ---------- */
 let last=null;
-function stockN(){const on=window.IBS&&IBS.on;if(on){const n=IBS.pool().length;return n||SAMPLES.length}return store.get().filter(x=>x.kind!=='drawn'&&!x.deleted).length+SAMPLES.length}
+function boxNow(){const on=window.IBS&&IBS.on,L=store.get(),own=new Set(L.filter(x=>x.kind!=='drawn').map(x=>x.id)),got=new Set(L.filter(x=>x.kind==='drawn').map(x=>x.from));
+ const base=on?IBS.pool().concat(SAMPLES):L.filter(x=>x.kind!=='drawn'&&!x.deleted).concat(SAMPLES);
+ return on?base.filter(x=>x&&!own.has(x.id)&&!got.has(x.id)):base.filter(x=>x&&!got.has(x.id)||own.has(x.id))}
+function stockN(){return boxNow().length}
 window.stockN=stockN;
-function pick(){const on=window.IBS&&IBS.on,sh=on?IBS.pool():[];const pool=on?(sh.length?sh:SAMPLES):store.get().filter(x=>x.kind!=='drawn'&&!x.deleted).concat(SAMPLES);let p;do{p=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&p.id===last);last=p.id;return p}
+function pick(){const pool=boxNow();if(!pool.length)return null;let p;do{p=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&p.id===last);last=p.id;return p}
 /* ---------- 引くの特殊演出（区分：通常10%・変化30%・特殊45%・超特殊15%） ---------- */
 function ov(html,css,cls){const d=document.createElement('div');d.className='fxo'+(cls?' '+cls:'');if(css)d.style.cssText=css;d.innerHTML=html||'';stage.appendChild(d);return d}
 const shakeKF=k=>[{transform:'translate(0,0)'},{transform:`translate(${-3*k}px,${4*k}px)`},{transform:`translate(${3*k}px,${-2*k}px)`},{transform:`translate(${-1*k}px,${1*k}px)`},{transform:'translate(0,0)'}];
@@ -983,7 +994,7 @@ const FX=[
 const CATW=[10,30,45,15];
 function pickFx(){const h=location.hash.match(/^#fx-(\w+)$/);if(h){const f=FX.find(x=>x.id===h[1]);if(f)return f}
  let r=Math.random()*100,c=0;for(;c<4;c++){if((r-=CATW[c])<0)break}const L=FX.filter(x=>x.cat===Math.min(c,3));return L.length?L[Math.floor(Math.random()*L.length)]:FX[0]}
-async function draw(){if(running)return;press($('#drawBtn'));begin();const idea=pick();window.IB&&IB.onDraw&&IB.onDraw(idea);
+async function draw(){if(running)return;const idea=pick();if(!idea){press($('#drawBtn'));try{dispatchEvent(new Event('ib-empty'))}catch(e){}return}press($('#drawBtn'));begin();window.IB&&IB.onDraw&&IB.onDraw(idea);
  const fx=pickFx();window.IB&&(IB.lastFx=fx.id);curCat=fx.cat;const q=await fx.run(idea);await revealStd(idea,q,fx.cat);end()}
 function renderIdea(el,idea){const g=G[idea.genre]||G.other,pa=idea.parts;
  if(pa&&idea.title){el.className='sheet pp fsh g-'+pa[0];const S=idea.src||[];
@@ -1151,7 +1162,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='elec')
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')}));
 
 /* ---- 引いた記録・お気に入り・共有（ホームから） ---- */
-IB.onDraw=idea=>{if(idea.kind==='mine'||idea.kind==='fused')return;const L=all(),ex=L.find(x=>x.kind==='drawn'&&x.from===idea.id);
+IB.onDraw=idea=>{const L=all();if(L.some(x=>x.kind!=='drawn'&&x.id===idea.id))return;const ex=L.find(x=>x.kind==='drawn'&&x.from===idea.id);
  if(ex){ex.t=now();ex.date=dstr()}else L.unshift({id:'d'+now(),kind:'drawn',from:idea.id,genre:idea.genre,mode:idea.mode,text:idea.text,strokes:idea.strokes,ar:idea.ar,parts:idea.parts,sample:idea.sample,date:dstr(),t:now()});saveAll(L)};
 const ownOf=idea=>all().find(x=>x.id===idea.id||(x.kind==='drawn'&&x.from===idea.id));
 IB.onReader=idea=>{const o=ownOf(idea);$('#rFav').setAttribute('aria-pressed',!!(o&&o.fav))};
@@ -1318,7 +1329,12 @@ function openThread(pid,toEnd){tid=pid;const p=board().find(q=>q.id===pid);if(!p
   <div class="cmts">${p.reps.length?p.reps.map(r=>{const w=whoOf(r.by);return `<div class="cmt${isMe(r.by)?' mine':''}">${av(w,40)}<div><b>${esc(w.name)}</b><p>${esc(r.text)}</p></div></div>`}).join(''):'<p class="note">まだ返信はありません。ステッカーだけでも気持ちは伝わります。</p>'}</div>`;
  IB.renderIdea($('#csheet'),p.idea);$('#csheet').querySelector('.back')?.remove();$('#csheet').querySelector('.sample')?.remove();
  {let n=0,h2='';STK.forEach(st=>{const k=Math.min(p.rx[st.id]||0,3);for(let j=0;j<k&&n<10;j++,n++){const h=Math.imul(hash(p.id+st.id+j*7919),2654435761)>>>0;h2+=`<img class="slap" data-s="${st.id}" src="${st.img}" alt="" style="left:${2+h%76}%;bottom:${6+(h>>>9)%34}px;--r:${(h>>>3)%44-22}deg">`}});$('#csheet').insertAdjacentHTML('beforeend',h2)}
+ if(isMe(p.by))$('#tin').insertAdjacentHTML('beforeend','<button class="tdel" id="tDel"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>この紙を掲示板から取り下げる</button><p class="note tdeln">取り下げると、みんなの掲示板から消えます（ステッカーと返信も消えます）。</p>');
  $('#tpage').classList.add('on');if(toEnd)requestAnimationFrame(()=>{const tb=$('#tpage .tbody');tb.scrollTop=tb.scrollHeight})}
+$('#tin').addEventListener('click',e=>{const d=e.target.closest('#tDel');if(!d)return;e.stopPropagation();
+ if(!d.classList.contains('arm')){d.classList.add('arm');d.lastChild.textContent='本当に取り下げる？ もう一度押す';click();setTimeout(()=>{if(d.isConnected){d.classList.remove('arm');d.lastChild.textContent='この紙を掲示板から取り下げる'}},3000);return}
+ const id=tid;ls.set('ideabox.board',board().filter(x=>x.id!==id));if(SH()&&IBS.unpostBoard)IBS.unpostBoard(id);thud();
+ $('#tpage').classList.remove('on');try{renderClub()}catch(err){}toast('掲示板から取り下げました')},true);
 $('#tin').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const B=board(),q=B.find(x=>x.id===tid),s=b.dataset.s;
  if(q.mine[s]){q.mine[s]=0;q.rx[s]=Math.max(0,(q.rx[s]||1)-1);click()}else{q.mine[s]=1;q.rx[s]=(q.rx[s]||0)+1;slap()}
  saveBoard(B);const sc=$('#stks').scrollLeft;openThread(tid);$('#stks').scrollLeft=sc;if(q.mine[s]){IB.A($(`#stks [data-s=${s}] .face`),[{transform:'scale(1.35) rotate(-10deg)'},{transform:'none'}],{duration:240,fill:'none'});const sl=[...document.querySelectorAll(`#csheet .slap[data-s=${s}]`)].pop();if(sl){const r=sl.style.getPropertyValue('--r');IB.A(sl,[{transform:'scale(2.8) rotate(-40deg)',opacity:0},{transform:`scale(.9) rotate(${r})`,opacity:1,offset:.7},{transform:`rotate(${r})`,opacity:1}],{duration:300,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'none'})}}};
@@ -1465,6 +1481,10 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
  btn.onclick=e=>{e.stopPropagation();on=!on;try{localStorage.setItem('ideabox.bgm',on?'on':'off')}catch(e){}paint();click();start();tick()};
 }
 
+/* 箱の紙をぜんぶ引いたとき */
+addEventListener('ib-empty',()=>{try{toast('箱の紙はぜんぶ引いたよ。新しい投稿を待とう');IB.say&&IB.say('ぜんぶ引いたね！次の投稿を待とう')}catch(e){}});
+/* 部屋にいるあいだはホームの動きを止める（電池と発熱を抑える） */
+setInterval(()=>{const r=(typeof cur!=='undefined'&&cur)||document.hidden;document.documentElement.classList.toggle('inroom',!!r)},500);
 /* 保存できなかったときに知らせる */
 addEventListener('ib-full',()=>{try{toast('この端末の保存場所がいっぱいです。保管庫のいらない紙を消してね')}catch(e){}});
 /* 引き継ぎ（機種変更・別のブラウザへ） */
@@ -2496,6 +2516,16 @@ html.gating .bgmb,.gview.on~.bgmb{display:none}
 .panel.baked .tv2 .scr{left:0;top:0;width:100%;height:100%;border-radius:14%/16%}
 .panel.baked ~ .alley,.alley{display:none}
 .panel.baked .led{background:transparent;box-shadow:none}
+
+
+/* 掲示板の紙を取り下げる */
+.tdel{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:22px;border:2px dashed rgba(255,154,138,.55);border-radius:10px;background:rgba(80,10,6,.35);color:#ffb3a6;font:700 14px/1 var(--f-ui);cursor:pointer}
+.tdel svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tdel.arm{background:#b3150f;border-style:solid;border-color:#ff6a55;color:#fff}
+.tdeln{font-size:12px!important;opacity:.7;text-align:center}
+/* 部屋にいる間・画面を見ていない間はホームの動きを止める */
+html.inroom .panel *,html.inroom .panel *::before,html.inroom .panel *::after,html.inroom .panel,html.inroom #winx,html.inroom #winx *,html.inroom #dust *,html.inroom .bgmb *,html.inroom .alley{animation-play-state:paused!important}
+.tv2 .sl{animation-timing-function:steps(6)!important;animation-duration:6s!important}
 
 .xcl{justify-self:center;min-height:40px;padding:0 22px;border:0;border-radius:20px;font:400 13px/1 var(--f-ui);color:#d9c79e;background:rgba(255,255,255,.07);cursor:pointer}
 
