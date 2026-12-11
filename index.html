@@ -1090,7 +1090,7 @@ async function go(r,anim){const sh=$('#shutter');
  if(anim){whir(.28);await IB.A(sh,[{transform:'translateY(-101%)'},{transform:'translateY(0)'}],{duration:240,easing:'cubic-bezier(.6,0,.9,.5)'});thud()}
  $$('.room').forEach(x=>x.classList.toggle('on',x.id===r));$$('.modal,.gsheet,.tpage').forEach(m=>m.classList.remove('on'));cur=r;if(r&&OPEN[r])OPEN[r]();
  if(anim){await new Promise(z=>setTimeout(z,110));await IB.A(sh,[{transform:'translateY(0)'},{transform:'translateY(-101%)'}],{duration:300,easing:'cubic-bezier(.2,.6,.3,1)'})}}
-$$('.fbtn').forEach(b=>b.onclick=()=>{click();b.classList.add('dn');setTimeout(()=>b.classList.remove('dn'),120);location.hash=b.dataset.room});
+$$('.fbtn').forEach(b=>b.onclick=()=>{if(Date.now()-(window.__ungateT||0)<900)return;click();b.classList.add('dn');setTimeout(()=>b.classList.remove('dn'),120);location.hash=b.dataset.room});
 $$('[data-back]').forEach(b=>b.onclick=()=>{click();location.hash=''});
 const toElec=()=>{history.replaceState(null,'','#club');go('club',false);setTimeout(()=>{const t=document.querySelector('#ctabs [data-t=e]');t&&t.click()},60)};
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='elec')return toElec();go(ROOMS.includes(h)?h:null,true)});
@@ -1516,7 +1516,9 @@ document.querySelector('#club').insertAdjacentHTML('afterbegin','<div class="sce
 {const sp=()=>{const m=innerWidth/innerHeight>1.05?'h':'v';document.querySelectorAll('.scene.photo').forEach(x=>{const im=x.querySelector('img'),src=x.dataset[m];if(im.getAttribute('src')!==src)im.src=src})};sp();addEventListener('resize',sp)}
 document.querySelectorAll('.room').forEach(r=>{if(SC[r.id])r.insertAdjacentHTML('afterbegin',`<div class="scene" aria-hidden="true"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">${SC[r.id]()}</svg></div>`)})}
 /* 直接リンクで開いたとき */
-{const h=location.hash.slice(1);if(h==='elec')toElec();else if(ROOMS.includes(h))go(h,false)}
+{let nt='navigate';try{nt=(performance.getEntriesByType('navigation')[0]||{}).type||'navigate'}catch(e){}
+ if(nt==='reload'||nt==='back_forward'){if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
+ else{const h=location.hash.slice(1);if(h==='elec')toElec();else if(ROOMS.includes(h))go(h,false)}}
 }
 </script>
 <style>

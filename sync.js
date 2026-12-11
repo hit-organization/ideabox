@@ -13,7 +13,7 @@ const refresh = () => { try { window.IB && IB.refresh && IB.refresh() } catch (e
 const clone = o => JSON.parse(JSON.stringify(o));
 const dec = s => { try { return JSON.parse(s) } catch (e) { return null } };
 
-const ungate = () => { document.documentElement.classList.remove('gating'); setTimeout(() => window.dispatchEvent(new Event('resize')), 60) };
+const ungate = () => { window.__ungateT = Date.now(); document.documentElement.classList.remove('gating'); setTimeout(() => window.dispatchEvent(new Event('resize')), 60) };
 if (CONF && CONF.apiKey) {
   // つながらないまま待たせない（初めての端末で15秒たっても進まなければ、読み込み失敗の案内を出す）
   const slow = setTimeout(() => { if (document.documentElement.classList.contains('gating')) failGate() }, 15000);
@@ -161,10 +161,10 @@ function askWord(tryWord) {
     setTimeout(() => inp.focus(), 100);
     f.onsubmit = async e => {
       e.preventDefault(); const w = inp.value.trim(); if (!w) return;
-      bt.disabled = true; ng.textContent = '';
+      bt.disabled = true; ng.textContent = ''; bt.textContent = '確認中…'; inp.blur();
       const ok = await tryWord(w);
-      bt.disabled = false;
-      if (ok) { g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).finished.then(() => { g.remove(); st.remove() }); done() }
+      bt.disabled = false; bt.textContent = '入る';
+      if (ok) { window.__ungateT = Date.now(); bt.disabled = true; bt.textContent = 'ようこそ！'; g.style.pointerEvents = 'auto'; g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, delay: 250, fill: 'forwards' }).finished.then(() => { g.remove(); st.remove(); window.__ungateT = Date.now() }); done() }
       else { ng.textContent = 'ちがうみたい。もう一度。'; inp.select(); f.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 240 }) }
     };
   });
