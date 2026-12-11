@@ -1,7 +1,7 @@
 // IDEA BOX：部員みんなで共有するための同期（Firebase）
 // config.js に window.IB_FB（firebaseConfig）があるときだけ動く。無いとき・つながらないときは、その端末の中だけで動く。
 // 共有するもの：投稿したアイデア（引く）、掲示板（紙・ステッカー・返信）、誕生キャラ、総選挙の候補と票
-// 共有しないもの：保管庫、履歴、ゲームの記録（それぞれの端末に残る）
+// 共有しないもの：保管庫、履歴、ゲームの記録（それぞれの端末に残る。機種変更のときは「引き継ぎコード」で移す）
 const IBS = (window.IBS = { on: false, me: null, uid: null, pool: () => [] });
 const CONF = window.IB_FB;
 const V = '10.12.2', CDN = 'https://www.gstatic.com/firebasejs/' + V + '/';
@@ -39,8 +39,8 @@ async function boot() {
 
   /* ---------- 部の合言葉（部員だけがデータを見られる） ---------- */
   // 合言葉の正解は Firestore のルールの中だけにあり、このコードには書かない。
-  let member = false;
-  try { member = (await getDoc(doc(db, 'members', uid))).exists() } catch (e) { member = false }
+  let member = false, mdata = {};
+  try { const g = await getDoc(doc(db, 'members', uid)); member = g.exists(); mdata = member ? g.data() || {} : {} } catch (e) { member = false }
   if (!member) await askWord(async w => {
     try { await setDoc(doc(db, 'members', uid), { code: w, t: Date.now() }); return true } catch (e) { return false }
   });
@@ -49,10 +49,15 @@ async function boot() {
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist() } catch (e) { }
   ungate();
 
+  // 自分の印：この端末のuidと、引き継ぎ前の端末のuid（引き継ぎコードで移ってきたとき）
+  const ids = new Set([uid, ...((mdata.prev || []).filter(x => typeof x === 'string'))]);
+  const isMe = b => b === 'me' || b === me || (typeof b === 'string' && (ids.has(b) || (b.startsWith('u:') && ids.has(b.slice(2)))));
+  IBS.isMe = isMe;
+
   /* ---------- 引く：みんなの投稿 ---------- */
   let pool = [];
   onSnapshot(query(collection(db, 'ideas'), orderBy('t', 'desc'), limit(600)), s => {
-    pool = s.docs.map(d => d.data()).filter(x => x.by !== uid).map(x => dec(x.ij)).filter(Boolean);
+    pool = s.docs.map(d => d.data()).filter(x => !ids.has(x.by)).map(x => dec(x.ij)).filter(Boolean);
   }, e => console.warn('[IDEA BOX] ideas', e));
   IBS.pool = () => pool.slice();
   IBS.postIdea = idea => setDoc(doc(db, 'ideas', idea.id), { ij: JSON.stringify(idea), genre: idea.genre || 'other', by: uid, t: Date.now() }).catch(e => console.warn(e));
@@ -62,7 +67,8 @@ async function boot() {
   const base = new Map();
   const toPost = d => {
     const x = d.data();
-    return { id: d.id, key: x.key, idea: dec(x.ij) || {}, by: x.by, t: x.t || 0, rx: x.rx || {}, reps: x.reps || [], aiSeen: x.aiSeen || {} };
+    const by = isMe(x.by) ? me : x.by, reps = (x.reps || []).map(r => isMe(r.by) ? { ...r, by: me } : r);
+    return { id: d.id, key: x.key, idea: dec(x.ij) || {}, by, t: x.t || 0, rx: x.rx || {}, reps, aiSeen: x.aiSeen || {} };
   };
   let boardReady;
   const boardFirst = new Promise(r => boardReady = r);
@@ -101,7 +107,7 @@ async function boot() {
   const charsFirst = new Promise(r => charsReady = r);
   let allChars = [];
   onSnapshot(query(collection(db, 'chars'), orderBy('t', 'asc'), limit(400)), s => {
-    allChars = s.docs.map(d => ({ ...d.data(), id: d.id }));
+    allChars = s.docs.map(d => { const c = { ...d.data(), id: d.id }; if (ids.has(c.by)) c.by = uid; return c });
     LS.set('ideabox.chars.all', allChars);
     charsReady(); refresh();
   }, e => { console.warn('[IDEA BOX] chars', e); charsReady() });
@@ -126,7 +132,7 @@ async function boot() {
   IBS.elecC = m => { watchMonth(m); return el.m === m ? el.c : null };
   IBS.ensureElec = (m, c) => runTransaction(db, async tx => { const r = doc(db, 'elec', m), g = await tx.get(r); if (!g.exists()) tx.set(r, { c, t: Date.now() }) }).catch(() => { });
   IBS.vote = (m, pid) => setDoc(doc(db, 'votes', m + '_' + uid), { m, pid, by: uid, t: Date.now() }).catch(e => console.warn(e));
-  IBS.myVote = m => { const v = el.votes.find(x => x.m === m && x.by === uid); return v ? v.pid : null };
+  IBS.myVote = m => { const v = el.votes.find(x => x.m === m && ids.has(x.by)); return v ? v.pid : null };
   IBS.voteCount = (m, pid) => el.votes.filter(v => v.m === m && v.pid === pid).length;
 
   /* ---------- AI部員の当番（みんなの中で1回だけ動く） ---------- */
@@ -136,6 +142,68 @@ async function boot() {
     tx.set(r, { last: T });
     return last || T - 3 * 36e5;
   });
+
+  /* ---------- 引き継ぎコード（機種変更・別のブラウザへ） ---------- */
+  // この端末の記録（保管庫・履歴・ゲームの記録など）を固めて、24時間だけ置いておく。コードを知っている部員の端末だけが1回受け取れる。
+  const SKIP = new Set(['ib.member', 'ideabox.board', 'ideabox.chars.all']);
+  const AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const newCode = () => { const a = new Uint8Array(8); crypto.getRandomValues(a); const c = [...a].map(x => AB[x % 32]).join(''); return c.slice(0, 4) + '-' + c.slice(4) };
+  const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s) };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const pipe = async (u8, T) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new T('gzip'))).arrayBuffer());
+  const pack = async () => {
+    const o = { v: 1, ls: {}, mine: {} };
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!SKIP.has(k)) o.ls[k] = localStorage.getItem(k) }
+    (LS.get('ideabox.board', []) || []).forEach(p => { if (p && p.mine && Object.keys(p.mine).length) o.mine[p.id] = p.mine });
+    const raw = new TextEncoder().encode(JSON.stringify(o));
+    if (window.CompressionStream) { try { return 'z' + b64(await pipe(raw, CompressionStream)) } catch (e) { } }
+    return 'j' + b64(raw);
+  };
+  const unpack = async s => {
+    const u8 = unb64(s.slice(1));
+    const raw = s[0] === 'z' ? await pipe(u8, DecompressionStream) : u8;
+    return JSON.parse(new TextDecoder().decode(raw));
+  };
+  const norm = c => String(c || '').normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const fmt = c => { c = norm(c); return c.length === 8 ? c.slice(0, 4) + '-' + c.slice(4) : null };
+  IBS.xferMake = async () => {
+    const data = await pack(), N = 900000, parts = [];
+    for (let i = 0; i < data.length; i += N) parts.push(data.slice(i, i + N));
+    if (parts.length > 12) throw new Error('big');
+    const prev = mdata.prev || [], exp = Date.now() + 24 * 36e5;
+    for (let tries = 0; tries < 4; tries++) {
+      const code = newCode();
+      try {
+        await setDoc(doc(db, 'xfer', code), { by: uid, prev, exp, n: parts.length, d: parts[0] });
+      } catch (e) { continue }
+      for (let i = 1; i < parts.length; i++) await setDoc(doc(db, 'xfer', code + '-' + i), { by: uid, prev, exp, d: parts[i] });
+      return { code, exp, bytes: data.length };
+    }
+    throw new Error('code');
+  };
+  IBS.xferTake = async (input) => {
+    const code = fmt(input);
+    if (!code) return { ng: 'form' };
+    let g;
+    try { g = await getDoc(doc(db, 'xfer', code)) } catch (e) { return { ng: 'none' } }
+    if (!g.exists()) return { ng: 'none' };
+    const x = g.data();
+    if (!(x.exp > Date.now())) return { ng: 'old' };
+    if (x.by === uid) return { ng: 'self' };
+    let data = x.d;
+    for (let i = 1; i < (x.n || 1); i++) data += (await getDoc(doc(db, 'xfer', code + '-' + i))).data().d;
+    const o = await unpack(data);
+    // 前の端末で投稿したもの・誕生させたキャラを、この端末でも自分のものとして扱えるようにする
+    const prev = [x.by, ...(x.prev || [])];
+    try { await updateDoc(doc(db, 'members', uid), { prev, xc: code }) } catch (e) { console.warn('[IDEA BOX] link', e) }
+    // 記録を書き戻す
+    Object.entries(o.ls || {}).forEach(([k, v]) => { if (!SKIP.has(k)) try { localStorage.setItem(k, v) } catch (e) { } });
+    const B = LS.get('ideabox.board', []) || [];
+    B.forEach(p => { if (o.mine && o.mine[p.id]) p.mine = o.mine[p.id] });
+    LS.set('ideabox.board', B);
+    for (let i = (x.n || 1) - 1; i >= 0; i--) deleteDoc(doc(db, 'xfer', i ? code + '-' + i : code)).catch(() => { });
+    return { ok: true };
+  };
 
   await Promise.race([Promise.all([boardFirst, charsFirst]), new Promise(r => setTimeout(r, 8000))]);
   IBS.uid = uid; IBS.me = me; IBS.on = true;

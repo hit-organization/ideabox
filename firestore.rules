@@ -6,11 +6,21 @@ service cloud.firestore {
     function uid() { return request.auth.uid; }
     // 部員＝合言葉を通った人（members/{自分のuid} がある人）
     function signedIn() { return request.auth != null && exists(/databases/$(database)/documents/members/$(request.auth.uid)); }
+    // 引き継ぎコードで移ってきた人は、前の端末のuidも「自分」として扱う
+    function prevs() { return get(/databases/$(database)/documents/members/$(request.auth.uid)).data.get('prev', []); }
+    function mine(by) { return by == uid() || by in prevs(); }
+    function xf(c) { return get(/databases/$(database)/documents/xfer/$(c)).data; }
 
     // 合言葉。正解はここにだけ書く（GitHubのこのファイルは '__AIKOTOBA__' のまま。本物はFirebaseコンソールのルールにだけ入れる）
     // 合言葉を変えたいときは、ここを書き換えて「公開」する。すでに入った部員はそのまま使える。
     match /members/{u} {
       allow get: if request.auth != null && request.auth.uid == u;
+      // 引き継ぎコードを受け取ったときだけ、前の端末のuidを書き足せる（コードの持ち主のuidと一致するときだけ）
+      allow update: if request.auth != null && request.auth.uid == u
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['prev', 'xc'])
+                    && request.resource.data.prev.size() <= 30
+                    && xf(request.resource.data.xc).exp > request.time.toMillis()
+                    && request.resource.data.prev == [xf(request.resource.data.xc).by].concat(xf(request.resource.data.xc).prev);
       allow create: if request.auth != null && request.auth.uid == u && request.resource.data.code == '__AIKOTOBA__';
     }
     function small(field, n) { return !(field in request.resource.data) || request.resource.data[field].size() <= n; }
@@ -19,7 +29,7 @@ service cloud.firestore {
     match /ideas/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && request.resource.data.by == uid() && small('ij', 300000);
-      allow delete: if signedIn() && resource.data.by == uid();
+      allow delete: if signedIn() && mine(resource.data.by);
     }
     // 掲示板。ステッカー・返信・AIの既読だけは誰でも足せる。紙を消せるのは貼った本人だけ。
     match /board/{id} {
@@ -27,13 +37,13 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.by == 'u:' + uid() && small('ij', 300000);
       allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx', 'reps', 'aiSeen'])
                     && request.resource.data.reps.size() <= 300;
-      allow delete: if signedIn() && resource.data.by == 'u:' + uid();
+      allow delete: if signedIn() && (resource.data.by == 'u:' + uid() || resource.data.by.split(':')[1] in prevs());
     }
     // 工房で生まれたキャラ。
     match /chars/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && request.resource.data.by == uid();
-      allow delete: if signedIn() && resource.data.by == uid();
+      allow delete: if signedIn() && mine(resource.data.by);
     }
     // 総選挙の候補（その月に最初に開いた人が決める）と票（1人1票、月ごと）
     match /elec/{m} {
@@ -48,6 +58,15 @@ service cloud.firestore {
     // AI部員が動く順番の記録
     match /meta/ai {
       allow read, write: if signedIn();
+    }
+    // 引き継ぎコード（24時間だけ置く。コードを知っている部員だけが1件ずつ読める。一覧は見られない）
+    match /xfer/{id} {
+      allow get: if signedIn() && resource.data.exp > request.time.toMillis();
+      allow create: if signedIn() && request.resource.data.by == uid()
+                    && request.resource.data.d is string && request.resource.data.d.size() <= 950000
+                    && request.resource.data.exp is int && request.resource.data.exp <= request.time.toMillis() + 90000000
+                    && request.resource.data.prev == prevs();
+      allow delete: if signedIn();
     }
   }
 }
