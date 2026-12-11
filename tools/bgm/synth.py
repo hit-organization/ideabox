@@ -238,3 +238,10 @@ def coin(vel=1.):
     n = int(.5 * SR); t = np.arange(n) / SR
     y = sum(a * np.sin(2 * np.pi * fq * t) * np.exp(-t * d) for fq, a, d in ((3150, 1, 9), (4710, .7, 12), (6990, .4, 16), (2240, .5, 14)))
     return y * np.clip(t / .001, 0, 1) * vel * .12
+
+
+def mbox(f, dur, vel=1.):
+    """音程がにごらないオルゴール（倍音だけ）"""
+    n = int(2.2 * SR); t = np.arange(n) / SR
+    y = np.sin(2 * np.pi * f * t) * np.exp(-t * 2.2) + .28 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t * 4) + .08 * np.sin(2 * np.pi * f * 3 * t) * np.exp(-t * 7)
+    return y * np.clip(t / .002, 0, 1) * vel * .34
