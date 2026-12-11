@@ -1416,6 +1416,32 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
   say(k===1?'ナイスキャッチ！':`ナイスキャッチ！ ${k}回目`)};
  IB.shoot=shoot;
 }
+
+/* BGM（部屋ごとのオリジナル曲。最初にどこかを触ったら流れる。右上のスピーカーで消せる） */
+{const T={home:[80,16],vault:[66,12],club:[92,16],lab:[104,16],arcade:[150,24]},VOL=.3,buf={},loading={};
+ let on=true;try{on=localStorage.getItem('ideabox.bgm')!=='off'}catch(e){}
+ const btn=document.createElement('button');btn.className='bgmb';btn.id='bgmb';btn.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M16 9a4 4 0 0 1 0 6"/><path class="w2" d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg>';document.body.appendChild(btn);
+ let C=null,G=null,curT=null,src=null,sg=null,started=false;
+ const ctx=()=>{if(!C){C=IB.ac&&IB.ac();if(C){G=C.createGain();G.gain.value=0;G.connect(C.destination)}}return C};
+ const want=()=>{if(document.hidden)return null;const gv=document.getElementById('gview');if(gv&&gv.classList.contains('on'))return null;if(document.documentElement.classList.contains('gating'))return null;
+  const r=(typeof cur!=='undefined'&&cur)||'home';return T[r]?r:'home'};
+ const level=()=>{if(!on)return 0;return document.querySelector('#skip.on')||document.querySelector('.eshow')?VOL*.45:VOL};
+ const load=k=>{if(buf[k]||loading[k])return loading[k];const c=ctx();if(!c)return null;
+  loading[k]=fetch(`snd/bgm_${k}.mp3`).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>c.decodeAudioData(a,ok,ng))).then(b=>{buf[k]=b;return b}).catch(e=>{console.warn('[BGM]',e);delete loading[k]});return loading[k]};
+ const play=async k=>{curT=k;const c=ctx();if(!c)return;const b=buf[k]||await load(k);if(!b||curT!==k)return;
+  const old=src,og=sg,t=c.currentTime;if(old&&og){og.gain.cancelScheduledValues(t);og.gain.setValueAtTime(og.gain.value,t);og.gain.linearRampToValueAtTime(0,t+.9);setTimeout(()=>{try{old.stop()}catch(e){}},1000)}
+  const [bpm,bars]=T[k],L=bars*4*60/bpm;src=c.createBufferSource();src.buffer=b;src.loop=true;src.loopStart=.5;src.loopEnd=.5+L;sg=c.createGain();sg.gain.value=0;src.connect(sg).connect(G);src.start(t,.5);sg.gain.linearRampToValueAtTime(1,t+1.2)};
+ const stopAll=()=>{if(!src)return;const c=ctx(),t=c.currentTime,o=src,g=sg;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.6);setTimeout(()=>{try{o.stop()}catch(e){}},700);src=null;sg=null;curT=null};
+ const tick=()=>{btn.classList.toggle('home',!(typeof cur!=='undefined'&&cur));if(!started)return;const c=ctx();if(!c)return;const w=on?want():null;
+  if(G){const t=c.currentTime,v=level();if(Math.abs(G.gain.value-v)>.01){G.gain.cancelScheduledValues(t);G.gain.setValueAtTime(G.gain.value,t);G.gain.linearRampToValueAtTime(v,t+.5)}}
+  if(!w){if(src)stopAll();return}if(w!==curT)play(w)};
+ setInterval(tick,400);document.addEventListener('visibilitychange',tick);
+ const start=()=>{if(started)return;started=true;ctx();tick();setTimeout(()=>Object.keys(T).forEach(k=>k!==want()&&load(k)),4000)};
+ ['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,start,{capture:true,passive:true}));
+ const paint=()=>{btn.classList.toggle('off',!on);btn.setAttribute('aria-label',on?'BGMを消す':'BGMを流す');btn.setAttribute('aria-pressed',String(on))};paint();
+ IB.bgm={state:()=>({cur:curT,on,started,loaded:Object.keys(buf),gain:G?G.gain.value:null,ctx:C?C.state:null})};
+ btn.onclick=e=>{e.stopPropagation();on=!on;try{localStorage.setItem('ideabox.bgm',on?'on':'off')}catch(e){}paint();click();start();tick()};
+}
 /* 引き継ぎ（機種変更・別のブラウザへ） */
 {const X=$('#xf'),msg=t=>$('#xMsg').textContent=t||'';let sure=false;
  const tab=k=>{X.querySelectorAll('.xseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===k));X.querySelectorAll('.xp').forEach(p=>p.hidden=p.dataset.p!==k);msg('');sure=false;$('#xTake').textContent='受け取る'};
@@ -2396,6 +2422,19 @@ img.slap{position:absolute!important;z-index:4!important;width:58px;height:58px;
 .lh:focus{outline:none}
 .ltip{position:fixed;z-index:70;padding:10px 12px 12px;font:400 15px/1.5 var(--f-paper);color:#2a2318;background:#fff3a0;box-shadow:0 10px 18px rgba(0,0,0,.5);pointer-events:none}
 .ltip small{display:block;font:700 11px/1 var(--f-ui);color:#8a6a2a;margin-bottom:4px}
+
+
+/* BGMのスピーカー */
+.bgmb{position:fixed;z-index:57;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:42px;height:42px;padding:9px;border:0;border-radius:50%;background:url(img/ui_brass_up.webp) center/contain no-repeat;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6));cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bgmb:active{background-image:url(img/ui_brass_dn.webp)}
+.bgmb svg{width:100%;height:100%;fill:none;stroke:#3a2608;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bgmb svg path:first-child{fill:#3a2608}
+.bgmb .x{display:none}.bgmb.off .x{display:inline}.bgmb.off .w1,.bgmb.off .w2{display:none}
+.bgmb:not(.off) .w2{animation:bgw 1.6s ease-in-out infinite}
+@keyframes bgw{50%{opacity:.35}}
+html.gating .bgmb,.gview.on~.bgmb{display:none}
+.bgmb.home{top:auto;bottom:max(10px,env(safe-area-inset-bottom))}
+.xfb{margin-right:46px}
 
 .xcl{justify-self:center;min-height:40px;padding:0 22px;border:0;border-radius:20px;font:400 13px/1 var(--f-ui);color:#d9c79e;background:rgba(255,255,255,.07);cursor:pointer}
 

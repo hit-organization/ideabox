@@ -80,6 +80,12 @@ curl -H "Content-Type: application/json" -X POST "ここにウェブフックURL
 
 あわせて、このREADMEと `firestore.rules` を一緒に読んでもらえば、運営に必要なことは全部ここに書いてあります。
 
+## BGM
+部屋ごとのBGMは `snd/bgm_*.mp3`（ホーム・保管庫・部室・工房・ゲーム広場）。すべてこのために作ったオリジナル曲で、既存の曲は使っていない。
+作り直すときは `tools/bgm/` で `python3 render.py`（numpy・scipy・ffmpegが必要）。曲の中身は `songs.py`。
+ループのつなぎ目が切れないよう、ファイルの前後に0.5秒ずつ余分を付けてあり、アプリ側で loopStart / loopEnd を指定している（拍数を変えたら index.html の BGM の表 T も直す）。
+右上（ホームでは右下）のスピーカーで消せる。消したかどうかは端末に残る。
+
 ## ゲーム
 
 | ゲーム | 置き場所 | メモ |
