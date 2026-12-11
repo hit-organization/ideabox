@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="ib-build" content="20261212040822">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -145,6 +146,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
   <button class="masc" id="masc" aria-label="AI部員"><img alt="" draggable="false"><span class="mbub" aria-live="polite"></span></button>
   <div class="dust" id="dust" aria-hidden="true"><i style="left:60.3%;top:49.2%;--d:14.6s;--dl:-15.1s;--dx:14px"></i><i style="left:85.5%;top:19.2%;--d:12.3s;--dl:-15.1s;--dx:9px"></i><i style="left:83.7%;top:22.8%;--d:12.3s;--dl:-3.9s;--dx:3px"></i><i style="left:56.2%;top:18.6%;--d:10.5s;--dl:-4.5s;--dx:25px"></i><i style="left:72.3%;top:24.7%;--d:14.6s;--dl:-2.2s;--dx:7px"></i><i style="left:18.6%;top:18.1%;--d:15.1s;--dl:-3.4s;--dx:-17px"></i><i style="left:90.5%;top:54.6%;--d:11.0s;--dl:-15.4s;--dx:2px"></i><i style="left:64.9%;top:26.6%;--d:15.6s;--dl:-11.1s;--dx:28px"></i><i style="left:83.1%;top:30.5%;--d:11.5s;--dl:-2.7s;--dx:-21px"></i><i style="left:13.5%;top:30.7%;--d:13.2s;--dl:-0.1s;--dx:11px"></i><i style="left:36.4%;top:31.0%;--d:14.7s;--dl:-7.7s;--dx:-11px"></i><i style="left:48.4%;top:47.6%;--d:9.4s;--dl:-15.6s;--dx:-29px"></i><i style="left:71.0%;top:53.5%;--d:9.1s;--dl:-12.6s;--dx:-8px"></i><i style="left:56.6%;top:18.4%;--d:9.3s;--dl:-2.9s;--dx:27px"></i></div>
   <span class="lamp3" id="postLamp"></span><i class="ilamp"></i><i class="ilamp"></i><i class="ilamp"></i><i class="ilamp"></i>
+  <div class="dash" id="dash"><button class="dk dst" id="dkSt" aria-label="スタンプカード"><small>ひらめきスタンプ</small><span class="dots" id="dkDots"></span><em id="dkStN"></em></button><button class="dk dtd" id="dkTd" aria-label="今日の1枚"><small>1日1回</small><b>今日の1枚</b><em id="dkTdN">引ける！</em></button><button class="dk dod" id="dkOd" aria-label="今週のお題で書く"><small>今週のお題</small><b id="dkOdT"></b><em>で書く</em></button></div>
   <button class="fbtn" data-f="保管庫" data-room="vault">保管庫</button>
   <button class="fbtn" data-f="部室" data-room="club">部室</button>
   <button class="fbtn" data-f="工房" data-room="lab">工房</button>
@@ -157,9 +159,9 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
 /* 写真の中の位置（ピクセル） */
 const AL={v:{img:'img/home_room_v.webp',W:1024,H:1775,box:[205,327,812,1409]},h:{img:'img/home_room_h.webp',W:1536,H:1122,box:[257,274,1263,840]}};
 const Z={v:{img:'img/home_v.webp',W:941,H:1672,req:[140,170,800,1290],top:[165,200,780,305],win:[180,320,770,690],btnL:[335,818,66],btnR:[605,815,66],slot:[520,918,750,942],lamp:[495,931,18],led:[190,912,478,950],masc:[640,15,790,170],bcn:[160,62,256,165],il:[],tv:[190,1150,290,1250],
-  plates:[[170,980,305,1065],[322,980,460,1065],[478,980,615,1065],[632,980,772,1065]],flap:[340,1120,605,1280],vents:[[655,1135,750,1260],[0,0,0,0]]},
+  plates:[[170,980,305,1065],[322,980,460,1065],[478,980,615,1065],[632,980,772,1065]],flap:[340,1120,605,1280],vents:[[655,1135,750,1260],[0,0,0,0]],dash:[190,1342,754,1460]},
  h:{img:'img/home_h.webp',W:1672,H:941,req:[180,60,1505,820],top:[245,75,1435,190],win:[220,262,800,670],btnL:[1022,316,68],btnR:[1293,316,68],slot:[1235,440,1470,465],lamp:[1210,453,18],led:[848,432,1190,472],masc:[1300,58,1428,192],bcn:[262,86,342,184],il:[[880,288,13],[880,350,13],[1430,288,13],[1430,350,13]],tv:[862,678,975,790],
-  plates:[[845,505,995,605],[1010,505,1160,605],[1175,505,1328,605],[1343,505,1500,605]],flap:[1035,648,1305,808],vents:[[1360,665,1485,800],[0,0,0,0]]}};
+  plates:[[845,505,995,605],[1010,505,1160,605],[1175,505,1328,605],[1343,505,1500,605]],dash:[210,726,800,834],flap:[1035,648,1305,808],vents:[[1360,665,1485,800],[0,0,0,0]]}};
 const $=s=>document.querySelector(s);let mode='';
 function place(el,x0,y0,x1,y1,z){Object.assign(el.style,{left:x0/z.W*100+'%',top:y0/z.H*100+'%',width:(x1-x0)/z.W*100+'%',height:(y1-y0)/z.H*100+'%'})}
 function layout(){const de=document.documentElement,vw=de.clientWidth||innerWidth,vh=de.clientHeight||innerHeight,m=vw/vh>1.05?'h':'v',z=Z[m];
@@ -175,6 +177,7 @@ function layout(){const de=document.documentElement,vw=de.clientWidth||innerWidt
  [['#drawBtn','btnL'],['#postBtn','btnR']].forEach(([q,n])=>{const[x,y,r]=z[n],rr=r*1.04;place($(q),x-rr,y-rr,x+rr,y+rr,z);$(q+' span').style.fontSize=r*s*.6+'px'});
  place($('#slot'),...z.slot,z);{const M=$('#masc');if(M)place(M,...z.masc,z)}document.querySelectorAll('.ilamp').forEach((e,i)=>{const L=z.il[i];e.hidden=!L;if(L){const[x,y,r]=L;place(e,x-r,y-r,x+r,y+r,z)}});{const B=$('#bcn');if(B)place(B,...z.bcn,z);const T=$('#tv2');if(T){place(T,...z.tv,z);T.style.fontSize=(z.tv[2]-z.tv[0])*s*.14+'px'}}{const L=$('#led');if(L){place(L,...z.led,z);L.style.fontSize=(z.led[3]-z.led[1])*s*.64+'px'}}{const[x,y,r]=z.lamp;place($('#postLamp'),x-r/2,y-r/2,x+r/2,y+r/2,z)}
  document.querySelectorAll('.panel .fbtn').forEach((b,i)=>{const p=z.plates[i];place(b,...p,z);b.style.setProperty('--pb',Math.max(4,(p[3]-p[1])*s*.17)+'px');{const pb=Math.max(4,(p[3]-p[1])*s*.2);b.style.fontSize=Math.min((p[3]-p[1])*s*.32,((p[2]-p[0])*s-pb*2)/(b.textContent.length+.5))+'px'}});
+ place($('#dash'),...z.dash,z);$("#dash").style.fontSize=Math.max(11,(z.dash[3]-z.dash[1])*s*.2)+"px";
  place($('#hole'),...z.flap,z);{const f=$('#flap');Object.assign(f.style,{backgroundImage:`url(${z.img})`,backgroundSize:`${w}px ${h}px`,backgroundPosition:`${-z.flap[0]*s}px ${-z.flap[1]*s}px`})}
  document.querySelectorAll('.gvent').forEach((b,i)=>place(b,...z.vents[i],z))}
 layout();addEventListener('resize',layout);addEventListener('load',layout);addEventListener('pageshow',layout);addEventListener('orientationchange',()=>setTimeout(layout,300));
@@ -1550,13 +1553,22 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
   const used=o.used===today();const b=$('#stToday');b.disabled=used;b.innerHTML=used?'今日の1枚は引きました。また明日！':'<b>今日の1枚</b>を引く<small>1日1回の特別な1枚</small>'};
  const open=(fresh)=>{paint(fresh);C.classList.add('on');if(fresh){const h=C.querySelector('.stbox.new .hanko');if(h){setTimeout(()=>{thud();h.animate([{transform:'scale(2.4) rotate(-30deg)',opacity:0},{transform:'scale(.9) rotate(-12deg)',opacity:1,offset:.7},{transform:'scale(1) rotate(-12deg)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,1.4,.4,1)',fill:'both'})},350)}}};
  IB.openStamp=()=>open(false);
+ const dash=()=>{const o=get(),n=o.days.length,cyc=n?((n-1)%7)+1:0,used=o.used===today();
+  $('#dkDots').innerHTML=Array.from({length:7},(_,i)=>`<i class="${i<cyc?'on':''}${i===6?' g':''}"></i>`).join('');
+  $('#dkStN').textContent=o.gold?'金の1枚あり！':(cyc===7?'7日たまった！':`あと${7-cyc}日で金`);
+  const td=$('#dkTd');td.classList.toggle('used',used);td.classList.toggle('gold',!used&&o.gold>0);$('#dkTdN').textContent=used?'また明日':(o.gold>0?'金の演出！':'引ける！');
+  $('#dkOdT').textContent=window.THEME||''};
+ IB.dash=dash;dash();setInterval(dash,60000);
+ $('#dkSt').onclick=()=>{click();open(false)};
+ $('#dkTd').onclick=()=>{const o=get();if(o.used===today()){click();toast('今日の1枚は引きました。また明日！');return}$('#stToday').onclick()};
+ $('#dkOd').onclick=()=>{window.__odai=true;openPad();$('#odai').setAttribute('aria-pressed','true')};
  $('#stOpen').onclick=()=>{click();open(false)};$('#stClose').onclick=()=>{click();C.classList.remove('on')};C.addEventListener('click',e=>{if(e.target===C)C.classList.remove('on')});
  $('#stToday').onclick=()=>{const o=get();if(o.used===today())return;
   if(!stockN()){C.classList.remove('on');toast('箱が空っぽ。今週のお題で書いてみよう');window.__odai=true;setTimeout(()=>{location.hash='';openPad();$('#odai').setAttribute('aria-pressed','true')},300);return}
-  o.used=today();const gold=o.gold>0;if(gold)o.gold--;ls.set(K,o);C.classList.remove('on');window.__forceCat=gold?3:2;window.__today=true;if(cur)location.hash='';setTimeout(()=>window.drawIB(),cur?700:200)};
+  o.used=today();const gold=o.gold>0;if(gold)o.gold--;ls.set(K,o);dash();C.classList.remove('on');window.__forceCat=gold?3:2;window.__today=true;if(cur)location.hash='';setTimeout(()=>window.drawIB(),cur?700:200)};
  // その日はじめて開いたらハンコを押す
  const check=()=>{if(document.documentElement.classList.contains('gating')||cur||$('#skip').classList.contains('on'))return setTimeout(check,1500);const o=get(),t=today();if(o.days.includes(t))return;
-  o.days.push(t);if(o.days.length>400)o.days=o.days.slice(-400);if(o.days.length%7===0)o.gold++;ls.set(K,o);if(navigator.webdriver&&!localStorage.getItem('ideabox.stamptest'))return;setTimeout(()=>open(true),600)};
+  o.days.push(t);if(o.days.length>400)o.days=o.days.slice(-400);if(o.days.length%7===0)o.gold++;ls.set(K,o);dash();if(navigator.webdriver&&!localStorage.getItem('ideabox.stamptest'))return;setTimeout(()=>open(true),600)};
  setTimeout(check,1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(check,1200)});
 }
 /* 投稿したあとのホームの反応 */
@@ -2604,6 +2616,27 @@ html.gating .bgmb,.gview.on~.bgmb{display:none}
 .panel.baked .led{background:transparent;box-shadow:none}
 
 
+.upbar{position:fixed;z-index:90;left:50%;top:max(10px,env(safe-area-inset-top));translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 18px;border:2px solid #fff;border-radius:12px;background:#2b6fd6;color:#fff;font:700 13px/1.3 var(--f-ui);box-shadow:0 8px 20px rgba(0,0,0,.5);cursor:pointer}
+.upbar b{font-size:15px}
+/* ホームの赤い板：スタンプ・今日の1枚・お題 */
+.dash{position:absolute;z-index:6;display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:3%;padding:0 4.5%;align-items:center}
+.dk{position:relative;height:90%;min-width:0;overflow:visible;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;padding:.3em .2em;border:0;border-radius:.35em;background:linear-gradient(#f6eedb,#e6d8b8);color:#2a1d10;box-shadow:0 .25em .5em rgba(0,0,0,.55),inset 0 0 0 .12em rgba(120,80,30,.35);font-family:var(--f-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.dk:active{transform:scale(.95)}
+.dk::before{content:"";position:absolute;top:-.35em;left:50%;width:2.6em;height:.8em;translate:-50% 0;rotate:-4deg;background:rgba(255,248,220,.7);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.dst{rotate:-2deg}.dod{rotate:2deg}
+.dk small{font-size:.62em;font-weight:800;color:#8a2a18;letter-spacing:.04em;white-space:nowrap}
+.dk b{font-size:1.1em;font-weight:900;line-height:1.1;white-space:nowrap}
+.dk em{font-style:normal;font-size:.66em;font-weight:700;opacity:.75;white-space:nowrap}
+.dots{display:flex;gap:.16em}
+.dots i{width:.7em;height:.7em;border-radius:50%;box-shadow:inset 0 0 0 .12em #a3896a}
+.dots i.on{background:#c4251b;box-shadow:none}
+.dots i.g{box-shadow:inset 0 0 0 .12em #d6a520}.dots i.g.on{background:#e8b923}
+.dtd{background:linear-gradient(#ffe68a,#f5b92e);box-shadow:0 0 1em rgba(255,200,60,.85),0 .25em .5em rgba(0,0,0,.55);animation:dkGlow 1.6s ease-in-out infinite}
+.dtd em{opacity:1;color:#8a2a18;font-weight:900}
+.dtd.gold{background:linear-gradient(#fff6c8,#ffd23c 45%,#e0a010);box-shadow:0 0 1.4em rgba(255,220,80,1),0 .25em .5em rgba(0,0,0,.55)}
+.dtd.used{background:linear-gradient(#d9d1c2,#bfb5a3);box-shadow:0 .25em .5em rgba(0,0,0,.55);animation:none;color:#5b5046}
+.dtd.used em{color:#5b5046}
+@keyframes dkGlow{50%{box-shadow:0 0 1.8em rgba(255,210,70,1),0 .25em .5em rgba(0,0,0,.55)}}
 /* 掲示板の紙を取り下げる */
 .pdel{position:absolute;z-index:3;top:-12px;left:-6px;display:flex;align-items:center;gap:4px;min-height:36px;padding:0 12px 0 9px;border:2px solid #fff;border-radius:99px;background:#c4251b;color:#fff;font:800 13px/1 var(--f-ui);box-shadow:0 3px 8px rgba(0,0,0,.45);transform:rotate(calc(var(--rt,0deg) * -1));cursor:pointer}
 .pdel svg,.hdel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -2696,6 +2729,13 @@ html.inroom .panel *,html.inroom .panel *::before,html.inroom .panel *::after,ht
 </style>
 <script>
 /* ホーム画面から起動できるようにする（PWA） */
+/* 新しい版が出たら自動で入れ替える（古い画面が残り続けないように） */
+{const mine=(document.querySelector('meta[name=ib-build]')||{}).content||'';let shown=false;
+ const bar=v=>{if(shown)return;shown=true;const b=document.createElement('button');b.className='upbar';b.innerHTML='<b>新しい版があります</b>タップで更新';b.onclick=()=>{try{sessionStorage.setItem('ib.reloaded',v)}catch(e){}location.reload()};document.body.appendChild(b)};
+ const chk=async()=>{try{const r=await fetch('./index.html?b='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/name="ib-build" content="(\d+)"/);if(!m||!mine||m[1]<=mine)return;
+  const busy=!!location.hash||!!document.querySelector('#pad.on,#skip.on,.stc.on,.ask.on,#pview.on,#tpage.on');let done='';try{done=sessionStorage.getItem('ib.reloaded')||''}catch(e){}
+  if(!busy&&done!==m[1]){try{sessionStorage.setItem('ib.reloaded',m[1])}catch(e){}location.reload();return}bar(m[1])}catch(e){}};
+ addEventListener('load',()=>setTimeout(chk,2500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,10*60*1000)}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(e=>console.warn('[PWA]',e))})}
 </script>
 </body>

@@ -1,7 +1,7 @@
 // IDEA BOX のサービスワーカー（ホーム画面から起動するため）
 // いつも最新を取りに行き（ネット優先）、つながらないときだけ前に見た画面を出す。
 // 部員のデータ（保存・合言葉・Firebase）には触らない。
-const CACHE = 'ideabox-shell-v1';
+const CACHE = 'ideabox-shell-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}));
@@ -17,7 +17,7 @@ self.addEventListener('fetch', e => {
   if (u.origin !== location.origin) return;            // Firebase・フォントなどほかのサイトはそのまま
   if (!u.pathname.startsWith(new URL('./', self.registration.scope).pathname)) return;
   e.respondWith(
-    fetch(r).then(res => {
+    fetch(r, { cache: 'no-cache' }).then(res => {
       if (res && res.ok && (r.mode === 'navigate' || /\.(html|js|webmanifest|png|webp|css)$/.test(u.pathname))) {
         const copy = res.clone(); caches.open(CACHE).then(c => c.put(r, copy)).catch(() => {});
       }
