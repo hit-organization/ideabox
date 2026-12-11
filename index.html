@@ -2,10 +2,20 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="ib-version" content="1.0.0">
 <script src="config.js"></script>
+<script>
+/* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
+try{if(window.IB_FB&&!localStorage.getItem('ib.member'))document.documentElement.classList.add('gating')}catch(e){}
+/* 画像の読み込みに失敗したら、少し待って1回だけ読み直す */
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.getAttribute('src')&&!t.dataset.retry){t.dataset.retry='1';setTimeout(()=>{t.src=t.getAttribute('src').split('?')[0]+'?r='+Date.now()},900)}},true);
+</script>
+<style>
+html.gating body>*:not(.gate):not(script):not(style){visibility:hidden!important}
+html.gating body::before{content:"よみこみ中…";position:fixed;inset:0;display:grid;place-items:center;z-index:199;background:#0b0806;color:#c9a45e;font:400 16px/1 sans-serif;letter-spacing:.2em}
+</style>
 <title>IDEA BOX</title>
 <meta name="claude:search" content="IDEA BOX。画面全体が金属製の自動販売機で、赤い「引く」でアイデアの紙が出てきて、青い「投稿」で自由帳に書いた紙を投入できる。筐体の入口から、紙をめくって探す保管庫、コルク掲示板とステッカーとAIキャラのいる部室と月例総選挙、2枚の紙を合成してキャラを誕生させる昭和の発明装置風の工房、アーケード筐体が並ぶゲーム広場へ入れる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -96,7 +106,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
 <main class="vm" id="vm">
  <div class="bgblur" id="bgblur"></div>
  <div class="panel" id="panel">
-  <img class="pimg" id="pimg" alt="" draggable="false">
+  <img class="pimg" id="pimg" alt="" draggable="false" src="img/home_v.webp">
   <div class="logo3" id="logo3" aria-hidden="true">IDEA BOX</div>
   <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">IDEA BOX</h1>
   <div class="winx" id="winx" aria-label="機械の内部"><div class="ic" id="ic">
@@ -129,7 +139,7 @@ const Z={v:{img:'img/home_v.webp',W:941,H:1672,req:[44,36,897,1560],top:[57,50,8
   plates:[[986,507,1132,598],[1151,507,1298,598],[1316,507,1464,598],[1484,507,1632,598]],flap:[560,655,1105,880],vents:[[130,680,340,815],[1335,680,1545,815]]}};
 const $=s=>document.querySelector(s);let mode='';
 function place(el,x0,y0,x1,y1,z){Object.assign(el.style,{left:x0/z.W*100+'%',top:y0/z.H*100+'%',width:(x1-x0)/z.W*100+'%',height:(y1-y0)/z.H*100+'%'})}
-function layout(){const vw=innerWidth,vh=innerHeight,m=vw/vh>1.05?'h':'v',z=Z[m];
+function layout(){const de=document.documentElement,vw=de.clientWidth||innerWidth,vh=de.clientHeight||innerHeight,m=vw/vh>1.05?'h':'v',z=Z[m];
  if(m!==mode){mode=m;$('#pimg').src=z.img;$('#bgblur').style.backgroundImage=`url(${z.img})`}
  const R=z.req,rw=R[2]-R[0],rh=R[3]-R[1],cover=Math.max(vw/z.W,vh/z.H),s=Math.min(cover,vw/rw,vh/rh),w=z.W*s,h=z.H*s;
  const fit=(v,full,r0,rl)=>{let o=v/2-(r0+rl/2)*s;return full>=v?Math.min(0,Math.max(v-full,o)):(v-full)/2};
@@ -143,7 +153,8 @@ function layout(){const vw=innerWidth,vh=innerHeight,m=vw/vh>1.05?'h':'v',z=Z[m]
  document.querySelectorAll('.panel .fbtn').forEach((b,i)=>{const p=z.plates[i];place(b,...p,z);b.style.fontSize=Math.min((p[3]-p[1])*s*.3,(p[2]-p[0])*s/(b.textContent.length+1.2))+'px'});
  place($('#hole'),...z.flap,z);{const f=$('#flap');Object.assign(f.style,{backgroundImage:`url(${z.img})`,backgroundSize:`${w}px ${h}px`,backgroundPosition:`${-z.flap[0]*s}px ${-z.flap[1]*s}px`})}
  document.querySelectorAll('.gvent').forEach((b,i)=>place(b,...z.vents[i],z))}
-layout();addEventListener('resize',layout);
+layout();addEventListener('resize',layout);addEventListener('load',layout);addEventListener('pageshow',layout);addEventListener('orientationchange',()=>setTimeout(layout,300));
+window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeout(window.__lt);window.__lt=setTimeout(layout,150)});$('#pimg').addEventListener('load',layout);
 {const lg=$('#logo3');lg.innerHTML=[...'IDEA BOX'].map(ch=>ch===' '?'<i> </i>':`<i>${ch}</i>`).join('');
  const busy=()=>document.querySelector('#skip.on');
  lg.onclick=()=>{if(busy())return;window.IB&&IB.click&&IB.click();lg.querySelectorAll('i').forEach((e,k)=>e.animate([{transform:'none'},{transform:'translateY(-10px) rotate(-6deg)'},{transform:'none'}],{duration:320,delay:k*45,easing:'cubic-bezier(.3,1.6,.5,1)'}));IB&&IB.tone&&IB.tone('triangle',1400,900,.15,.12)};

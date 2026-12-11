@@ -13,7 +13,19 @@ const refresh = () => { try { window.IB && IB.refresh && IB.refresh() } catch (e
 const clone = o => JSON.parse(JSON.stringify(o));
 const dec = s => { try { return JSON.parse(s) } catch (e) { return null } };
 
-if (CONF && CONF.apiKey) boot().catch(e => console.warn('[IDEA BOX] 共有につながりませんでした。この端末の中だけで動きます。', e));
+const ungate = () => { document.documentElement.classList.remove('gating'); setTimeout(() => window.dispatchEvent(new Event('resize')), 60) };
+if (CONF && CONF.apiKey) {
+  // つながらないまま待たせない（初めての端末で15秒たっても進まなければ、読み込み失敗の案内を出す）
+  const slow = setTimeout(() => { if (document.documentElement.classList.contains('gating')) failGate() }, 15000);
+  boot().then(() => clearTimeout(slow)).catch(e => { clearTimeout(slow); console.warn('[IDEA BOX] 共有につながりませんでした。', e); if (document.documentElement.classList.contains('gating')) failGate(); else ungate() });
+}
+function failGate() {
+  const g = document.createElement('div'); g.className = 'gate';
+  g.style.cssText = 'position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#0b0806;color:#f6e2b4;font:400 15px/1.7 sans-serif;text-align:center;padding:24px';
+  g.innerHTML = '<div>うまくつながりませんでした。<br>電波のよい所で、もう一度開いてください。<br><br><button style="padding:12px 26px;border-radius:22px;border:0;background:#c8261c;color:#fff;font:inherit">もう一度</button></div>';
+  g.querySelector('button').onclick = () => location.reload();
+  document.body.appendChild(g);
+}
 
 async function boot() {
   const [A, AU, F] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')]);
@@ -32,6 +44,8 @@ async function boot() {
   if (!member) await askWord(async w => {
     try { await setDoc(doc(db, 'members', uid), { code: w, t: Date.now() }); return true } catch (e) { return false }
   });
+  try { localStorage.setItem('ib.member', '1') } catch (e) { }
+  ungate();
 
   /* ---------- 引く：みんなの投稿 ---------- */
   let pool = [];
