@@ -3,6 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1a0d08">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IDEA BOX">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="IDEA BOX">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -2476,5 +2486,9 @@ html.gating .bgmb,.gview.on~.bgmb{display:none}
 .xcl{justify-self:center;min-height:40px;padding:0 22px;border:0;border-radius:20px;font:400 13px/1 var(--f-ui);color:#d9c79e;background:rgba(255,255,255,.07);cursor:pointer}
 
 </style>
+<script>
+/* ホーム画面から起動できるようにする（PWA） */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(e=>console.warn('[PWA]',e))})}
+</script>
 </body>
 </html>

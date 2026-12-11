@@ -80,6 +80,13 @@ curl -H "Content-Type: application/json" -X POST "ここにウェブフックURL
 
 あわせて、このREADMEと `firestore.rules` を一緒に読んでもらえば、運営に必要なことは全部ここに書いてあります。
 
+## ホーム画面に追加（PWA）
+`manifest.webmanifest`・`sw.js`・`icons/`・`favicon.ico` でホーム画面から専用アイコンで起動できる。
+- iPhone：Safariで開く → 共有 → 「ホーム画面に追加」
+- Android／PCのChrome・Edge：アドレスバーの「インストール」またはメニューの「アプリをインストール」
+`sw.js` はネット優先（つながらないときだけ前回の画面を出す）なので、更新はそのまま届く。キャッシュの名前（CACHE）を変える必要は基本ない。
+アイコンを作り直すときは `icons/` の各サイズのPNGと `favicon.ico` を差し替える。
+
 ## BGM
 部屋ごとのBGMは `snd/bgm_*.mp3`（ホーム・保管庫・部室・工房・ゲーム広場）。すべてこのために作ったオリジナル曲で、既存の曲は使っていない。
 作り直すときは `tools/bgm/` で `python3 render.py`（numpy・scipy・ffmpegが必要）。曲の中身は `songs.py`。
