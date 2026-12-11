@@ -468,12 +468,15 @@ window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeou
    <button class="ib" id="vqb" aria-label="ことばで探す" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button>
    <button class="ib" id="vsort" aria-label="並び順"></button>
    <button class="ib" id="vview" aria-label="表示の切り替え"></button>
+   <button class="ib vselb" id="vsel" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l3 3 5-6"/></svg><b>えらぶ</b></button>
   </div>
   <div class="srch" id="vsrch" hidden><input class="inp" id="vq" type="search" placeholder="ことばで探す" aria-label="キーワード"></div>
   <p class="count" id="vcount"></p>
   <div id="vout"></div>
  </div></div>
+ <div class="vbar" id="vbar" hidden><button class="vb vball" id="vbAll">すべて選ぶ</button><span class="vbn" id="vbN">0枚</span><span class="vbsp"></span><button class="vb" id="vbRes" hidden>元に戻す</button><button class="vb red" id="vbDel">ごみ箱へ</button><button class="vb vbx" id="vbEnd" aria-label="えらぶのを終わる">✕</button></div>
 </section>
+<div class="ask" id="ask" role="alertdialog" aria-modal="true"><div class="askb"><b id="askT"></b><p id="askP"></p><div class="askr"><button class="askn" id="askN">やめる</button><button class="asky" id="askY"></button></div></div></div>
 <div class="stc" id="stc" role="dialog" aria-label="スタンプカード"><div class="stcard">
  <div class="sthd"><b>ひらめきスタンプ</b><small id="stInfo"></small></div>
  <div class="stgrid" id="stGrid"></div>
@@ -1145,6 +1148,7 @@ function saveAll(L){const before=store.get();if(!store.set(L))return;{const keep
  const B=new Map(before.map(x=>[x.id,x]));L.forEach(x=>{if((x.kind||'mine')!=='mine'||x.deleted)return;const b=B.get(x.id);if(!b)return;
   if(b.deleted)IBS.postIdea(x);else if(IBS.isShared&&IBS.isShared(x.id)&&(b.text!==x.text||b.genre!==x.genre))IBS.repost(x)})}}
 function upd(id,fn){const L=all(),x=L.find(y=>y.id===id);if(x){fn(x);saveAll(L)}return x}
+window.ask=(t,p,ok,danger)=>new Promise(res=>{const a=document.getElementById('ask');document.getElementById('askT').textContent=t;document.getElementById('askP').textContent=p;const y=document.getElementById('askY'),n=document.getElementById('askN');y.textContent=ok;y.classList.toggle('red',!!danger);a.classList.add('on');const done=v=>{a.classList.remove('on');y.onclick=n.onclick=a.onclick=null;res(v)};y.onclick=e=>{e.stopPropagation();done(true)};n.onclick=e=>{e.stopPropagation();done(false)};a.onclick=e=>{if(e.target===a)done(false)}});
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,1800)}
 
 /* ---- 追加の音 ---- */
@@ -1212,24 +1216,35 @@ function vitems(){let L=all().filter(x=>vt==='trash'?x.deleted:!x.deleted);
  if(vt==='mine')L=L.filter(x=>x.kind==='mine'||x.kind==='fused');if(vt==='drawn')L=L.filter(x=>x.kind==='drawn');if(vt==='fav')L=L.filter(x=>x.fav);
  L=L.filter(x=>gmatch(x,vg));if(vq)L=L.filter(x=>(x.text||'').includes(vq)||(x.memo||'').includes(vq));
  L.sort((a,b)=>tOf(b)-tOf(a));if(!vNew)L.reverse();return L}
+let vSelMode=false;const vSel=new Set();
+function vbarUpd(){const bar=$('#vbar');bar.hidden=!vSelMode;$('#vsel').setAttribute('aria-pressed',vSelMode);$('#vault').classList.toggle('selm',vSelMode);document.documentElement.classList.toggle('selm',vSelMode);if(!vSelMode)return;const vis=vitems().map(x=>x.id);[...vSel].forEach(id=>{if(!vis.includes(id))vSel.delete(id)});const n=vSel.size,tr=vt==='trash';
+ $('#vbN').textContent=n+'枚';$('#vbAll').textContent=vis.length&&n===vis.length?'ぜんぶ外す':'すべて選ぶ';$('#vbRes').hidden=!tr;$('#vbDel').textContent=tr?'完全に消す':'ごみ箱へ';$('#vbDel').disabled=$('#vbRes').disabled=!n}
 function renderVault(){segSet($('#vtabs'),'k',vt);gbtn($('#vg'),vg,'');
  $('#vsort').innerHTML=`<svg viewBox="0 0 24 24">${vNew?IC.down:IC.up}</svg>`;$('#vsort').setAttribute('aria-label',vNew?'新しい順':'古い順');
  $('#vview').innerHTML=`<svg viewBox="0 0 24 24">${vView==='dig'?IC.grid:IC.stack}</svg>`;$('#vview').setAttribute('aria-label',vView==='dig'?'一覧で見る':'ディグで見る');
  const L=vitems(),out=$('#vout'),hand=vq&&all().some(x=>x.mode==='hand'&&!x.deleted);
  $('#vcount').innerHTML=L.length?`${L.length}枚 <button class="sortt" id="sortt">${vNew?'新しい順':'古い順'} ⇅</button>${hand?' ・ 手書きの紙はことば検索に出ません':''}`:'';if($('#sortt'))$('#sortt').onclick=()=>{vNew=!vNew;digI=0;click();renderVault()};segSet($('#vsw'),'v',vView);
- if(!L.length){out.innerHTML=`<div class="empty">${vq?'見つかりませんでした。':{mine:'まだ投稿がありません。<br>ホームの青いボタンから書いてみてください。',drawn:'まだ引いていません。<br>ホームの赤いボタンで一枚どうぞ。',fav:'お気に入りはまだありません。<br>紙を開いて「お気に入り」を押すと入ります。',trash:'ごみ箱は空です。'}[vt]}</div>`;return}
- if(vView==='list'){out.innerHTML=`<div class="vgrid">${L.map(x=>mini(x)).join('')}</div>`;hydrate(out,findAny);return}
+ if(!L.length){vbarUpd();out.innerHTML=`<div class="empty">${vq?'見つかりませんでした。':{mine:'まだ投稿がありません。<br>ホームの青いボタンから書いてみてください。',drawn:'まだ引いていません。<br>ホームの赤いボタンで一枚どうぞ。',fav:'お気に入りはまだありません。<br>紙を開いて「お気に入り」を押すと入ります。',trash:'ごみ箱は空です。'}[vt]}</div>`;return}
+ if(vView==='list'||vSelMode){out.innerHTML=`<div class="vgrid">${L.map(x=>mini(x)).join('')}</div>`;hydrate(out,findAny);if(vSelMode)out.querySelectorAll('.vgrid .mini').forEach(m=>{m.classList.toggle('sel',vSel.has(m.dataset.id));m.insertAdjacentHTML('beforeend','<i class="ck"></i>')});vbarUpd();return}
  digI=Math.max(0,Math.min(digI,L.length-1));const x=L[digI],backs=L.slice(digI+1,digI+5);
  out.innerHTML=`<div class="dig"><div class="lift" id="lift">${mini(x,'',`<span class="meta">${esc(x.date||'')}</span>`)}</div>
   <div class="crate">${backs.map((b,i)=>{const pa=b.parts,gid=pa?pa[0]:b.genre;return `<div class="tabc pp g-${gid}" style="top:${27-i*5.5}%;z-index:${1-i/10};filter:brightness(${1-i*.12})">${pa?'合成 ・ ':''}${esc(b.mode==='hand'?'手書きのメモ':(b.text||''))}</div>`}).reverse().join('')}<div class="front"><span>${digI+1} / ${L.length}</span></div></div>
   <button class="navb l" id="dPrev"${digI?'':' disabled'} aria-label="前の紙"><span>◀</span>前</button><button class="navb r" id="dNext"${digI<L.length-1?'':' disabled'} aria-label="次の紙"><span>▶</span>次</button>${(()=>{let n=0;try{n=+localStorage.getItem('ideabox.dighint')||0}catch(e){}if(n>=3)return '';try{localStorage.setItem('ideabox.dighint',n+1)}catch(e){}return '<div class="dhint"><i></i>左右にスワイプでめくる<br><small>紙をタップでひらく</small></div>'})()}</div>`;
- hydrate(out,findAny);
+ hydrate(out,findAny);vbarUpd();
  const lift=$('#lift');let sx=null;lift.onpointerdown=e=>{sx=e.clientX};lift.onpointerup=e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(dx<-40)flip(1);else if(dx>40)flip(-1);else openScrap(x.id,lift.firstElementChild)};
  $('#dPrev').onclick=()=>flip(-1);$('#dNext').onclick=()=>flip(1)}
 async function flip(d){const L=vitems(),n=digI+d;if(n<0||n>=L.length)return;const card=$('#lift .mini');shh(.18);
  await IB.A(card,[{transform:'none',opacity:1},{transform:`translateY(${d>0?120:-30}px) scale(.92) rotate(${d>0?2:-2}deg)`,opacity:0}],{duration:200,easing:'cubic-bezier(.5,0,.8,.4)'});
  digI=n;renderVault();IB.A($('#lift .mini'),[{transform:`translateY(${d>0?110:-20}px) scale(.94)`,opacity:0},{transform:'none',opacity:1}],{duration:280,fill:'none',easing:'cubic-bezier(.2,.9,.3,1.1)'})}
-$('#vtabs').onclick=e=>{const b=e.target.closest('[data-k]');if(b){vt=b.dataset.k;digI=0;click();renderVault()}};
+$('#vtabs').onclick=e=>{const b=e.target.closest('[data-k]');if(b){vt=b.dataset.k;digI=0;vSel.clear();click();renderVault()}};
+$('#vsel').onclick=()=>{vSelMode=!vSelMode;vSel.clear();click();renderVault()};
+$('#vbEnd').onclick=()=>{vSelMode=false;vSel.clear();click();renderVault()};
+$('#vbAll').onclick=()=>{const vis=vitems().map(x=>x.id);if(vis.length&&vSel.size===vis.length)vSel.clear();else vis.forEach(id=>vSel.add(id));click();renderVault()};
+$('#vbRes').onclick=()=>{if(!vSel.size)return;const n=vSel.size,L=all();L.forEach(x=>{if(vSel.has(x.id))x.deleted=false});saveAll(L);vSel.clear();pon();renderVault();toast(n+'枚を元に戻しました')};
+$('#vbDel').onclick=async()=>{if(!vSel.size)return;const n=vSel.size;
+ if(vt==='trash'){if(!await ask(n+'枚を完全に消しますか？','消した紙はもう戻せません。','完全に消す',true))return;saveAll(all().filter(x=>!vSel.has(x.id)));vSel.clear();thud();renderVault();toast(n+'枚を完全に消しました');return}
+ const L=all(),t=now();L.forEach(x=>{if(vSel.has(x.id)){x.deleted=true;x.delAt=t}});saveAll(L);thud();out2();function out2(){$('#vout').querySelectorAll('.mini.sel').forEach(m=>m.animate([{transform:'none',opacity:1},{transform:'translateY(40px) scale(.8)',opacity:0}],{duration:300,fill:'forwards'}))}setTimeout(()=>{vSel.clear();renderVault();toast(n+'枚をごみ箱に入れました')},300)};
+addEventListener('hashchange',()=>{if(location.hash!=='#vault'&&vSelMode){vSelMode=false;vSel.clear();vbarUpd()}});
 $('#vg').onclick=()=>genreSheet(vg,g=>{vg=g;digI=0;renderVault()});
 $('#vqb').onclick=()=>{const s=$('#vsrch'),o=s.hidden;s.hidden=!o;$('#vqb').setAttribute('aria-pressed',o);if(o)$('#vq').focus();else{$('#vq').value='';vq='';renderVault()}};
 $('#vq').oninput=e=>{vq=e.target.value.trim();digI=0;renderVault()};
@@ -1237,7 +1252,7 @@ $('#vsort').onclick=()=>{vNew=!vNew;digI=0;click();renderVault()};
 $('#vview').onclick=()=>{vView=vView==='dig'?'list':'dig';click();renderVault()};
 {const t=$('#vault .tools');t.insertAdjacentHTML('afterbegin','<div class="seg vsw" id="vsw"><button data-v="dig"><svg viewBox="0 0 24 24"><rect x="5" y="9" width="14" height="11" rx="1"/><path d="M7 6h10M9 3h6"/></svg>ディグ</button><button data-v="list"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>一覧</button></div>');
  $('#vsw').onclick=e=>{const b=e.target.closest('[data-v]');if(b){vView=b.dataset.v;click();renderVault()}};$('#vqb').insertAdjacentHTML('beforeend','<b>さがす</b>');$('#vview').hidden=true;$('#vsort').hidden=true}
-$('#vout').addEventListener('click',e=>{if(vView!=='list')return;const m=e.target.closest('.mini');if(m)openScrap(m.dataset.id,m)});
+$('#vout').addEventListener('click',e=>{if(vSelMode){const m=e.target.closest('.mini');if(!m)return;e.stopPropagation();const id=m.dataset.id;vSel.has(id)?vSel.delete(id):vSel.add(id);m.classList.toggle('sel',vSel.has(id));click();vbarUpd();return}if(vView!=='list')return;const m=e.target.closest('.mini');if(m)openScrap(m.dataset.id,m)});
 let scrapFrom=null,scrapId=null,delArm=0;
 const IC2={x:'<path d="M6 6l12 12M18 6L6 18"/>',star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"/>',pin:'<path d="M9 3h6l-1 6 3 3H7l3-3zM12 12v9"/>',gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M5.2 18.8l2.1-2.1M16.7 7.3l2.1-2.1"/>',pencil:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',restore:'<path d="M4 4v6h6"/><path d="M4.6 10A8 8 0 1 1 12 20"/>',check:'<path d="M5 12l4 4 10-10"/>',again:'<path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v5h-5"/>',box:'<rect x="3" y="8" width="18" height="12" rx="1"/><path d="M3 8l2-4h14l2 4M9 13h6"/>',chara:'<rect x="6" y="8" width="12" height="11" rx="3"/><path d="M12 8V4.5"/><circle cx="12" cy="3.5" r="1.2"/><circle cx="9.6" cy="13" r="1"/><circle cx="14.4" cy="13" r="1"/>'};
 const tb=(id,ic,label,cls='',pressed)=>`<button class="tb2 ${cls}" id="${id}"${pressed!=null?` aria-pressed="${pressed}"`:''}>${cls.includes('pri')?`<i><svg viewBox="0 0 24 24">${IC2[ic]}</svg></i>`:`<svg viewBox="0 0 24 24">${IC2[ic]}</svg>`}${label}</button>`;
@@ -1328,7 +1343,7 @@ function renderClub(){segSet($('#ctabs'),'t',ctab);$('#cB').hidden=ctab!=='b';$(
  const B=board().filter(p=>gmatch(p.idea,cg));B.sort(cSort==='new'?(a,b)=>b.t-a.t:(a,b)=>score(b)-score(a));
  $('#posts').innerHTML=B.length?B.map((p,i)=>{const top=Object.entries(p.rx).filter(e=>e[1]).sort((a,b)=>b[1]-a[1]).slice(0,3),last=p.reps[p.reps.length-1],w=last&&whoOf(last.by);
   const foot=`<div class="pfoot">${top.map(([k,v])=>`<span class="rxs">${SKI(k)}${v}</span>`).join('')}${p.reps.length?`<span class="rcount">返信 ${p.reps.length}</span>`:''}</div>`;
-  return `<article class="post" data-p="${esc(p.id)}" style="--rt:${[-1.2,.8,-.4,1.4,-1.6,.4][i%6]}deg">${mini(p.idea,'',(isMe(p.by)?'<span class="me">あなた</span>':'')+foot)}${last?`<div class="voice">${av(w,30)}<div><b>${esc(w.name)}</b><p>${esc(last.text)}</p></div></div>`:''}<div class="qbar">${STK.map(st=>`<button class="qs" data-qs="${st.id}" aria-pressed="${!!p.mine[st.id]}" aria-label="${st.n}"><img src="${st.img}" alt=""></button>`).join('')}<button class="qc" data-qc aria-label="ひとこと返す"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div></article>`}).join('')
+  return `<article class="post" data-p="${esc(p.id)}" style="--rt:${[-1.2,.8,-.4,1.4,-1.6,.4][i%6]}deg">${mini(p.idea,'',(isMe(p.by)?'<span class="me">あなた</span>':'')+foot)}${isMe(p.by)?'<button class="pdel" data-pdel aria-label="掲示板から取り下げる"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>取り下げ</button>':''}${last?`<div class="voice">${av(w,30)}<div><b>${esc(w.name)}</b><p>${esc(last.text)}</p></div></div>`:''}<div class="qbar">${STK.map(st=>`<button class="qs" data-qs="${st.id}" aria-pressed="${!!p.mine[st.id]}" aria-label="${st.n}"><img src="${st.img}" alt=""></button>`).join('')}<button class="qc" data-qc aria-label="ひとこと返す"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div></article>`}).join('')
   :'<div class="empty" style="color:#2a1a0c;column-span:all">まだ貼られていません。<br>紙を開いて「部室に貼る」を押すと、ここに貼られます。</div>';
  $('#cnote').textContent='この掲示板には、部員とAI部員がまざって書き込んでいます。名前はみんな匿名です。';
  hydrate($('#posts'),findAny)}
@@ -1336,6 +1351,7 @@ $('#ctabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){ctab=b.datase
 $('#csort').onclick=e=>{const b=e.target.closest('[data-s]');if(b){cSort=b.dataset.s;click();renderClub()}};
 $('#cg').onclick=()=>genreSheet(cg,g=>{cg=g;renderClub()});
 $('#posts').onclick=e=>{const post=e.target.closest('.post');if(!post)return;const pid=post.dataset.p;
+ if(e.target.closest('[data-pdel]')){unpostAsk(pid);return}
  const qs=e.target.closest('[data-qs]');if(qs){quickStk(pid,qs.dataset.qs,post,qs);return}
  if(e.target.closest('.qin .key')){quickSay(post,pid);return}
  if(e.target.closest('[data-qc]')){openQin(post);return}
@@ -1363,12 +1379,12 @@ function openThread(pid,toEnd){tid=pid;const p=board().find(q=>q.id===pid);if(!p
   <div class="cmts">${p.reps.length?p.reps.map(r=>{const w=whoOf(r.by);return `<div class="cmt${isMe(r.by)?' mine':''}">${av(w,40)}<div><b>${esc(w.name)}</b><p>${esc(r.text)}</p></div></div>`}).join(''):'<p class="note">まだ返信はありません。ステッカーだけでも気持ちは伝わります。</p>'}</div>`;
  IB.renderIdea($('#csheet'),p.idea);$('#csheet').querySelector('.back')?.remove();$('#csheet').querySelector('.sample')?.remove();
  {let n=0,h2='';STK.forEach(st=>{const k=Math.min(p.rx[st.id]||0,3);for(let j=0;j<k&&n<10;j++,n++){const h=Math.imul(hash(p.id+st.id+j*7919),2654435761)>>>0;h2+=`<img class="slap" data-s="${st.id}" src="${st.img}" alt="" style="left:${2+h%76}%;bottom:${6+(h>>>9)%34}px;--r:${(h>>>3)%44-22}deg">`}});$('#csheet').insertAdjacentHTML('beforeend',h2)}
- if(isMe(p.by))$('#tin').insertAdjacentHTML('beforeend','<button class="tdel" id="tDel"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>この紙を掲示板から取り下げる</button><p class="note tdeln">取り下げると、みんなの掲示板から消えます（ステッカーと返信も消えます）。</p>');
+ $('#tDel')?.remove();if(isMe(p.by))$('#tpage .rhead').insertAdjacentHTML('beforeend','<button class="hdel" id="tDel"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>取り下げる</button>');
  $('#tpage').classList.add('on');if(toEnd)requestAnimationFrame(()=>{const tb=$('#tpage .tbody');tb.scrollTop=tb.scrollHeight})}
-$('#tin').addEventListener('click',e=>{const d=e.target.closest('#tDel');if(!d)return;e.stopPropagation();
- if(!d.classList.contains('arm')){d.classList.add('arm');d.lastChild.textContent='本当に取り下げる？ もう一度押す';click();setTimeout(()=>{if(d.isConnected){d.classList.remove('arm');d.lastChild.textContent='この紙を掲示板から取り下げる'}},3000);return}
- const id=tid;ls.set('ideabox.board',board().filter(x=>x.id!==id));if(SH()&&IBS.unpostBoard)IBS.unpostBoard(id);thud();
- $('#tpage').classList.remove('on');try{renderClub()}catch(err){}toast('掲示板から取り下げました')},true);
+async function unpostAsk(id){click();if(!await ask('この紙を掲示板から取り下げますか？','みんなの掲示板から消えます（ついたステッカーと返信も消えます）。保管庫の紙はそのまま残ります。','取り下げる',true))return;
+ ls.set('ideabox.board',board().filter(x=>x.id!==id));if(SH()&&IBS.unpostBoard)IBS.unpostBoard(id);thud();
+ $('#tpage').classList.remove('on');try{renderClub()}catch(err){}toast('掲示板から取り下げました')}
+$('#tpage .rhead').addEventListener('click',e=>{if(e.target.closest('#tDel'))unpostAsk(tid)});
 $('#tin').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const B=board(),q=B.find(x=>x.id===tid),s=b.dataset.s;
  if(q.mine[s]){q.mine[s]=0;q.rx[s]=Math.max(0,(q.rx[s]||1)-1);click()}else{q.mine[s]=1;q.rx[s]=(q.rx[s]||0)+1;slap()}
  saveBoard(B);const sc=$('#stks').scrollLeft;openThread(tid);$('#stks').scrollLeft=sc;if(q.mine[s]){IB.A($(`#stks [data-s=${s}] .face`),[{transform:'scale(1.35) rotate(-10deg)'},{transform:'none'}],{duration:240,fill:'none'});const sl=[...document.querySelectorAll(`#csheet .slap[data-s=${s}]`)].pop();if(sl){const r=sl.style.getPropertyValue('--r');IB.A(sl,[{transform:'scale(2.8) rotate(-40deg)',opacity:0},{transform:`scale(.9) rotate(${r})`,opacity:1,offset:.7},{transform:`rotate(${r})`,opacity:1}],{duration:300,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'none'})}}};
@@ -2589,7 +2605,35 @@ html.gating .bgmb,.gview.on~.bgmb{display:none}
 
 
 /* 掲示板の紙を取り下げる */
-.tdel{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:22px;border:2px dashed rgba(255,154,138,.55);border-radius:10px;background:rgba(80,10,6,.35);color:#ffb3a6;font:700 14px/1 var(--f-ui);cursor:pointer}
+.pdel{position:absolute;z-index:3;top:-12px;left:-6px;display:flex;align-items:center;gap:4px;min-height:36px;padding:0 12px 0 9px;border:2px solid #fff;border-radius:99px;background:#c4251b;color:#fff;font:800 13px/1 var(--f-ui);box-shadow:0 3px 8px rgba(0,0,0,.45);transform:rotate(calc(var(--rt,0deg) * -1));cursor:pointer}
+.pdel svg,.hdel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hdel{margin-left:auto;margin-right:46px;display:flex;align-items:center;gap:5px;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:#c4251b;color:#fff;font:800 13px/1 var(--f-ui);cursor:pointer;flex:none}
+.ask{position:fixed;inset:0;z-index:80;display:none;place-items:center;padding:20px;background:rgba(4,3,2,.7)}
+.ask.on{display:grid}
+.askb{width:min(380px,100%);padding:22px 20px 18px;border-radius:14px;background:#f5efe2;color:#231c15;box-shadow:0 18px 40px rgba(0,0,0,.6);animation:askIn .2s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes askIn{from{transform:scale(.9);opacity:0}}
+.askb b{display:block;font:900 17px/1.4 var(--f-ui)}
+.askb p{margin:10px 0 18px;font:500 14px/1.7 var(--f-ui);color:#55493c}
+.askr{display:flex;gap:10px}
+.askr button{flex:1;min-height:48px;border:0;border-radius:10px;font:800 15px/1 var(--f-ui);cursor:pointer}
+.askn{background:#ddd3c2;color:#231c15}
+.asky{background:#2b6fd6;color:#fff}.asky.red{background:#c4251b}
+.vselb{width:auto!important;padding:0 12px;gap:6px;grid-auto-flow:column}
+.vselb b{font:700 14px/1 var(--f-ui)}
+.vselb[aria-pressed=true]{filter:brightness(1.25) saturate(1.4)}
+#vault.selm #vsw{opacity:.4;pointer-events:none}
+.vbar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));z-index:40;transform:translateX(-50%);width:min(620px,calc(100% - 20px));display:flex;align-items:center;gap:6px;padding:10px;border-radius:14px;background:#211c17;box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.12);color:#efe6d4}
+.vbar[hidden]{display:none}
+.vbn{font:700 13px/1 var(--f-ui);opacity:.85;white-space:nowrap}.vbsp{flex:1}
+.vb{flex:none;min-height:44px;padding:0 12px;white-space:nowrap;border:0;border-radius:9px;background:#3a332b;color:#efe6d4;font:800 14px/1 var(--f-ui);cursor:pointer}
+.vbx{width:44px;padding:0;font-size:16px}html.selm #toast{bottom:96px!important}
+.vb.red{background:#c4251b;color:#fff}.vb:disabled{opacity:.4}
+#vault.selm #vout{padding-bottom:110px}
+#vault.selm .vgrid .mini{transition:transform .12s}
+#vault.selm .vgrid .mini.sel{outline:4px solid #2b8cff;outline-offset:2px;transform:scale(.95)}
+.mini .ck{position:absolute;z-index:4;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 2px #7a6e60}
+.mini.sel .ck{background:#2b8cff;box-shadow:inset 0 0 0 2px #fff}
+.mini.sel .ck::after{content:"";position:absolute;left:9px;top:5px;width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
 .tdel svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tdel.arm{background:#b3150f;border-style:solid;border-color:#ff6a55;color:#fff}
 .tdeln{font-size:12px!important;opacity:.7;text-align:center}
