@@ -45,6 +45,8 @@ async function boot() {
     try { await setDoc(doc(db, 'members', uid), { code: w, t: Date.now() }); return true } catch (e) { return false }
   });
   try { localStorage.setItem('ib.member', '1') } catch (e) { }
+  // ブラウザに「このサイトのデータは消さないで」と頼む（対応しているブラウザだけ）
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist() } catch (e) { }
   ungate();
 
   /* ---------- 引く：みんなの投稿 ---------- */
