@@ -1418,7 +1418,7 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
 }
 
 /* BGM（部屋ごとのオリジナル曲。最初にどこかを触ったら流れる。右上のスピーカーで消せる） */
-{const T={home:[80,16],vault:[66,12],club:[92,16],lab:[104,16],arcade:[150,24]},VOL=.3,buf={},loading={};
+{const T={home:[80,16],vault:[84,16,3],club:[92,16],lab:[104,16],arcade:[160,24]},VOL=.3,buf={},loading={};
  let on=true;try{on=localStorage.getItem('ideabox.bgm')!=='off'}catch(e){}
  const btn=document.createElement('button');btn.className='bgmb';btn.id='bgmb';btn.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M16 9a4 4 0 0 1 0 6"/><path class="w2" d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg>';document.body.appendChild(btn);
  let C=null,G=null,curT=null,src=null,sg=null,started=false;
@@ -1430,7 +1430,7 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
   loading[k]=fetch(`snd/bgm_${k}.mp3`).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>c.decodeAudioData(a,ok,ng))).then(b=>{buf[k]=b;return b}).catch(e=>{console.warn('[BGM]',e);delete loading[k]});return loading[k]};
  const play=async k=>{curT=k;const c=ctx();if(!c)return;const b=buf[k]||await load(k);if(!b||curT!==k)return;
   const old=src,og=sg,t=c.currentTime;if(old&&og){og.gain.cancelScheduledValues(t);og.gain.setValueAtTime(og.gain.value,t);og.gain.linearRampToValueAtTime(0,t+.9);setTimeout(()=>{try{old.stop()}catch(e){}},1000)}
-  const [bpm,bars]=T[k],L=bars*4*60/bpm;src=c.createBufferSource();src.buffer=b;src.loop=true;src.loopStart=.5;src.loopEnd=.5+L;sg=c.createGain();sg.gain.value=0;src.connect(sg).connect(G);src.start(t,.5);sg.gain.linearRampToValueAtTime(1,t+1.2)};
+  const [bpm,bars,bpb]=T[k],L=bars*(bpb||4)*60/bpm;src=c.createBufferSource();src.buffer=b;src.loop=true;src.loopStart=.5;src.loopEnd=.5+L;sg=c.createGain();sg.gain.value=0;src.connect(sg).connect(G);src.start(t,.5);sg.gain.linearRampToValueAtTime(1,t+1.2)};
  const stopAll=()=>{if(!src)return;const c=ctx(),t=c.currentTime,o=src,g=sg;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.6);setTimeout(()=>{try{o.stop()}catch(e){}},700);src=null;sg=null;curT=null};
  const tick=()=>{btn.classList.toggle('home',!(typeof cur!=='undefined'&&cur));if(!started)return;const c=ctx();if(!c)return;const w=on?want():null;
   if(G){const t=c.currentTime,v=level();if(Math.abs(G.gain.value-v)>.01){G.gain.cancelScheduledValues(t);G.gain.setValueAtTime(G.gain.value,t);G.gain.linearRampToValueAtTime(v,t+.5)}}

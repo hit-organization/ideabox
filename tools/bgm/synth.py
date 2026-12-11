@@ -203,3 +203,38 @@ class Mix:
         out = out / (np.abs(out).max() + 1e-9)
         out = np.tanh(out * 1.4) / np.tanh(1.4) * .89
         return out
+
+
+def fmbrass(f, dur, vel=1.):
+    n = int((dur + .2) * SR); t = np.arange(n) / SR
+    vib = 1 + .007 * np.sin(2 * np.pi * 5.8 * t) * np.clip((t - .15) / .2, 0, 1)
+    out = 0
+    for det, pn in ((1., 0), (1.004, 1.3)):
+        ph = 2 * np.pi * f * det * np.cumsum(vib) / SR + pn
+        idx = 2.6 * np.clip(t / .04, 0, 1) * (.65 + .35 * np.exp(-t * 3))
+        out = out + np.sin(ph + idx * np.sin(ph) + .35 * np.sin(2 * ph + .6 * np.sin(ph)))
+    return lp(out, 6000) * adsr(n, .012, .2, .78, .08, dur) * vel * .2
+
+
+def orchhit(freqs, vel=1.):
+    n = int(.7 * SR); t = np.arange(n) / SR
+    y = sum(((f * d * t) % 1 * 2 - 1) for f in freqs for d in (1, 1.008, .5)) / len(freqs)
+    y = lp(y, 4200) + bp(rng.standard_normal(n), 600, 5000) * .6
+    return y * np.exp(-t * 7) * np.clip(t / .002, 0, 1) * vel * .28
+
+
+def tom(f=110, vel=1.):
+    n = int(.4 * SR); t = np.arange(n) / SR
+    fr = f * (1 + .6 * np.exp(-t * 25))
+    return np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t * 9) * vel * .6
+
+
+def crash(vel=1.):
+    n = int(1.8 * SR); t = np.arange(n) / SR
+    return hp(rng.standard_normal(n), 4500) * np.exp(-t * 2.2) * vel * .18
+
+
+def coin(vel=1.):
+    n = int(.5 * SR); t = np.arange(n) / SR
+    y = sum(a * np.sin(2 * np.pi * fq * t) * np.exp(-t * d) for fq, a, d in ((3150, 1, 9), (4710, .7, 12), (6990, .4, 16), (2240, .5, 14)))
+    return y * np.clip(t / .001, 0, 1) * vel * .12
