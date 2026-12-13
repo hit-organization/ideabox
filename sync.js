@@ -63,6 +63,12 @@ async function boot() {
   onSnapshot(query(collection(db, 'ideas'), orderBy('t', 'desc'), limit(300)), s => {
     mineShared = new Set(s.docs.filter(d => ids.has(d.data().by)).map(d => d.id));
     if (!(s.metadata && s.metadata.fromCache)) flushUnpost();
+    { const D = s.docs.map(d => d.data()), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+      const last = D.reduce((m, x) => Math.max(m, x.t || 0), 0), others = D.filter(x => !ids.has(x.by)), lo = others.reduce((m, x) => Math.max(m, x.t || 0), 0);
+      const prev = IBS.boxStat && IBS.boxStat.lastOther;
+      IBS.boxStat = { last, lastOther: lo, today: D.filter(x => (x.t || 0) >= t0.getTime()).length, n: D.length };
+      if (prev && lo > prev && !(s.metadata && s.metadata.fromCache)) { try { window.dispatchEvent(new Event('ib-newpost')) } catch (e) { } }
+      try { window.dispatchEvent(new Event('ib-boxstat')) } catch (e) { } }
     pool = s.docs.map(d => d.data()).filter(x => !ids.has(x.by)).map(x => dec(x.ij)).filter(Boolean).map(x => { delete x.kind; delete x.deleted; delete x.fav; return x });
   }, e => console.warn('[IDEA BOX] ideas', e));
   IBS.pool = () => pool.slice();
