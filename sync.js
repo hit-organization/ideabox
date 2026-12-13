@@ -105,8 +105,8 @@ async function boot() {
       snap.docChanges().forEach(ch => {
         if (ch.type === 'removed') return;
         const id = ch.doc.id, d = ch.doc.data() || {};
-        if (id === '_medal' || id === '_shop') {
-          const key = id === '_medal' ? 'ideabox.medal' : 'ideabox.shop', r = dec(d.ij), l = LS.get(key, null);
+        if (id === '_medal' || id === '_shop' || id === '_aff') {
+          const key = { _medal: 'ideabox.medal', _shop: 'ideabox.shop', _aff: 'ideabox.aff' }[id], r = dec(d.ij), l = LS.get(key, null);
           if (r && (!l || (d.u || 0) > (l.u || 0))) { r.u = d.u || 0; LS.set(key, r); changed2 = true }
           H.h[id] = fnv(strip(LS.get(key, {}))); return;
         }
@@ -138,7 +138,7 @@ async function boot() {
       Object.keys(H.h).forEach(id => { if (id[0] !== '_' && H.h[id] !== 'del' && !seen.has(id)) { H.h[id] = 'del'; ups.push(setDoc(doc(col, id), { del: true, u: now })) } });
       const st = LS.get(SK, null);
       if (st) { const h = fnv(strip(st)); if (H.h._stamp !== h) { st.u = now; LS.set(SK, st); H.h._stamp = h; ups.push(setDoc(doc(col, '_stamp'), { ij: JSON.stringify(st), u: now })) } }
-      [['_medal', 'ideabox.medal'], ['_shop', 'ideabox.shop']].forEach(([id, key]) => { const o = LS.get(key, null); if (!o) return; const h = fnv(strip(o)); if (H.h[id] !== h) { o.u = now; LS.set(key, o); H.h[id] = h; ups.push(setDoc(doc(col, id), { ij: JSON.stringify(o), u: now })) } });
+      [['_medal', 'ideabox.medal'], ['_shop', 'ideabox.shop'], ['_aff', 'ideabox.aff']].forEach(([id, key]) => { const o = LS.get(key, null); if (!o) return; const h = fnv(strip(o)); if (H.h[id] !== h) { o.u = now; LS.set(key, o); H.h[id] = h; ups.push(setDoc(doc(col, id), { ij: JSON.stringify(o), u: now })) } });
       if (touched) apply(L);
       saveH();
       if (ups.length) await Promise.all(ups.map(p => p.catch(e => console.warn('[IDEA BOX] pv push', e))));
