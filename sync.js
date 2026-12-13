@@ -72,7 +72,7 @@ async function boot() {
     const exp = Date.now() + 30 * 6e4;
     for (let tries = 0; tries < 4; tries++) {
       const code = newCode();
-      try { await setDoc(doc(db, 'xlink', code), { pid: PID, by: uid, exp }); return { code, exp } } catch (e) { console.warn(e) }
+      try { await setDoc(doc(db, 'xlink', code), { pid: PID, by: uid, exp }); return { code, exp } } catch (e) { console.warn('[IDEA BOX] xlink', e); if (/permission|insufficient/i.test(String(e && (e.code || e.message)))) throw new Error('perm') }
     }
     throw new Error('code');
   };
@@ -83,7 +83,7 @@ async function boot() {
     const x = g.data();
     if (!(x.exp > Date.now())) return { ng: 'old' };
     if (x.pid === PID) return { ng: 'self' };
-    await updateDoc(doc(db, 'members', uid), { pid: x.pid, lc: code });
+    try { await updateDoc(doc(db, 'members', uid), { pid: x.pid, lc: code }) } catch (e) { console.warn('[IDEA BOX] link', e); return { ng: 'perm' } }
     await updateDoc(doc(db, 'people', x.pid), { uids: arrayUnion(uid) });
     LS.set('ideabox.pvh', { pid: x.pid, h: {} });   // この端末の紙を、つないだ先へ全部あずけ直す
     deleteDoc(doc(db, 'xlink', code)).catch(() => { });
