@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261213224903">
+<meta name="ib-build" content="20261213225843">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -804,6 +804,7 @@ ${roller(262,120,280)}
 drawMech();
 
 /* ---------- 音（その場で合成。素材ファイル不要） ---------- */
+try{if(localStorage.getItem('ideabox.playback')&&navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 let AC;const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{});return AC};
 /* iPhoneは、裏に回したり電話が来たりすると音が「中断」されたまま戻らないことがあるので、次に画面をさわったときに起こし直す */
 let unlocked=false;const unlock=()=>{const c=ac();if(!c)return;if(c.state!=='running')c.resume().catch(()=>{});
@@ -1614,6 +1615,17 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
  ['touchend','click','keydown'].forEach(ev=>addEventListener(ev,start,{capture:true,passive:true}));
  const paint=()=>{btn.classList.toggle('off',!on);btn.setAttribute('aria-label',on?'BGMを消す':'BGMを流す');btn.setAttribute('aria-pressed',String(on))};paint();
  IB.bgm={state:()=>({cur:curT,on,started,loaded:Object.keys(buf),gain:G?G.gain.value:null,ctx:C?C.state:null})};
+ /* 音の診断：スピーカーを長押し（1秒） */
+ {let lp=0;const diag=()=>{const c=IB.ac&&IB.ac(),d=document.createElement('div');d.className='sdiag';
+   const st=()=>`ホーム画面アプリ: ${matchMedia('(display-mode: standalone)').matches||navigator.standalone?'はい':'いいえ'}\n音の状態: ${c?c.state:'なし'} / ${c?c.sampleRate:'-'}Hz / 時間 ${c?c.currentTime.toFixed(2):'-'}\nBGM: ${on?'オン':'オフ'} / 始まった: ${started?'はい':'いいえ'} / 今の曲: ${curT||'なし'}\n読みこんだ曲: ${Object.keys(buf).join(',')||'なし'}\n音量: ${G?G.gain.value.toFixed(2):'-'}\naudioSession: ${navigator.audioSession?navigator.audioSession.type:'なし'}\n${navigator.userAgent}`;
+   d.innerHTML='<b>音の診断</b><pre></pre><button data-a="beep">テスト音（ピッ）</button><button data-a="pb">マナーモードでも鳴らす方式にする</button><button data-a="x">とじる</button>';
+   const P=d.querySelector('pre');P.textContent=st();const iv=setInterval(()=>{if(!d.isConnected)return clearInterval(iv);P.textContent=st()},500);
+   d.onclick=async e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;e.stopPropagation();if(a==='x'){d.remove();return}
+    if(a==='pb'){try{navigator.audioSession&&(navigator.audioSession.type='playback');localStorage.setItem('ideabox.playback','1')}catch(err){}}
+    try{await c.resume()}catch(err){}const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.3)};
+   document.body.appendChild(d)};
+  btn.addEventListener('pointerdown',()=>{lp=setTimeout(()=>{lp=-1;diag()},1000)});['pointerup','pointercancel','pointerleave'].forEach(t=>btn.addEventListener(t,()=>{if(lp>0)clearTimeout(lp)}));
+  btn.addEventListener('click',e=>{if(lp===-1){e.stopImmediatePropagation();lp=0}},true)}
  btn.onclick=e=>{e.stopPropagation();on=!on;try{localStorage.setItem('ideabox.bgm',on?'on':'off')}catch(e){}paint();click();start();tick();
   if(on)setTimeout(()=>{const c=ctx();if(!c)toast('この端末では音を鳴らせないみたいです');else if(c.state!=='running')toast('音の準備中…もう一度画面をタップしてね（'+c.state+'）');else if(!Object.keys(buf).length)toast('曲を読みこみ中です。少し待ってね')},700)};
 }
@@ -2983,6 +2995,9 @@ html.inroom .pxm img{animation-play-state:running}
 #xf .xseg.x3 button small{display:block;font-size:10px;opacity:.75;margin-bottom:2px}
 #xf .xseg.x3 button{white-space:nowrap;line-height:1.15}
 #xf .xstate{font-size:12px}
+.sdiag{position:fixed;inset:auto 10px max(10px,env(safe-area-inset-bottom)) 10px;z-index:120;display:grid;gap:8px;padding:14px;border-radius:12px;background:#0b0806;color:#ffd88a;box-shadow:0 0 0 2px #6a5232,0 10px 30px #000;font:13px/1.5 system-ui}
+.sdiag pre{margin:0;white-space:pre-wrap;word-break:break-all;font:12px/1.5 ui-monospace,monospace;color:#ffe9b0}
+.sdiag button{min-height:44px;border:0;border-radius:10px;background:#2b6fd6;color:#fff;font:700 14px system-ui}
 </style>
 <script>
 /* ホーム画面から起動できるようにする（PWA） */
