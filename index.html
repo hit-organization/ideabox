@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261212040822">
+<meta name="ib-build" content="20261213204528">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -120,6 +120,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
 .hole3{pointer-events:none}
 #flap{position:absolute;inset:0}
 </style>
+<div id="saprobe" style="position:fixed;left:0;top:0;width:0;height:0;padding-top:env(safe-area-inset-top);visibility:hidden;pointer-events:none"></div>
 <main class="vm" id="vm">
  <div class="bgblur" id="bgblur"></div>
  <div class="alley" id="alley" aria-hidden="true"></div>
@@ -146,7 +147,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
   <button class="masc" id="masc" aria-label="AI部員"><img alt="" draggable="false"><span class="mbub" aria-live="polite"></span></button>
   <div class="dust" id="dust" aria-hidden="true"><i style="left:60.3%;top:49.2%;--d:14.6s;--dl:-15.1s;--dx:14px"></i><i style="left:85.5%;top:19.2%;--d:12.3s;--dl:-15.1s;--dx:9px"></i><i style="left:83.7%;top:22.8%;--d:12.3s;--dl:-3.9s;--dx:3px"></i><i style="left:56.2%;top:18.6%;--d:10.5s;--dl:-4.5s;--dx:25px"></i><i style="left:72.3%;top:24.7%;--d:14.6s;--dl:-2.2s;--dx:7px"></i><i style="left:18.6%;top:18.1%;--d:15.1s;--dl:-3.4s;--dx:-17px"></i><i style="left:90.5%;top:54.6%;--d:11.0s;--dl:-15.4s;--dx:2px"></i><i style="left:64.9%;top:26.6%;--d:15.6s;--dl:-11.1s;--dx:28px"></i><i style="left:83.1%;top:30.5%;--d:11.5s;--dl:-2.7s;--dx:-21px"></i><i style="left:13.5%;top:30.7%;--d:13.2s;--dl:-0.1s;--dx:11px"></i><i style="left:36.4%;top:31.0%;--d:14.7s;--dl:-7.7s;--dx:-11px"></i><i style="left:48.4%;top:47.6%;--d:9.4s;--dl:-15.6s;--dx:-29px"></i><i style="left:71.0%;top:53.5%;--d:9.1s;--dl:-12.6s;--dx:-8px"></i><i style="left:56.6%;top:18.4%;--d:9.3s;--dl:-2.9s;--dx:27px"></i></div>
   <span class="lamp3" id="postLamp"></span><i class="ilamp"></i><i class="ilamp"></i><i class="ilamp"></i><i class="ilamp"></i>
-  <div class="dash" id="dash"><button class="dk dst" id="dkSt" aria-label="スタンプカード"><small>ひらめきスタンプ</small><span class="dots" id="dkDots"></span><em id="dkStN"></em></button><button class="dk dtd" id="dkTd" aria-label="今日の1枚"><small>1日1回</small><b>今日の1枚</b><em id="dkTdN">引ける！</em></button><button class="dk dod" id="dkOd" aria-label="今週のお題で書く"><small>今週のお題</small><b id="dkOdT"></b><em>で書く</em></button></div>
+  <div class="dash" id="dash"><button class="dk dst" id="dkSt" aria-label="スタンプカードを開く"><span class="dkcap">スタンプ</span><span class="dots" id="dkDots"></span><span class="dkled" id="dkStN"></span></button><button class="dk dtd" id="dkTd" aria-label="今日の1枚を引く"><i class="bl b1"></i><i class="bl b2"></i><b>今日の1枚</b><span class="dkled" id="dkTdN"></span></button><button class="dk dod" id="dkOd" aria-label="今週のお題で書く"><span class="dkcap">今週のお題</span><b id="dkOdT"></b><span class="dkled">▶ これで書く</span></button></div>
   <button class="fbtn" data-f="保管庫" data-room="vault">保管庫</button>
   <button class="fbtn" data-f="部室" data-room="club">部室</button>
   <button class="fbtn" data-f="工房" data-room="lab">工房</button>
@@ -164,7 +165,9 @@ const Z={v:{img:'img/home_v.webp',W:941,H:1672,req:[140,170,800,1290],top:[165,2
   plates:[[845,505,995,605],[1010,505,1160,605],[1175,505,1328,605],[1343,505,1500,605]],dash:[210,726,800,834],flap:[1035,648,1305,808],vents:[[1360,665,1485,800],[0,0,0,0]]}};
 const $=s=>document.querySelector(s);let mode='';
 function place(el,x0,y0,x1,y1,z){Object.assign(el.style,{left:x0/z.W*100+'%',top:y0/z.H*100+'%',width:(x1-x0)/z.W*100+'%',height:(y1-y0)/z.H*100+'%'})}
-function layout(){const de=document.documentElement,vw=de.clientWidth||innerWidth,vh=de.clientHeight||innerHeight,m=vw/vh>1.05?'h':'v',z=Z[m];
+function fullFix(){const de=document.documentElement,sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(!sa)return;const port=innerHeight>=innerWidth,full=port?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);if(full>innerHeight+8&&full<innerHeight+120){de.classList.add('fullfix');de.style.setProperty('--fullh',full+'px')}else de.classList.remove('fullfix')}
+const safeTop=()=>{const p=document.getElementById('saprobe');return p?parseFloat(getComputedStyle(p).paddingTop)||0:0};
+function layout(){fullFix();const de=document.documentElement,vw=de.clientWidth||innerWidth,vh=de.classList.contains('fullfix')?parseFloat(de.style.getPropertyValue('--fullh')):(de.clientHeight||innerHeight),m=vw/vh>1.05?'h':'v',z=Z[m];
  if(m!==mode){mode=m;$('#pimg').src=z.img;$('#bgblur').style.backgroundImage=`url(${z.img})`}
  const R=z.req,rw=R[2]-R[0],rh=R[3]-R[1],cover=Math.max(vw/z.W,vh/z.H),s=Math.min(cover,vw/rw,vh/rh),w=z.W*s,h=z.H*s;
  const fit=(v,full,r0,rl)=>{let o=v/2-(r0+rl/2)*s;return full>=v?Math.min(0,Math.max(v-full,o)):(v-full)/2};
@@ -177,7 +180,8 @@ function layout(){const de=document.documentElement,vw=de.clientWidth||innerWidt
  [['#drawBtn','btnL'],['#postBtn','btnR']].forEach(([q,n])=>{const[x,y,r]=z[n],rr=r*1.04;place($(q),x-rr,y-rr,x+rr,y+rr,z);$(q+' span').style.fontSize=r*s*.6+'px'});
  place($('#slot'),...z.slot,z);{const M=$('#masc');if(M)place(M,...z.masc,z)}document.querySelectorAll('.ilamp').forEach((e,i)=>{const L=z.il[i];e.hidden=!L;if(L){const[x,y,r]=L;place(e,x-r,y-r,x+r,y+r,z)}});{const B=$('#bcn');if(B)place(B,...z.bcn,z);const T=$('#tv2');if(T){place(T,...z.tv,z);T.style.fontSize=(z.tv[2]-z.tv[0])*s*.14+'px'}}{const L=$('#led');if(L){place(L,...z.led,z);L.style.fontSize=(z.led[3]-z.led[1])*s*.64+'px'}}{const[x,y,r]=z.lamp;place($('#postLamp'),x-r/2,y-r/2,x+r/2,y+r/2,z)}
  document.querySelectorAll('.panel .fbtn').forEach((b,i)=>{const p=z.plates[i];place(b,...p,z);b.style.setProperty('--pb',Math.max(4,(p[3]-p[1])*s*.17)+'px');{const pb=Math.max(4,(p[3]-p[1])*s*.2);b.style.fontSize=Math.min((p[3]-p[1])*s*.32,((p[2]-p[0])*s-pb*2)/(b.textContent.length+.5))+'px'}});
- place($('#dash'),...z.dash,z);$("#dash").style.fontSize=Math.max(11,(z.dash[3]-z.dash[1])*s*.2)+"px";
+ place($('#dash'),...z.dash,z);
+ {const st=safeTop()+4,pr=$('#panel').getBoundingClientRect();{const e=$('#masc');if(e){e.style.translate='';const r=e.getBoundingClientRect(),d=st-r.top;if(d>0)e.style.translate=`0 ${d}px`}}}$("#dash").style.fontSize=Math.max(11,(z.dash[3]-z.dash[1])*s*.2)+"px";
  place($('#hole'),...z.flap,z);{const f=$('#flap');Object.assign(f.style,{backgroundImage:`url(${z.img})`,backgroundSize:`${w}px ${h}px`,backgroundPosition:`${-z.flap[0]*s}px ${-z.flap[1]*s}px`})}
  document.querySelectorAll('.gvent').forEach((b,i)=>place(b,...z.vents[i],z))}
 layout();addEventListener('resize',layout);addEventListener('load',layout);addEventListener('pageshow',layout);addEventListener('orientationchange',()=>setTimeout(layout,300));
@@ -1556,9 +1560,10 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
  const dash=()=>{const o=get(),n=o.days.length,cyc=n?((n-1)%7)+1:0,used=o.used===today();
   $('#dkDots').innerHTML=Array.from({length:7},(_,i)=>`<i class="${i<cyc?'on':''}${i===6?' g':''}"></i>`).join('');
   $('#dkStN').textContent=o.gold?'金の1枚あり！':(cyc===7?'7日たまった！':`あと${7-cyc}日で金`);
-  const td=$('#dkTd');td.classList.toggle('used',used);td.classList.toggle('gold',!used&&o.gold>0);$('#dkTdN').textContent=used?'また明日':(o.gold>0?'金の演出！':'引ける！');
+  const td=$('#dkTd');td.classList.toggle('used',used);td.classList.toggle('gold',!used&&o.gold>0);$('#dkTdN').textContent=used?'また明日':(o.gold>0?'★金の演出★':'タップで引く');
   $('#dkOdT').textContent=window.THEME||''};
- IB.dash=dash;dash();setInterval(dash,60000);
+ IB.dash=dash;dash();
+ {const b=document.createElement('button');b.className='xfh';b.id='xfh';b.setAttribute('aria-label','引き継ぎ（機種変更）');b.innerHTML='<i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="7.5" height="14" rx="1.6"/><rect x="13.5" y="5" width="7.5" height="14" rx="1.6"/><path d="M8.5 12h7M13.5 10l2 2-2 2"/></svg></i><span>引き継ぎ</span>';b.onclick=()=>$('#xfOpen').click();document.body.appendChild(b)}setInterval(dash,60000);
  $('#dkSt').onclick=()=>{click();open(false)};
  $('#dkTd').onclick=()=>{const o=get();if(o.used===today()){click();toast('今日の1枚は引きました。また明日！');return}$('#stToday').onclick()};
  $('#dkOd').onclick=()=>{window.__odai=true;openPad();$('#odai').setAttribute('aria-pressed','true')};
@@ -2618,25 +2623,6 @@ html.gating .bgmb,.gview.on~.bgmb{display:none}
 
 .upbar{position:fixed;z-index:90;left:50%;top:max(10px,env(safe-area-inset-top));translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 18px;border:2px solid #fff;border-radius:12px;background:#2b6fd6;color:#fff;font:700 13px/1.3 var(--f-ui);box-shadow:0 8px 20px rgba(0,0,0,.5);cursor:pointer}
 .upbar b{font-size:15px}
-/* ホームの赤い板：スタンプ・今日の1枚・お題 */
-.dash{position:absolute;z-index:6;display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:3%;padding:0 4.5%;align-items:center}
-.dk{position:relative;height:90%;min-width:0;overflow:visible;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;padding:.3em .2em;border:0;border-radius:.35em;background:linear-gradient(#f6eedb,#e6d8b8);color:#2a1d10;box-shadow:0 .25em .5em rgba(0,0,0,.55),inset 0 0 0 .12em rgba(120,80,30,.35);font-family:var(--f-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
-.dk:active{transform:scale(.95)}
-.dk::before{content:"";position:absolute;top:-.35em;left:50%;width:2.6em;height:.8em;translate:-50% 0;rotate:-4deg;background:rgba(255,248,220,.7);box-shadow:0 1px 2px rgba(0,0,0,.25)}
-.dst{rotate:-2deg}.dod{rotate:2deg}
-.dk small{font-size:.62em;font-weight:800;color:#8a2a18;letter-spacing:.04em;white-space:nowrap}
-.dk b{font-size:1.1em;font-weight:900;line-height:1.1;white-space:nowrap}
-.dk em{font-style:normal;font-size:.66em;font-weight:700;opacity:.75;white-space:nowrap}
-.dots{display:flex;gap:.16em}
-.dots i{width:.7em;height:.7em;border-radius:50%;box-shadow:inset 0 0 0 .12em #a3896a}
-.dots i.on{background:#c4251b;box-shadow:none}
-.dots i.g{box-shadow:inset 0 0 0 .12em #d6a520}.dots i.g.on{background:#e8b923}
-.dtd{background:linear-gradient(#ffe68a,#f5b92e);box-shadow:0 0 1em rgba(255,200,60,.85),0 .25em .5em rgba(0,0,0,.55);animation:dkGlow 1.6s ease-in-out infinite}
-.dtd em{opacity:1;color:#8a2a18;font-weight:900}
-.dtd.gold{background:linear-gradient(#fff6c8,#ffd23c 45%,#e0a010);box-shadow:0 0 1.4em rgba(255,220,80,1),0 .25em .5em rgba(0,0,0,.55)}
-.dtd.used{background:linear-gradient(#d9d1c2,#bfb5a3);box-shadow:0 .25em .5em rgba(0,0,0,.55);animation:none;color:#5b5046}
-.dtd.used em{color:#5b5046}
-@keyframes dkGlow{50%{box-shadow:0 0 1.8em rgba(255,210,70,1),0 .25em .5em rgba(0,0,0,.55)}}
 /* 掲示板の紙を取り下げる */
 .pdel{position:absolute;z-index:3;top:-12px;left:-6px;display:flex;align-items:center;gap:4px;min-height:36px;padding:0 12px 0 9px;border:2px solid #fff;border-radius:99px;background:#c4251b;color:#fff;font:800 13px/1 var(--f-ui);box-shadow:0 3px 8px rgba(0,0,0,.45);transform:rotate(calc(var(--rt,0deg) * -1));cursor:pointer}
 .pdel svg,.hdel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -2726,6 +2712,77 @@ html.inroom .panel *,html.inroom .panel *::before,html.inroom .panel *::after,ht
 
 .xcl{justify-self:center;min-height:40px;padding:0 22px;border:0;border-radius:20px;font:400 13px/1 var(--f-ui);color:#d9c79e;background:rgba(255,255,255,.07);cursor:pointer}
 
+
+/* ===== ホームの赤い板（機械の計器ふう） ===== */
+.dash{position:absolute;z-index:6;display:grid;grid-template-columns:1fr 1.08fr 1fr;gap:2.5%;padding:0 2.5%;align-items:center}
+.dk{position:relative;height:92%;min-width:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;padding:.35em .25em;border:.16em solid #2a1a0c;border-radius:.5em;background:radial-gradient(120% 90% at 50% 0%,#2a1610,#0b0605 70%);box-shadow:0 0 0 .14em #8a6534,0 0 0 .22em #3b2510,0 .3em .6em rgba(0,0,0,.7),inset 0 .2em .6em rgba(0,0,0,.9);color:#fff;font-family:var(--f-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,filter .12s}
+.dk:active{transform:translateY(.12em) scale(.97);filter:brightness(1.2)}
+/* 蛍光管のふち */
+.dk::before{content:"";position:absolute;inset:.28em;border-radius:.35em;border:.12em solid var(--nc);box-shadow:0 0 .25em var(--nc),0 0 .7em var(--ng),inset 0 0 .45em var(--ng);pointer-events:none}
+.dst{--nc:#ffd0dc;--ng:rgba(255,70,120,.85)}
+.dod{--nc:#d4fbff;--ng:rgba(40,200,255,.85)}
+.dkcap{font:400 .7em/1 var(--f-led);letter-spacing:.08em;color:#ffcf7a;text-shadow:0 0 .35em rgba(255,170,40,.8);white-space:nowrap}
+.dkled{font:400 .72em/1 var(--f-led);color:#ffe9b0;text-shadow:0 0 .3em rgba(255,190,60,.9);white-space:nowrap}
+.dk b{font:400 1.05em/1.05 var(--f-sign);white-space:nowrap;letter-spacing:.02em}
+.dod b{color:#eaffff;text-shadow:0 0 .2em #5fe0ff,0 0 .6em #1aa8ff}
+/* スタンプの電球 */
+.dots{display:flex;gap:.14em}
+.dots i{width:.62em;height:.62em;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6b3a36,#2a0d0c 70%);box-shadow:inset 0 0 0 .07em rgba(255,255,255,.15),0 .06em .1em #000}
+.dots i.on{background:radial-gradient(circle at 35% 30%,#fff2f0,#ff4a3a 45%,#a10f0a);box-shadow:0 0 .35em #ff3a2a,0 0 .8em rgba(255,60,40,.6)}
+.dots i.g{background:radial-gradient(circle at 35% 30%,#6a5a2a,#2a220a 70%)}
+.dots i.g.on{background:radial-gradient(circle at 35% 30%,#fffbe0,#ffd23c 45%,#b07a08);box-shadow:0 0 .4em #ffcf3a,0 0 .9em rgba(255,200,40,.7)}
+/* 今日の1枚：電球のマーキー */
+.dtd{background:radial-gradient(110% 90% at 50% 10%,#5a2410,#1a0806 75%)}
+.dtd .bl{position:absolute;inset:.2em;border-radius:.4em;border:.24em dotted #ffe28a;filter:drop-shadow(0 0 .18em #ffb300);pointer-events:none}
+.dtd .b2{inset:.2em;border-color:#fff6cf;clip-path:inset(0 0 0 0);opacity:0;animation:dkChase .9s steps(1) infinite}
+@keyframes dkChase{50%{opacity:1}}
+.dtd b{color:#fff3c4;font-size:1.1em;text-shadow:0 0 .15em #ffcf3a,0 0 .5em #ff9a00,0 0 1em #ff6a00}
+.dtd .dkled{color:#fff;background:#c4251b;padding:.25em .55em;border-radius:1em;box-shadow:0 0 .4em rgba(255,60,40,.8);font-family:var(--f-ui);font-size:.6em;text-shadow:none}
+.dtd.gold{background:radial-gradient(110% 90% at 50% 10%,#7a5410,#2a1806 75%)}
+.dtd.gold .dkled{background:linear-gradient(#ffe48a,#d49a10);color:#3a2408}
+.dtd.used{background:radial-gradient(110% 90% at 50% 10%,#2a2420,#0e0b09 75%)}
+.dtd.used .bl{border-color:#5a4a34;filter:none;animation:none}
+.dtd.used .b2{display:none}
+.dtd.used b{color:#7c7266;text-shadow:none}
+.dtd.used .dkled{background:none;box-shadow:none;color:#8c8276;font-family:var(--f-led)}
+.dtd.used .dkcap{color:#7c7266;text-shadow:none}
+html.inroom .dtd .b2{animation:none}
+/* 引き継ぎ（ホーム左下） */
+.xfh{position:fixed;z-index:57;left:max(8px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xfh i{display:block;width:42px;height:42px;padding:9px;box-sizing:border-box;border-radius:50%;background:url(img/ui_brass_up.webp) center/contain no-repeat;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+.xfh:active i{background-image:url(img/ui_brass_dn.webp)}
+.xfh svg{width:100%;height:100%;fill:none;stroke:#3a2608;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.xfh span{font:400 10px/1 var(--f-ui);color:#f0dcb0;text-shadow:0 1px 2px #000,0 0 4px #000;white-space:nowrap}
+html.inroom .xfh,html.gating .xfh{display:none}
+#stOpen,#xfOpen{display:none!important}
+/* iPhoneのホーム画面アプリで下が黒く切れる対策 */
+html.fullfix,html.fullfix body{height:var(--fullh)!important}
+html.fullfix .vm,html.fullfix .room{bottom:auto!important;height:var(--fullh)!important}
+/* ===== 保管庫の操作を蛍光管で縁取る ===== */
+html body #vault.room #vtabs,html body #vault.room #vsw{background:none!important;box-shadow:none!important;gap:8px!important;padding:2px!important}
+html body #vault.room #vtabs.seg button,html body #vault.room #vsw.seg button,html body #vault.room .tools .gbtn,html body #vault.room .tools .ib{--nc:#ffd9a0;--ng:rgba(255,160,40,.9);border:2px solid #5a4636!important;border-color:color-mix(in srgb,var(--ng) 30%,#3a2e26)!important;border-image:none!important;border-radius:12px!important;background:rgba(14,10,8,.82)!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.6)!important;color:#9b8b78!important;text-shadow:none!important;min-height:44px!important;font:400 14px/1.1 var(--f-ui)!important;transition:border-color .15s,box-shadow .2s,color .15s}
+html body #vault.room #vtabs.seg button{font-size:13px!important}
+html body #vault.room #vtabs.seg button:nth-child(1){--nc:#ffe0a8;--ng:rgba(255,150,30,.95)}
+html body #vault.room #vtabs.seg button:nth-child(2){--nc:#d4fbff;--ng:rgba(30,200,255,.95)}
+html body #vault.room #vtabs.seg button:nth-child(3){--nc:#ffd6e6;--ng:rgba(255,60,140,.95)}
+html body #vault.room #vtabs.seg button:nth-child(4){--nc:#e2ffd0;--ng:rgba(110,230,60,.95)}
+html body #vault.room #vsw.seg button{--nc:#d4fbff;--ng:rgba(30,200,255,.95)}
+html body #vault.room .tools .gbtn{--nc:#ffe0a8;--ng:rgba(255,150,30,.95)}
+html body #vault.room .tools .ib{--nc:#ffd6e6;--ng:rgba(255,60,140,.95)}
+/* 点いている管 */
+html body #vault.room #vtabs.seg button[aria-pressed=true],html body #vault.room #vsw.seg button[aria-pressed=true],html body #vault.room .tools .gbtn,html body #vault.room .tools .ib[aria-pressed=true],html body #vault.room .tools .ib.on{border-color:var(--nc)!important;color:#fff!important;text-shadow:0 0 4px var(--ng),0 0 10px var(--ng)!important;box-shadow:0 0 4px var(--ng),0 0 14px var(--ng),inset 0 0 10px var(--ng)!important;animation:neonOn .5s steps(1)}
+html body #vault.room .tools .gbtn{box-shadow:0 0 3px var(--ng),0 0 8px var(--ng),inset 0 0 6px var(--ng)!important}
+html body #vault.room #vtabs.seg button svg,html body #vault.room #vsw svg,html body #vault.room .tools svg{stroke:currentColor!important;filter:drop-shadow(0 0 3px var(--ng))}
+html body #vault.room .tools .ib:not([aria-pressed=true]):not(.on) svg{filter:none}
+@keyframes neonOn{0%{opacity:.4}15%{opacity:1}25%{opacity:.6}35%,100%{opacity:1}}
+/* ===== 紙の文字を読みやすく ===== */
+.pp.g-news{background-image:linear-gradient(rgba(240,235,222,.62),rgba(240,235,222,.62)),url(img/paper_news.webp)!important}
+.pp.g-ideal{background-image:linear-gradient(rgba(248,246,240,.66),rgba(248,246,240,.66)),url(img/paper_ideal.webp)!important}
+.pp.g-trend{background-image:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,.8)),url(img/paper_trend.webp)!important}
+.pp.g-other{background-image:linear-gradient(rgba(236,220,190,.4),rgba(236,220,190,.4)),url(img/paper_other.webp)!important}
+.split .pp.g-news,.split .pp.g-ideal,.split .pp.g-trend{background-blend-mode:normal!important}
+.pp .mt,.pp .tx,.pp .mtt{text-shadow:0 0 2px var(--pc,#f3eee2),0 0 4px var(--pc,#f3eee2),0 0 7px var(--pc,#f3eee2)}
+.pp.g-news,.pp.g-ideal,.pp.g-trend{--pc:#f7f3ea}
 </style>
 <script>
 /* ホーム画面から起動できるようにする（PWA） */
