@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261214032034">
+<meta name="ib-build" content="20261214033041">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -1397,7 +1397,10 @@ function share(x){if(!x)return;const B=board(),key=x.from||x.id;if(B.some(p=>p.k
  B.unshift(p);saveBoard(B);slap();toast('部室の掲示板に貼りました')}
 /* ================= 部室 ================= */
 let cSort='new',cg='all',ctab='b',tid=null;
-const score=p=>Object.values(p.rx).reduce((a,b)=>a+b,0)+p.reps.length*2;
+const score=p=>Object.entries(p.rx).reduce((a,[k,v])=>a+(k.startsWith('osu')?0:v),0)+p.reps.length*2;
+const osuKey=()=>{const d=new Date();return 'osu'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')};
+const osuN=p=>(p.rx&&p.rx[osuKey()])||0;
+const osuMine=()=>{const o=ls.get('ideabox.medal',{})||{},k=osuKey();return o.osu&&o.osu.m===k?o.osu.ids:[]};
 const SKI=s=>`<img class="rxi" src="${SK[s].img}" alt="${SK[s].n}">`;
 const NA=['夜ふかしの','ねむい','せっかちな','のんびり','ひらめきの','まじめな','うっかり','ふしぎな','元気な','しずかな','くいしんぼの','はらぺこ','やさしい','とがった','気まぐれな','早起きの'],NN=['ペンギン','タヌキ','フクロウ','カワウソ','ハムスター','ネコ','キツネ','アルパカ','コアラ','ラッコ','カピバラ','ハリネズミ','シマエナガ','ヤモリ','クジラ','モモンガ'];
 const anon=b=>{const h=Math.imul(hash('ib:'+b),2654435761)>>>0;return {name:NA[h%16]+NN[(h>>>4)%16],col:`hsl(${(h>>>8)%360} 45% 62%)`,body:(h>>>12)%3,eye:(h>>>14)%3,ant:(h>>>16)%3}};
@@ -1407,7 +1410,7 @@ function renderClub(){segSet($('#ctabs'),'t',ctab);$('#cB').hidden=ctab!=='b';$(
  if(ctab==='e')return renderElec();if(ctab==='m')return renderMembers();
  segSet($('#csort'),'s',cSort);gbtn($('#cg'),cg,'ジャンル');
  const B=board().filter(p=>gmatch(p.idea,cg));B.sort(cSort==='new'?(a,b)=>b.t-a.t:(a,b)=>score(b)-score(a));
- $('#posts').innerHTML=B.length?B.map((p,i)=>{const top=Object.entries(p.rx).filter(e=>e[1]).sort((a,b)=>b[1]-a[1]).slice(0,3),last=p.reps[p.reps.length-1],w=last&&whoOf(last.by);
+ $('#posts').innerHTML=B.length?B.map((p,i)=>{const top=Object.entries(p.rx).filter(e=>e[1]&&STK.some(x=>x.id===e[0])).sort((a,b)=>b[1]-a[1]).slice(0,3),last=p.reps[p.reps.length-1],w=last&&whoOf(last.by);
   const foot=`<div class="pfoot">${top.map(([k,v])=>`<span class="rxs">${SKI(k)}${v}</span>`).join('')}${p.reps.length?`<span class="rcount">返信 ${p.reps.length}</span>`:''}</div>`;
   return `<article class="post" data-p="${esc(p.id)}" style="--rt:${[-1.2,.8,-.4,1.4,-1.6,.4][i%6]}deg">${mini(p.idea,'',(isMe(p.by)?'<span class="me">あなた</span>':'')+foot)}${isMe(p.by)?'<button class="pdel" data-pdel aria-label="掲示板から取り下げる"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>取り下げ</button>':''}${last?`<div class="voice">${av(w,30)}<div><b>${esc(w.name)}</b><p>${esc(last.text)}</p></div></div>`:''}<div class="qbar">${STK.map(st=>`<button class="qs" data-qs="${st.id}" aria-pressed="${!!p.mine[st.id]}" aria-label="${st.n}"><img src="${st.img}" alt=""></button>`).join('')}<button class="qc" data-qc aria-label="ひとこと返す"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div></article>`}).join('')
   :'<div class="empty" style="color:#2a1a0c;column-span:all">まだ貼られていません。<br>紙を開いて「部室に貼る」を押すと、ここに貼られます。</div>';
@@ -1441,8 +1444,13 @@ function openThread(pid,toEnd){tid=pid;const p=board().find(q=>q.id===pid);if(!p
  $('#tTitle').textContent=isMe(p.by)?'あなたの紙':'部員の紙';
  $('#tin').innerHTML=`<div class="sheet pp" id="csheet"></div>
   <div class="sec">ステッカー</div><div class="stks strip" id="stks">${STK.map((s,i)=>`<button class="stkb" data-s="${s.id}" aria-pressed="${!!p.mine[s.id]}"><span class="face" style="--t:${[-6,4,-3,5,-4,3][i]}deg"><img src="${s.img}" alt=""></span>${s.n} ${p.rx[s.id]||0}</button>`).join('')}</div>
+  ${ePhase()==='pick'&&!isMe(p.by)?`<div class="sec">総選挙の候補に推す（1〜9日・1人3枚まで）</div><button class="osu${osuMine().includes(p.id)?' on':''}" id="osuB"><b>${osuMine().includes(p.id)?'★ 推し中（もう一度押すと外す）':'★ 推す'}</b><small>いま ${osuN(p)}人が推し中 ・ あなたの残り ${3-osuMine().length}枚</small></button>`:''}
   <div class="sec">返信 ${p.reps.length}</div>
   <div class="cmts">${p.reps.length?p.reps.map(r=>{const w=whoOf(r.by);return `<div class="cmt${isMe(r.by)?' mine':''}">${av(w,40)}<div><b>${esc(w.name)}</b><p>${esc(r.text)}</p></div></div>`}).join(''):'<p class="note">まだ返信はありません。ステッカーだけでも気持ちは伝わります。</p>'}</div>`;
+ {const ob=$('#osuB');if(ob)ob.onclick=()=>{const B=board(),q=B.find(x=>x.id===pid);if(!q)return;const o=medalGet(),k=osuKey();if(!o.osu||o.osu.m!==k)o.osu={m:k,ids:[]};const on=o.osu.ids.includes(pid);
+  if(!on&&o.osu.ids.length>=3){toast('今月の推しは3枚まで。ほかの推しを外すと推せます');return}
+  if(on){o.osu.ids=o.osu.ids.filter(x=>x!==pid);q.rx[k]=Math.max(0,(q.rx[k]||1)-1);click()}else{o.osu.ids.push(pid);q.rx[k]=(q.rx[k]||0)+1;slap();toast('推しました！ 9日まで、推しの多い紙が候補になります')}
+  ls.set(MK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}saveBoard(B);openThread(pid)}}
  IB.renderIdea($('#csheet'),p.idea);$('#csheet').querySelector('.back')?.remove();$('#csheet').querySelector('.sample')?.remove();
  {let n=0,h2='';STK.forEach(st=>{const k=Math.min(p.rx[st.id]||0,3);for(let j=0;j<k&&n<10;j++,n++){const h=Math.imul(hash(p.id+st.id+j*7919),2654435761)>>>0;h2+=`<img class="slap" data-s="${st.id}" src="${st.img}" alt="" style="left:${2+h%76}%;bottom:${6+(h>>>9)%34}px;--r:${(h>>>3)%44-22}deg">`}});$('#csheet').insertAdjacentHTML('beforeend',h2)}
  $('#tDel')?.remove();if(isMe(p.by))$('#tpage .rhead').insertAdjacentHTML('beforeend','<button class="hdel" id="tDel"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>取り下げる</button>');
@@ -1537,8 +1545,12 @@ const boardE=()=>board().concat(extraPosts(mkey()));
 /* 似ている案は入れない：文字の2文字組の重なり＋同じジャンルは2つまで */
 const bigr=t=>{const s=String(t||'').replace(/[\s「」、。！？!?・]/g,''),S=new Set();for(let i=0;i<s.length-1;i++)S.add(s.slice(i,i+2));return S};
 const simi=(a,b)=>{const A=bigr(a),B=bigr(b);if(!A.size||!B.size)return 0;let n=0;A.forEach(x=>{if(B.has(x))n++});return n/Math.min(A.size,B.size)};
-function pick5(B){const tx=p=>(p.idea.title||'')+(p.idea.text||''),gen=p=>p.idea.parts?p.idea.parts[0]:p.idea.genre,S=B.slice().sort((a,b)=>score(b)-score(a)),out=[];
- for(const pass of [0,1])for(const p of S){if(out.length>=5)break;if(out.includes(p))continue;if(out.some(q=>simi(tx(p),tx(q))>=.45))continue;if(!pass&&out.filter(q=>gen(q)===gen(p)).length>=2)continue;out.push(p)}
+function pick5(B){const tx=p=>(p.idea.title||'')+(p.idea.text||''),slot=p=>p.idea.fused||p.idea.parts?'fused':p.idea.genre,rank=p=>osuN(p)*100+score(p);
+ /* A：ジャンル枠。理想・困りごと・ニュース・流行・合成の5枠から、いちばん推された紙を1枚ずつ。空いた枠は、ほかの紙から似ていないものを */
+ const S=B.slice().sort((a,b)=>rank(b)-rank(a)),out=[],ok=p=>!out.includes(p)&&!out.some(q=>simi(tx(p),tx(q))>=.45);
+ ['ideal','trouble','news','trend','fused'].forEach(g=>{const p=S.find(x=>slot(x)===g&&ok(x));if(p)out.push(p)});
+ for(const p of S){if(out.length>=5)break;if(ok(p))out.push(p)}
+ for(const p of S){if(out.length>=5)break;if(!out.includes(p))out.push(p)}
  return out}
 function elec(){const e0=elec0();if(e0&&!e0.pick){const X=extraPosts(e0.m).map(p=>p.id);e0.c=[...new Set(e0.c.concat(X))].slice(0,5+X.length);if(e0.c.length>5)e0.c=e0.c.filter(id=>!X.includes(id)).concat(X).slice(0,5)}return e0}
 function elec0(){let e=ls.get('ideabox.elec',null);if(SH()){const m=mkey(),sc=IBS.elecC(m),mv=IBS.myVote(m);if(sc){e={m,c:sc,v:mv||(e&&e.m===m?e.v:null)};ls.set('ideabox.elec',e);return e}}
@@ -3283,6 +3295,8 @@ html.inroom .mdc,html.gating .mdc{display:none}
 .hofl{font:400 .8em/1 var(--f-led);font-style:normal;color:#ff9ac0;text-shadow:0 0 .3em #ff3a7a}
 .hofc b{font:400 1.05em/1.2 var(--f-sign);color:#fff3c4;text-shadow:0 0 .3em #ffae2a;padding:0 .3em}
 .hofc small{font:400 .72em/1 var(--f-led);color:#ffcf7a}
+.osu{display:grid;gap:2px;width:100%;min-height:52px;margin:4px 0 10px;border:2px solid #6a5232;border-radius:12px;background:radial-gradient(120% 140% at 40% 20%,#fff0a8,#f2c040 55%,#a06a08);color:#3a2408;font:400 15px/1.2 var(--f-ui);box-shadow:0 4px 0 #4a3008}
+.osu small{font-size:11px;opacity:.8}.osu.on{background:radial-gradient(120% 140% at 40% 20%,#ffb0a0,#d4301c 55%,#6a0c08);color:#fff}
 </style>
 <script>
 /* ホーム画面から起動できるようにする（PWA） */
