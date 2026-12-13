@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261214003827">
+<meta name="ib-build" content="20261214004955">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -162,9 +162,9 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
 {
 /* 写真の中の位置（ピクセル） */
 const AL={v:{img:'img/home_room_v.webp',W:1024,H:1775,box:[205,327,812,1409]},h:{img:'img/home_room_h.webp',W:1536,H:1122,box:[257,274,1263,840]}};
-const Z={v:{img:'img/home_v.webp',W:941,H:1672,req:[140,170,800,1290],top:[165,200,780,305],win:[180,320,770,690],btnL:[335,818,66],btnR:[605,815,66],slot:[520,918,750,942],lamp:[495,931,18],led:[190,912,478,950],masc:[640,15,790,170],bcn:[160,62,256,165],il:[],tv:[190,1150,290,1250],
+const Z={v:{img:'img/home_v.webp',W:941,H:1672,req:[140,70,800,1600],top:[165,200,780,305],win:[180,320,770,690],btnL:[335,818,66],btnR:[605,815,66],slot:[520,918,750,942],lamp:[495,931,18],led:[190,912,478,950],masc:[640,15,790,170],bcn:[160,62,256,165],il:[],tv:[190,1150,290,1250],
   plates:[[170,980,305,1065],[322,980,460,1065],[478,980,615,1065],[632,980,772,1065]],flap:[340,1120,605,1280],vents:[[655,1135,750,1260],[0,0,0,0]],mdc:[150,78,372,150],dash:[190,1342,754,1460],wall:[250,1492,700,1588],lan:[[85,640],[855,640]],pipe:1594},
- h:{img:'img/home_h.webp',W:1672,H:941,req:[180,60,1505,820],top:[245,75,1435,190],win:[220,262,800,670],btnL:[1022,316,68],btnR:[1293,316,68],slot:[1235,440,1470,465],lamp:[1210,453,18],led:[848,432,1190,472],masc:[1300,58,1428,192],bcn:[262,86,342,184],il:[[880,288,13],[880,350,13],[1430,288,13],[1430,350,13]],tv:[862,678,975,790],
+ h:{img:'img/home_h.webp',W:1672,H:941,req:[20,18,1505,840],top:[245,75,1435,190],win:[220,262,800,670],btnL:[1022,316,68],btnR:[1293,316,68],slot:[1235,440,1470,465],lamp:[1210,453,18],led:[848,432,1190,472],masc:[1300,58,1428,192],bcn:[262,86,342,184],il:[[880,288,13],[880,350,13],[1430,288,13],[1430,350,13]],tv:[862,678,975,790],
   plates:[[845,505,995,605],[1010,505,1160,605],[1175,505,1328,605],[1343,505,1500,605]],mdc:[40,22,250,82],dash:[210,726,800,834],wall:[22,455,182,775],lan:[[100,370],[1570,370]],pipe:892,flap:[1035,648,1305,808],vents:[[1360,665,1485,800],[0,0,0,0]]}};
 const $=s=>document.querySelector(s);let mode='';
 function place(el,x0,y0,x1,y1,z){Object.assign(el.style,{left:x0/z.W*100+'%',top:y0/z.H*100+'%',width:(x1-x0)/z.W*100+'%',height:(y1-y0)/z.H*100+'%'})}
@@ -1586,7 +1586,7 @@ addEventListener('ib-newpost',()=>{if(cur||document.hidden||$('#skip').classList
   const B=board(),reps=B.reduce((k,p)=>k+p.reps.filter(r=>now()-r.t<864e5).length,0);
   return [`在庫${n}枚。1枚どう？`,`今週のお題は「${THEME}」だよ！`,'機種変更は「引き継ぎ」で！',left?`総選挙、あと${left}日！`:'総選挙、今日しめきり！',reps?`部室に返信${reps}件きてるよ`:'部室の掲示板、のぞいてく？','思いついたら、青いボタン！']};
  const bub=M.querySelector('.mbub');let ht=0;
- let tw=0;const say=(t)=>{clearTimeout(ht);clearInterval(tw);bub.textContent='';bub.classList.add('on');let k=0;tw=setInterval(()=>{bub.textContent=t.slice(0,++k);if(k%2&&!cur)try{pon(1100+Math.random()*120)}catch(e){}if(k>=t.length)clearInterval(tw)},45);ht=setTimeout(()=>bub.classList.remove('on'),3800+t.length*45)};IB.say=say;
+ let tw=0;const say=(t)=>{clearTimeout(ht);clearInterval(tw);bub.textContent='';bub.classList.add('on');let k=0;tw=setInterval(()=>{bub.textContent=t.slice(0,++k);if(k>=t.length)clearInterval(tw)},45);ht=setTimeout(()=>bub.classList.remove('on'),3800+t.length*45)};IB.say=say;
  const quiet=()=>cur||document.documentElement.classList.contains('gating')||!!document.querySelector('#skip.on')||vm.classList.contains('run');
  const tick=()=>{if(!quiet()){const L=Math.random()<.6?info():(T[c.tone]||T.hot);say(L[Math.floor(Math.random()*L.length)])}setTimeout(tick,11000+Math.random()*6000)};setTimeout(tick,2600);
  M.onclick=()=>{if(vm.classList.contains('run'))return;pon(760+Math.random()*300);M.querySelector('img').animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-18%) scale(1.04,.96)',offset:.35},{transform:'translateY(0) scale(.96,1.04)',offset:.7},{transform:'none'}],{duration:420,easing:'ease-out'});
