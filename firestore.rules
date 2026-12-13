@@ -8,7 +8,11 @@ service cloud.firestore {
     function signedIn() { return request.auth != null && exists(/databases/$(database)/documents/members/$(request.auth.uid)); }
     // 引き継ぎコードで移ってきた人は、前の端末のuidも「自分」として扱う
     function prevs() { return get(/databases/$(database)/documents/members/$(request.auth.uid)).data.get('prev', []); }
-    function mine(by) { return by == uid() || by in prevs(); }
+    // PC・スマホをつないだ人：同じ「人」（pid）の端末はぜんぶ自分
+    function pid() { return get(/databases/$(database)/documents/members/$(request.auth.uid)).data.get('pid', request.auth.uid); }
+    function pals() { return exists(/databases/$(database)/documents/people/$(pid())) ? get(/databases/$(database)/documents/people/$(pid())).data.uids : []; }
+    function mine(by) { return by == uid() || by in prevs() || by in pals(); }
+    function xl(c) { return get(/databases/$(database)/documents/xlink/$(c)).data; }
     function xf(c) { return get(/databases/$(database)/documents/xfer/$(c)).data; }
 
     // 合言葉。正解はここにだけ書く（GitHubのこのファイルは '__AIKOTOBA__' のまま。本物はFirebaseコンソールのルールにだけ入れる）
@@ -16,6 +20,11 @@ service cloud.firestore {
     match /members/{u} {
       allow get: if request.auth != null && request.auth.uid == u;
       // 引き継ぎコードを受け取ったときだけ、前の端末のuidを書き足せる（コードの持ち主のuidと一致するときだけ）
+      // つなぎコードで、ほかの端末と同じ人になる
+      allow update: if request.auth != null && request.auth.uid == u
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pid', 'lc'])
+                    && xl(request.resource.data.lc).exp > request.time.toMillis()
+                    && request.resource.data.pid == xl(request.resource.data.lc).pid;
       allow update: if request.auth != null && request.auth.uid == u
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['prev', 'xc'])
                     && request.resource.data.prev.size() <= 30
@@ -37,7 +46,7 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.by == 'u:' + uid() && small('ij', 300000);
       allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx', 'reps', 'aiSeen'])
                     && request.resource.data.reps.size() <= 300;
-      allow delete: if signedIn() && (resource.data.by == 'u:' + uid() || resource.data.by.split(':')[1] in prevs());
+      allow delete: if signedIn() && (resource.data.by == 'u:' + uid() || resource.data.by.split(':')[1] in prevs() || resource.data.by.split(':')[1] in pals());
     }
     // 工房で生まれたキャラ。
     match /chars/{id} {
@@ -53,11 +62,38 @@ service cloud.firestore {
     match /votes/{vid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && request.resource.data.by == uid()
-                            && vid == request.resource.data.m + '_' + uid();
+                            && vid == request.resource.data.m + '_' + pid();
     }
     // AI部員が動く順番の記録
     match /meta/ai {
       allow read, write: if signedIn();
+    }
+    // 合成のAIを部全体で今日あと何回使えるか
+    match /meta/aiday {
+      allow read, write: if signedIn();
+    }
+    // つないだ端末の一覧（人ごと）
+    match /people/{p} {
+      allow read: if signedIn() && pid() == p;
+      allow create: if signedIn() && p == uid() && request.resource.data.uids == [uid()];
+      allow update: if signedIn() && pid() == p
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uids'])
+                    && request.resource.data.uids.size() <= 10
+                    && request.resource.data.uids.hasAll(resource.data.uids)
+                    && request.resource.data.uids.toSet().difference(resource.data.uids.toSet()).hasOnly([uid()]);
+    }
+    // つなぎコード（30分だけ）
+    match /xlink/{c} {
+      allow get: if signedIn() && resource.data.exp > request.time.toMillis();
+      allow create: if signedIn() && request.resource.data.by == uid() && request.resource.data.pid == pid()
+                    && request.resource.data.exp <= request.time.toMillis() + 1900000;
+      allow delete: if signedIn();
+    }
+    // 保管庫・スタンプのあずけ先（その人の端末だけが読み書きできる）
+    match /pv/{p}/i/{id} {
+      allow read, delete: if signedIn() && pid() == p;
+      allow create, update: if signedIn() && pid() == p
+                            && (!('ij' in request.resource.data) || request.resource.data.ij.size() <= 900000);
     }
     // 合成のAIの答え（同じ組み合わせはみんなで使い回して、無料枠を節約する）
     match /aifuse/{id} {

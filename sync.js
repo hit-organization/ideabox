@@ -58,6 +58,91 @@ async function boot() {
   const isMe = b => b === 'me' || b === me || (typeof b === 'string' && (ids.has(b) || (b.startsWith('u:') && ids.has(b.slice(2)))));
   IBS.isMe = isMe;
 
+  /* ---------- 同じ人の端末どうしをつなぐ（PC・スマホ） ---------- */
+  // つないだ端末は同じ「人」（PID）になる。保管庫・スタンプは pv/{PID} にあずけて、どの端末でも同じにする。
+  const PID = mdata.pid || uid; IBS.pid = PID;
+  const linkSet = new Set([uid]);
+  onSnapshot(doc(db, 'people', PID), g => {
+    const u = (g.exists() && g.data().uids) || [];
+    u.forEach(x => { if (typeof x === 'string') { ids.add(x); linkSet.add(x) } });
+    IBS.linked = linkSet.size; try { window.dispatchEvent(new Event('ib-linked')) } catch (e) { }
+  }, () => { });
+  IBS.linkMake = async () => {
+    try { const g = await getDoc(doc(db, 'people', PID)); if (!g.exists() && PID === uid) await setDoc(doc(db, 'people', PID), { uids: [uid], t: Date.now() }) } catch (e) { console.warn('[IDEA BOX] people', e) }
+    const exp = Date.now() + 30 * 6e4;
+    for (let tries = 0; tries < 4; tries++) {
+      const code = newCode();
+      try { await setDoc(doc(db, 'xlink', code), { pid: PID, by: uid, exp }); return { code, exp } } catch (e) { console.warn(e) }
+    }
+    throw new Error('code');
+  };
+  IBS.linkTake = async (input) => {
+    const code = fmt(input); if (!code) return { ng: 'form' };
+    let g; try { g = await getDoc(doc(db, 'xlink', code)) } catch (e) { return { ng: 'none' } }
+    if (!g.exists()) return { ng: 'none' };
+    const x = g.data();
+    if (!(x.exp > Date.now())) return { ng: 'old' };
+    if (x.pid === PID) return { ng: 'self' };
+    await updateDoc(doc(db, 'members', uid), { pid: x.pid, lc: code });
+    await updateDoc(doc(db, 'people', x.pid), { uids: arrayUnion(uid) });
+    LS.set('ideabox.pvh', { pid: x.pid, h: {} });   // この端末の紙を、つないだ先へ全部あずけ直す
+    deleteDoc(doc(db, 'xlink', code)).catch(() => { });
+    return { ok: true };
+  };
+
+  // 保管庫のあずけ先との同期
+  {
+    const VK = 'ideabox.v1', SK = 'ideabox.stamp', HK = 'ideabox.pvh';
+    const fnv = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0 } return h.toString(36) + str.length.toString(36) };
+    const strip = o => { const c = Object.assign({}, o); delete c.u; return JSON.stringify(c) };
+    let H = LS.get(HK, null); if (!H || H.pid !== PID) H = { pid: PID, h: {} };
+    const saveH = () => LS.set(HK, H);
+    const col = collection(db, 'pv', PID, 'i');
+    let ready = false, pt = 0;
+    const apply = L => { window.__pvApply = true; try { localStorage.setItem(VK, JSON.stringify(L)) } catch (e) { } window.__pvApply = false };
+    onSnapshot(col, snap => {
+      let L = LS.get(VK, []) || [], byId = new Map(L.map(x => [x.id, x])), changed = false;
+      snap.docChanges().forEach(ch => {
+        if (ch.type === 'removed') return;
+        const id = ch.doc.id, d = ch.doc.data() || {};
+        if (id === '_stamp') {
+          const r = dec(d.ij), l = LS.get(SK, null);
+          if (r) { const m = l ? Object.assign({}, (d.u || 0) > (l.u || 0) ? r : l) : r; m.days = [...new Set([...(r.days || []), ...((l && l.days) || [])])].sort().slice(-400); m.u = Math.max(d.u || 0, (l && l.u) || 0); LS.set(SK, m); H.h._stamp = fnv(strip(m)) }
+          return;
+        }
+        if (d.del) { if (byId.has(id)) { byId.delete(id); changed = true } H.h[id] = 'del'; return }
+        const it = dec(d.ij); if (!it) return;
+        const loc = byId.get(id);
+        if (!loc || (d.u || 0) > (loc.u || 0)) { it.u = d.u || 0; byId.set(id, it); changed = true }
+        H.h[id] = fnv(strip(byId.get(id)));
+      });
+      if (changed) { L = [...byId.values()].sort((a, b) => (b.t || parseInt(String(b.id).replace(/\D/g, '')) || 0) - (a.t || parseInt(String(a.id).replace(/\D/g, '')) || 0)); apply(L); refresh(); try { window.dispatchEvent(new Event('ib-pv')) } catch (e) { } }
+      saveH();
+      if (!ready && !(snap.metadata && snap.metadata.fromCache)) { ready = true; push() }
+    }, e => console.warn('[IDEA BOX] pv', e));
+    async function push() {
+      if (!ready) return;
+      const L = LS.get(VK, []) || [], now = Date.now(), seen = new Set(), ups = [];
+      let touched = false;
+      L.forEach(x => {
+        if (!x || !x.id) return; seen.add(x.id);
+        const h = fnv(strip(x));
+        if (H.h[x.id] !== h) { x.u = now; touched = true; H.h[x.id] = h; ups.push(setDoc(doc(col, x.id), { ij: JSON.stringify(x), u: now })) }
+      });
+      Object.keys(H.h).forEach(id => { if (id !== '_stamp' && H.h[id] !== 'del' && !seen.has(id)) { H.h[id] = 'del'; ups.push(setDoc(doc(col, id), { del: true, u: now })) } });
+      const st = LS.get(SK, null);
+      if (st) { const h = fnv(strip(st)); if (H.h._stamp !== h) { st.u = now; LS.set(SK, st); H.h._stamp = h; ups.push(setDoc(doc(col, '_stamp'), { ij: JSON.stringify(st), u: now })) } }
+      if (touched) apply(L);
+      saveH();
+      if (ups.length) await Promise.all(ups.map(p => p.catch(e => console.warn('[IDEA BOX] pv push', e))));
+    }
+    const later = () => { clearTimeout(pt); pt = setTimeout(push, 1500) };
+    window.addEventListener('ib-store', later);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) push(); });
+    setInterval(push, 60000);
+    IBS.pvPush = push;
+  }
+
   /* ---------- 引く：みんなの投稿 ---------- */
   let pool = [], mineShared = new Set();
   onSnapshot(query(collection(db, 'ideas'), orderBy('t', 'desc'), limit(300)), s => {
@@ -155,7 +240,7 @@ async function boot() {
   watchMonth(mk());
   IBS.elecC = m => { watchMonth(m); return el.m === m ? el.c : null };
   IBS.ensureElec = (m, c) => runTransaction(db, async tx => { const r = doc(db, 'elec', m), g = await tx.get(r); if (!g.exists()) tx.set(r, { c, t: Date.now() }) }).catch(() => { });
-  IBS.vote = (m, pid) => setDoc(doc(db, 'votes', m + '_' + uid), { m, pid, by: uid, t: Date.now() }).catch(e => console.warn(e));
+  IBS.vote = (m, p) => setDoc(doc(db, 'votes', m + '_' + PID), { m, pid: p, by: uid, t: Date.now() }).catch(e => console.warn(e));
   IBS.myVote = m => { const v = el.votes.find(x => x.m === m && ids.has(x.by)); return v ? v.pid : null };
   IBS.voteCount = (m, pid) => el.votes.filter(v => v.m === m && v.pid === pid).length;
 
@@ -189,10 +274,16 @@ async function boot() {
     if (!ideas.length) return null;
     return { ideas, cases, news, src: (src || []).slice(0, 4), v: 1 };
   };
+  const aiDay = () => new Date(Date.now() - 17 * 36e5).toDateString();   // 無料枠が戻る時刻（日本の夕方5時ごろ）で日をくぎる
+  const AICAP = 40;
+  async function aiGate() { try { const g = await getDoc(doc(db, 'meta', 'aiday')), d = g.exists() ? g.data() : {}; return !(d.d === aiDay() && (d.full || (d.n || 0) >= AICAP)) } catch (e) { return true } }
+  function aiMark(full) { const r = doc(db, 'meta', 'aiday'); runTransaction(db, async tx => { const g = await tx.get(r), d = g.exists() ? g.data() : {}, same = d.d === aiDay(); tx.set(r, { d: aiDay(), n: (same ? d.n || 0 : 0) + (full ? 0 : 1), full: !!full || (same && !!d.full) }) }).catch(() => { }) }
+  IBS.aiLeft = async () => { try { const g = await getDoc(doc(db, 'meta', 'aiday')), d = g.exists() ? g.data() : {}; return d.d === aiDay() ? (d.full ? 0 : Math.max(0, AICAP - (d.n || 0))) : AICAP } catch (e) { return null } };
   async function gem(req) {
     if (aiOff) return null;
+    if (!(await aiGate())) return null;
     const used = LS.get('ideabox.aiuse', {}), day = new Date().toDateString();
-    if (used.d === day && used.n >= 8) return null;   // 1台あたり1日8回まで（みんなの無料枠を守る）
+    if (used.d === day && used.n >= 6) return null;   // 1台あたり1日6回まで（みんなの無料枠を守る）
     let M; try { M = await aiLoad() } catch (e) { console.warn('[IDEA BOX] AIを読み込めませんでした', e); aiOff = true; return null }
     const prompt = `あなたは大学の起業部の、気さくで頭の回る先輩です。部員が2枚の紙を組み合わせてアイデアを考えています。
 紙A（${req.a.g}）:「${cut(req.a.t, 160)}」
@@ -218,7 +309,7 @@ async function boot() {
         if (!t.g || !src.length) out.news = [];   // 検索していない「ニュース」は出さない（作り話を防ぐ）
         if (gm && gm.searchEntryPoint && gm.searchEntryPoint.renderedContent) out.sep = String(gm.searchEntryPoint.renderedContent).slice(0, 20000);
         out.model = t.m; out.grounded = !!(t.g && src.length);
-        LS.set('ideabox.aimodel', t.m);
+        LS.set('ideabox.aimodel', t.m); aiMark(false);
         LS.set('ideabox.aiuse', { d: day, n: (used.d === day ? used.n : 0) + 1 });
         return out;
       } catch (e) {
@@ -226,7 +317,7 @@ async function boot() {
         console.warn('[IDEA BOX] AI', t.m, t.g ? '検索あり' : '検索なし', msg.slice(0, 160));
         if (/not found|is not supported|404/i.test(msg)) bad.add(t.m);
         if (/api-not-enabled|PERMISSION_DENIED|not been used|disabled|API key not valid/i.test(msg)) { aiOff = true; return null }
-        if (/quota|429|RESOURCE_EXHAUSTED/i.test(msg) && !t.g) { LS.set('ideabox.aiuse', { d: day, n: 99 }); return null }
+        if (/quota|429|RESOURCE_EXHAUSTED/i.test(msg) && !t.g) { aiMark(true); return null }
       }
     }
     return null;

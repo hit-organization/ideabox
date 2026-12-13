@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261213211247">
+<meta name="ib-build" content="20261213220831">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -494,11 +494,21 @@ window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeou
  <button class="stgo" id="stToday"></button>
  <button class="xcl" id="stClose">とじる</button>
 </div></div>
-<div class="xf" id="xf" role="dialog" aria-label="引き継ぎ"><div class="xbox">
- <h3>引き継ぎ</h3>
- <p class="xl">機種変更や別のブラウザに、保管庫・履歴・ゲームの記録を移せます。自分の投稿や誕生キャラも、そのまま自分のものになります。</p>
- <div class="xseg"><button data-x="send" aria-pressed="true">この端末から送る</button><button data-x="take" aria-pressed="false">コードで受け取る</button></div>
- <div class="xp" data-p="send">
+<div class="xf" id="xf" role="dialog" aria-label="端末をつなぐ・引き継ぎ"><div class="xbox">
+ <h3>端末をつなぐ</h3>
+ <div class="xseg x3"><button data-x="link" aria-pressed="true">PC・スマホ</button><button data-x="send" aria-pressed="false">機種変更で送る</button><button data-x="take" aria-pressed="false">機種変更で受取</button></div>
+ <div class="xp" data-p="link">
+  <p class="xl">自分のPCとスマホをつなぐと、<b>保管庫・スタンプ・自分の紙</b>がどの端末でも同じになります。端末ごとに最初の1回だけでOK。</p>
+  <p class="xstate" id="lkState"></p>
+  <p class="xs">① つないである端末（どれでも）で「つなぎコードを出す」<br>② 新しい端末で、そのコードを入れて「つなぐ」</p>
+  <button class="xgo" id="lkMake">つなぎコードを出す</button>
+  <div class="xtk" id="lkTk" hidden><small>つなぎコード（30分だけ使えます）</small><b id="lkCode"></b><button class="xcp" id="lkCopy">コピー</button></div>
+  <div class="xor">新しい端末ではこちら</div>
+  <input id="lkIn" placeholder="XXXX-XXXX" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="つなぎコード">
+  <button class="xgo blue" id="lkTake">つなぐ</button>
+ </div>
+ <div class="xp" data-p="send" hidden>
+  <p class="xl">機種変更のときに、この端末の記録（ゲームの記録もふくむ）を新しい端末へ1回だけ移します。</p>
   <p class="xs">① 前の端末で「コードを出す」<br>② 新しい端末で合言葉を入れて、ここで「受け取る」</p>
   <button class="xgo" id="xMake">コードを出す</button>
   <div class="xtk" id="xTk" hidden><small>引き継ぎコード</small><b id="xCode"></b><small id="xExp"></small><button class="xcp" id="xCopy">コピー</button></div>
@@ -757,7 +767,7 @@ const SAMPLES=[
  ['ideal','部室の冷蔵庫の中身を、写真1枚で「誰の何がいつまで」か分かるようにする。']
 ].map((s,i)=>({id:'s'+i,genre:s[0],mode:'text',text:s[1],sample:true,date:''}));
 const store={get(){try{return JSON.parse(localStorage.getItem('ideabox.v1')||'[]')}catch(e){return[]}},set(v){
- for(let i=0;i<40;i++){try{localStorage.setItem('ideabox.v1',JSON.stringify(v));return true}catch(e){
+ for(let i=0;i<40;i++){try{localStorage.setItem('ideabox.v1',JSON.stringify(v));try{if(!window.__pvApply)dispatchEvent(new Event('ib-store'))}catch(e){}return true}catch(e){
   /* 容量いっぱい：お気に入りでない一番古い「引いた紙」から1枚ずつ減らす */
   let k=-1;for(let j=v.length-1;j>=0;j--){if(v[j].kind==='drawn'&&!v[j].fav){k=j;break}}if(k<0)break;v=v.slice(0,k).concat(v.slice(k+1))}}
  try{dispatchEvent(new Event('ib-full'))}catch(e){}return false}};
@@ -1327,7 +1337,7 @@ const FIXED=[{img:'img/char_gear.webp',id:'gear',name:'ギア先輩',p:'熱血�
  {img:'img/char_memo.webp',id:'memo',name:'メモ子',p:'心配性でやさしい',likes:['trouble','ideal'],st:'same',freq:.8,tone:'soft',col:'#e88aa6',body:1,eye:0,ant:0,fixed:1},
  {img:'img/char_radio.webp',id:'radio',name:'ラジオ',p:'情報通',likes:['news','trend'],st:'spark',freq:.7,tone:'news',col:'#3d8ad1',body:2,eye:1,ant:2,fixed:1}];
 const sharedChars=()=>ls.get('ideabox.chars.all',[]);
-const myChars=()=>SH()?sharedChars().filter(c=>c.by===IBS.uid):ls.get('ideabox.chars',[]);
+const myChars=()=>SH()?sharedChars().filter(c=>IBS.isMe?IBS.isMe(c.by):c.by===IBS.uid):ls.get('ideabox.chars',[]);
 const setMyChars=L=>{ls.set('ideabox.chars',L);if(SH())IBS.charsSaved(L)};
 const chars=()=>FIXED.concat(SH()?sharedChars():myChars());
 const charOf=id=>chars().find(c=>c.id===id);
@@ -1615,7 +1625,7 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
   const td=$('#dkTd');td.classList.toggle('used',used);td.classList.toggle('gold',!used&&o.gold>0);$('#dkTdN').textContent=used?'また明日':(o.gold>0?'★金の演出★':'タップで引く');
   $('#dkOdT').textContent=window.THEME||''};
  IB.dash=dash;dash();
- {const b=document.createElement('button');b.className='xfh';b.id='xfh';b.setAttribute('aria-label','引き継ぎ（機種変更）');b.innerHTML='<i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="7.5" height="14" rx="1.6"/><rect x="13.5" y="5" width="7.5" height="14" rx="1.6"/><path d="M8.5 12h7M13.5 10l2 2-2 2"/></svg></i><span>引き継ぎ</span>';b.onclick=()=>$('#xfOpen').click();document.body.appendChild(b)}setInterval(dash,60000);
+ {const b=document.createElement('button');b.className='xfh';b.id='xfh';b.setAttribute('aria-label','引き継ぎ（機種変更）');b.innerHTML='<i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="7.5" height="14" rx="1.6"/><rect x="13.5" y="5" width="7.5" height="14" rx="1.6"/><path d="M8.5 12h7M13.5 10l2 2-2 2"/></svg></i><span>端末をつなぐ</span>';b.onclick=()=>$('#xfOpen').click();document.body.appendChild(b)}setInterval(dash,60000);
  $('#dkSt').onclick=()=>{click();open(false)};
  $('#dkTd').onclick=()=>{const o=get();if(o.used===today()){click();toast('今日の1枚は引きました。また明日！');return}$('#stToday').onclick()};
  $('#dkOd').onclick=()=>{window.__odai=true;openPad();$('#odai').setAttribute('aria-pressed','true')};
@@ -1642,7 +1652,19 @@ addEventListener('ib-full',()=>{try{toast('この端末の保存場所がいっ�
 /* 引き継ぎ（機種変更・別のブラウザへ） */
 {const X=$('#xf'),msg=t=>$('#xMsg').textContent=t||'';let sure=false;
  const tab=k=>{X.querySelectorAll('.xseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===k));X.querySelectorAll('.xp').forEach(p=>p.hidden=p.dataset.p!==k);msg('');sure=false;$('#xTake').textContent='受け取る'};
- $('#xfOpen').onclick=()=>{click();tab('send');X.classList.add('on')};
+ $('#xfOpen').onclick=()=>{click();tab('link');lkPaint();X.classList.add('on')};
+ const lkPaint=()=>{const n=SH()&&IBS.linked||1;$('#lkState').textContent=SH()?(n>1?`この端末は、ほかの ${n-1}台とつながっています`:'この端末は、まだどこともつながっていません'):'いまは共有につながっていません'};
+ addEventListener('ib-linked',lkPaint);
+ $('#lkMake').onclick=async()=>{if(!SH()||!IBS.linkMake)return msg('いまは共有につながっていないので使えません。');const b=$('#lkMake');b.disabled=true;b.textContent='用意しています…';msg('');
+  try{const r=await IBS.linkMake();$('#lkCode').textContent=r.code;$('#lkTk').hidden=false;charin();IB.A($('#lkTk'),[{transform:'translateY(14px) rotate(-3deg)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.4,.4,1)'});b.textContent='出し直す'}
+  catch(e){console.warn(e);msg('うまくいきませんでした。もう一度ためしてね。');b.textContent='つなぎコードを出す'}b.disabled=false};
+ $('#lkCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#lkCode').textContent);msg('コピーしました')}catch(e){msg('長押しでコピーしてね')}};
+ $('#lkIn').addEventListener('input',e=>{const v=e.target.value.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);e.target.value=v.length>4?v.slice(0,4)+'-'+v.slice(4):v});
+ $('#lkTake').onclick=async()=>{if(!SH()||!IBS.linkTake)return msg('いまは共有につながっていないので使えません。');const v=$('#lkIn').value;if(v.replace(/-/g,'').length!==8)return msg('8文字のコードを入れてね（例：K7QM-3XPA）');
+  const b=$('#lkTake');b.disabled=true;b.textContent='つないでいます…';msg('');
+  try{const r=await IBS.linkTake(v);if(r.ok){msg('つなぎました！ 保管庫をまとめるので開き直します…');charin();setTimeout(()=>location.replace(location.pathname),1500);return}
+   msg({form:'8文字のコードを入れてね',none:'そのコードは見つかりませんでした。打ちまちがいか、もう使われたコードかも。',old:'そのコードは期限が切れています。出し直してね。',self:'この端末はもう、そのコードの端末とつながっています。'}[r.ng]||'うまくいきませんでした。')}
+  catch(e){console.warn(e);msg('うまくいきませんでした。もう一度ためしてね。')}b.disabled=false;b.textContent='つなぐ'};
  $('#xClose').onclick=()=>{click();X.classList.remove('on')};
  X.addEventListener('click',e=>{if(e.target===X)X.classList.remove('on')});
  X.querySelectorAll('.xseg button').forEach(b=>b.onclick=()=>{click();tab(b.dataset.x)});
@@ -2911,6 +2933,13 @@ img[src*="char_"]{image-rendering:pixelated;image-rendering:crisp-edges}
 .pxstat .hp{display:flex;gap:3px;align-items:center}.pxstat .hp i{width:10px;height:10px;background:#3a2a4a;box-shadow:inset 0 0 0 1px #8a96c8}.pxstat .hp i.on{background:#ff5a6a;box-shadow:none}
 .pxclose{position:absolute;right:8px;bottom:6px;border:0;background:none;color:#f2f2ff;font:400 14px/1 var(--f-led);cursor:pointer;animation:pxIdle .8s steps(1) infinite;padding:8px}
 html.inroom .pxm img{animation-play-state:running}
+
+/* 端末をつなぐ */
+.xseg.x3{grid-template-columns:1.2fr 1fr 1fr}.xseg.x3 button{font-size:12px;padding:0 4px;line-height:1.25}
+.xstate{margin:6px 0;padding:8px 10px;border-radius:8px;background:rgba(43,111,214,.18);color:#bcd6ff;font:400 13px/1.4 var(--f-ui);text-align:center}
+.xor{margin:14px 0 8px;text-align:center;font:400 12px/1 var(--f-ui);color:#c9b48a;display:flex;align-items:center;gap:8px}.xor::before,.xor::after{content:"";flex:1;height:1px;background:rgba(201,180,138,.35)}
+.xgo.blue{background:linear-gradient(#5a9af0,#2b6fd6)!important;color:#fff!important}
+#lkIn{width:100%;box-sizing:border-box;margin-bottom:8px;min-height:54px;padding:0 12px;border:0;border-radius:10px;background:#fff8e6;color:#2b1d0a;font:400 26px/1 var(--f-led);text-align:center;letter-spacing:.14em}
 </style>
 <script>
 /* ホーム画面から起動できるようにする（PWA） */
