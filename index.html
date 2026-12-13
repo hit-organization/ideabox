@@ -1033,9 +1033,30 @@ async function draw(){if(running)return;const idea=pick();if(!idea){press($('#dr
  if(td){const sh=$('#sheet');sh.insertAdjacentHTML('beforeend','<span class="tdy">今日の1枚</span>');sh.querySelector('.tdy').animate([{transform:'scale(2) rotate(-20deg)',opacity:0},{transform:'rotate(-8deg)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.4,.4,1)',fill:'both'})}
  {const n=stockN();setTimeout(()=>toast(n?`箱の中、あなたがまだ引いていない紙は あと${n}枚`:'これで箱の紙はぜんぶ引きました！'),900)}
  end()}
+/* 合成のヒント：AIの案（あれば）／手作りの型 */
+function faiWords(idea){const t=String(idea.title||''),w=t.split(/[×✕x]/).map(x=>x.trim()).filter(Boolean);const S=idea.src||[];const k=i=>w[i]||String((S[i]||{}).text||'').replace(/[。、！？!?].*$/,'').slice(0,12)||'それ';return[k(0),k(1)]}
+function faiTpl(idea){const[a,b]=faiWords(idea);return[`「${a}」で困っている人に、「${b}」のしくみで手を貸すサービス`,`「${b}」が好きな人を集めて、「${a}」を一緒に片づける小さな会`,`今週ためす：まわりの5人に「${a}」と「${b}」で困った話を聞いてみる`]}
+function paintFai(box,idea,mode){if(!box)return;const ai=idea.ai,L=s=>`<li>${esc(s)}</li>`;
+ if(mode==='ai'&&ai){box.className='fai on';
+  box.innerHTML=`<h4><i class="aib">AI</i>たとえば、こんなアイデア</h4><ol>${ai.ideas.map(L).join('')}</ol>`+
+  (ai.cases&&ai.cases.length?`<h4>世の中の似た例</h4><ul class="fcase">${ai.cases.map(c=>`<li><b>${esc(c.name)}</b>${esc(c.what||'')}</li>`).join('')}</ul>`:'')+
+  (ai.news&&ai.news.length?`<h4>関連ニュース</h4><ul class="fnews">${ai.news.map(n=>`<li><b>${esc(n.title)}</b>${esc(n.point||'')}</li>`).join('')}</ul>`:'')+
+  (ai.src&&ai.src.length?`<p class="fsrcs">出典：${ai.src.map(x=>/^https:\/\//.test(x.uri)?`<a href="${esc(x.uri)}" target="_blank" rel="noopener">${esc(x.title)}</a>`:'').join(' ／ ')}</p>`:'')+
+  `<div class="fsep"></div><p class="faicap">AI（Gemini）が考えた案です。くわしい事実は出典で確かめてね</p>`;
+  if(ai.sep){try{const h=box.querySelector(".fsep");h.classList.add("has");const sr=h.attachShadow({mode:"open"});sr.innerHTML=ai.sep}catch(e){}}return}
+ box.className='fai tpl'+(mode==='wait'?' wait':'');
+ box.innerHTML=`<h4>ヒントの型</h4><ol>${faiTpl(idea).map(L).join('')}</ol>`+(mode==='wait'?`<p class="faiwait"><i></i><i></i><i></i>AIがもっと具体的な案を考え中…</p>`:'')}
+function faiKey(idea){const S=(idea.src||[]).map(x=>String(x.text||'')).sort().join('|')+'#'+(idea.title||'');let h=2166136261;for(let i=0;i<S.length;i++){h^=S.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return 'f'+h.toString(36)+S.length.toString(36)}
+async function fuseAI(idea,box){if(idea.ai){paintFai(box,idea,'ai');return}
+ if(!(window.IBS&&IBS.on&&IBS.aiFuse)){paintFai(box,idea,'tpl');return}
+ paintFai(box,idea,'wait');const S=idea.src||[],gn=x=>x.fused?'合成した紙':(G[x.genre]||G.other).n;
+ let out=null;try{out=await IBS.aiFuse(faiKey(idea),{a:{g:gn(S[0]||{}),t:(S[0]||{}).text||''},b:{g:gn(S[1]||{}),t:(S[1]||{}).text||''},title:idea.title||'',q:idea.q||''})}catch(e){out=null}
+ if(!out){if(box.isConnected)paintFai(box,idea,'tpl');return}
+ idea.ai=out;try{const L=store.get();const x=L.find(y=>y.id===idea.id);if(x){x.ai=out;store.set(L)}}catch(e){}
+ if(box.isConnected){paintFai(box,idea,'ai');box.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:400})}}
 function renderIdea(el,idea){const g=G[idea.genre]||G.other,pa=idea.parts;
  if(pa&&idea.title){el.className='sheet pp fsh g-'+pa[0];const S=idea.src||[];
-  el.innerHTML=`<div class="split"><i class="pp g-${pa[0]}"></i><i class="pp g-${pa[1]}"></i></div><span class="gomark">合成！</span><div class="fbody"><span class="fk"><i class="fkm" style="--v:${idea.spark||0}"></i>ひらめき度<b>${idea.spark||0}</b>%</span><h3 class="ftl">${esc(idea.title)}</h3><p class="fq">${esc(idea.q||'')}</p><div class="fsrc">${S.map(x=>`<div class="fs pp g-${x.genre||'other'}"><span>${x.fused?'合成':(G[x.genre]||G.other).n}</span><p>${esc(x.text||'')}</p></div>`).join('<b class="fplus">＋</b>')}</div>${idea.next?`<p class="fnext">${esc(idea.next)}</p>`:''}<span class="fdate">${esc(idea.date||'')}</span></div><div class="back"></div>`;return}
+  el.innerHTML=`<div class="split"><i class="pp g-${pa[0]}"></i><i class="pp g-${pa[1]}"></i></div><span class="gomark">合成！</span><div class="fbody"><span class="fk"><i class="fkm" style="--v:${idea.spark||0}"></i>ひらめき度<b>${idea.spark||0}</b>%</span><h3 class="ftl">${esc(idea.title)}</h3><p class="fq">${esc(idea.q||'')}</p><div class="fsrc">${S.map(x=>`<div class="fs pp g-${x.genre||'other'}"><span>${x.fused?'合成':(G[x.genre]||G.other).n}</span><p>${esc(x.text||'')}</p></div>`).join('<b class="fplus">＋</b>')}</div>${idea.next?`<p class="fnext">${esc(idea.next)}</p>`:''}<div class="fai"></div><span class="fdate">${esc(idea.date||'')}</span></div><div class="back"></div>`;paintFai(el.querySelector('.fai'),idea,idea.ai?'ai':'tpl');return}
  el.className='sheet pp g-'+(pa?pa[0]:g.id);
  el.innerHTML=(pa?`<div class="split"><i class="pp g-${pa[0]}"></i><i class="pp g-${pa[1]}"></i></div><span class="gomark">合成！</span>`:'')+(pa?`<span class="gl" style="background:#3b3f44">${G[pa[0]].n} × ${G[pa[1]].n}</span>`:`<span class="gl" style="background:${g.c}">${g.n}</span>`)+(idea.theme?`<span class="odtag">お題「${esc(idea.theme)}」</span>`:'')+(idea.mode==='hand'?'<canvas></canvas>':'<div class="tx"></div>')+`<div class="ft"><span>${idea.date?esc(idea.date):''}</span>${idea.sample?'<span class="sample">見本</span>':''}</div><div class="back"></div>`;
  if(idea.mode==='hand'){requestAnimationFrame(()=>paintStrokes(el.querySelector('canvas'),idea))}else el.querySelector('.tx').textContent=idea.text}
@@ -1128,7 +1149,7 @@ $('#pSend').onclick=send;
 
 /* ---------- 施設の入口 ---------- */
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(running)skipB.click();else{$('#reader').classList.remove('on');$('#pad').classList.remove('on')}}});
-window.IB={tone,thud,steam:r=>{for(let k=0;k<12;k++){const e=document.createElement('i');e.className='puff';e.style.left=(r.left+r.width*(.15+Math.random()*.7))+'px';e.style.top=(r.top+r.height*.4)+'px';document.body.appendChild(e);e.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:.9},{transform:`translate(${-50+(Math.random()-.5)*120}%,${-260-Math.random()*200}%) scale(${1.6+Math.random()})`,opacity:0}],{duration:900+Math.random()*700,delay:k*30,easing:'cubic-bezier(.2,.6,.4,1)'}).finished.then(()=>e.remove())}const c=ac();if(!c)return;const t=c.currentTime,n=noise(c,.9),f=c.createBiquadFilter(),g=c.createGain();f.type='highpass';f.frequency.value=1800;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.9);n.connect(f).connect(g).connect(c.destination);n.start(t)},store,G,GENRES,SAMPLES,click,gashan,charin,whir,shh,ac,noise,env,esc,paintStrokes,renderIdea,openReader,A:(el,kf,o)=>el.animate(kf,Object.assign({fill:'forwards',easing:'cubic-bezier(.3,.7,.2,1)'},o)).finished.catch(()=>{}),gearPath,press};
+window.IB={tone,thud,steam:r=>{for(let k=0;k<12;k++){const e=document.createElement('i');e.className='puff';e.style.left=(r.left+r.width*(.15+Math.random()*.7))+'px';e.style.top=(r.top+r.height*.4)+'px';document.body.appendChild(e);e.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:.9},{transform:`translate(${-50+(Math.random()-.5)*120}%,${-260-Math.random()*200}%) scale(${1.6+Math.random()})`,opacity:0}],{duration:900+Math.random()*700,delay:k*30,easing:'cubic-bezier(.2,.6,.4,1)'}).finished.then(()=>e.remove())}const c=ac();if(!c)return;const t=c.currentTime,n=noise(c,.9),f=c.createBiquadFilter(),g=c.createGain();f.type='highpass';f.frequency.value=1800;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.9);n.connect(f).connect(g).connect(c.destination);n.start(t)},store,G,GENRES,SAMPLES,click,gashan,charin,whir,shh,ac,noise,env,esc,paintStrokes,renderIdea,fuseAI,openReader,A:(el,kf,o)=>el.animate(kf,Object.assign({fill:'forwards',easing:'cubic-bezier(.3,.7,.2,1)'},o)).finished.catch(()=>{}),gearPath,press};
 }
 </script>
 <button class="skip" id="lskip">スキップ</button>
@@ -1666,7 +1687,7 @@ async function pull(){if(fusing)return;const a=lMode==='rand'?drawFrom(gL):labL,
  await lwait(250);p.remove();lend();fusing=false;setTimeout(()=>{lamps.forEach(x=>x.classList.remove('on'));$('#disp').textContent=DISP[lMode]},600);showFused(f)}
 $('#lever').onclick=pull;$('#lever').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pull()}};
 function showFused(f){$('#lbox').innerHTML=`<div class="rwrap"><article class="sheet pp" id="fsheet"></article><div class="racts tray2">${tb('fV','box','保管庫')+tb('fS','pin','部室に貼る')+tb('fC','chara','キャラ誕生')+tb('fA','again','もう一度','pri')}</div></div>`;
- IB.renderIdea($('#fsheet'),f);$('#lmodal').classList.add('on');const s=$('#fsheet'),bk=s.querySelector('.back');
+ IB.renderIdea($('#fsheet'),f);$('#lmodal').classList.add('on');setTimeout(()=>IB.fuseAI(f,$('#fsheet .fai')),900);const s=$('#fsheet'),bk=s.querySelector('.back');
  IB.A(s,[{clipPath:'inset(0 0 50% 0)'},{clipPath:'inset(0 0 50% 0)',offset:.5},{clipPath:'inset(0 0 0 0)'}],{duration:520,easing:'linear',fill:'none'});IB.A(bk,[{transform:'rotateX(0)'},{transform:'rotateX(-180deg)'}],{duration:520}).then(()=>bk.remove());
  const stamp=s.querySelector('.gomark'),num=s.querySelector('.fk b'),nd=s.querySelector('.fkm');
  if(stamp){stamp.style.opacity=0;setTimeout(()=>{thud();stamp.style.opacity=1;IB.A(stamp,[{transform:'scale(3.2) rotate(-24deg)',opacity:0},{transform:'scale(1) rotate(-6deg)',opacity:1}],{duration:260,easing:'cubic-bezier(.3,1.6,.5,1)',fill:'none'});IB.A(s,[{transform:'none'},{transform:'translateY(5px)'},{transform:'none'}],{duration:180,fill:'none'})},580)}
@@ -2783,6 +2804,22 @@ html body #vault.room .tools .ib:not([aria-pressed=true]):not(.on) svg{filter:no
 .split .pp.g-news,.split .pp.g-ideal,.split .pp.g-trend{background-blend-mode:normal!important}
 .pp .mt,.pp .tx,.pp .mtt{text-shadow:0 0 2px var(--pc,#f3eee2),0 0 4px var(--pc,#f3eee2),0 0 7px var(--pc,#f3eee2)}
 .pp.g-news,.pp.g-ideal,.pp.g-trend{--pc:#f7f3ea}
+
+/* ===== 合成：AIの案・似た例・ニュース ===== */
+.fai{margin:14px 0 6px;padding:12px 14px;border-radius:8px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1.5px rgba(60,40,20,.18);font:400 14px/1.6 var(--f-ui);color:#2a2318;text-shadow:none}
+.fai h4{display:flex;align-items:center;gap:6px;margin:10px 0 6px;font:400 13px/1 var(--f-ui);color:#b3150f}
+.fai h4:first-child{margin-top:0}
+.fai .aib{display:inline-grid;place-items:center;height:18px;padding:0 6px;border-radius:9px;background:#2b6fd6;color:#fff;font:700 11px/1 system-ui;font-style:normal}
+.fai ol,.fai ul{margin:0;padding-left:1.4em}.fai li{margin:3px 0}
+.fai .fcase li b,.fai .fnews li b{display:block;font-weight:400;color:#1d1a17}
+.fai .fcase li,.fai .fnews li{color:#5a4d3c;font-size:13px}
+.fsrcs{margin:8px 0 0;font-size:12px;color:#5a4d3c;word-break:break-all}.fsrcs a{color:#1d5bd2}
+.faicap{margin:8px 0 0;font-size:11px;color:#8a7c68}
+.fai.tpl h4{color:#7a6a52}.fai.tpl{background:rgba(255,255,255,.55)}
+.faiwait{display:flex;align-items:center;gap:4px;margin:8px 0 0;font-size:12px;color:#2b6fd6}
+.faiwait i{width:6px;height:6px;border-radius:50%;background:#2b6fd6;animation:fwait 1s infinite}.faiwait i:nth-child(2){animation-delay:.15s}.faiwait i:nth-child(3){animation-delay:.3s;margin-right:4px}
+@keyframes fwait{50%{transform:translateY(-4px);opacity:.4}}
+.fsep:empty:not(.has){display:none}.fsep{margin-top:8px}
 </style>
 <script>
 /* ホーム画面から起動できるようにする（PWA） */

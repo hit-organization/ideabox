@@ -59,6 +59,12 @@ service cloud.firestore {
     match /meta/ai {
       allow read, write: if signedIn();
     }
+    // 合成のAIの答え（同じ組み合わせはみんなで使い回して、無料枠を節約する）
+    match /aifuse/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.by == uid()
+                    && request.resource.data.ideas is list && request.resource.data.ideas.size() <= 3;
+    }
     // 引き継ぎコード（24時間だけ置く。コードを知っている部員だけが1件ずつ読める。一覧は見られない）
     match /xfer/{id} {
       allow get: if signedIn() && resource.data.exp > request.time.toMillis();

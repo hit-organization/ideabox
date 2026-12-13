@@ -161,6 +161,79 @@ async function boot() {
     return last || T - 3 * 36e5;
   });
 
+  /* ---------- 合成のAI（Gemini・無料枠）：同じ組み合わせの答えはみんなで使い回す ---------- */
+  // Firebaseコンソールの「AI Logic」で Gemini Developer API を有効にすると動く。動かないときは手作りのヒントだけが出る。
+  const AIV = '12.11.0', AICDN = 'https://www.gstatic.com/firebasejs/' + AIV + '/';
+  const MODELS = ['gemini-4-hydrogen', 'gemini-3-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+  let aiMods = null, aiOff = false;
+  const aiLoad = async () => {
+    if (aiMods) return aiMods;
+    const [A2, AI] = await Promise.all([import(AICDN + 'firebase-app.js'), import(AICDN + 'firebase-ai.js')]);
+    const app2 = (A2.getApps().find(a => a.name === 'ib-ai')) || A2.initializeApp(CONF, 'ib-ai');
+    const ai = AI.getAI(app2, { backend: new AI.GoogleAIBackend() });
+    return (aiMods = { AI, ai });
+  };
+  const pickJSON = t => { if (!t) return null; const i = t.indexOf('{'), j = t.lastIndexOf('}'); if (i < 0 || j < i) return null; try { return JSON.parse(t.slice(i, j + 1)) } catch (e) { return null } };
+  const cut = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const clean = (o, src) => {
+    if (!o) return null;
+    const ideas = (Array.isArray(o.ideas) ? o.ideas : []).map(x => cut(typeof x === 'string' ? x : (x && (x.text || x.idea)), 60)).filter(Boolean).slice(0, 3);
+    const cases = (Array.isArray(o.cases) ? o.cases : []).map(x => ({ name: cut(x && x.name, 30), what: cut(x && x.what, 60) })).filter(x => x.name).slice(0, 2);
+    const news = (Array.isArray(o.news) ? o.news : []).map(x => ({ title: cut(x && x.title, 60), point: cut(x && x.point, 70) })).filter(x => x.title).slice(0, 2);
+    if (!ideas.length) return null;
+    return { ideas, cases, news, src: (src || []).slice(0, 4), v: 1 };
+  };
+  async function gem(req) {
+    if (aiOff) return null;
+    const used = LS.get('ideabox.aiuse', {}), day = new Date().toDateString();
+    if (used.d === day && used.n >= 8) return null;   // 1台あたり1日8回まで（みんなの無料枠を守る）
+    let M; try { M = await aiLoad() } catch (e) { console.warn('[IDEA BOX] AIを読み込めませんでした', e); aiOff = true; return null }
+    const prompt = `あなたは大学の起業部の、気さくで頭の回る先輩です。部員が2枚の紙を組み合わせてアイデアを考えています。
+紙A（${req.a.g}）:「${cut(req.a.t, 160)}」
+紙B（${req.b.g}）:「${cut(req.b.t, 160)}」
+組み合わせのお題:「${cut(req.title, 40)}」${cut(req.q, 80)}
+
+次の形のJSONだけを日本語で返してください（前後に文章を書かない）:
+{"ideas":["…","…","…"],"cases":[{"name":"…","what":"…"}],"news":[{"title":"…","point":"…"}]}
+- ideas: AとBを組み合わせた、具体的な商品・サービス・活動のアイデアを3つ。各45字以内。1つは学生が今月すぐ試せる小さな規模にする。ありきたりな「アプリを作る」だけで終わらせない。
+- cases: 世の中に実在する、似たしくみのサービスや取り組みを最大2つ（name=名前、what=どんなものか40字以内）。確かなものだけ。自信がなければ空の配列。
+- news: 検索できる場合だけ、関連する最近のニュースを最大2つ（title=見出し、point=要点40字以内）。検索できなければ空の配列。`;
+    const tries = [], good = LS.get('ideabox.aimodel', ''), bad = new Set();
+    [good].concat(MODELS.filter(m => m !== good)).filter(Boolean).forEach(m => { tries.push({ m, g: true }); tries.push({ m, g: false }) });
+    for (const t of tries) {
+      if (bad.has(t.m)) continue;
+      try {
+        const model = M.AI.getGenerativeModel(M.ai, Object.assign({ model: t.m, generationConfig: { temperature: 0.9, maxOutputTokens: 900 } }, t.g ? { tools: [{ googleSearch: {} }] } : {}));
+        const r = await model.generateContent(prompt), res = r.response, txt = res.text();
+        const cand = res.candidates && res.candidates[0], gm = cand && cand.groundingMetadata;
+        const src = gm && gm.groundingChunks ? gm.groundingChunks.map(c => c.web).filter(w => w && w.uri).map(w => ({ title: cut(w.title || w.domain || 'リンク', 40), uri: w.uri })) : [];
+        const out = clean(pickJSON(txt), src);
+        if (!out) continue;
+        if (!t.g || !src.length) out.news = [];   // 検索していない「ニュース」は出さない（作り話を防ぐ）
+        if (gm && gm.searchEntryPoint && gm.searchEntryPoint.renderedContent) out.sep = String(gm.searchEntryPoint.renderedContent).slice(0, 20000);
+        out.model = t.m; out.grounded = !!(t.g && src.length);
+        LS.set('ideabox.aimodel', t.m);
+        LS.set('ideabox.aiuse', { d: day, n: (used.d === day ? used.n : 0) + 1 });
+        return out;
+      } catch (e) {
+        const msg = String(e && (e.message || e));
+        console.warn('[IDEA BOX] AI', t.m, t.g ? '検索あり' : '検索なし', msg.slice(0, 160));
+        if (/not found|is not supported|404/i.test(msg)) bad.add(t.m);
+        if (/api-not-enabled|PERMISSION_DENIED|not been used|disabled|API key not valid/i.test(msg)) { aiOff = true; return null }
+        if (/quota|429|RESOURCE_EXHAUSTED/i.test(msg) && !t.g) { LS.set('ideabox.aiuse', { d: day, n: 99 }); return null }
+      }
+    }
+    return null;
+  }
+  IBS.aiFuse = async (key, req) => {
+    const r = doc(db, 'aifuse', key);
+    try { const g = await getDoc(r); if (g.exists()) { const d = g.data(); if (d && d.ideas) return d } } catch (e) { }
+    const out = await gem(req);
+    if (!out) return null;
+    try { await setDoc(r, Object.assign({}, out, { t: Date.now(), by: uid })) } catch (e) { console.warn('[IDEA BOX] aifuse保存', e) }
+    return out;
+  };
+
   /* ---------- 引き継ぎコード（機種変更・別のブラウザへ） ---------- */
   // この端末の記録（保管庫・履歴・ゲームの記録など）を固めて、24時間だけ置いておく。コードを知っている部員の端末だけが1回受け取れる。
   const SKIP = new Set(['ib.member', 'ideabox.board', 'ideabox.chars.all']);
