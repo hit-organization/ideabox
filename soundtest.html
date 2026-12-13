@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IDEA BOX 音のテスト</title>
+<style>
+body{margin:0;padding:20px 16px 40px;background:#15110d;color:#f2e6c8;font:16px/1.6 system-ui,sans-serif}
+h1{font-size:20px;margin:0 0 12px}
+button{display:block;width:100%;min-height:56px;margin:10px 0;border:0;border-radius:12px;font:700 17px/1 system-ui;color:#fff;background:#c8261c}
+button.b{background:#2b6fd6}button.g{background:#3a8a3a}
+pre{white-space:pre-wrap;word-break:break-all;background:#000;color:#ffd88a;padding:12px;border-radius:8px;font:13px/1.5 ui-monospace,monospace}
+p{color:#c9b896;font-size:14px}
+</style></head><body>
+<h1>IDEA BOX 音のテスト</h1>
+<p>上から順に押して、どれで音が聞こえたかを教えてください。最後に下の黒い枠をスクショして送ってください。</p>
+<button id="t1">① ピッ（ふつうの鳴らし方）</button>
+<button id="t2" class="b">② ピッ（音楽プレーヤー方式）</button>
+<button id="t3" class="g">③ ピッ（マナーモードでも鳴らす方式）</button>
+<button id="t4" style="background:#6a4a20">④ BGM（ホームの曲）</button>
+<pre id="log"></pre>
+<script>
+const L=[],log=m=>{L.push(m);document.getElementById('log').textContent=L.join('\n')};
+let C=null;const ctx=()=>{if(!C){try{C=new (window.AudioContext||window.webkitAudioContext)()}catch(e){log('AudioContextを作れない: '+e)}}return C};
+const info=()=>{const c=C;log('---');log('UA: '+navigator.userAgent);log('ホーム画面アプリ: '+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'はい':'いいえ'));
+ log('audioSession: '+(navigator.audioSession?navigator.audioSession.type:'なし'));if(c)log('状態: '+c.state+' / サンプルレート: '+c.sampleRate+' / 時間: '+c.currentTime.toFixed(2))};
+const beep=c=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.35)};
+document.getElementById('t1').onclick=async()=>{const c=ctx();if(!c)return;try{await c.resume()}catch(e){log('resume失敗: '+e)}beep(c);log('① 鳴らした');info()};
+document.getElementById('t2').onclick=()=>{
+ // 0.4秒の「ピッ」をwavで作って <audio> で鳴らす
+ const sr=22050,n=sr*.4,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.sin(i/sr*2*Math.PI*880)*9000,true);
+ const a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.play().then(()=>log('② 鳴らした')).catch(e=>log('② 失敗: '+e));info()};
+document.getElementById('t3').onclick=async()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){log('audioSession失敗: '+e)}const c=ctx();if(!c)return;try{await c.resume()}catch(e){}beep(c);log('③ 鳴らした');info()};
+document.getElementById('t4').onclick=async()=>{const c=ctx();if(!c)return;try{await c.resume()}catch(e){}
+ try{const a=await (await fetch('snd/bgm_home.mp3')).arrayBuffer();const b=await new Promise((ok,ng)=>c.decodeAudioData(a,ok,ng));const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start();setTimeout(()=>{try{s.stop()}catch(e){}},4000);log('④ BGMを4秒鳴らした（長さ '+b.duration.toFixed(1)+'秒）')}catch(e){log('④ 失敗: '+e)}info()};
+info();
+</script></body></html>
