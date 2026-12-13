@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261213222530">
+<meta name="ib-build" content="20261213223514">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -1652,6 +1652,11 @@ addEventListener('ib-empty',()=>{try{toast('箱の紙はぜんぶ引いたよ。
 setInterval(()=>{const r=(typeof cur!=='undefined'&&cur)||document.hidden;document.documentElement.classList.toggle('inroom',!!r)},500);
 /* 保存できなかったときに知らせる */
 addEventListener('ib-full',()=>{try{toast('この端末の保存場所がいっぱいです。保管庫のいらない紙を消してね')}catch(e){}});
+/* コードの入力欄：日本語入力（変換中）のあいだは触らない。変換が終わってから英数字だけにそろえる */
+function codeInput(el,cb){let comp=false;const fix=()=>{const v=el.value.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8),f=v.length>4?v.slice(0,4)+'-'+v.slice(4):v;if(el.value!==f){el.value=f;try{el.setSelectionRange(f.length,f.length)}catch(e){}}cb&&cb()};
+ el.setAttribute('lang','en');el.setAttribute('inputmode','url');el.setAttribute('autocorrect','off');el.setAttribute('autocomplete','one-time-code');el.setAttribute('autocapitalize','characters');el.spellcheck=false;
+ el.addEventListener('compositionstart',()=>{comp=true});el.addEventListener('compositionend',()=>{comp=false;setTimeout(fix,0)});
+ el.addEventListener('input',e=>{if(comp||e.isComposing)return;fix()});el.addEventListener('blur',fix)}
 /* 引き継ぎ（機種変更・別のブラウザへ） */
 {const X=$('#xf'),msg=t=>$('#xMsg').textContent=t||'';let sure=false;
  const tab=k=>{X.querySelectorAll('.xseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===k));X.querySelectorAll('.xp').forEach(p=>p.hidden=p.dataset.p!==k);msg('');sure=false;$('#xTake').textContent='受け取る'};
@@ -1662,7 +1667,7 @@ addEventListener('ib-full',()=>{try{toast('この端末の保存場所がいっ�
   try{const r=await IBS.linkMake();$('#lkCode').textContent=r.code;$('#lkTk').hidden=false;clearInterval(window.__lkT);const tick=()=>{const l=Math.max(0,r.exp-Date.now()),m=Math.floor(l/6e4),sec=Math.floor(l/1e3)%60;$('#lkLeft').textContent=l?`のこり ${m}:${String(sec).padStart(2,'0')}`:'期限切れ。出し直してね';if(!l)clearInterval(window.__lkT)};tick();window.__lkT=setInterval(tick,1000);charin();IB.A($('#lkTk'),[{transform:'translateY(14px) rotate(-3deg)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.4,.4,1)'});b.textContent='出し直す'}
   catch(e){console.warn(e);msg(String(e&&e.message)==='perm'?'データベースのルールがまだ古いみたいです。Firebaseのルールを新しいものに置き換えてから、もう一度ためしてね。':'うまくいきませんでした。電波のよい所で、もう一度ためしてね。');b.textContent='つなぎコードを出す'}b.disabled=false};
  $('#lkCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#lkCode').textContent);msg('コピーしました')}catch(e){msg('長押しでコピーしてね')}};
- $('#lkIn').addEventListener('input',e=>{const v=e.target.value.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);e.target.value=v.length>4?v.slice(0,4)+'-'+v.slice(4):v});
+ codeInput($('#lkIn'));
  $('#lkTake').onclick=async()=>{if(!SH()||!IBS.linkTake)return msg('いまは共有につながっていないので使えません。');const v=$('#lkIn').value;if(v.replace(/-/g,'').length!==8)return msg('8文字のコードを入れてね（例：K7QM-3XPA）');
   const b=$('#lkTake');b.disabled=true;b.textContent='つないでいます…';msg('');
   try{const r=await IBS.linkTake(v);if(r.ok){msg('つなぎました！ 保管庫をまとめるので開き直します…');charin();setTimeout(()=>location.replace(location.pathname),1500);return}
@@ -1677,7 +1682,7 @@ addEventListener('ib-full',()=>{try{toast('この端末の保存場所がいっ�
    IB.A($('#xTk'),[{transform:'translateY(14px) rotate(-3deg)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.4,.4,1)'});b.textContent='もう一度出す'}
   catch(e){console.warn(e);msg(String(e&&e.message)==='big'?'記録が大きすぎて送れませんでした。':'うまくいきませんでした。もう一度ためしてね。');b.textContent='コードを出す'}b.disabled=false};
  $('#xCopy').onclick=async()=>{const t=$('#xCode').textContent;try{await navigator.clipboard.writeText(t);msg('コピーしました')}catch(e){msg('長押しでコピーしてね')}};
- $('#xIn').addEventListener('input',e=>{const v=e.target.value.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);e.target.value=v.length>4?v.slice(0,4)+'-'+v.slice(4):v;sure=false;$('#xTake').textContent='受け取る'});
+ codeInput($('#xIn'),()=>{sure=false;$('#xTake').textContent='受け取る'});
  $('#xTake').onclick=async()=>{if(!SH()||!IBS.xferTake)return msg('いまは共有につながっていないので使えません。電波のよい所で開き直してね。');
   const v=$('#xIn').value;if(v.replace(/-/g,'').length!==8)return msg('8文字のコードを入れてね（例：K7QM-3XPA）');
   if(!sure){sure=true;$('#xTake').textContent='置き換えて受け取る';return msg('この端末の保管庫などは置き換わります。よければ、もう一度押してね。')}
