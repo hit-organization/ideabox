@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261213224337">
+<meta name="ib-build" content="20261213224903">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -806,7 +806,11 @@ drawMech();
 /* ---------- 音（その場で合成。素材ファイル不要） ---------- */
 let AC;const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{});return AC};
 /* iPhoneは、裏に回したり電話が来たりすると音が「中断」されたまま戻らないことがあるので、次に画面をさわったときに起こし直す */
-['pointerdown','touchend','keydown'].forEach(t=>addEventListener(t,()=>{if(AC&&AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{})},{capture:true,passive:true}));
+let unlocked=false;const unlock=()=>{const c=ac();if(!c)return;if(c.state!=='running')c.resume().catch(()=>{});
+ /* iPhoneは「指を離した」ときに小さな無音を1回鳴らすと、音が出せるようになる */
+ if(!unlocked||c.state!=='running'){try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);unlocked=c.state==='running'}catch(e){}}};
+['touchend','click','keydown'].forEach(t=>addEventListener(t,unlock,{capture:true,passive:true}));
+addEventListener('pointerdown',()=>{if(AC&&AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{})},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{})});
 function noise(c,dur){const b=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;return s}
 function env(c,g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)}
@@ -1607,10 +1611,11 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
   if(!w){if(src)stopAll();return}if(w!==curT)play(w)};
  setInterval(tick,400);document.addEventListener('visibilitychange',tick);
  const start=()=>{if(started)return;started=true;ctx();tick();setTimeout(()=>Object.keys(T).forEach(k=>k!==want()&&load(k)),4000)};
- ['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,start,{capture:true,passive:true}));
+ ['touchend','click','keydown'].forEach(ev=>addEventListener(ev,start,{capture:true,passive:true}));
  const paint=()=>{btn.classList.toggle('off',!on);btn.setAttribute('aria-label',on?'BGMを消す':'BGMを流す');btn.setAttribute('aria-pressed',String(on))};paint();
  IB.bgm={state:()=>({cur:curT,on,started,loaded:Object.keys(buf),gain:G?G.gain.value:null,ctx:C?C.state:null})};
- btn.onclick=e=>{e.stopPropagation();on=!on;try{localStorage.setItem('ideabox.bgm',on?'on':'off')}catch(e){}paint();click();start();tick()};
+ btn.onclick=e=>{e.stopPropagation();on=!on;try{localStorage.setItem('ideabox.bgm',on?'on':'off')}catch(e){}paint();click();start();tick();
+  if(on)setTimeout(()=>{const c=ctx();if(!c)toast('この端末では音を鳴らせないみたいです');else if(c.state!=='running')toast('音の準備中…もう一度画面をタップしてね（'+c.state+'）');else if(!Object.keys(buf).length)toast('曲を読みこみ中です。少し待ってね')},700)};
 }
 
 
