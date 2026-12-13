@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261214005819">
+<meta name="ib-build" content="20261214032034">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -155,16 +155,16 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
   <button class="fbtn" data-f="部室" data-room="club">部室</button>
   <button class="fbtn" data-f="工房" data-room="lab">工房</button>
   <button class="fbtn" data-f="ゲーム広場" data-room="arcade">ゲーム広場</button>
-  <div class="hole3" id="hole"><div class="hdark"></div><div class="flapimg" id="flap"></div></div><button class="gvent" data-v="0" aria-label="通気口"></button><button class="gvent" data-v="1" aria-label="通気口"></button>
+  <div class="hole3" id="hole"><div class="hdark"></div><div class="flapimg" id="flap"></div></div><button class="gvent" data-v="0" aria-label="通気口"></button><button class="hofc" id="hofc" aria-label="総選挙"><i class="hofl" id="hofL"></i><b id="hofT"></b><small id="hofS"></small></button><button class="gvent" data-v="1" aria-label="通気口"></button>
  </div>
 </main>
 <script>
 {
 /* 写真の中の位置（ピクセル） */
 const AL={v:{img:'img/home_room_v.webp',W:1024,H:1775,box:[205,327,812,1409]},h:{img:'img/home_room_h.webp',W:1536,H:1122,box:[257,274,1263,840]}};
-const Z={v:{img:'img/home_v.webp',W:941,H:1672,req:[140,70,800,1600],top:[165,200,780,305],win:[180,320,770,690],btnL:[335,818,66],btnR:[605,815,66],slot:[520,918,750,942],lamp:[495,931,18],led:[190,912,478,950],masc:[640,15,790,170],bcn:[160,62,256,165],il:[],tv:[190,1150,290,1250],
+const Z={v:{img:'img/home_v.webp',W:941,H:1672,req:[140,160,800,1468],top:[165,200,780,305],win:[180,320,770,690],btnL:[335,818,66],btnR:[605,815,66],slot:[520,918,750,942],lamp:[495,931,18],led:[190,912,478,950],masc:[640,15,790,170],bcn:[160,62,256,165],il:[],tv:[190,1150,290,1250],
   plates:[[170,980,305,1065],[322,980,460,1065],[478,980,615,1065],[632,980,772,1065]],flap:[340,1120,605,1280],vents:[[655,1135,750,1260],[0,0,0,0]],mdc:[150,78,372,150],dash:[190,1342,754,1460],wall:[250,1492,700,1588],lan:[[85,640],[855,640]],pipe:1594},
- h:{img:'img/home_h.webp',W:1672,H:941,req:[20,18,1505,840],top:[245,75,1435,190],win:[220,262,800,670],btnL:[1022,316,68],btnR:[1293,316,68],slot:[1235,440,1470,465],lamp:[1210,453,18],led:[848,432,1190,472],masc:[1300,58,1428,192],bcn:[262,86,342,184],il:[[880,288,13],[880,350,13],[1430,288,13],[1430,350,13]],tv:[862,678,975,790],
+ h:{img:'img/home_h.webp',W:1672,H:941,req:[180,60,1505,838],top:[245,75,1435,190],win:[220,262,800,670],btnL:[1022,316,68],btnR:[1293,316,68],slot:[1235,440,1470,465],lamp:[1210,453,18],led:[848,432,1190,472],masc:[1300,58,1428,192],bcn:[262,86,342,184],il:[[880,288,13],[880,350,13],[1430,288,13],[1430,350,13]],tv:[862,678,975,790],
   plates:[[845,505,995,605],[1010,505,1160,605],[1175,505,1328,605],[1343,505,1500,605]],mdc:[40,22,250,82],dash:[210,726,800,834],wall:[22,455,182,775],lan:[[100,370],[1570,370]],pipe:892,flap:[1035,648,1305,808],vents:[[1360,665,1485,800],[0,0,0,0]]}};
 const $=s=>document.querySelector(s);let mode='';
 function place(el,x0,y0,x1,y1,z){Object.assign(el.style,{left:x0/z.W*100+'%',top:y0/z.H*100+'%',width:(x1-x0)/z.W*100+'%',height:(y1-y0)/z.H*100+'%'})}
@@ -186,11 +186,11 @@ function layout(){fullFix();const de=document.documentElement,vw=de.clientWidth|
  [['#drawBtn','btnL'],['#postBtn','btnR']].forEach(([q,n])=>{const[x,y,r]=z[n],rr=r*1.04;place($(q),x-rr,y-rr,x+rr,y+rr,z);$(q+' span').style.fontSize=r*s*.6+'px'});
  place($('#slot'),...z.slot,z);{const M=$('#masc');if(M)place(M,...z.masc,z)}document.querySelectorAll('.ilamp').forEach((e,i)=>{const L=z.il[i];e.hidden=!L;if(L){const[x,y,r]=L;place(e,x-r,y-r,x+r,y+r,z)}});{const B=$('#bcn');if(B)place(B,...z.bcn,z);const T=$('#tv2');if(T){place(T,...z.tv,z);T.style.fontSize=(z.tv[2]-z.tv[0])*s*.14+'px'}}{const L=$('#led');if(L){place(L,...z.led,z);L.style.fontSize=(z.led[3]-z.led[1])*s*.64+'px'}}{const[x,y,r]=z.lamp;place($('#postLamp'),x-r/2,y-r/2,x+r/2,y+r/2,z)}
  document.querySelectorAll('.panel .fbtn').forEach((b,i)=>{const p=z.plates[i];place(b,...p,z);b.style.setProperty('--pb',Math.max(4,(p[3]-p[1])*s*.17)+'px');{const pb=Math.max(4,(p[3]-p[1])*s*.2);b.style.fontSize=Math.min((p[3]-p[1])*s*.32,((p[2]-p[0])*s-pb*2)/(b.textContent.length+.5))+'px'}});
- place($('#dash'),...z.dash,z);place($('#mdc'),...z.mdc,z);$('#mdc').style.fontSize=(z.mdc[3]-z.mdc[1])*s*.42+'px';place($('#wall'),...z.wall,z);$('#wall').dataset.m=m;$('#wall').style.fontSize=Math.max(9,Math.min((z.wall[2]-z.wall[0]),(z.wall[3]-z.wall[1]))*s*(m==='v'?.13:.1))+'px';
+ place($('#dash'),...z.dash,z);$('#wall').dataset.m=m;$('#wall').style.fontSize=Math.max(9,Math.min((z.wall[2]-z.wall[0]),(z.wall[3]-z.wall[1]))*s*(m==='v'?.13:.1))+'px';
  z.lan.forEach(([x,y],i)=>{const L=$(i?'#lanR':'#lanL'),r=95;place(L,x-r,y-r,x+r,y+r,z)});{const c=$('#catw');c.style.top=(z.pipe/z.H*100)+'%';c.style.setProperty('--cs',Math.max(46,96*s)+'px')}
  {const st=safeTop()+4,pr=$('#panel').getBoundingClientRect();{const e=$('#masc');if(e){e.style.translate='';const r=e.getBoundingClientRect(),d=st-r.top;if(d>0)e.style.translate=`0 ${d}px`}}}$("#dash").style.fontSize=Math.max(11,(z.dash[3]-z.dash[1])*s*.2)+"px";
  place($('#hole'),...z.flap,z);{const f=$('#flap');Object.assign(f.style,{backgroundImage:`url(${z.img})`,backgroundSize:`${w}px ${h}px`,backgroundPosition:`${-z.flap[0]*s}px ${-z.flap[1]*s}px`})}
- document.querySelectorAll('.gvent').forEach((b,i)=>place(b,...z.vents[i],z))}
+ document.querySelectorAll('.gvent').forEach((b,i)=>place(b,...z.vents[i],z));place($('#hofc'),...z.vents[0],z);$('#hofc').style.fontSize=(z.vents[0][2]-z.vents[0][0])*s*.13+'px'}
 layout();addEventListener('resize',layout);addEventListener('load',layout);addEventListener('pageshow',layout);addEventListener('orientationchange',()=>setTimeout(layout,300));
 window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeout(window.__lt);window.__lt=setTimeout(layout,150)});$('#pimg').addEventListener('load',layout);
 {const lg=$('#logo3');lg.innerHTML=[...'IDEA BOX'].map(ch=>ch===' '?'<i> </i>':`<i>${ch}</i>`).join('');
@@ -754,8 +754,6 @@ const G=Object.fromEntries(GENRES.map(g=>[g.id,g]));
 const THEMES=['学食','雨の日','通学','テスト前','バイト','部室','スマホの通知','忘れ物','朝が弱い','お金の管理','友だちづくり','一人暮らし','運動不足','睡眠','レポート','サークル勧誘','推し活','お昼休み','満員電車','自炊','節約','旅行','ゴミ出し','天気','図書館','締め切り','やる気','集中力','買い物','服えらび','おみやげ','地元','留学','就活','授業の空きコマ','自販機','コンビニ','カフェ','家族','ペット','健康','ゲーム','音楽','写真','SNS','ひまつぶし','寒さ対策','暑さ対策','防災','ボランティア','学園祭','年末年始'];
 const weekKey=(d=new Date())=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-n+3);const y=t.getUTCFullYear(),f=new Date(Date.UTC(y,0,4));const w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);return y+'-W'+w};
 const THEME=(()=>{const k=weekKey(),[y,w]=k.split('-W').map(Number);
- /* 月のはじめの1週間は、先月の総選挙1位がお題になる */
- try{const d=new Date();if(d.getDate()<=7){const pm=new Date(d.getFullYear(),d.getMonth()-1,1),key=pm.getFullYear()+'-'+(pm.getMonth()+1),h=(JSON.parse(localStorage.getItem('ideabox.hof')||'[]')||[]).find(x=>x.m===key);if(h&&h.kw)return h.kw}}catch(e){}
  return THEMES[(y*53+w)%THEMES.length]})();window.THEME=THEME;window.weekKey=weekKey;
 const SAMPLES=[
  ['trouble','傘を持って出た日に限って降らない。降る日だけ傘が玄関で光ってくれたらいいのに。'],
@@ -1526,31 +1524,46 @@ addEventListener('ib-posted',()=>{try{const L=all().filter(x=>(x.kind||'mine')==
 addEventListener('ib-req',e=>reqHit(e.detail&&e.detail.t,e.detail&&e.detail.g));
 /* 月例IDEA総選挙 */
 const mkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
-function elec(){let e=ls.get('ideabox.elec',null);if(SH()){const m=mkey(),sc=IBS.elecC(m),mv=IBS.myVote(m);if(sc){e={m,c:sc,v:mv||(e&&e.m===m?e.v:null)};ls.set('ideabox.elec',e);return e}}
- if(!e||e.m!==mkey()){const B=board().slice(),ids=new Set();
- B.sort((a,b)=>score(b)-score(a)).slice(0,3).forEach(p=>ids.add(p.id));const rest=B.filter(p=>!ids.has(p.id));if(rest.length)ids.add(rnd(rest).id);
- const gs=new Set(B.filter(p=>ids.has(p.id)).map(p=>p.idea.genre));const rep=B.find(p=>!ids.has(p.id)&&!gs.has(p.idea.genre));if(rep)ids.add(rep.id);
- e={m:mkey(),c:[...ids].slice(0,5),v:null};ls.set('ideabox.elec',e);if(SH()&&e.c.length)IBS.ensureElec(e.m,e.c)}return e}
-function tally(e){const B=board(),r=e.c.map(id=>B.find(p=>p.id===id)).filter(Boolean).map(p=>({p,h:SH()?IBS.voteCount(e.m,p.id):(e.v===p.id?1:0),a:0,ai:[]}));
+/* 1〜9日：候補えらび（上位5案を集める） ／ 10日〜25日12:00：投票 ／ 25日12:00：開票 */
+const ePhase=()=>{const d=new Date();if(d.getDate()<=9)return 'pick';return Date.now()>=new Date(d.getFullYear(),d.getMonth(),25,12).getTime()?'open':'vote'};
+/* 今回だけ：候補が足りない月を運営（AI部員）が埋める */
+const ELEC_EXTRA={'2026-12':[
+ {id:'x2612a',genre:'ideal',text:'「クリぼっち同盟」：12/24の夜だけ開く、ひとりの人限定のオンライン焚き火。顔出しなし、焚き火の音と一言チャットだけで、なんとなく一緒にいる。'},
+ {id:'x2612b',genre:'trouble',text:'大掃除で出てくる「使わないけど捨てられない物」。学内に年末だけの物々交換箱を置いて、誰かの宝物にする。'},
+ {id:'x2612c',genre:'trend',text:'「リレー書き初め」：1人1文字ずつ書いて縦動画でつなぐ。最後に何の言葉になるかは、書き終わるまで誰も知らない。'},
+ {id:'x2612d',genre:'other',text:'おみくじの代わりに「来年やってみたいことくじ」。部員が書いた挑戦を1つ引いて、来年の大晦日に答え合わせする。'}]};
+const extraPosts=m=>(ELEC_EXTRA[m]||[]).map(x=>({id:x.id,key:x.id,idea:{id:x.id,genre:x.genre,mode:'text',text:x.text,kind:'mine'},by:'運営',t:new Date(2026,11,10).getTime(),rx:{},mine:{},reps:[],aiSeen:{},extra:1}));
+const boardE=()=>board().concat(extraPosts(mkey()));
+/* 似ている案は入れない：文字の2文字組の重なり＋同じジャンルは2つまで */
+const bigr=t=>{const s=String(t||'').replace(/[\s「」、。！？!?・]/g,''),S=new Set();for(let i=0;i<s.length-1;i++)S.add(s.slice(i,i+2));return S};
+const simi=(a,b)=>{const A=bigr(a),B=bigr(b);if(!A.size||!B.size)return 0;let n=0;A.forEach(x=>{if(B.has(x))n++});return n/Math.min(A.size,B.size)};
+function pick5(B){const tx=p=>(p.idea.title||'')+(p.idea.text||''),gen=p=>p.idea.parts?p.idea.parts[0]:p.idea.genre,S=B.slice().sort((a,b)=>score(b)-score(a)),out=[];
+ for(const pass of [0,1])for(const p of S){if(out.length>=5)break;if(out.includes(p))continue;if(out.some(q=>simi(tx(p),tx(q))>=.45))continue;if(!pass&&out.filter(q=>gen(q)===gen(p)).length>=2)continue;out.push(p)}
+ return out}
+function elec(){const e0=elec0();if(e0&&!e0.pick){const X=extraPosts(e0.m).map(p=>p.id);e0.c=[...new Set(e0.c.concat(X))].slice(0,5+X.length);if(e0.c.length>5)e0.c=e0.c.filter(id=>!X.includes(id)).concat(X).slice(0,5)}return e0}
+function elec0(){let e=ls.get('ideabox.elec',null);if(SH()){const m=mkey(),sc=IBS.elecC(m),mv=IBS.myVote(m);if(sc){e={m,c:sc,v:mv||(e&&e.m===m?e.v:null)};ls.set('ideabox.elec',e);return e}}
+ if(ePhase()==='pick'){const c=pick5(board()).map(p=>p.id);return {m:mkey(),c,v:null,pick:true}}
+ if(!e||e.m!==mkey()){const c=pick5(board()).map(p=>p.id);e={m:mkey(),c,v:null};ls.set('ideabox.elec',e);if(SH()&&e.c.length)IBS.ensureElec(e.m,e.c)}return e}
+function tally(e){const B=boardE(),r=e.c.map(id=>B.find(p=>p.id===id)).filter(Boolean).map(p=>({p,h:SH()?IBS.voteCount(e.m,p.id):(e.v===p.id?1:0),a:0,ai:[]}));
  chars().forEach(c=>{let best=null,bs=-1;r.forEach(x=>{const s=(c.likes.includes(x.p.idea.genre)?3:0)+score(x.p)*.3+(hash(c.id+x.p.id)%10)/10;if(s>bs){bs=s;best=x}});if(best){best.a++;best.ai.push(c.name)}});
  r.forEach(x=>x.t=x.h+x.a);r.sort((a,b)=>b.t-a.t||score(b.p)-score(a.p));return r}
 /* 総選挙のスケジュール：1日〜25日12:00が投票、25日12:00に開票 */
 const openAt=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),25,12,0,0)};
-const isOpen=()=>Date.now()>=openAt().getTime();
+const isOpen=()=>ePhase()==='open';
 const hofList=()=>ls.get('ideabox.hof',[])||[];
 const hofKw=x=>String(x.title||x.text||'').split(/[×\n。、！？!?]/)[0].replace(/[「」]/g,'').trim().slice(0,10);
-function hofSave(e){if(!isOpen()||!e||!e.c||!e.c.length)return null;const L=hofList();let h=L.find(x=>x.m===e.m);if(h)return h;const r=tally(e);if(!r.length||!r[0].t)return null;
+function hofSave(e){if(!isOpen()||!e||e.pick||!e.c||!e.c.length)return null;const L=hofList();let h=L.find(x=>x.m===e.m);if(h)return h;const r=tally(e);if(!r.length||!r[0].t)return null;
  h={m:e.m,id:r[0].p.id,idea:snap(r[0].p.idea),votes:r[0].t,kw:hofKw(r[0].p.idea),t:now()};L.unshift(h);ls.set('ideabox.hof',L.slice(0,36));return h}
-function leftTxt(){const ms=openAt().getTime()-Date.now();if(ms<=0)return '';const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`開票まで あと${d}日${h}時間`:`開票まで あと${h}時間${m}分`}
-function renderElec(){const e=elec(),open=isOpen(),hof=hofSave(e),B=board(),C=e.c.map(id=>B.find(p=>p.id===id)).filter(Boolean),M=new Date().getMonth()+1,el=$('#elec');
+function leftTxt(){if(ePhase()==='pick')return '投票は10日から';const ms=openAt().getTime()-Date.now();if(ms<=0)return '';const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`開票まで あと${d}日${h}時間`:`開票まで あと${h}時間${m}分`}
+function renderElec(){const e=elec(),ph=ePhase(),open=ph==='open',hof=hofSave(e),B=boardE(),C=e.c.map(id=>B.find(p=>p.id===id)).filter(Boolean),M=new Date().getMonth()+1,el=$('#elec');
  el.innerHTML=`<div class="stg"><i class="val"></i><i class="flr"></i><i class="curt l"></i><i class="curt r"></i><i class="beam a"></i><i class="beam b"></i><div class="stt"><small>第${new Date().getFullYear()-2025}回</small>月例IDEA総選挙<span>${M}月場所</span></div>
- <p class="stsub">${open?(hof?'開票しました！ 結果をもう一度見られます':'開票の時間です！'):e.v?'投票ありがとう！ 25日のお昼12時に開票です':'推しアイデアのポスターをタップで1票！（25日12時まで）'}</p>
+ <p class="stsub">${ph==='pick'?'いまは候補えらびの期間（1〜9日）。掲示板で反応が多い紙から、似ていない5案が選ばれます。10日から投票開始！':open?(hof?'開票しました！ 結果をもう一度見られます':'開票の時間です！'):e.v?'投票ありがとう！ 25日のお昼12時に開票です':'推しアイデアのポスターをタップで1票！（25日12時まで）'}</p>
  <div class="posters">${C.map((p,i)=>`<button class="poster${e.v===p.id?' voted':''}" data-v="${esc(p.id)}"><span class="pno">No.${i+1}</span>${mini(p.idea)}${e.v===p.id?'<span class="vstamp">投票済</span>':''}</button>`).join('')}</div>
  <div class="stfoot"><button class="goopen${open?' ready':''}" id="eOpen"${open&&C.length?'':' disabled'} aria-label="開票スタート">${open?'<b>開票</b><small>スタート</small>':'<b class="lock">🔒</b><small>25日 12:00</small>'}</button><p class="eleft" id="eLeft">${open?'':leftTxt()}</p></div></div>
- <div class="hof"><h4>殿堂入り</h4>${hofList().length?`<div class="hofrow">${hofList().map(h=>`<div class="hofi"><span class="hofm">${esc(h.m.replace('-','年'))}月 1位</span>${mini(h.idea)}<em>${h.votes}票</em></div>`).join('')}</div>`:'<p class="hofe">まだいません。今月の1位が最初の殿堂入りです。1位のアイデアは、翌月はじめの「今週のお題」にもなります。</p>'}</div>`;
+ <div class="hof"><h4>殿堂入り</h4>${hofList().length?`<div class="hofrow">${hofList().map(h=>`<div class="hofi"><span class="hofm">${esc(h.m.replace('-','年'))}月 1位</span>${mini(h.idea)}<em>${h.votes}票</em></div>`).join('')}</div>`:'<p class="hofe">まだいません。今月の1位が最初の殿堂入りです。1位はホームの機械（右下）にも飾られます。</p>'}</div>`;
  hydrate(el,findAny);
  clearInterval(window.__eLT);if(!open)window.__eLT=setInterval(()=>{const l=$('#eLeft');if(!l||!l.isConnected)return clearInterval(window.__eLT);l.textContent=leftTxt();if(isOpen()){clearInterval(window.__eLT);renderElec()}},30000);
- el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(isOpen()){toast('今月の投票はしめきりました');return}const e2=elec();if(e2.v===b.dataset.v)return;e2.v=b.dataset.v;ls.set('ideabox.elec',e2);if(SH())IBS.vote(e2.m,e2.v);{const o=medalGet();if(o.voted!==e2.m){o.voted=e2.m;ls.set(MK,o);medalAdd(10,null,b)}}thud();charin();renderElec();const st=$(`#elec [data-v="${b.dataset.v}"] .vstamp`);if(st)IB.A(st,[{transform:'translate(-50%,-50%) rotate(-14deg) scale(3)',opacity:0},{transform:'translate(-50%,-50%) rotate(-14deg) scale(1)',opacity:1}],{duration:260,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'none'})});
+ el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(ePhase()==='pick'){toast('投票は10日から。いまは候補えらびの期間です');return}if(isOpen()){toast('今月の投票はしめきりました');return}const e2=elec();if(e2.v===b.dataset.v)return;e2.v=b.dataset.v;ls.set('ideabox.elec',e2);if(SH())IBS.vote(e2.m,e2.v);{const o=medalGet();if(o.voted!==e2.m){o.voted=e2.m;ls.set(MK,o);medalAdd(10,null,b)}}thud();charin();renderElec();const st=$(`#elec [data-v="${b.dataset.v}"] .vstamp`);if(st)IB.A(st,[{transform:'translate(-50%,-50%) rotate(-14deg) scale(3)',opacity:0},{transform:'translate(-50%,-50%) rotate(-14deg) scale(1)',opacity:1}],{duration:260,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'none'})});
  $('#eOpen').onclick=()=>{if(isOpen())reveal()}}
 async function reveal(){const r=tally(elec());lbegin();const sh=document.createElement('div');sh.className='eshow';document.body.appendChild(sh);
  sh.innerHTML='<i class="val"></i><i class="curt l"></i><i class="curt r"></i><i class="beam a"></i><i class="beam b"></i><i class="spot"></i><div class="ebody" id="ebody"></div>';
@@ -1618,7 +1631,14 @@ function paintWall(){const W=$('#wall');if(!W)return;const B=board().slice().sor
  W.innerHTML=B.map((p,i)=>{const x=p.idea||{},g=x.parts?x.parts[0]:(x.genre||'other'),txt=x.title||x.text||(x.mode==='hand'?'（手書きの紙）':''),fresh=now()-p.t<864e5,r=((p.id||'').charCodeAt(1)||i*7)%9-4;
   return `<button class="wn pp g-${g}" data-club style="--r:${r}deg;--pc2:${['#d42a1c','#2b6fd6','#3a9a3a','#e0a010'][i%4]};--sw:${3+i}s"><i class="pin"></i>${fresh?'<b class="nw">NEW</b>':''}<p>${esc(String(txt).slice(0,24))}</p><small>${ago(p.t)}</small></button>`}).join('')}
 $('#wall').addEventListener('click',e=>{if(e.target.closest('[data-club]')){click();location.hash='club'}});
-paintWall();setInterval(paintWall,60000);medalPaint();addEventListener('ib-pv',medalPaint);addEventListener('ib-boxstat',()=>{paintWall();ledText()});
+const paintHof=()=>{const ph=ePhase(),h=hofList()[0],d=new Date(),L=$('#hofL'),T=$('#hofT'),S=$('#hofS');if(!T)return;
+ if(ph==='open'&&h&&h.m===mkey()){L.textContent=`${d.getMonth()+1}月の1位`;T.textContent=snip(h.idea.title||h.idea.text,16);S.textContent=`${h.votes}票`}
+ else if(ph==='pick'){L.textContent='総選挙';T.textContent='候補えらび中';S.textContent=`10日から投票`}
+ else if(ph==='vote'){const left=Math.ceil((openAt()-Date.now())/864e5);L.textContent='総選挙';T.textContent='投票受付中';S.textContent=`開票まで あと${left}日`}
+ else {L.textContent='総選挙';T.textContent='開票の時間！';S.textContent='部室へ'}
+ const prev=hofList().find(x=>x.m!==mkey());if(ph!=='open'&&prev){T.textContent=snip(prev.idea.title||prev.idea.text,14);L.textContent=prev.m.split('-')[1]+'月の1位';}};
+$('#hofc').onclick=()=>{click();location.hash='club';setTimeout(()=>{const b=document.querySelector('#ctabs [data-t=e]');if(b)b.click()},300)};
+paintHof();setInterval(paintHof,60000);medalPaint();addEventListener('ib-pv',medalPaint);addEventListener('ib-boxstat',()=>{ledText()});
 // だれかが箱に紙を入れた（自分以外・開いているあいだ）
 addEventListener('ib-newpost',()=>{if(cur||document.hidden||$('#skip').classList.contains('on'))return;const sl=$('#slot').getBoundingClientRect(),p=document.createElement('i');p.className='inslip';p.style.cssText=`left:${sl.left+sl.width/2}px;top:${sl.top}px;width:${Math.max(30,sl.width*.5)}px`;document.body.appendChild(p);
  p.animate([{transform:'translate(-50%,-140%) rotate(-6deg)',opacity:0},{transform:'translate(-50%,-90%) rotate(-2deg)',opacity:1,offset:.35},{transform:'translate(-50%,0) rotate(0)',opacity:1,offset:.8},{transform:'translate(-50%,30%)',opacity:0}],{duration:1300,easing:'cubic-bezier(.4,0,.6,1)'}).finished.then(()=>p.remove());
@@ -1636,7 +1656,7 @@ addEventListener('ib-newpost',()=>{if(cur||document.hidden||$('#skip').classList
   const B=board(),reps=B.reduce((k,p)=>k+p.reps.filter(r=>now()-r.t<864e5).length,0);
   return [`在庫${n}枚。1枚どう？`,`今週のお題は「${THEME}」だよ！`,'機種変更は「引き継ぎ」で！',left?`総選挙、あと${left}日！`:'総選挙、今日しめきり！',reps?`部室に返信${reps}件きてるよ`:'部室の掲示板、のぞいてく？','思いついたら、青いボタン！']};
  const bub=M.querySelector('.mbub');let ht=0;
- let tw=0;const say=(t)=>{clearTimeout(ht);clearInterval(tw);bub.textContent='';bub.classList.add('on');let k=0;tw=setInterval(()=>{bub.textContent=t.slice(0,++k);if(k>=t.length)clearInterval(tw)},45);ht=setTimeout(()=>bub.classList.remove('on'),3800+t.length*45)};IB.say=say;
+ let tw=0;const say=(t)=>{clearTimeout(ht);clearInterval(tw);bub.textContent=t;bub.classList.remove('below');bub.classList.add('on');{const a=bub.getBoundingClientRect(),m=$('#mdc').getBoundingClientRect();if(a.left<m.right+6&&a.top<m.bottom+4)bub.classList.add('below')}bub.textContent='';let k=0;tw=setInterval(()=>{bub.textContent=t.slice(0,++k);if(k>=t.length)clearInterval(tw)},45);ht=setTimeout(()=>bub.classList.remove('on'),3800+t.length*45)};IB.say=say;
  const quiet=()=>cur||document.documentElement.classList.contains('gating')||!!document.querySelector('#skip.on')||vm.classList.contains('run');
  const tick=()=>{if(!quiet()){const L=Math.random()<.6?info():(T[c.tone]||T.hot);say(L[Math.floor(Math.random()*L.length)])}setTimeout(tick,11000+Math.random()*6000)};setTimeout(tick,2600);
  M.onclick=()=>{if(vm.classList.contains('run'))return;pon(760+Math.random()*300);M.querySelector('img').animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-18%) scale(1.04,.96)',offset:.35},{transform:'translateY(0) scale(.96,1.04)',offset:.7},{transform:'none'}],{duration:420,easing:'ease-out'});
@@ -3250,6 +3270,19 @@ html[data-plate=mono] .dst,html[data-plate=mono] .dod{--nc:#ffffff;--ng:rgba(220
 .gvg{max-height:50vh;overflow:auto;grid-template-columns:repeat(2,1fr)!important}
 .mdshop{display:block;width:100%;min-height:48px;border:3px solid #6a5232;border-radius:12px;background:radial-gradient(120% 140% at 40% 20%,#ffe48a,#d49a10 55%,#6a4408);color:#2a1a08;font:400 14px/1.3 var(--f-ui);box-shadow:0 0 0 2px #2a1c10,0 4px 0 #3a2408}
 .sw.none{display:grid;place-items:center;background:#2a221c;color:#9a8a70;font:400 18px/1 system-ui;font-style:normal}
+
+/* 下の貼り紙は廃止 */
+#wall{display:none!important}
+/* メダルは画面の左上に固定 */
+.mdc{position:fixed!important;z-index:56!important;left:max(10px,env(safe-area-inset-left));top:max(10px,calc(env(safe-area-inset-top) + 6px));height:38px;font-size:16px!important}
+html.inroom .mdc,html.gating .mdc{display:none}
+.mbub.below{right:0!important;top:104%!important}
+/* 右下の通気口：総選挙の飾り棚 */
+.hofc{position:absolute;z-index:6;display:grid;align-content:center;justify-items:center;gap:.2em;padding:.3em;border:0;border-radius:.4em;background:radial-gradient(120% 100% at 50% 0%,rgba(40,20,10,.92),rgba(8,4,2,.96));box-shadow:inset 0 0 0 .18em #8a6534,inset 0 0 0 .3em #2a1a0a,inset 0 .4em 1em rgba(0,0,0,.9),0 .2em .4em rgba(0,0,0,.6);color:#ffe9b0;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden;text-align:center}
+.hofc::before{content:"";position:absolute;inset:.35em;border-radius:.25em;border:.1em solid #ffd0dc;box-shadow:0 0 .3em #ff3a7a,inset 0 0 .4em rgba(255,40,110,.5);pointer-events:none}
+.hofl{font:400 .8em/1 var(--f-led);font-style:normal;color:#ff9ac0;text-shadow:0 0 .3em #ff3a7a}
+.hofc b{font:400 1.05em/1.2 var(--f-sign);color:#fff3c4;text-shadow:0 0 .3em #ffae2a;padding:0 .3em}
+.hofc small{font:400 .72em/1 var(--f-led);color:#ffcf7a}
 </style>
 <script>
 /* ホーム画面から起動できるようにする（PWA） */
