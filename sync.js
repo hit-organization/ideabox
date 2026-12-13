@@ -266,13 +266,11 @@ async function boot() {
   };
   const pickJSON = t => { if (!t) return null; const i = t.indexOf('{'), j = t.lastIndexOf('}'); if (i < 0 || j < i) return null; try { return JSON.parse(t.slice(i, j + 1)) } catch (e) { return null } };
   const cut = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
-  const clean = (o, src) => {
+  const clean = o => {
     if (!o) return null;
-    const ideas = (Array.isArray(o.ideas) ? o.ideas : []).map(x => cut(typeof x === 'string' ? x : (x && (x.text || x.idea)), 60)).filter(Boolean).slice(0, 3);
-    const cases = (Array.isArray(o.cases) ? o.cases : []).map(x => ({ name: cut(x && x.name, 30), what: cut(x && x.what, 60) })).filter(x => x.name).slice(0, 2);
-    const news = (Array.isArray(o.news) ? o.news : []).map(x => ({ title: cut(x && x.title, 60), point: cut(x && x.point, 70) })).filter(x => x.title).slice(0, 2);
-    if (!ideas.length) return null;
-    return { ideas, cases, news, src: (src || []).slice(0, 4), v: 1 };
+    const pitch = cut(o.pitch, 200), cat = cut(o.catch || o.title, 24);
+    if (pitch.length < 10) return null;
+    return { pitch, catch: cat, v: 2 };
   };
   const aiDay = () => new Date(Date.now() - 17 * 36e5).toDateString();   // 無料枠が戻る時刻（日本の夕方5時ごろ）で日をくぎる
   const AICAP = 40;
@@ -285,30 +283,28 @@ async function boot() {
     const used = LS.get('ideabox.aiuse', {}), day = new Date().toDateString();
     if (used.d === day && used.n >= 6) return null;   // 1台あたり1日6回まで（みんなの無料枠を守る）
     let M; try { M = await aiLoad() } catch (e) { console.warn('[IDEA BOX] AIを読み込めませんでした', e); aiOff = true; return null }
-    const prompt = `あなたは大学の起業部の、気さくで頭の回る先輩です。部員が2枚の紙を組み合わせてアイデアを考えています。
-紙A（${req.a.g}）:「${cut(req.a.t, 160)}」
-紙B（${req.b.g}）:「${cut(req.b.t, 160)}」
-組み合わせのお題:「${cut(req.title, 40)}」${cut(req.q, 80)}
+    const src = x => `「${cut(x.t, 160)}」${x.p ? `（この紙は前の合成で生まれたもの。そのときのひらめき：${cut(x.p, 160)}）` : ''}`;
+    const prompt = `あなたは大学の起業部の部室にいる、発想がぶっ飛んでいて話のうまい先輩です。部員が2枚の紙を合成しました（これで${req.depth || 1}回目の合成）。
+紙A（${req.a.g}）: ${src(req.a)}
+紙B（${req.b.g}）: ${src(req.b)}
+合成の名前:「${cut(req.title, 40)}」
 
-次の形のJSONだけを日本語で返してください（前後に文章を書かない）:
-{"ideas":["…","…","…"],"cases":[{"name":"…","what":"…"}],"news":[{"title":"…","point":"…"}]}
-- ideas: AとBを組み合わせた、具体的な商品・サービス・活動のアイデアを3つ。各45字以内。1つは学生が今月すぐ試せる小さな規模にする。ありきたりな「アプリを作る」だけで終わらせない。
-- cases: 世の中に実在する、似たしくみのサービスや取り組みを最大2つ（name=名前、what=どんなものか40字以内）。確かなものだけ。自信がなければ空の配列。
-- news: 検索できる場合だけ、関連する最近のニュースを最大2つ（title=見出し、point=要点40字以内）。検索できなければ空の配列。`;
+この2枚だけを材料に、常識にとらわれずに「これ、もしかしたら化けるかも」と思わせるひらめきを書いてください。
+- 2〜3文、全部で120字以内。話し言葉で、ワクワクする言い方。
+- 困りごとの解決に限らない。遊び・お店・イベント・作品・仕組み・未来の当たり前、何でもいい。
+- 「〇〇みたいなもの」「こういう人がハマりそう」「こんな場面で流行りそう」など、景色が浮かぶ具体的な一言を入れる。
+- 説明や前置き、箇条書き、「アプリを作る」だけで終わる案はなし。実在の会社名や数字をでっちあげない。
+次の形のJSONだけを返す（前後に文章を書かない）: {"catch":"15字以内のキャッチコピー","pitch":"2〜3文のひらめき"}`;
     const tries = [], good = LS.get('ideabox.aimodel', ''), bad = new Set();
-    [good].concat(MODELS.filter(m => m !== good)).filter(Boolean).forEach(m => { tries.push({ m, g: true }); tries.push({ m, g: false }) });
+    [good].concat(MODELS.filter(m => m !== good)).filter(Boolean).forEach(m => { tries.push({ m, g: false }) });
     for (const t of tries) {
       if (bad.has(t.m)) continue;
       try {
-        const model = M.AI.getGenerativeModel(M.ai, Object.assign({ model: t.m, generationConfig: { temperature: 0.9, maxOutputTokens: 900 } }, t.g ? { tools: [{ googleSearch: {} }] } : {}));
+        const model = M.AI.getGenerativeModel(M.ai, Object.assign({ model: t.m, generationConfig: { temperature: 1.0, maxOutputTokens: 900 } }, t.g ? { tools: [{ googleSearch: {} }] } : {}));
         const r = await model.generateContent(prompt), res = r.response, txt = res.text();
-        const cand = res.candidates && res.candidates[0], gm = cand && cand.groundingMetadata;
-        const src = gm && gm.groundingChunks ? gm.groundingChunks.map(c => c.web).filter(w => w && w.uri).map(w => ({ title: cut(w.title || w.domain || 'リンク', 40), uri: w.uri })) : [];
-        const out = clean(pickJSON(txt), src);
+        const out = clean(pickJSON(txt));
         if (!out) continue;
-        if (!t.g || !src.length) out.news = [];   // 検索していない「ニュース」は出さない（作り話を防ぐ）
-        if (gm && gm.searchEntryPoint && gm.searchEntryPoint.renderedContent) out.sep = String(gm.searchEntryPoint.renderedContent).slice(0, 20000);
-        out.model = t.m; out.grounded = !!(t.g && src.length);
+        out.model = t.m;
         LS.set('ideabox.aimodel', t.m); aiMark(false);
         LS.set('ideabox.aiuse', { d: day, n: (used.d === day ? used.n : 0) + 1 });
         return out;
@@ -324,10 +320,10 @@ async function boot() {
   }
   IBS.aiFuse = async (key, req) => {
     const r = doc(db, 'aifuse', key);
-    try { const g = await getDoc(r); if (g.exists()) { const d = g.data(); if (d && d.ideas) return d } } catch (e) { }
+    try { const g = await getDoc(r); if (g.exists()) { const d = g.data(); if (d && d.pitch) return d } } catch (e) { }
     const out = await gem(req);
     if (!out) return null;
-    try { await setDoc(r, Object.assign({}, out, { t: Date.now(), by: uid })) } catch (e) { console.warn('[IDEA BOX] aifuse保存', e) }
+    try { await setDoc(r, Object.assign({ ideas: [] }, out, { t: Date.now(), by: uid })) } catch (e) { console.warn('[IDEA BOX] aifuse保存', e) }
     return out;
   };
 
