@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261213210423">
+<meta name="ib-build" content="20261213211247">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -590,7 +590,7 @@ window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeou
    <p class="note" id="cnote" style="margin-top:14px"></p>
   </div>
   <div id="cE" hidden><div class="elec" id="elec"></div></div>
-  <div id="cM" hidden><div class="mem" id="mem"></div><p class="note memnote">※AI部員はいまは性格ごとに決めた言い回しで話します</p></div>
+  <div id="cM" hidden><div class="mem" id="mem"></div><p class="note memnote">タップすると話しかけられます。工房で生まれた部員もここに来ます</p></div>
  </div></div>
 </section>
 <div class="tpage" id="tpage" role="dialog" aria-label="掲示板の紙">
@@ -1424,9 +1424,19 @@ $('#rgo').onclick=()=>{const v=$('#rin').value.trim();if(!v||!tid)return;const B
   q3.reps.push({by:'c:'+c.id,text:rnd(TONES[c.tone]||TONES.cool).replace('{s}',kw(v)),t:now()});saveBoard(B3);pon(1180);openThread(keep,true)},1500)};
 $('#rin').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#rgo').click()}};
 $('#tClose').onclick=()=>{click();$('#tpage').classList.remove('on');tid=null;renderClub()};
-function renderMembers(){const B=board(),T=now();
- $('#mem').innerHTML=chars().map((c,i)=>{const said=B.flatMap(p=>p.reps.filter(r=>r.by==='c:'+c.id)).sort((a,b)=>b.t-a.t),act=Math.min(1,c.freq*(.45+said.filter(r=>T-r.t<864e5).length*.15)),lit=Math.max(1,Math.round(act*5));
-  return `<div class="pola" style="--rt:${[-3,2.5,-1.5,3,-2,1.5,-2.5,2][i%8]}deg;--bg:${c.col}"><span class="ppin"></span><div class="pph">${c.img?`<img src="${c.img}" alt="">`:av(c,140,false)}<span class="aist">AI</span></div><div class="pcap">${esc(c.name)}</div><div class="ptype">${esc(c.p)}${c.fixed?'':' ・ 工房生まれ'}</div><div class="pgen" title="元気">${Array.from({length:5},(_,k)=>`<i class="${k<lit?'on':''}"></i>`).join('')}</div><div class="pbub">${esc(({hot:'燃えてるか！？ 試作あるのみ！',soft:'むりしないでね…ちゃんと見てるよ。',news:'最新情報、いつでも仕入れてます。',cool:'……要点だけ聞こう。',silly:'今日もカレーの気分！'})[c.tone]||'……')}</div></div>`}).join('')}
+function renderMembers(){const B=board(),T=now(),L=chars(),M=$('#mem');M.className='mem pxroom';
+ const LINES={hot:['燃えてるか！？ 試作あるのみ！','その思いつき、熱いうちに形にしよう！'],soft:['むりしないでね…ちゃんと見てるよ。','ちいさな思いつきも、大事にしようね。'],news:['最新情報、いつでも仕入れてます。','今日のトレンドを速報でお届け！'],cool:['……要点だけ聞こう。','一つに絞れば、もっと強くなる。'],silly:['今日もカレーの気分！','それ、合成したら面白くない？']};
+ const info=L.map(c=>{const said=B.flatMap(p=>p.reps.filter(r=>r.by==='c:'+c.id)).sort((a,b)=>b.t-a.t),act=Math.min(1,c.freq*(.45+said.filter(r=>T-r.t<864e5).length*.15));return{c,said,lit:Math.max(1,Math.round(act*5))}});
+ M.innerHTML=`<div class="pxstage"><div class="pxwall"><span class="pxsign">AI部員　${L.length}人</span><i class="pxwin"></i><i class="pxposter"></i></div><div class="pxfloor">${info.map((o,i)=>`<button class="pxm" data-i="${i}" style="--d:${(i*0.37%1.2).toFixed(2)}s"><img src="${o.c.img||''}" alt="${esc(o.c.name)}" draggable="false"><span>${esc(o.c.name)}</span>${o.c.fixed?'':'<em>工房生まれ</em>'}</button>`).join('')}</div></div>
+  <div class="pxdlg" id="pxdlg" hidden><div class="pxface"><img alt=""></div><div class="pxtxt"><b class="pxname"></b><p class="pxsay"></p><dl class="pxstat"></dl></div><button class="pxclose" aria-label="とじる">▼</button></div>`;
+ const D=$('#pxdlg');let tw=null;
+ const open=i=>{const o=info[i],c=o.c;if(!o)return;M.querySelectorAll('.pxm').forEach((b,k)=>b.classList.toggle('sel',k===i));click();D.hidden=false;D.querySelector('.pxface img').src=c.img||'';D.querySelector('.pxname').textContent=c.name+(c.fixed?'':'（工房生まれ）');
+  const line=o.said[0]?o.said[0].text:rnd(LINES[c.tone]||['……']),el=D.querySelector('.pxsay');el.textContent='';clearInterval(tw);let k=0;tw=setInterval(()=>{el.textContent=line.slice(0,++k);if(k%2)try{pon(900+Math.random()*200)}catch(e){}if(k>=line.length)clearInterval(tw)},45);
+  const likes=(c.likes||[]).map(g=>(G[g]||G.other).n).join('・')||'なんでも';
+  D.querySelector('.pxstat').innerHTML=`<dt>せいかく</dt><dd>${esc(c.p)}</dd><dt>すきな紙</dt><dd>${esc(likes)}</dd><dt>げんき</dt><dd class="hp">${Array.from({length:5},(_,k)=>`<i class="${k<o.lit?'on':''}"></i>`).join('')}</dd><dt>書きこみ</dt><dd>${o.said.length}回${o.said[0]?'（さいご '+ago(o.said[0].t)+'）':''}</dd>`;
+  D.animate([{transform:'translateY(12px)',opacity:0},{transform:'none',opacity:1}],{duration:180,easing:'steps(3)'})};
+ M.querySelector('.pxfloor').onclick=e=>{const b=e.target.closest('.pxm');if(b)open(+b.dataset.i)};
+ D.querySelector('.pxclose').onclick=()=>{click();D.hidden=true;clearInterval(tw);M.querySelectorAll('.pxm').forEach(b=>b.classList.remove('sel'))}}
 /* 月例IDEA総選挙 */
 const mkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
 function elec(){let e=ls.get('ideabox.elec',null);if(SH()){const m=mkey(),sc=IBS.elecC(m),mv=IBS.myVote(m);if(sc){e={m,c:sc,v:mv||(e&&e.m===m?e.v:null)};ls.set('ideabox.elec',e);return e}}
@@ -2869,6 +2879,38 @@ html body #vault.room .tools .ib:not([aria-pressed=true]):not(.on) svg{filter:no
 .cat .eye{animation:catE 4s infinite}@keyframes catE{0%,92%,100%{opacity:1}95%{opacity:0}}
 .inslip{position:fixed;z-index:47;height:14px;border-radius:2px;background:linear-gradient(#fffaf0,#e9dfc8);box-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none}
 html.inroom .wn .nw,html.inroom .lan{animation-play-state:paused}
+
+/* ===== AI部員：ドット絵の部室 ===== */
+img[src*="char_"]{image-rendering:pixelated;image-rendering:crisp-edges}
+.mem.pxroom{display:block!important;padding:0!important;margin-top:10px}
+.pxstage{position:relative;border:4px solid #0c0a14;border-radius:4px;overflow:hidden;box-shadow:0 0 0 2px #e8e0f0,0 0 0 6px #0c0a14,0 10px 24px rgba(0,0,0,.6);image-rendering:pixelated}
+.pxwall{position:relative;height:96px;background:repeating-linear-gradient(90deg,#3a2a4a 0 16px,#33253f 16px 32px);border-bottom:6px solid #5a3e2a}
+.pxwall::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:#4a3420}
+.pxsign{position:absolute;left:50%;top:14px;translate:-50% 0;padding:6px 12px;background:#1a1426;color:#ffd04a;font:400 15px/1 var(--f-led);letter-spacing:.1em;box-shadow:0 0 0 2px #ffd04a,0 0 0 4px #1a1426;white-space:nowrap}
+.pxwin{position:absolute;left:14px;top:18px;width:48px;height:44px;background:linear-gradient(#22305a,#3a5a9a);box-shadow:0 0 0 3px #5a3e2a,inset 0 0 0 2px #1a1426}
+.pxwin::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#5a3e2a}
+.pxwin::after{content:"";position:absolute;right:8px;top:7px;width:6px;height:6px;background:#fff6c0;box-shadow:-18px 12px 0 -1px #fff6c0}
+.pxposter{position:absolute;right:16px;top:20px;width:34px;height:44px;background:#f2e6c8;box-shadow:0 0 0 2px #1a1426;transform:rotate(3deg)}
+.pxposter::before{content:"";position:absolute;left:6px;right:6px;top:8px;height:4px;background:#c8483c;box-shadow:0 8px 0 #7a6a52,0 14px 0 #7a6a52,0 20px 0 #7a6a52}
+.pxfloor{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px 2px;padding:14px 8px 18px;background:repeating-conic-gradient(#6a4a30 0 25%,#5e4129 0 50%) 0 0/32px 32px}
+.pxm{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pxm img{width:80px;height:80px;animation:pxIdle 1.2s steps(1) infinite;animation-delay:calc(var(--d) * -1);filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+@keyframes pxIdle{0%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.pxm span{padding:3px 6px;background:#1a1426;color:#f2ecff;font:400 12px/1 var(--f-led);box-shadow:0 0 0 2px #e8e0f0;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pxm em{font:400 10px/1 var(--f-led);font-style:normal;color:#ffd04a;text-shadow:1px 1px 0 #000}
+.pxm.sel img{animation:pxHop .4s steps(2) infinite}
+@keyframes pxHop{50%{transform:translateY(-6px)}}
+.pxm.sel::before{content:"▼";position:absolute;top:-8px;left:50%;translate:-50% 0;color:#ffd04a;font:400 14px/1 var(--f-led);animation:pxIdle .6s steps(1) infinite}
+.pxdlg{position:sticky;bottom:8px;z-index:5;display:grid;grid-template-columns:72px 1fr;gap:10px;margin:12px 2px 0;padding:12px 12px 14px;background:#101830;color:#f2f2ff;border:4px solid #f2f2ff;box-shadow:0 0 0 3px #101830,0 8px 20px rgba(0,0,0,.6);font-family:var(--f-led)}
+.pxdlg[hidden]{display:none}
+.pxface{width:72px;height:72px;background:#1e2a50;box-shadow:inset 0 0 0 2px #f2f2ff;display:grid;place-items:center}.pxface img{width:64px;height:64px}
+.pxname{display:block;font:400 16px/1.2 var(--f-led);color:#ffd04a}
+.pxsay{margin:6px 0 8px;min-height:2.6em;font:400 15px/1.5 var(--f-led)}
+.pxstat{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font:400 12px/1.4 var(--f-led);color:#c8d0f0}
+.pxstat dt{color:#8a96c8}.pxstat dd{margin:0}
+.pxstat .hp{display:flex;gap:3px;align-items:center}.pxstat .hp i{width:10px;height:10px;background:#3a2a4a;box-shadow:inset 0 0 0 1px #8a96c8}.pxstat .hp i.on{background:#ff5a6a;box-shadow:none}
+.pxclose{position:absolute;right:8px;bottom:6px;border:0;background:none;color:#f2f2ff;font:400 14px/1 var(--f-led);cursor:pointer;animation:pxIdle .8s steps(1) infinite;padding:8px}
+html.inroom .pxm img{animation-play-state:running}
 </style>
 <script>
 /* ホーム画面から起動できるようにする（PWA） */
