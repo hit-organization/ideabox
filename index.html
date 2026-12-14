@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261214160113">
+<meta name="ib-build" content="20261214161724">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -149,13 +149,13 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
   <span class="lamp3" id="postLamp"></span><i class="ilamp"></i><i class="ilamp"></i><i class="ilamp"></i><i class="ilamp"></i>
   <button class="mdc" id="mdc" aria-label="メダル"><i class="mdi"></i><b id="mdN">0</b><em class="mdb" id="mdB" hidden>!</em></button>
   <div class="wall" id="wall" aria-label="最近部室に貼られた紙"></div><i class="lan" id="lanL"></i><i class="lan" id="lanR"></i>
-  <div class="catw" id="catw" aria-hidden="true"><svg class="cat" viewBox="0 0 64 40"><g fill="#0d0a08"><path d="M8 22c0-7 8-11 18-11h14c6 0 9-3 11-6l2-4 3 6 3-5 1 8c2 3 2 8-1 11-2 2-5 3-8 3H22c-7 0-14-1-14-2z"/><path class="tail" d="M9 21C3 19 1 13 3 7c1-3 4-3 4 0-1 5 0 9 4 11z"/><g class="lg a"><rect x="14" y="26" width="4" height="12" rx="2"/><rect x="40" y="26" width="4" height="12" rx="2"/></g><g class="lg b"><rect x="20" y="26" width="4" height="12" rx="2"/><rect x="46" y="26" width="4" height="12" rx="2"/></g></g><circle class="eye" cx="56" cy="13" r="1.4" fill="#ffd34d"/><g class="collar" style="display:none"><path d="M48.5 9.5l3 10.5" stroke="#b8261c" stroke-width="3.2" stroke-linecap="round"/><circle cx="51" cy="21.5" r="2.1" fill="#e8b23a" stroke="#6a4408" stroke-width=".6"/></g></svg></div>
+  <div class="catw" id="catw" aria-hidden="true"><i class="cat pxcat"></i></div>
   <div class="dash" id="dash"><button class="dk dst" id="dkSt" aria-label="スタンプカードを開く"><span class="dkcap">出勤カード</span><span class="dots" id="dkDots"></span><span class="dkled" id="dkStN"></span></button><button class="dk dtd" id="dkTd" aria-label="今日の1枚を引く"><i class="bl b1"></i><i class="bl b2"></i><b>今日の1枚</b><span class="dkled" id="dkTdN"></span></button><button class="dk dod" id="dkOd" aria-label="今週のお題で書く"><span class="dkcap">今週のお題</span><b id="dkOdT"></b><span class="dkled">▶ これで書く</span></button></div>
   <button class="fbtn" data-f="保管庫" data-room="vault">保管庫</button>
   <button class="fbtn" data-f="部室" data-room="club">部室</button>
   <button class="fbtn" data-f="工房" data-room="lab">工房</button>
   <button class="fbtn" data-f="ゲーム" data-room="arcade">ゲーム</button>
-  <div class="hole3" id="hole"><div class="hdark"></div><div class="flapimg" id="flap"></div></div><button class="gvent" data-v="0" aria-label="通気口"></button><button class="hofc" id="hofc" aria-label="総選挙"><i class="hofl" id="hofL"></i><small id="hofS"></small><i class="hofp" id="hofP" hidden></i><b id="hofT"></b></button><button class="gvent" data-v="1" aria-label="通気口"></button>
+  <div class="hole3" id="hole"><div class="hdark"></div><div class="flapimg" id="flap"></div></div><button class="gvent" data-v="0" aria-label="通気口"></button><button class="shopb" id="shopB" aria-label="部品屋"><img src="img/shop_bell.webp" alt=""><b>部品屋</b><em id="shopN" hidden>NEW</em></button><button class="hofc" id="hofc" aria-label="総選挙"><i class="hofl" id="hofL"></i><small id="hofS"></small><i class="hofp" id="hofP" hidden></i><b id="hofT"></b></button><button class="gvent" data-v="1" aria-label="通気口"></button>
  </div>
 </main>
 <script>
@@ -163,9 +163,9 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
 /* 写真の中の位置（ピクセル） */
 const AL={v:{img:'img/home_room_v.webp',W:1024,H:1775,box:[205,327,812,1409]},h:{img:'img/home_room_h.webp',W:1536,H:1122,box:[257,274,1263,840]}};
 const Z={v:{img:'img/home_v.webp',W:982,H:1602,req:[150,10,830,1470],top:[170,125,815,245],win:[200,256,800,640],btnL:[350,783,97],btnR:[632,784,97],slot:[540,913,797,942],lamp:[517,928,16],led:[183,912,493,945],masc:[700,-6,840,134],bcn:[60,20,100,60],il:[],tv:[192,1137,305,1240],
-  plates:[[165,968,320,1075],[332,968,487,1075],[500,968,655,1075],[665,968,815,1075]],flap:[358,1108,642,1285],vents:[[652,1080,813,1316],[0,0,0,0]],mdc:[150,12,392,88],dash:[172,1318,805,1452],wall:[250,1492,700,1588],lan:[[95,575],[890,575]],pipe:1556},
+  plates:[[165,968,320,1075],[332,968,487,1075],[500,968,655,1075],[665,968,815,1075]],flap:[358,1108,642,1285],vents:[[652,1080,813,1316],[0,0,0,0]],shop:[371,1464,611,1540],mdc:[150,12,392,88],dash:[172,1318,805,1452],wall:[250,1492,700,1588],lan:[[95,575],[890,575]],pipe:1556},
  h:{img:'img/home_h.webp',W:1672,H:941,req:[180,60,1505,838],top:[245,75,1435,190],win:[220,262,800,670],btnL:[1022,316,79],btnR:[1293,316,79],slot:[1235,440,1470,465],lamp:[1210,453,18],led:[848,432,1190,472],masc:[1300,58,1428,192],bcn:[262,86,342,184],il:[[880,288,13],[880,350,13],[1430,288,13],[1430,350,13]],tv:[862,678,975,790],
-  plates:[[845,505,995,605],[1010,505,1160,605],[1175,505,1328,605],[1343,505,1500,605]],mdc:[40,22,250,82],dash:[212,724,802,838],wall:[22,455,182,775],lan:[[100,370],[1570,370]],pipe:892,flap:[1035,648,1305,808],vents:[[1352,630,1487,830],[0,0,0,0]]}};
+  plates:[[845,505,995,605],[1010,505,1160,605],[1175,505,1328,605],[1343,505,1500,605]],mdc:[40,22,250,82],dash:[212,724,802,838],wall:[22,455,182,775],lan:[[100,370],[1570,370]],pipe:892,flap:[1035,648,1305,808],vents:[[1352,630,1487,830],[0,0,0,0]],shop:[716,860,956,930]}};
 const $=s=>document.querySelector(s);let mode='';
 function place(el,x0,y0,x1,y1,z){Object.assign(el.style,{left:x0/z.W*100+'%',top:y0/z.H*100+'%',width:(x1-x0)/z.W*100+'%',height:(y1-y0)/z.H*100+'%'})}
 const FFX={};function fullFix(){const de=document.documentElement,sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(!sa)return;const port=innerWidth<=innerHeight||(screen.orientation?screen.orientation.type.startsWith('portrait'):Math.abs(window.orientation||0)!==90),k=port?'p':'l',full=port?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
@@ -191,7 +191,7 @@ function layout(){fullFix();const de=document.documentElement,vw=de.clientWidth|
  {const st=safeTop()+4,pr=$('#panel').getBoundingClientRect();{const e=$('#masc');if(e){e.style.translate='';const r=e.getBoundingClientRect(),d=st-r.top;if(d>0)e.style.translate=`0 ${d}px`}}}$("#dash").style.fontSize=Math.max(11,(z.dash[3]-z.dash[1])*s*.2)+"px";
  place($('#hole'),...z.flap,z);{const f=$('#flap');Object.assign(f.style,{backgroundImage:`url(${z.img})`,backgroundSize:`${w}px ${h}px`,backgroundPosition:`${-z.flap[0]*s}px ${-z.flap[1]*s}px`})}
  document.querySelectorAll('.gvent').forEach((b,i)=>place(b,...z.vents[i],z));place($('#hofc'),...z.vents[0],z);$('#hofc').style.fontSize=(z.vents[0][2]-z.vents[0][0])*s*.105+'px';
- de.dataset.hm=m;{const E=$('#emb'),t=z.top,cx=(t[0]+t[2])/2,r=(t[3]-t[1])*.42;place(E,cx-r,t[1]-r*1.25,cx+r,t[1]+r*.75,z)}{const M=$('#mdc');if(m==='v'){place(M,...z.mdc,z);M.style.fontSize=(z.mdc[3]-z.mdc[1])*s*.42+'px';M.style.translate='';const st=safeTop()+4,r=M.getBoundingClientRect();if(r.top<st)M.style.translate=`0 ${st-r.top}px`}else{['left','top','width','height','fontSize','translate'].forEach(k=>M.style[k]='')}}}
+ de.dataset.hm=m;{const B=$('#shopB');place(B,...z.shop,z);B.style.fontSize=(z.shop[3]-z.shop[1])*s*.4+'px'}{const E=$('#emb'),t=z.top,cx=(t[0]+t[2])/2,r=(t[3]-t[1])*.42;place(E,cx-r,t[1]-r*1.25,cx+r,t[1]+r*.75,z)}{const M=$('#mdc');if(m==='v'){place(M,...z.mdc,z);M.style.fontSize=(z.mdc[3]-z.mdc[1])*s*.42+'px';M.style.translate='';const st=safeTop()+4,r=M.getBoundingClientRect();if(r.top<st)M.style.translate=`0 ${st-r.top}px`}else{['left','top','width','height','fontSize','translate'].forEach(k=>M.style[k]='')}}}
 layout();addEventListener('resize',layout);addEventListener('load',layout);addEventListener('pageshow',layout);addEventListener('orientationchange',()=>setTimeout(layout,300));
 window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeout(window.__lt);window.__lt=setTimeout(layout,150)});$('#pimg').addEventListener('load',layout);
 {const lg=$('#logo3');lg.innerHTML=[...'IDEA BOX'].map(ch=>ch===' '?'<i> </i>':`<i>${ch}</i>`).join('');
@@ -1505,8 +1505,7 @@ const SHK='ideabox.shop',shopGet=()=>{const o=ls.get(SHK,null)||{};o.own=o.own||
 const GF={purple:'hue-rotate(-75deg) saturate(1.15)',green:'hue-rotate(105deg) saturate(1.1) brightness(1.05)',amber:'hue-rotate(38deg) saturate(1.3) brightness(1.2)',obsidian:'grayscale(1) brightness(.42) contrast(1.5)'};
 function shopApply(){const o=shopGet(),eq=o.eq,it=k=>SHOP.find(x=>x.id===eq[k]),de=document.documentElement;
  const w=it('win');de.dataset.win=w?w.v:'warm';
- const c=it('cat');const cs=document.querySelector('#catw .cat g');if(cs)cs.setAttribute('fill',c?c.v:'#0d0a08');
- const cl=it('collar'),cg=document.querySelector('#catw .collar');if(cg)cg.style.display=cl&&cl.v?'':'none';
+ const c=it('cat'),cl=it('collar'),pc=document.querySelector('#catw .pxcat');if(pc)pc.style.backgroundImage=`url(img/pcat_${c?c.id.split('_')[1]:'black'}${cl&&cl.v?'_c':''}.png)`;
  const h=it('hat'),hi=document.querySelector('#masc .mhat');if(hi){if(h&&h.v){hi.src='img/hat_'+h.v+'.webp';hi.hidden=false}else hi.hidden=true}
  const pl=it('plate');de.dataset.plate=pl?pl.v:'';
  const gl=it('glass');de.dataset.glass=gl?gl.v:'';document.querySelectorAll('.panel .cap img.up').forEach(im=>{if(gl&&gl.v){if(!im.dataset.o)im.dataset.o=im.getAttribute('src');im.src='img/glass_base.webp';im.style.filter=GF[gl.v]||''}else if(im.dataset.o){im.src=im.dataset.o;im.style.filter=''}});
@@ -1523,7 +1522,7 @@ function openShop(){if(document.querySelector('.shop2'))return;const D=document.
   <div class="shcat" hidden><div class="shcin"><div class="shtabs"></div><div class="shbody"></div><button class="shclose">カウンターにもどる</button></div></div>`;
  document.body.appendChild(D);document.documentElement.classList.add('inshop');
  const MC=D.querySelector('.shmc'),grin=(ms=1600)=>{MC.classList.add('grin');clearTimeout(D._gr);D._gr=setTimeout(()=>MC.classList.remove('grin'),ms)};
- {const bl=()=>{if(!D.isConnected)return;if(!MC.classList.contains('grin')){MC.classList.add('blink');setTimeout(()=>MC.classList.remove('blink'),150)}setTimeout(bl,2600+Math.random()*3400)};setTimeout(bl,1800)}
+ {const bl=()=>{if(!D.isConnected)return;if(!MC.classList.contains('grin')){MC.classList.add('blink');setTimeout(()=>MC.classList.remove('blink'),150)}setTimeout(bl,3500+Math.random()*4000)};setTimeout(bl,1800)}
  const say=(t)=>{const p=D.querySelector('.shsay');p.textContent='';let i=0;clearInterval(D._tw);D._tw=setInterval(()=>{p.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(D._tw)},45)};
  const bal=()=>{D.querySelector('.shbal2 b').textContent=medalGet().n};bal();
  say(LINES[day%LINES.length]);
@@ -1555,7 +1554,8 @@ function openShop(){if(document.querySelector('.shop2'))return;const D=document.
   const b=e.target.closest('[data-id]');if(!b)return;const x=SHOP.find(y=>y.id===b.dataset.id),o=shopGet();
   if(!o.own.includes(x.id)){if(x.rare){toast('ガチャ券で当てると手に入ります');say('そいつは売り物じゃねえ……ガチャで当てな');return}const pr=priceOf(x);if(!medalSpend(pr)){toast('メダルが足りません（'+pr+'枚）');say('メダルが足りねえな……出直してきな');return}o.own.push(x.id);charin();grin();say(['毎度……ヒヒ','いい買い物をしたな','大事に使いな'][Math.floor(Math.random()*3)]);b.animate([{transform:'none'},{transform:'translateY(-12%) scale(1.08)'},{transform:'none'}],{duration:420})}else click();
   o.eq[x.k]=x.id;ls.set(SHK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}shopApply();paint()}}
-IB.openShop=openShop;setTimeout(shopApply,50);addEventListener('ib-pv',shopApply);
+IB.openShop=openShop;setTimeout(shopApply,50);
+{const N=()=>{const e=document.getElementById('shopN');if(e)e.hidden=ls.get('ideabox.shopday','')===todayS()};setTimeout(N,300);setInterval(N,60000);document.getElementById('shopB').onclick=()=>{click();ls.set('ideabox.shopday',todayS());N();openShop()}}addEventListener('ib-pv',shopApply);
 
 /* ===== AI部員の好感度・頼みごと ===== */
 const AFK='ideabox.aff',affGet=()=>ls.get(AFK,null)||{},LV=[0,30,80,150,250];
@@ -1705,7 +1705,7 @@ addEventListener('ib-newpost',()=>{if(cur||document.hidden||$('#skip').classList
   const B=board(),reps=B.reduce((k,p)=>k+p.reps.filter(r=>now()-r.t<864e5).length,0);
   return [`在庫${n}枚。1枚どう？`,`今週のお題は「${THEME}」だよ！`,'スマホとPCは「端末をつなぐ」で！',(()=>{try{const ph=ePhase();if(ph==='pick')return '総選挙の候補えらび中！掲示板で推してね';if(ph==='vote'){const l=Math.ceil((openAt()-Date.now())/864e5);return l>1?`総選挙の開票まで、あと${l}日！`:'総選挙、もうすぐ開票！'}return '総選挙の結果、出てるよ！'}catch(e){return '総選挙、部室でやってるよ'}})(),reps?`部室に返信${reps}件きてるよ`:'部室の掲示板、のぞいてく？','思いついたら、青いボタン！']};
  const bub=M.querySelector('.mbub');let ht=0;
- let tw=0;const say=(t)=>{clearTimeout(ht);clearInterval(tw);bub.textContent=t;bub.classList.remove('below');bub.classList.add('on');{const a=bub.getBoundingClientRect(),m=$('#mdc').getBoundingClientRect();if(a.left<m.right+6&&a.top<m.bottom+4)bub.classList.add('below')}bub.textContent='';let k=0;tw=setInterval(()=>{bub.textContent=t.slice(0,++k);if(k>=t.length)clearInterval(tw)},45);ht=setTimeout(()=>bub.classList.remove('on'),3800+t.length*45)};IB.say=say;
+ let tw=0;const say=(t)=>{clearTimeout(ht);clearInterval(tw);bub.textContent=t;bub.classList.remove('below');bub.classList.add('on');{const mr=M.getBoundingClientRect(),vw=document.documentElement.clientWidth;bub.style.maxWidth=Math.max(120,Math.min(300,mr.left-24))+'px';bub.style.minHeight='';bub.style.width='';const a=bub.getBoundingClientRect(),m=$('#mdc').getBoundingClientRect();if(a.left<8||(a.left<m.right+6&&a.top<m.bottom+4)){bub.classList.add('below');bub.style.maxWidth=Math.max(140,Math.min(320,Math.min(mr.right,vw-6)-12))+'px'}{const b=bub.getBoundingClientRect();bub.style.minHeight=b.height+'px';bub.style.width=Math.ceil(b.width)+'px'}}bub.textContent='';let k=0;tw=setInterval(()=>{bub.textContent=t.slice(0,++k);if(k>=t.length)clearInterval(tw)},45);ht=setTimeout(()=>bub.classList.remove('on'),3800+t.length*45)};IB.say=say;
  const quiet=()=>cur||document.documentElement.classList.contains('gating')||!!document.querySelector('#skip.on')||vm.classList.contains('run');
  const tick=()=>{if(!quiet()){const L=Math.random()<.6?info():(T[c.tone]||T.hot);say(L[Math.floor(Math.random()*L.length)])}setTimeout(tick,11000+Math.random()*6000)};setTimeout(tick,2600);
  M.onclick=()=>{if(vm.classList.contains('run'))return;pon(760+Math.random()*300);M.querySelector('img').animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-18%) scale(1.04,.96)',offset:.35},{transform:'translateY(0) scale(.96,1.04)',offset:.7},{transform:'none'}],{duration:420,easing:'ease-out'});
@@ -3326,6 +3326,7 @@ html[data-plate=mono] .dst,html[data-plate=mono] .dod{--nc:#ffffff;--ng:rgba(220
 .mdc{position:fixed!important;z-index:56!important;left:max(10px,env(safe-area-inset-left));top:max(10px,calc(env(safe-area-inset-top) + 6px));height:38px;font-size:16px!important}
 html.inroom .mdc,html.gating .mdc{display:none}
 .mbub.below{right:0!important;top:104%!important}
+.mbub{white-space:normal!important;width:max-content;box-sizing:border-box;word-break:normal;overflow-wrap:anywhere}
 /* 右下の通気口：総選挙の飾り棚 */
 .hofc{position:absolute;z-index:6;display:grid;align-content:center;justify-items:center;gap:.2em;padding:.3em;border:0;border-radius:.4em;background:radial-gradient(120% 100% at 50% 0%,rgba(40,20,10,.92),rgba(8,4,2,.96));box-shadow:inset 0 0 0 .18em #8a6534,inset 0 0 0 .3em #2a1a0a,inset 0 .4em 1em rgba(0,0,0,.9),0 .2em .4em rgba(0,0,0,.6);color:#ffe9b0;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden;text-align:center}
 .hofc::before{content:"";position:absolute;inset:.35em;border-radius:.25em;border:.1em solid #ffd0dc;box-shadow:0 0 .3em #ff3a7a,inset 0 0 .4em rgba(255,40,110,.5);pointer-events:none}
@@ -3402,12 +3403,12 @@ html[data-hm=v] .mdc{position:absolute!important;z-index:7!important}
 .shmc{position:absolute;left:12%;width:78%;top:8%;aspect-ratio:900/1380;cursor:pointer;animation:shBr 4.2s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes shBr{0%,100%{transform:none}50%{transform:scale(1.008,1.014)}}
 .shm{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(#000 86%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(#000 86%,transparent);mask-composite:intersect}
-.shm.shc,.shm.shg{opacity:0;transition:opacity .12s}.shmc.blink .shc,.shmc.grin .shg{opacity:1}.shmc.grin .shc{opacity:0}
+.shm.shc,.shm.shg{opacity:0;transition:opacity .09s}.shmc.blink .shc,.shmc.grin .shg{opacity:1}.shmc.grin .shc{opacity:0}
 .sheye{display:none;position:absolute;width:5%;height:2.2%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,215,120,.95),rgba(255,160,40,.35) 55%,transparent);mix-blend-mode:screen;animation:shEye 5.5s infinite}
 .sheye.a{left:53.3%;top:24.1%}.sheye.b{left:66.3%;top:25.8%}
 @keyframes shEye{0%,46%,54%,100%{opacity:1;transform:none}48%,52%{opacity:0;transform:scaleY(.1)}70%{opacity:.75}}
-.shlamp{position:absolute;left:30%;top:6%;width:40%;height:20%;border-radius:50%;background:radial-gradient(closest-side,rgba(230,255,140,.28),transparent);mix-blend-mode:screen;pointer-events:none;animation:shL 3.3s infinite}
-@keyframes shL{0%,100%{opacity:1}43%{opacity:.75}45%{opacity:1}47%{opacity:.6}49%{opacity:1}}
+.shlamp{position:absolute;left:30%;top:6%;width:40%;height:20%;border-radius:50%;background:radial-gradient(closest-side,rgba(230,255,140,.22),transparent);mix-blend-mode:screen;pointer-events:none;animation:shL 6s ease-in-out infinite}
+@keyframes shL{0%,100%{opacity:.85}50%{opacity:1}}
 .shbell{position:absolute;right:11%;top:59%;width:19%;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 1cqw 1.2cqw rgba(0,0,0,.7))}
 .shbell img{display:block;width:100%}
 .shbell span{position:absolute;left:50%;top:-34%;translate:-50% 0;font:400 3.4cqw/1 var(--f-sign);color:#fff3c4;white-space:nowrap;text-shadow:0 0 .3em #ffae2a;animation:shBn 1.6s ease-in-out infinite}
@@ -3454,6 +3455,23 @@ svg.si-x{}.si svg.sic{width:min(20vw,96px)}
 html[data-plate=cyan]{--pn:#29d8ff;--pt:#e0fbff}html[data-plate=pink]{--pn:#ff3d9a;--pt:#ffe0f0}html[data-plate=green]{--pn:#4aff5a;--pt:#e6ffe6}html[data-plate=purple]{--pn:#b04aff;--pt:#f2e4ff}html[data-plate=gold]{--pn:#ffb300;--pt:#fff3c4}html[data-plate=mono]{--pn:#cfe0ff;--pt:#ffffff}
 html[data-plate]:not([data-plate=""]) .panel.baked .cap,html[data-plate]:not([data-plate=""]) .panel.baked .fbtn,html[data-plate]:not([data-plate=""]) .panel.baked .dk b{--ng:var(--pn);--nc:var(--pn);--nt:var(--pt)}
 html[data-glass]:not([data-glass=""]) .panel.baked .cap img.up{opacity:1!important}
+
+/* 路地の猫（ドット絵） */
+.pxcat{display:block;width:100%;height:100%;background:url(img/pcat_black.png) 0 0/500% 100% no-repeat;image-rendering:pixelated;filter:drop-shadow(0 2px 1px rgba(0,0,0,.55))}
+.catw.on .pxcat{animation:pcw .56s steps(1) infinite}
+.catw.sit .pxcat{animation:none!important;background-position:100% 0}
+@keyframes pcw{0%{background-position:0 0}25%{background-position:25% 0}50%{background-position:50% 0}75%{background-position:75% 0}}
+
+/* ホームの部品屋の入口（ぶら下がった看板） */
+.shopb{position:absolute;z-index:6;display:flex;align-items:center;justify-content:center;gap:.35em;padding:0 .6em;border:.14em solid #2a1a0c;border-radius:.45em;background:radial-gradient(120% 100% at 50% 0%,#2a1610,#0b0605 75%);box-shadow:0 0 0 .1em #8a6534,0 .25em .5em rgba(0,0,0,.7),inset 0 0 .6em rgba(0,0,0,.9);cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:50% -40%;animation:shopSw 5s ease-in-out infinite}
+.shopb::before{content:"";position:absolute;inset:.2em;border-radius:.3em;border:.09em solid #ffd9a0;box-shadow:0 0 .25em #ffa530,0 0 .7em rgba(255,150,30,.6),inset 0 0 .4em rgba(255,150,30,.35);pointer-events:none}
+.shopb img{height:78%;width:auto;filter:drop-shadow(0 .1em .1em #000)}
+.shopb b{font:400 1em/1 var(--f-sign);letter-spacing:.08em;color:rgba(255,255,255,.08);-webkit-text-stroke:.05em #fff0d6;paint-order:stroke fill;filter:drop-shadow(0 0 .08em #ffae2a) drop-shadow(0 0 .25em #ff8a00)}
+.shopb em{position:absolute;right:-.6em;top:-.7em;padding:.2em .4em;border-radius:1em;background:#e8261c;color:#fff;font:700 .45em/1 system-ui;font-style:normal;box-shadow:0 0 .4em #ff3a2a;animation:mdbB 1.2s ease-in-out infinite}
+.shopb em[hidden]{display:none}
+.shopb:active{filter:brightness(1.3)}
+@keyframes shopSw{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+html.inroom .shopb,html.gating .shopb{visibility:hidden}
 </style>
 <script>
 /* ホーム画面から起動できるようにする（PWA） */
