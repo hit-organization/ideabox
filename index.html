@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261214214015">
+<meta name="ib-build" content="20261214214024">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -2389,7 +2389,7 @@ if(id==='kake'){const sc=Math.max(2,Math.round(H/96)),gy=H*.78,off=(T*60*sc/2)%(
   if(Math.floor(T*1.5)%2){x.fillStyle='#ffe08a';x.font=`400 ${H*.18}px "Dela Gothic One",sans-serif`;x.textAlign='center';x.fillText('VS',W/2,H*.4)}}
  else if(id==='__beat_old'){x.fillStyle='#05070f';x.fillRect(0,0,W,H);for(let i=0;i<6;i++){const p=(T*.8+i/6)%1,ang=i*1.1,cx=W/2+Math.cos(ang)*W*.38*(1-p),cy=H/2+Math.sin(ang)*H*.38*(1-p);x.strokeStyle=`rgba(120,180,255,${1-p})`;x.lineWidth=3;x.beginPath();x.arc(cx,cy,(1-p)*H*.16+H*.03,0,7);x.stroke();x.fillStyle='#ff5a46';x.beginPath();x.arc(cx,cy,H*.03,0,7);x.fill()}
   const s=(T*1.2)%1;if(s<.15){x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.moveTo(W*.2,H*.8);x.lineTo(W*.8,H*.2);x.stroke()}}
- else if(id==='chio'){if(CHIO.complete&&CHIO.naturalWidth){const z=1+.03*Math.sin(T*.4);x.drawImage(CHIO,W*(1-z)/2,H*(1-z)/2,W*z,H*z)}else{x.fillStyle='#14182a';x.fillRect(0,0,W,H)}if(Math.floor(T*1.6)%2){x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,H*.86,W,H*.11);x.font=`400 ${H*.075}px "DotGothic16",monospace`;x.fillStyle='#ffd064';x.textAlign='center';x.fillText('INSERT MEDAL',W/2,H*.945)}}
+ else if(id==='chio'){if(CHIO.complete&&CHIO.naturalWidth){const z=1+.03*Math.sin(T*.4);x.drawImage(CHIO,W*(1-z)/2,H*(1-z)/2,W*z,H*z)}else{x.fillStyle='#14182a';x.fillRect(0,0,W,H)}x.fillStyle='rgba(8,8,16,.92)';x.fillRect(0,H*.855,W,H*.12);if(Math.floor(T*1.6)%2){x.font=`400 ${H*.075}px "DotGothic16",monospace`;x.fillStyle='#ffd064';x.textAlign='center';x.fillText('INSERT MEDAL',W/2,H*.945)}}
  else{const im=x.createImageData(W/3|0,H/3|0);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*90;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}x.putImageData(im,0,0);x.drawImage(c,0,0,W/3,H/3,0,0,W,H)}
  x.restore()});if(cur==='arcade')araf=requestAnimationFrame(attract)}
 OPEN.arcade=()=>{if(!CHIO.src)CHIO.src='img/chio_screen.webp';if(!KIMG.src)KIMG.src='img/char_gear.webp';if(!SCRI.ant.src){SCRI.ant.src='img/scr_ant.webp';SCRI.beat.src='img/scr_saber.webp'}cancelAnimationFrame(araf);araf=requestAnimationFrame(attract);setTimeout(()=>OPEN.arcadeFoc&&OPEN.arcadeFoc(),60)};
