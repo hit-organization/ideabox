@@ -151,7 +151,7 @@ async function boot() {
   }
 
   /* ---------- 引く：みんなの投稿 ---------- */
-  let pool = [], mineShared = new Set();
+  let pool = [], mineShared = new Set(), rawIdeas = [];
   onSnapshot(query(collection(db, 'ideas'), orderBy('t', 'desc'), limit(300)), s => {
     mineShared = new Set(s.docs.filter(d => ids.has(d.data().by)).map(d => d.id));
     if (!(s.metadata && s.metadata.fromCache)) flushUnpost();
@@ -161,6 +161,7 @@ async function boot() {
       IBS.boxStat = { last, lastOther: lo, today: D.filter(x => (x.t || 0) >= t0.getTime()).length, n: D.length };
       if (prev && lo > prev && !(s.metadata && s.metadata.fromCache)) { try { window.dispatchEvent(new Event('ib-newpost')) } catch (e) { } }
       try { window.dispatchEvent(new Event('ib-boxstat')) } catch (e) { } }
+    rawIdeas = s.docs.map(d => ({ id: d.id, t: d.data().t || 0, idea: dec(d.data().ij) || {} }));
     pool = s.docs.map(d => d.data()).filter(x => !ids.has(x.by)).map(x => dec(x.ij)).filter(Boolean).map(x => { delete x.kind; delete x.deleted; delete x.fav; return x });
   }, e => console.warn('[IDEA BOX] ideas', e));
   IBS.pool = () => pool.slice();
@@ -321,7 +322,7 @@ async function boot() {
   function aiMark(full) { const r = doc(db, 'meta', 'aiday'); runTransaction(db, async tx => { const g = await tx.get(r), d = g.exists() ? g.data() : {}, same = d.d === aiDay(); tx.set(r, { d: aiDay(), n: (same ? d.n || 0 : 0) + (full ? 0 : 1), full: !!full || (same && !!d.full) }) }).catch(() => { }) }
   IBS.aiLeft = async () => { try { const g = await getDoc(doc(db, 'meta', 'aiday')), d = g.exists() ? g.data() : {}; return d.d === aiDay() ? (d.full ? 0 : Math.max(0, AICAP - (d.n || 0))) : AICAP } catch (e) { return null } };
   async function gem(req, P) {
-    if (aiOff) return null;
+    if (aiOff || (IBS.adm && IBS.adm.aiOff)) return null;
     if (!(await aiGate())) return null;
     const used = LS.get('ideabox.aiuse', {}), day = new Date().toDateString();
     if (used.d === day && used.n >= 6) return null;   // 1台あたり1日6回まで（みんなの無料枠を守る）
@@ -441,6 +442,19 @@ async function boot() {
     for (let i = (x.n || 1) - 1; i >= 0; i--) deleteDoc(doc(db, 'xfer', i ? code + '-' + i : code)).catch(() => { });
     return { ok: true };
   };
+
+  /* ---------- 管理者（お知らせ・メンテナンス・AI停止・全員更新・紙の削除） ---------- */
+  // 管理者の合言葉もルールの中にだけある（GitHubのルールは '__KANRI__' のまま）
+  let admin = false;
+  try { admin = (await getDoc(doc(db, 'admins', uid))).exists() } catch (e) { admin = false }
+  IBS.isAdmin = () => admin;
+  IBS.adminJoin = async w => { try { await setDoc(doc(db, 'admins', uid), { code: String(w || '').slice(0, 60), t: Date.now() }); admin = true; return true } catch (e) { return false } };
+  IBS.adm = LS.get('ideabox.adm', {}) || {};
+  onSnapshot(doc(db, 'meta', 'admin'), s => { IBS.adm = s.exists() ? s.data() || {} : {}; LS.set('ideabox.adm', IBS.adm); try { window.dispatchEvent(new Event('ib-admin')) } catch (e) { } }, () => { });
+  IBS.admSet = patch => setDoc(doc(db, 'meta', 'admin'), patch, { merge: true });
+  IBS.admIdeas = () => rawIdeas.slice();
+  IBS.admChars = () => allChars.slice();
+  IBS.admDel = (col, id) => deleteDoc(doc(db, col, id));
 
   await Promise.race([Promise.all([boardFirst, charsFirst]), new Promise(r => setTimeout(r, 8000))]);
   IBS.uid = uid; IBS.me = me; IBS.on = true;
