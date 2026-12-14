@@ -211,7 +211,7 @@ async function boot() {
       const keys = new Set([...Object.keys(p.rx || {}), ...Object.keys(b.rx || {})]);
       keys.forEach(k => { const d = (p.rx[k] || 0) - (b.rx[k] || 0); if (d) up['rx.' + k] = increment(d) });
       const seen = new Set((b.reps || []).map(r => r.by + '|' + r.t + '|' + r.text));
-      const add = (p.reps || []).filter(r => !seen.has(r.by + '|' + r.t + '|' + r.text)).map(r => ({ by: r.by === 'me' ? me : r.by, text: String(r.text).slice(0, 400), t: r.t }));
+      const add = (p.reps || []).filter(r => !seen.has(r.by + '|' + r.t + '|' + r.text)).map(r => ({ by: r.by === 'me' ? me : r.by, text: String(r.text).slice(0, 400), t: r.t, ...(r.k ? { k: String(r.k).slice(0, 8) } : {}) }));
       if (add.length) up.reps = arrayUnion(...add);
       Object.keys(p.aiSeen || {}).forEach(k => { if (!(b.aiSeen || {})[k]) up['aiSeen.' + k] = true });
       if (Object.keys(up).length) { updateDoc(doc(db, 'board', p.id), up).catch(e => console.warn(e)); base.set(p.id, clone(p)) }
@@ -305,9 +305,15 @@ async function boot() {
   const cut = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
   const clean = o => {
     if (!o) return null;
-    const pitch = cut(o.pitch, 200), cat = cut(o.catch || o.title, 24);
+    const pitch = cut(o.line || o.pitch, 120), cat = cut(o.catch || o.title, 24);
     if (pitch.length < 10) return null;
-    return { pitch, catch: cat, v: 2 };
+    const out = { pitch, catch: cat, v: 3 };
+    const T = o.think || o.detail;
+    if (T && typeof T === 'object') {
+      const d = {}; ['who', 'scene', 'how', 'twist', 'risk', 'first'].forEach(k => { const v = cut(T[k], 260); if (v.length >= 6) d[k] = v });
+      if (Object.keys(d).length >= 3) out.detail = d;
+    }
+    return out;
   };
   const aiDay = () => new Date(Date.now() - 17 * 36e5).toDateString();   // 無料枠が戻る時刻（日本の夕方5時ごろ）で日をくぎる
   const AICAP = 40;
@@ -326,18 +332,28 @@ async function boot() {
 紙B（${req.b.g}）: ${src(req.b)}
 合成の名前:「${cut(req.title, 40)}」
 
-この2枚だけを材料に、常識にとらわれずに「これ、もしかしたら化けるかも」と思わせるひらめきを書いてください。
-- 2〜3文、全部で120字以内。話し言葉で、ワクワクする言い方。
+この2枚だけを材料に、常識にとらわれずに「これ、もしかしたら化けるかも」と思わせるアイデアを、じっくり考えてから書いてください。
+まず頭の中で、2枚それぞれの「本当の困りごと・面白さ」を言い当て、ふつうの人が思いつく組み合わせ方を3つ出して捨て、そのうえで意外な組み合わせ方を選んでください（この考えた過程は書かなくていい）。
 - 困りごとの解決に限らない。遊び・お店・イベント・作品・仕組み・未来の当たり前、何でもいい。
-- 「〇〇みたいなもの」「こういう人がハマりそう」「こんな場面で流行りそう」など、景色が浮かぶ具体的な一言を入れる。
-- 説明や前置き、箇条書き、「アプリを作る」だけで終わる案はなし。実在の会社名や数字をでっちあげない。
-次の形のJSONだけを返す（前後に文章を書かない）: {"catch":"15字以内のキャッチコピー","pitch":"2〜3文のひらめき"}`;
+- 「アプリを作る」だけで終わる案はなし。実在の会社名や数字をでっちあげない。
+- 話し言葉で、部室で先輩が話すように。前置きや箇条書きの記号は使わない。
+返すもの:
+- catch: 15字以内のキャッチコピー
+- line: カードに載せる一文。40字以内で、景色が浮かぶように言い切る
+- think: くわしい考え。各項目60〜140字くらい
+  - who: だれの、どんな気持ちに刺さるか
+  - scene: それが使われている具体的な場面（時間・場所・人の動き）
+  - how: しくみ。どう回るか、なぜ続くか
+  - twist: ふつうの案とちがう「ひとひねり」はどこか
+  - risk: うまくいかなそうな点と、その逃げ道
+  - first: 部員が今週、お金をかけずに試せる最初の一歩
+次の形のJSONだけを返す（前後に文章を書かない）: {"catch":"…","line":"…","think":{"who":"…","scene":"…","how":"…","twist":"…","risk":"…","first":"…"}}`;
     const tries = [], good = LS.get('ideabox.aimodel', ''), bad = new Set();
     [good].concat(MODELS.filter(m => m !== good)).filter(Boolean).forEach(m => { tries.push({ m, g: false }) });
     for (const t of tries) {
       if (bad.has(t.m)) continue;
       try {
-        const model = M.AI.getGenerativeModel(M.ai, Object.assign({ model: t.m, generationConfig: { temperature: 1.0, maxOutputTokens: 900 } }, t.g ? { tools: [{ googleSearch: {} }] } : {}));
+        const model = M.AI.getGenerativeModel(M.ai, Object.assign({ model: t.m, generationConfig: { temperature: 1.0, maxOutputTokens: P ? 900 : 4096 } }, t.g ? { tools: [{ googleSearch: {} }] } : {}));
         const r = await model.generateContent(prompt), res = r.response, txt = res.text();
         const out = P ? P.parse(pickJSON(txt)) : clean(pickJSON(txt));
         if (!out) continue;

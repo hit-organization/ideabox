@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261214201837">
+<meta name="ib-build" content="20261214210033">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -37,7 +37,7 @@ html.gating body::before{content:"よみこみ中…";position:fixed;inset:0;dis
 <meta name="claude:search" content="IDEA BOX。画面全体が金属製の自動販売機で、赤い「引く」でアイデアの紙が出てきて、青い「投稿」で自由帳に書いた紙を投入できる。筐体の入口から、紙をめくって探す保管庫、コルク掲示板とステッカーとAIキャラのいる部室と月例総選挙、2枚の紙を合成してキャラを誕生させる昭和の発明装置風の工房、アーケード筐体が並ぶゲーム広場へ入れる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Yusei+Magic&family=Mochiy+Pop+One&family=DotGothic16&family=Klee+One:wght@400;600&family=Saira+Stencil+One&family=Bungee&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Yusei+Magic&family=Mochiy+Pop+One&family=DotGothic16&family=Klee+One:wght@400;600&family=Saira+Stencil+One&family=Bungee&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 本物の機械。説明しない。触って分かる。
    IDEA: 昭和〜平成の屋外に置かれた鋼板製の自動販売機そのもの
@@ -744,8 +744,8 @@ window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeou
  <header class="rhead"><button class="backb" data-back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button><h2>ゲーム</h2></header>
  <div class="rbody">
   <div class="row" id="arow"></div>
-  <button class="abtn l" id="aprev" aria-label="前の筐体" hidden><span>◀</span></button><button class="abtn r" id="anext" aria-label="次の筐体" hidden><span>▶</span></button>
-  <div class="ainfo" id="ainfo" aria-live="polite"><b id="aname"></b><span id="asub"></span><em id="adots"></em></div>
+  <button class="abtn l" id="aprev" aria-label="前の筐体"><span>◀</span></button><button class="abtn r" id="anext" aria-label="次の筐体"><span>▶</span></button>
+  <div class="ainfo" id="ainfo" aria-live="polite"><b id="aname"></b><span id="asub"></span><em id="adots"></em><button class="aplay" id="aplay"><i></i><span>PLAY</span></button></div>
   <div class="adeck"><button class="ajoy" id="ajoy" aria-label="ジョイスティック：左右に倒して台をえらぶ"><img src="img/ar_joy.webp" alt="" draggable="false"><u class="alab"><s>1</s>倒してえらぶ</u></button><div class="atray" aria-label="メダルの受け皿"><img src="img/ar_tray.webp" alt="" draggable="false"><i class="acoin" id="acoin"></i><b id="amn">0</b><u class="alab"><s>2</s>メダルをつまむ</u></div><button class="aslot" id="aslot" aria-label="メダルを入れて遊ぶ"><img src="img/ar_slot.webp" alt="" draggable="false"><span class="ains a">INSERT</span><span class="ains b">MEDAL</span><u class="alab"><s>3</s>ここへ入れる</u></button><i class="aghost" id="aghost"></i></div>
  </div>
 </section>
@@ -1112,7 +1112,7 @@ function faiTpl(idea){const[a,b]=faiWords(idea),h=[...String(idea.id||'')].reduc
   [`「${b}」の人たちが本気で「${a}」をやったら、どうなるんだろう。`,`学祭の出し物にしたら、行列ができる気がする。`]];
  return{catch:`${a}×${b}の可能性`,pitch:T[h%T.length].join('')}}
 function paintFai(box,idea,mode){if(!box)return;const ai=idea.ai;
- if(mode==='ai'&&ai&&ai.pitch){box.className='fai on';box.innerHTML=`<h4><i class="aib">AI</i>ひらめき</h4>${ai.catch?`<p class="fcatch">${esc(ai.catch)}</p>`:''}<p class="fpitch">${esc(ai.pitch)}</p><p class="faicap">AI（Gemini）の思いつきです。もっと合成して、どこまで化けるか試してみよう</p>`;return}
+ if(mode==='ai'&&ai&&ai.pitch){box.className='fai on';const D=ai.detail,DL=[['who','だれに刺さる？'],['scene','こんな場面で'],['how','しくみ'],['twist','ひとひねり'],['risk','つまずきそうな所'],['first','今週ためすなら']];box.innerHTML=`<h4><i class="aib">AI</i>ひらめき</h4>${ai.catch?`<p class="fcatch">${esc(ai.catch)}</p>`:''}<p class="fpitch">${esc(ai.pitch)}</p>${D?`<details class="fdet"><summary>AIがじっくり考えた中身を読む</summary>${DL.filter(([k])=>D[k]).map(([k,n])=>`<div class="fdi"><b>${n}</b><p>${esc(D[k])}</p></div>`).join('')}</details>`:''}<p class="faicap">AI（Gemini）の思いつきです。もっと合成して、どこまで化けるか試してみよう</p>`;return}
  if(mode==='ai'&&ai&&ai.ideas){box.className='fai on';box.innerHTML=`<h4><i class="aib">AI</i>ひらめき</h4><p class="fpitch">${ai.ideas.map(esc).join(' ')}</p>`;return}
  const t=faiTpl(idea);box.className='fai tpl'+(mode==='wait'?' wait':'');
  box.innerHTML=`<h4>ひらめき</h4><p class="fcatch">${esc(t.catch)}</p><p class="fpitch">${esc(t.pitch)}</p>`+(mode==='wait'?`<p class="faiwait"><i></i><i></i><i></i>AIが、もっと面白い見方を考え中…</p>`:'')}
@@ -1262,6 +1262,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const snip=(t,n=24)=>{if(!t)return '手書きのメモ';const s=t.replace(/\s+/g,' ').split(/[。！？!?\n]/)[0]||t;return s.length>n?s.slice(0,n)+'…':s};
 const KSTOP=new Set(['自分','今日','最近','毎回','以外','場合','感じ','一緒','本当','全部','絶対','普通','時間','毎日','部分','方法','必要','これ','それ']);
 function kw(t){if(!t)return '手書きメモ';t=String(t).trim().replace(/^[「『（(]/,'');
+ {const q=t.match(/[一-龠々ァ-ヴーA-Za-z]{2,}(?:の[一-龠々ァ-ヴーA-Za-z]{2,})?/);if(q&&q[0].length<=10&&!KSTOP.has(q[0])&&t.indexOf(q[0])<6)return q[0]}
  const m=t.match(/^([一-龠々ァ-ヴー][一-龠々ァ-ヴーぁ-んA-Za-z0-9]{0,6}?)(?=[をがはもでにと、])/);if(m&&!KSTOP.has(m[1]))return m[1];
  const w=(t.match(/[一-龠々]{2,}|[ァ-ヴー]{3,}/g)||[]).filter(x=>!KSTOP.has(x));return w.length?w[0].slice(0,8):snip(t,8)}
 const dstr=()=>{const d=new Date();return `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`};
@@ -1444,8 +1445,38 @@ const board=()=>ls.get('ideabox.board',null)||(SH()?[]:seedBoard());
 const saveBoard=B=>{ls.set('ideabox.board',B);if(SH())IBS.boardSaved(B)};
 const snap=x=>({id:x.id,genre:x.genre,mode:x.mode,text:x.text,strokes:x.strokes,ar:x.ar,parts:x.parts,sample:x.sample,date:x.date});
 function seedBoard(){const t=now();const B=SAMPLES.slice(0,6).map((x,i)=>({id:'p'+x.id,key:x.id,idea:snap(x),by:'m',t:t-(i+1)*36e5*5,rx:{like:2+i%3,spark:i%2,same:(i*2)%3},mine:{},reps:[],aiSeen:{},sample:true}));saveBoard(B);return B}
-function aiSay(c,p){return rnd(TONES[c.tone]||TONES.cool).replace('{s}',kw(p.idea.title||p.idea.text))}
-function aiAct(c,p,B){if(Math.random()<.55||p.aiSeen[c.id]){const s=c.st&&Math.random()<.7?c.st:rnd(STK).id;p.rx[s]=(p.rx[s]||0)+1}else{p.reps.push({by:'c:'+c.id,text:aiSay(c,p),t:now()});p.aiSeen[c.id]=1}}
+/* 返信は「切り口」×「キャラの口調」で組み立てる。同じ紙に同じ切り口・同じ文は二度出さない */
+const RWHO=['一人暮らしの1年生','留学生','部活帰りの高校生','子育て中の人','夜勤明けの人','引っ越してきたばかりの人','テスト前の自分','おばあちゃん','バイトリーダー','先生','観光客','雨の日の自分'];
+const RPLC=['学食','図書館','駅のホーム','コンビニの前','文化祭','バス停','部室','商店街','オープンキャンパス','寮','近所の公園','講義の合間'];
+const RANG=[
+ {k:'scene',hot:'{p}で{w}が使ってる絵が見えた！',soft:'{p}で{w}がほっとしてる場面、浮かびました…',news:'{p}みたいな場所だと特に需要がありそうです。',cool:'場面は{p}。相手は{w}。そこに絞れ。',silly:'{p}で{w}がこれ使ってたら、ぼく声かけちゃう！'},
+ {k:'ask',hot:'これ、{w}だったらどう使うと思う？',soft:'{w}にも聞いてみたいです…どう感じるかな。',news:'{w}の声、集めてみると面白いデータになりそう。',cool:'{w}なら、これに何円払う？',silly:'{w}に見せたら何て言うかな！？'},
+ {k:'remix',hot:'「{o}」の紙と合成したら、もっと化けるぞ！',soft:'掲示板の「{o}」とつながりそうな気がします…',news:'「{o}」の紙と同じ流れの話ですね。',cool:'「{o}」と組めば、弱点が消える。',silly:'「{o}」とくっつけたい！ぜったい楽しい！'},
+ {k:'small',hot:'まず{p}で1日だけ試そうぜ！',soft:'最初は小さく、{p}で数人に試すのがいいかも…',news:'小さく試した例を探すと、ヒントが多そうです。',cool:'今週、紙1枚とペン1本で試せる形にしろ。',silly:'明日{p}でやってみよ！ぼく見張り役！'},
+ {k:'flip',hot:'逆に「やらない日」を作るのもアリだな！',soft:'反対に、使わない人の気持ちも大事かもです…',news:'真逆の発想のサービスも最近増えてます。',cool:'逆から考えろ。なくしたら誰が困る？',silly:'さかさまにしたら、なんか新しい遊びになった！'},
+ {k:'fan',hot:'100人より、まず1人を熱狂させたい！',soft:'ひとりでも「助かった」って言ってくれたら、それで…',news:'熱心なファンが広めるタイプの話だと思います。',cool:'最初の10人は誰だ。名前で言えるか。',silly:'ぼくがファン1号ね！会員証ちょうだい！'},
+ {k:'name',hot:'名前をつけよう！呼びやすい名前は強いぞ！',soft:'かわいい名前があると、使いやすいかも…',news:'覚えやすい名前は、それだけで話題になります。',cool:'一言で言えないなら、まだ削れる。',silly:'名前は「{s}くん」でどう！？'},
+ {k:'risk',hot:'壁は1つ！続けてもらう仕掛けだ！',soft:'ひとつだけ心配なのは、続けて使ってもらえるか、かも。',news:'似た話はあるけど、続いた例は少ないかも。そこが勝負です。',cool:'弱点は手間だ。3秒で使えるか。',silly:'めんどくさがりのぼくでも続くかな…！？'},
+ {k:'gen',hot:'{g}の紙の中で、いちばん熱いかもしれん！',soft:'{g}の紙、読んでてほっとします…',news:'最近{g}の紙が増えてますね。流れが来てるかも。',cool:'{g}としては、筋がいい。',silly:'{g}の紙ってだけでワクワクする！'},
+ {k:'why',hot:'「なんで今までなかった？」って思わせたら勝ちだ！',soft:'なんでこれを思いついたのか、聞いてみたいです…',news:'今このタイミングだからこそ、という理由がありそうです。',cool:'なぜ今か。そこを一言で。',silly:'なんで思いついたの！？天才じゃん！'}];
+const ROPEN={hot:['おお！','いいぞ！','燃えてきた！','「{s}」か！'],soft:['あの…','「{s}」…','これ、すてきです…','わぁ…'],news:['速報です。','「{s}」、チェックしました。','気になる一枚。','メモしました。'],cool:['「{s}」か。','ふむ。','悪くない。',''],silly:['「{s}」！？','えー！','ねえねえ！','ひらめいた！']};
+const RCLOSE={hot:['','工房で試作だ！','やろうぜ！'],soft:['','応援してます…！','わたしも考えてみます。'],news:['','続報を待ちます。','追いかけます。'],cool:['','以上だ。',''],silly:['','たぶん！','わーい！']};
+
+const RRESP={hot:['その「{s}」って視点、熱いな！','「{s}」か！それ足したら一段上がるぞ！','いい返し！じゃあ次は試作だな！','わかってるな！その方向で行こう！'],
+ soft:['「{s}」…たしかに、そうかもです。','やさしい視点ですね…わたしも賛成です。','その一言で、ちょっと安心しました…','なるほど…「{s}」、メモしておきます。'],
+ news:['「{s}」、似た話題が最近ありました。','その意見、ほかの部員も気にしてそうです。','いい情報です。「{s}」で調べてみます。','データ的にも、ありえる話です。'],
+ cool:['「{s}」。そこが核心だ。','その一言で、だいぶ絞れた。','同意。あとは順番だけだ。','「{s}」か。筋がいい。'],
+ silly:['「{s}」！？ぼくも同じこと考えてた！','それ言いたかったやつ！','わかる〜！じゃあ合成しよ！','「{s}」って響き、好き！']};
+const aiResp=(c,v,q)=>{const L=RRESP[c.tone]||RRESP.cool,said=new Set((q.reps||[]).map(r=>r.text));for(let k=0;k<8;k++){const t=rnd(L).replace('{s}',kw(v));if(!said.has(t))return t}return rnd(L).replace('{s}',kw(v))};
+function aiSay(c,p){const tone=ROPEN[c.tone]?c.tone:'cool',s=kw(p.idea.title||p.idea.text),used=new Set((p.reps||[]).map(r=>r.k).filter(Boolean)),said=new Set((p.reps||[]).map(r=>r.text));
+ const others=board().filter(q=>q.id!==p.id&&q.idea&&(q.idea.text||q.idea.title)),o=others.length?kw(rnd(others).idea.title||rnd(others).idea.text):'';
+ const g=(G[p.idea.genre]||G.other).n;let best=null;
+ for(let k=0;k<12;k++){const a=rnd(RANG.filter(x=>!used.has(x.k)&&(x.k!=='remix'||o)))||rnd(RANG);
+  let t=(Math.random()<.6?rnd(ROPEN[tone]):'')+a[tone]+(Math.random()<.35?rnd(RCLOSE[tone]):'');
+  t=t.replace(/\{s\}/g,s).replace(/\{o\}/g,o).replace(/\{w\}/g,rnd(RWHO)).replace(/\{p\}/g,rnd(RPLC)).replace(/\{g\}/g,g);
+  if(!said.has(t)){best={t,k:a.k};break}}
+ return best||{t:rnd(TONES[tone]||TONES.cool).replace('{s}',s),k:''}}
+function aiAct(c,p,B){if(Math.random()<.55||p.aiSeen[c.id]){const s=c.st&&Math.random()<.7?c.st:rnd(STK).id;p.rx[s]=(p.rx[s]||0)+1}else{{const r=aiSay(c,p);p.reps.push({by:'c:'+c.id,text:r.t,k:r.k,t:now()})}p.aiSeen[c.id]=1}}
 function aiTick(){if(SH()){IBS.claimAI().then(l=>{if(l!==null){aiRun(l);IB.refresh&&IB.refresh()}}).catch(()=>{});return}const st=ls.get('ideabox.ai',{last:0});if(aiRun(st.last||0))ls.set('ideabox.ai',{last:now()})}
 function aiRun(last){const B=board(),T=now(),hrs=Math.min((T-(last||0))/36e5,24);if(hrs<.02||!B.length)return false;
  const recent=B.filter(p=>T-p.t<864e5).length+B.reduce((n,p)=>n+p.reps.filter(r=>T-r.t<864e5&&!isAI(r.by)).length,0);
@@ -1473,7 +1504,7 @@ function renderClub(){segSet($('#ctabs'),'t',ctab);$('#club').classList.toggle('
  const B=board().filter(p=>gmatch(p.idea,cg));B.sort(cSort==='new'?(a,b)=>b.t-a.t:(a,b)=>score(b)-score(a));
  $('#posts').innerHTML=B.length?B.map((p,i)=>{const top=Object.entries(p.rx).filter(e=>e[1]&&STK.some(x=>x.id===e[0])).sort((a,b)=>b[1]-a[1]).slice(0,3),last=p.reps[p.reps.length-1],w=last&&whoOf(last.by);
   const foot=`<div class="pfoot">${top.map(([k,v])=>`<span class="rxs">${SKI(k)}${v}</span>`).join('')}${p.reps.length?`<span class="rcount">返信 ${p.reps.length}</span>`:''}</div>`;
-  return `<article class="post" data-p="${esc(p.id)}" style="--rt:${[-1.2,.8,-.4,1.4,-1.6,.4][i%6]}deg">${mini(p.idea,'',(isMe(p.by)?'<span class="me">あなた</span>':'')+foot)}${isMe(p.by)?'<button class="pdel" data-pdel aria-label="掲示板から取り下げる"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>取り下げ</button>':''}${last?`<div class="voice">${av(w,30)}<div><b>${esc(w.name)}</b><p>${esc(last.text)}</p></div></div>`:''}<div class="qbar">${STK.map(st=>`<button class="qs" data-qs="${st.id}" aria-pressed="${!!p.mine[st.id]}" aria-label="${st.n}"><img src="${st.img}" alt=""></button>`).join('')}<button class="qc" data-qc aria-label="ひとこと返す"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div></article>`}).join('')
+  return `<article class="post" data-p="${esc(p.id)}" style="--rt:${[-1.2,.8,-.4,1.4,-1.6,.4][i%6]}deg">${mini(p.idea,'',(isMe(p.by)?'<span class="me">あなた</span>':'')+foot)}${isMe(p.by)?'<button class="pdel" data-pdel aria-label="掲示板から取り下げる"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button>':''}${last?`<div class="voice">${av(w,30)}<div><b>${esc(w.name)}${p.reps.length>1?`<small>ほか${p.reps.length-1}件</small>`:''}</b><p>${esc(last.text)}</p></div></div>`:''}<div class="qbar">${STK.map(st=>`<button class="qs" data-qs="${st.id}" aria-pressed="${!!p.mine[st.id]}" aria-label="${st.n}"><img src="${st.img}" alt=""></button>`).join('')}<button class="qc" data-qc aria-label="ひとこと返す"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div></article>`}).join('')
   :'<div class="empty" style="color:#2a1a0c;column-span:all">まだ貼られていません。<br>紙を開いて「部室に貼る」を押すと、ここに貼られます。</div>';
  $('#cnote').textContent='この掲示板には、部員とAI部員がまざって書き込んでいます。名前はみんな匿名です。';
  hydrate($('#posts'),findAny)}
@@ -1500,32 +1531,32 @@ function openQin(post){const ex=post.querySelector('.qin');if(ex){ex.remove();re
 function quickSay(post,pid){const inp=post.querySelector('.qin input');const v=inp&&inp.value.trim();if(!v)return;const B=board(),q=B.find(x=>x.id===pid);q.reps.push({by:ME(),text:v,t:now()});saveBoard(B);pon();if(!isMe(q.by))try{medalAdd(1,'react',post)}catch(e){}
  const sc=$('#club .rbody').scrollTop;renderClub();$('#club .rbody').scrollTop=sc;toast('返しました');
  setTimeout(()=>{if(cur!=='club'||Math.random()>.7)return;const B3=board(),q3=B3.find(x=>x.id===pid);if(!q3)return;const c=rnd(chars().filter(c=>c.likes.includes(q3.idea.genre)).concat(chars()));
-  q3.reps.push({by:'c:'+c.id,text:rnd(TONES[c.tone]||TONES.cool).replace('{s}',kw(v)),t:now()});saveBoard(B3);const sc2=$('#club .rbody').scrollTop;renderClub();$('#club .rbody').scrollTop=sc2;pon(1180)},1800)}
+  q3.reps.push({by:'c:'+c.id,text:aiResp(c,v,q3),t:now()});saveBoard(B3);const sc2=$('#club .rbody').scrollTop;renderClub();$('#club .rbody').scrollTop=sc2;pon(1180)},1800)}
 function openThread(pid,toEnd){tid=pid;const p=board().find(q=>q.id===pid);if(!p)return;
  $('#tTitle').textContent=isMe(p.by)?'あなたの紙':'部員の紙';
  $('#tin').innerHTML=`<div class="sheet pp" id="csheet"></div>
-  <div class="sec">ステッカー</div><div class="stks strip" id="stks">${STK.map((s,i)=>`<button class="stkb" data-s="${s.id}" aria-pressed="${!!p.mine[s.id]}"><span class="face" style="--t:${[-6,4,-3,5,-4,3][i]}deg"><img src="${s.img}" alt=""></span>${s.n} ${p.rx[s.id]||0}</button>`).join('')}</div>
+  <div class="sec">ステッカーで反応</div><div class="stks sgrid" id="stks">${STK.map((s,i)=>`<button class="stkb" data-s="${s.id}" aria-pressed="${!!p.mine[s.id]}"><span class="face" style="--t:${[-6,4,-3,5,-4,3][i]}deg"><img src="${s.img}" alt=""></span><span class="sn">${s.n}</span><em>${p.rx[s.id]||0}</em></button>`).join('')}</div>
   ${ePhase()==='pick'&&!isMe(p.by)?`<div class="sec">総選挙の候補に推す（1〜9日・1人3枚まで）</div><button class="osu${osuMine().includes(p.id)?' on':''}" id="osuB"><b>${osuMine().includes(p.id)?'★ 推し中（もう一度押すと外す）':'★ 推す'}</b><small>いま ${osuN(p)}人が推し中 ・ あなたの残り ${3-osuMine().length}枚</small></button>`:''}
   <div class="sec">返信 ${p.reps.length}</div>
-  <div class="cmts">${p.reps.length?p.reps.map(r=>{const w=whoOf(r.by);return `<div class="cmt${isMe(r.by)?' mine':''}">${av(w,40)}<div><b>${esc(w.name)}</b><p>${esc(r.text)}</p></div></div>`}).join(''):'<p class="note">まだ返信はありません。ステッカーだけでも気持ちは伝わります。</p>'}</div>`;
+  <div class="cmts">${p.reps.length?p.reps.map(r=>{const w=whoOf(r.by);return `<div class="cmt${isMe(r.by)?' mine':''}">${av(w,40)}<div><b>${esc(w.name)}<small>${ago(r.t)}</small></b><p>${esc(r.text)}</p></div></div>`}).join(''):'<p class="note">まだ返信はありません。ステッカーだけでも気持ちは伝わります。</p>'}</div>`;
  {const ob=$('#osuB');if(ob)ob.onclick=()=>{const B=board(),q=B.find(x=>x.id===pid);if(!q)return;const o=medalGet(),k=osuKey();if(!o.osu||o.osu.m!==k)o.osu={m:k,ids:[]};const on=o.osu.ids.includes(pid);
   if(!on&&o.osu.ids.length>=3){toast('今月の推しは3枚まで。ほかの推しを外すと推せます');return}
   if(on){o.osu.ids=o.osu.ids.filter(x=>x!==pid);q.rx[k]=Math.max(0,(q.rx[k]||1)-1);click()}else{o.osu.ids.push(pid);q.rx[k]=(q.rx[k]||0)+1;slap();toast('推しました！ 9日まで、推しの多い紙が候補になります')}
   ls.set(MK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}saveBoard(B);openThread(pid)}}
  IB.renderIdea($('#csheet'),p.idea);$('#csheet').querySelector('.back')?.remove();$('#csheet').querySelector('.sample')?.remove();
  {let n=0,h2='';STK.forEach(st=>{const k=Math.min(p.rx[st.id]||0,3);for(let j=0;j<k&&n<10;j++,n++){const h=Math.imul(hash(p.id+st.id+j*7919),2654435761)>>>0;h2+=`<img class="slap" data-s="${st.id}" src="${st.img}" alt="" style="left:${2+h%76}%;bottom:${6+(h>>>9)%34}px;--r:${(h>>>3)%44-22}deg">`}});$('#csheet').insertAdjacentHTML('beforeend',h2)}
- $('#tDel')?.remove();if(isMe(p.by))$('#tpage .rhead').insertAdjacentHTML('beforeend','<button class="hdel" id="tDel"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>取り下げる</button>');
+ $('#tDel')?.remove();if(isMe(p.by))$('#csheet').insertAdjacentHTML('afterend','<div class="tdelrow"><button class="hdel" id="tDel"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>掲示板から取り下げる</button></div>');
  $('#tpage').classList.add('on');if(toEnd)requestAnimationFrame(()=>{const tb=$('#tpage .tbody');tb.scrollTop=tb.scrollHeight})}
 async function unpostAsk(id){click();if(!await ask('この紙を掲示板から取り下げますか？','みんなの掲示板から消えます（ついたステッカーと返信も消えます）。保管庫の紙はそのまま残ります。','取り下げる',true))return;
  ls.set('ideabox.board',board().filter(x=>x.id!==id));if(SH()&&IBS.unpostBoard)IBS.unpostBoard(id);thud();
  $('#tpage').classList.remove('on');try{renderClub()}catch(err){}toast('掲示板から取り下げました')}
-$('#tpage .rhead').addEventListener('click',e=>{if(e.target.closest('#tDel'))unpostAsk(tid)});
+$('#tpage').addEventListener('click',e=>{if(e.target.closest('#tDel'))unpostAsk(tid)});
 $('#tin').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const B=board(),q=B.find(x=>x.id===tid),s=b.dataset.s;
  if(q.mine[s]){q.mine[s]=0;q.rx[s]=Math.max(0,(q.rx[s]||1)-1);click()}else{q.mine[s]=1;q.rx[s]=(q.rx[s]||0)+1;slap();if(!isMe(q.by)){try{const mo=medalGet(),key=q.id+':'+s;mo.rk=(mo.rk||[]).slice(-300);if(!mo.rk.includes(key)){mo.rk.push(key);ls.set(MK,mo);medalAdd(1,'react',b)}}catch(e){}}}
  saveBoard(B);const sc=$('#stks').scrollLeft;openThread(tid);$('#stks').scrollLeft=sc;if(q.mine[s]){IB.A($(`#stks [data-s=${s}] .face`),[{transform:'scale(1.35) rotate(-10deg)'},{transform:'none'}],{duration:240,fill:'none'});const sl=[...document.querySelectorAll(`#csheet .slap[data-s=${s}]`)].pop();if(sl){const r=sl.style.getPropertyValue('--r');IB.A(sl,[{transform:'scale(2.8) rotate(-40deg)',opacity:0},{transform:`scale(.9) rotate(${r})`,opacity:1,offset:.7},{transform:`rotate(${r})`,opacity:1}],{duration:300,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'none'})}}};
 $('#rgo').onclick=()=>{const v=$('#rin').value.trim();if(!v||!tid)return;const B=board(),q=B.find(x=>x.id===tid);q.reps.push({by:ME(),text:v,t:now()});saveBoard(B);$('#rin').value='';pon();openThread(tid,true);if(!isMe(q.by))try{medalAdd(1,'react',$('#rgo'))}catch(e){}
  const keep=tid;setTimeout(()=>{if(!$('#tpage').classList.contains('on')||tid!==keep||Math.random()>.75)return;const B3=board(),q3=B3.find(x=>x.id===keep),c=rnd(chars().filter(c=>c.likes.includes(q3.idea.genre)).concat(chars()));
-  q3.reps.push({by:'c:'+c.id,text:rnd(TONES[c.tone]||TONES.cool).replace('{s}',kw(v)),t:now()});saveBoard(B3);pon(1180);openThread(keep,true)},1500)};
+  q3.reps.push({by:'c:'+c.id,text:aiResp(c,v,q3),t:now()});saveBoard(B3);pon(1180);openThread(keep,true)},1500)};
 $('#rin').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#rgo').click()}};
 $('#tClose').onclick=()=>{click();$('#tpage').classList.remove('on');tid=null;renderClub()};
 function renderMembers(){const B=board(),T=now(),L=chars(),M=$('#mem');M.className='mem pxroom';
@@ -1971,7 +2002,7 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
   $('#stGrid').innerHTML=RW.map((r,i)=>`<div class="tcd${i<p?' on':''}${fresh&&i===p-1?' new':''}${i===6?' gold':''}"><small>${i+1}日目</small><i>${RI(r)}</i><em>${r.t}</em></div>`).join('');
   $('#stRw').innerHTML=o.gold?`<b>金の1枚</b>が使えます。次の「今日の1枚」は最高レアの演出で出てきます`:`あと${7-(p||0)}日つづけると「金の1枚」。1日休んでも、週に1回だけは自動で「休み券」がつながりを守ります`;
   const d=new Date(),y=d.getFullYear(),m=d.getMonth(),last=new Date(y,m+1,0).getDate(),w0=new Date(y,m,1).getDay();
-  $('#tcMonth').textContent=`${m+1}月`;$('#tcGrid').innerHTML='<i class="wd">日</i><i class="wd">月</i><i class="wd">火</i><i class="wd">水</i><i class="wd">木</i><i class="wd">金</i><i class="wd">土</i>'+Array.from({length:w0},()=>'<i></i>').join('')+Array.from({length:last},(_,k)=>{const key=ymd(new Date(y,m,k+1));return `<i class="${o.days.includes(key)?(o.rest.includes(key)?'rs':'pk'):''}${key===today()?' td':''}">${k+1}</i>`}).join('');
+  $('#tcMonth').innerHTML=`<span>${m+1}</span>月<small>${['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'][m]} ${y}</small>`;$('#tcGrid').innerHTML='<i class="wd">日</i><i class="wd">月</i><i class="wd">火</i><i class="wd">水</i><i class="wd">木</i><i class="wd">金</i><i class="wd">土</i>'+Array.from({length:w0},()=>'<i></i>').join('')+Array.from({length:last},(_,k)=>{const key=ymd(new Date(y,m,k+1));return `<i class="${o.days.includes(key)?(o.rest.includes(key)?'rs':'pk'):''}${key===today()?' td':''}">${k+1}</i>`}).join('');
   const used=o.used===today();const b=$('#stToday');b.disabled=used;b.innerHTML=used?'今日の1枚は引きました。また明日！':'<b>今日の1枚</b>を引く<small>1日1回の特別な1枚</small>'};
  const hands=()=>{const d=new Date();$('#tcH').style.transform=`rotate(${(d.getHours()%12)*30+d.getMinutes()/2}deg)`;$('#tcM').style.transform=`rotate(${d.getMinutes()*6}deg)`};
  const open=(fresh,rw)=>{paint(fresh);hands();clearInterval(window.__tch);window.__tch=setInterval(()=>{if(C.classList.contains('on'))hands()},20000);C.classList.add('on');const card=$('#tcCard');
@@ -2298,7 +2329,7 @@ $('#arow').onclick=e=>{const b=e.target.closest('.play');if(b){playCab(b.closest
  const up=e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;let d=0;if(Math.abs(dx)>18)d=dx>0?1:-1;else{const r=J.getBoundingClientRect();d=e.clientX<r.left+r.width/2?-1:1;setT(d*16)}
   try{IB.tone('square',220,200,.04,.05)}catch(err){}move(d);JI.animate([{transform:`rotate(${tilt}deg)`},{transform:`rotate(${-tilt*.3}deg)`},{transform:'rotate(0)'}],{duration:300,easing:'cubic-bezier(.3,1.6,.5,1)'});setT(0)};
  J.addEventListener('pointerup',up);J.addEventListener('pointercancel',()=>{sx=null;setT(0)});
- addEventListener('keydown',e=>{if(cur!=='arcade')return;if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1);if(e.key==='Enter'||e.key===' ')insert()});
+ addEventListener('keydown',e=>{if(cur!=='arcade')return;if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1);});
  const insert=(from)=>{const cab=row.querySelector('.cab.focus');if(!cab)return;const g=REG.find(x=>x.id===cab.dataset.g);
   if(g&&g.url){if(!medalSpend(1)){toast('メダルが足りません（1回1枚）');S.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:240});return}paintN()}
   const sr=S.getBoundingClientRect(),fr=(from||C).getBoundingClientRect(),c=document.createElement('i');c.className='acoinfly';document.body.appendChild(c);
@@ -2315,6 +2346,20 @@ $$('#arow .cab').forEach(c=>{c.dataset.msg=c.querySelector('.msg').innerHTML});
 {const row=$('#arow'),foc=()=>{const cx=row.getBoundingClientRect().left+row.clientWidth/2;let best=null,bd=1e9;row.querySelectorAll('.cab').forEach(c=>{const r=c.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-cx);if(d<bd){bd=d;best=c}});row.querySelectorAll('.cab').forEach(c=>c.classList.toggle('focus',c===best))};row.addEventListener('scroll',()=>requestAnimationFrame(foc));addEventListener('resize',foc);setTimeout(foc,300);OPEN.arcadeFoc=foc}
 
 $('#aprev').onclick=()=>$('#arow').scrollBy({left:-320,behavior:'smooth'});$('#anext').onclick=()=>$('#arow').scrollBy({left:320,behavior:'smooth'});
+{const row=$('#arow'),P=$('#aplay');
+ const upd=()=>{const c=row.querySelector('.cab.focus');const g=c&&REG.find(x=>x.id===c.dataset.g);P.classList.toggle('off',!(g&&g.url));P.querySelector('span').textContent=g&&g.url?'PLAY':'準備中';
+  const cabs=[...row.querySelectorAll('.cab')],i=cabs.indexOf(c);$('#aprev').disabled=i<=0;$('#anext').disabled=i>=cabs.length-1};
+ new MutationObserver(upd).observe(row,{subtree:true,attributes:true,attributeFilter:['class']});setTimeout(upd,400);
+ const go=()=>{const cab=row.querySelector('.cab.focus');if(!cab)return;const g=REG.find(x=>x.id===cab.dataset.g),m=cab.querySelector('.msg');
+  if(!(g&&g.url)){thud();m.innerHTML='<b class="ic">COMING SOON</b>';m.classList.add('on');setTimeout(()=>{m.innerHTML=cab.dataset.msg},900);setTimeout(()=>m.classList.remove('on'),3000);return}
+  charin();cab.classList.remove('go');void cab.offsetWidth;cab.classList.add('go');m.innerHTML='<b class="ic">START!</b>';m.classList.add('on');
+  setTimeout(()=>{m.classList.remove('on');m.innerHTML=cab.dataset.msg;cab.classList.remove('go');openGame(g)},700)};
+ P.onclick=go;row.addEventListener('dblclick',e=>{if(e.target.closest('.cab.focus'))go()});
+ const step=d=>{const cabs=[...row.querySelectorAll('.cab')],i=cabs.findIndex(c=>c.classList.contains('focus')),n=Math.max(0,Math.min(cabs.length-1,i+d));if(n===i)return;click();
+  if(row.scrollWidth>row.clientWidth+4)cabs[n].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});else cabs.forEach((c,k)=>c.classList.toggle('focus',k===n))};
+ $('#aprev').onclick=()=>step(-1);$('#anext').onclick=()=>step(1);
+ addEventListener('keydown',e=>{if(cur!=='arcade')return;if(e.key==='Enter'){e.stopImmediatePropagation();go()}},true)}
+
 let araf=0;const CHIO=new Image();
 function openGame(g){let gv=$('#gview');if(!gv){gv=document.createElement('div');gv.id='gview';gv.className='gview';gv.innerHTML='<iframe title="ゲーム" allow="autoplay; fullscreen"></iframe><button class="gback" aria-label="ゲームにもどる">◀ ゲーム</button><button class="gcred">素材クレジット</button>';document.body.appendChild(gv);
   gv.querySelector('.gback').onclick=()=>{click();gv.classList.remove('on');gv.querySelector('iframe').src='about:blank'}}
@@ -4017,6 +4062,82 @@ html.stb #bgblur{filter:none!important;background:#120b07!important;opacity:1!im
 @keyframes brays{to{rotate:360deg}}
 .plate2{background:#0b0a0e!important;color:#fff!important;font-family:var(--f-sign)!important;box-shadow:inset 0 0 0 2px #c9a45e,inset 0 0 0 4px #1a120a,0 0 24px rgba(255,190,90,.55),0 10px 18px rgba(0,0,0,.6)!important;text-shadow:0 0 6px #ffb84a,0 0 16px #ff8a1a;padding:10px 22px 10px!important}
 .plate2 small{color:#ffe9f6!important;font:400 14px/1 var(--f-sign)!important;letter-spacing:.3em!important;text-shadow:0 0 4px #ff4fa8,0 0 12px #ff2f8a;margin-top:6px!important}
+
+/* ===== ゲーム：メダル不要、大きな筐体＋PLAY ===== */
+.adeck{display:none!important}
+#arcade .rbody{padding-bottom:calc(118px + env(safe-area-inset-bottom))!important}
+@media (max-aspect-ratio:1/1){.cab2{width:min(400px,90vw,calc((100svh - 250px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/1.58))!important}}
+.ainfo{bottom:calc(14px + env(safe-area-inset-bottom))!important;grid-template-columns:1fr auto!important;grid-template-rows:auto auto auto!important;row-gap:2px;padding:10px 12px 10px 16px!important}
+.ainfo em{grid-column:1!important;grid-row:3!important;margin-top:4px}
+.ainfo b{grid-row:1}.ainfo span{grid-row:2}
+.aplay{grid-column:2;grid-row:1/4;display:flex;align-items:center;gap:8px;height:64px;padding:0 22px 0 16px;border:10px solid transparent;border-image:url(img/ui_enamel_red_up.webp) 46 52 fill/10px 12px stretch;background:none;color:#fff;font:400 22px/1 var(--f-sign);letter-spacing:.08em;text-shadow:0 2px 2px rgba(0,0,0,.5);cursor:pointer;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));animation:aplayP 1.6s ease-in-out infinite}
+.aplay i{width:0;height:0;border:10px solid transparent;border-left:16px solid #fff;border-right:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.aplay:active{border-image-source:url(img/ui_enamel_red_dn.webp);transform:translateY(2px)}
+.aplay.off{border-image-source:url(img/ui_enamel_up.webp);color:#3a2a14;text-shadow:none;animation:none;font-size:15px;letter-spacing:0}
+.aplay.off i{display:none}
+@keyframes aplayP{50%{filter:drop-shadow(0 4px 6px rgba(0,0,0,.6)) drop-shadow(0 0 10px rgba(255,80,40,.75))}}
+.abtn{display:grid!important;top:42%!important;width:46px!important;height:46px!important;font-size:16px!important;z-index:7!important;background:url(img/ui_brass_up.webp) center/contain no-repeat!important;box-shadow:none!important;color:#3a2608!important;filter:drop-shadow(0 4px 5px rgba(0,0,0,.7))}
+.abtn.l{left:6px!important}.abtn.r{right:6px!important}
+.abtn:active{background-image:url(img/ui_brass_dn.webp)!important;transform:none!important}
+.abtn[disabled]{opacity:.3}
+.cab2.go .crt2{animation:crtgo .7s steps(6)}
+@keyframes crtgo{0%{filter:brightness(1)}30%{filter:brightness(2.4) saturate(0)}60%{filter:brightness(.4)}100%{filter:brightness(3)}}
+@media (min-aspect-ratio:1/1){.abtn{display:none!important}#arcade .rbody{padding-bottom:110px!important}.cab2{width:min(290px,21vw,calc((100vh - 230px)/1.62))!important}}
+
+/* ===== 出勤カードのカレンダー：印刷された暦の書体 ===== */
+.stc .tccard>b{top:19.2%!important;display:flex;align-items:baseline;justify-content:center;gap:2px;flex-wrap:wrap;font:900 15px/1 "Zen Old Mincho",serif!important;letter-spacing:.05em!important;color:#5e1a0e!important;text-shadow:0 1px 0 rgba(255,240,210,.6)}
+.stc .tccard>b span{font-size:23px;line-height:.9;letter-spacing:0}
+.stc .tccard>b small{display:none}
+.stc .tcgrid{top:27.6%!important}
+.stc .tcgrid i{font:700 clamp(10px,2.9vw,13px)/1 "Zen Old Mincho",serif!important;color:#3a2e22!important;font-feature-settings:"pnum" 0,"tnum" 1}
+.stc .tcgrid i.wd{font:900 clamp(9px,2.5vw,11px)/1 "Zen Old Mincho",serif!important;color:#3a2e22!important;border-bottom:1px solid rgba(94,26,14,.35)!important;margin-bottom:3px}
+.stc .tcgrid i.wd:nth-child(1),.stc .tcgrid i:nth-child(7n+1):not(.pk):not(.rs){color:#b0261a!important}
+.stc .tcgrid i.wd:nth-child(7),.stc .tcgrid i:nth-child(7n):not(.pk):not(.rs){color:#2a4f8a!important}
+.stc .tcgrid i.pk,.stc .tcgrid i.rs{color:#fff!important;text-shadow:0 1px 1px rgba(80,0,0,.8)!important}
+.stc .tcgrid i.td{box-shadow:none!important;outline:0!important;position:relative}
+.stc .tcgrid i.td::after{content:"";position:absolute;inset:6%;border:1.5px solid #b0261a;border-radius:50%;transform:rotate(-8deg);opacity:.85}
+
+/* 合成AIのくわしい中身 */
+.fdet{margin:10px 0 2px;border-radius:8px;background:rgba(43,111,214,.06);box-shadow:inset 0 0 0 1px rgba(43,111,214,.25)}
+.fdet summary{list-style:none;cursor:pointer;padding:10px 12px;font:400 13px/1.2 var(--f-ui);color:#2b6fd6;display:flex;align-items:center;gap:6px}
+.fdet summary::-webkit-details-marker{display:none}
+.fdet summary::before{content:"▶";font-size:10px;transition:transform .2s}.fdet[open] summary::before{transform:rotate(90deg)}
+.fdi{padding:0 12px 10px}
+.fdi b{display:inline-block;margin-bottom:3px;padding:2px 8px;border-radius:99px;background:#2b2622;color:#ffe9b8;font:400 11px/1.3 var(--f-ui)}
+.fdi p{margin:0;font:400 13.5px/1.7 var(--f-paper);color:#2a2318}
+
+/* ===== 掲示板：読みやすく ===== */
+.post{margin-bottom:30px!important}
+.post .mini{padding:16px 16px 12px!important;min-height:0!important}
+.post .mini .mt{font-size:17.5px!important;line-height:1.7!important}
+.post .me{top:12px!important;right:12px!important;font:400 11px/1 var(--f-ui)!important;padding:5px 8px!important;border-radius:99px!important}
+.pdel{top:8px!important;left:auto!important;right:66px!important;width:30px!important;min-height:0!important;height:30px!important;padding:0!important;justify-content:center;border:1.5px solid rgba(196,37,27,.6)!important;background:rgba(255,255,255,.85)!important;color:#c4251b!important;box-shadow:none!important}
+.pdel svg{width:15px!important;height:15px!important}
+.voice{position:relative;margin:8px 6px 0 14px!important;padding:10px 12px 10px!important;border-radius:12px!important;background:#fbf8f1!important;box-shadow:0 3px 8px rgba(0,0,0,.35)!important;grid-template-columns:30px 1fr!important}
+.voice::before{content:"";position:absolute;top:-7px;left:26px;border:8px solid transparent;border-top:0;border-bottom:8px solid #fbf8f1}
+.voice b{display:flex!important;align-items:baseline;gap:6px;font:400 11px/1.3 var(--f-ui)!important;color:#7a6c55!important}
+.voice b small{font-size:10px;color:#a0927a}
+.voice p{font-size:14px!important;line-height:1.55!important;-webkit-line-clamp:2}
+.qbar{gap:2px!important;margin:8px 0 0 14px!important;padding:3px 4px!important;background:rgba(20,12,6,.5)!important;box-shadow:inset 0 0 0 1px rgba(255,220,160,.15)!important}
+.qs{width:32px!important;height:32px!important}
+.qc{width:32px!important;height:32px!important}
+.rxs{height:26px!important;font:400 13px/1 var(--f-ui)!important}
+/* スレッド */
+.tdelrow{display:flex;justify-content:flex-end;margin:8px 0 -4px}
+.tdelrow .hdel{margin:0!important;min-height:34px!important;padding:0 12px!important;background:none!important;border:1.5px solid rgba(255,120,100,.6)!important;color:#ffb3a6!important;font-size:12px!important}
+#tpage .sec{display:flex;align-items:center;gap:8px;margin:20px 0 10px!important;font:400 13px/1 var(--f-ui)!important;color:#f0d9a8!important;letter-spacing:.06em}
+#tpage .sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(240,217,168,.45),transparent)}
+.stks.sgrid{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px 8px!important;overflow:visible!important;padding:4px 0!important}
+.sgrid .stkb{width:auto!important;display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;align-items:center;justify-items:start;column-gap:6px;row-gap:2px;padding:6px 8px 6px 6px;border-radius:12px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.sgrid .stkb .face{grid-row:1/3;width:44px!important;height:44px!important}
+.sgrid .stkb .sn{font:400 12px/1.1 var(--f-ui);color:#e8dcc4}
+.sgrid .stkb em{font:400 16px/1 var(--f-ui);font-style:normal;color:#fff}
+.sgrid .stkb[aria-pressed=true]{background:rgba(255,207,134,.16);box-shadow:inset 0 0 0 1.5px #ffcf86}
+.cmt b{display:flex!important;align-items:center;gap:6px;font:400 12px/1.3 var(--f-ui)!important;color:#d8c9ad!important}
+.cmt b small{margin-left:auto;font-size:10.5px;color:rgba(216,201,173,.6)}
+.cmt .aitag{font-style:normal;font-size:9.5px;padding:2px 6px;border-radius:99px;background:#2b6fd6;color:#fff}
+.cmt p{font-size:15px!important;line-height:1.65!important;border-radius:4px 14px 14px 14px!important}
+.cmt.mine{grid-template-columns:1fr 40px!important}.cmt.mine .av{order:2}.cmt.mine p{border-radius:14px 4px 14px 14px!important}
 </style>
 <script>
 /* ホーム画面から起動できるようにする（PWA） */
