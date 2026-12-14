@@ -65,7 +65,7 @@ async function boot() {
   onSnapshot(doc(db, 'people', PID), g => {
     const u = (g.exists() && g.data().uids) || [];
     u.forEach(x => { if (typeof x === 'string') { ids.add(x); linkSet.add(x) } });
-    IBS.linked = linkSet.size; try { window.dispatchEvent(new Event('ib-linked')) } catch (e) { }
+    IBS.linked = linkSet.size; IBS.linkIds = [...linkSet]; try { IBS.repool && IBS.repool() } catch (e) { } try { window.dispatchEvent(new Event('ib-linked')) } catch (e) { }
   }, () => { });
   IBS.linkMake = async () => {
     try { const g = await getDoc(doc(db, 'people', PID)); if (!g.exists() && PID === uid) await setDoc(doc(db, 'people', PID), { uids: [uid], t: Date.now() }) } catch (e) { console.warn('[IDEA BOX] people', e) }
@@ -110,6 +110,10 @@ async function boot() {
           if (r && (!l || (d.u || 0) > (l.u || 0))) { r.u = d.u || 0; LS.set(key, r); changed2 = true }
           H.h[id] = fnv(strip(LS.get(key, {}))); return;
         }
+        if (id === '_gotx') {
+          const r = dec(d.ij) || [], l = LS.get('ideabox.gotx', []) || [], m = [...new Set([...l, ...r])].slice(-3000);
+          if (m.length !== l.length) { LS.set('ideabox.gotx', m); changed2 = true } H.h._gotx = fnv(JSON.stringify(m)); return;
+        }
         if (id === '_stamp') {
           const r = dec(d.ij), l = LS.get(SK, null);
           if (r) { const m = l ? Object.assign({}, (d.u || 0) > (l.u || 0) ? r : l) : r; m.days = [...new Set([...(r.days || []), ...((l && l.days) || [])])].sort().slice(-400); m.u = Math.max(d.u || 0, (l && l.u) || 0); LS.set(SK, m); H.h._stamp = fnv(strip(m)) }
@@ -136,6 +140,7 @@ async function boot() {
         if (H.h[x.id] !== h) { x.u = now; touched = true; H.h[x.id] = h; ups.push(setDoc(doc(col, x.id), { ij: JSON.stringify(x), u: now })) }
       });
       Object.keys(H.h).forEach(id => { if (id[0] !== '_' && H.h[id] !== 'del' && !seen.has(id)) { H.h[id] = 'del'; ups.push(setDoc(doc(col, id), { del: true, u: now })) } });
+      { const gx = LS.get('ideabox.gotx', null); if (gx && gx.length) { const h = fnv(JSON.stringify(gx)); if (H.h._gotx !== h) { H.h._gotx = h; ups.push(setDoc(doc(col, '_gotx'), { ij: JSON.stringify(gx), u: now })) } } }
       const st = LS.get(SK, null);
       if (st) { const h = fnv(strip(st)); if (H.h._stamp !== h) { st.u = now; LS.set(SK, st); H.h._stamp = h; ups.push(setDoc(doc(col, '_stamp'), { ij: JSON.stringify(st), u: now })) } }
       [['_medal', 'ideabox.medal'], ['_shop', 'ideabox.shop'], ['_aff', 'ideabox.aff']].forEach(([id, key]) => { const o = LS.get(key, null); if (!o) return; const h = fnv(strip(o)); if (H.h[id] !== h) { o.u = now; LS.set(key, o); H.h[id] = h; ups.push(setDoc(doc(col, id), { ij: JSON.stringify(o), u: now })) } });
@@ -151,7 +156,7 @@ async function boot() {
   }
 
   /* ---------- 引く：みんなの投稿 ---------- */
-  let pool = [], mineShared = new Set(), rawIdeas = [];
+  let pool = [], mineShared = new Set(), rawIdeas = [], ideaDocs = [];
   onSnapshot(query(collection(db, 'ideas'), orderBy('t', 'desc'), limit(300)), s => {
     mineShared = new Set(s.docs.filter(d => ids.has(d.data().by)).map(d => d.id));
     if (!(s.metadata && s.metadata.fromCache)) flushUnpost();
@@ -162,8 +167,15 @@ async function boot() {
       if (prev && lo > prev && !(s.metadata && s.metadata.fromCache)) { try { window.dispatchEvent(new Event('ib-newpost')) } catch (e) { } }
       try { window.dispatchEvent(new Event('ib-boxstat')) } catch (e) { } }
     rawIdeas = s.docs.map(d => ({ id: d.id, t: d.data().t || 0, idea: dec(d.data().ij) || {} }));
-    pool = s.docs.map(d => d.data()).filter(x => !ids.has(x.by)).map(x => dec(x.ij)).filter(Boolean).map(x => { delete x.kind; delete x.deleted; delete x.fav; return x });
+    ideaDocs = s.docs.map(d => ({ id: d.id, x: d.data() }));
+    repool();
   }, e => console.warn('[IDEA BOX] ideas', e));
+  // つないだ端末の一覧が届いたら、その端末の紙も「自分の紙」として箱の数から外す
+  function repool() {
+    mineShared = new Set(ideaDocs.filter(d => ids.has(d.x.by)).map(d => d.id));
+    pool = ideaDocs.map(d => d.x).filter(x => !ids.has(x.by)).map(x => dec(x.ij)).filter(Boolean).map(x => { delete x.kind; delete x.deleted; delete x.fav; return x });
+  }
+  IBS.repool = () => { repool(); refresh() };
   IBS.pool = () => pool.slice();
   IBS.postIdea = idea => setDoc(doc(db, 'ideas', idea.id), { ij: JSON.stringify(idea), genre: idea.genre || 'other', by: uid, t: Date.now() }).catch(e => console.warn(e));
   IBS.unpostIdea = id => deleteDoc(doc(db, 'ideas', id)).catch(() => { });

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261214214024">
+<meta name="ib-build" content="20261214222008">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -174,7 +174,8 @@ const FFX={};function fullFix(){const de=document.documentElement,sa=matchMedia(
  if(!(k in FFX)){const h=de.classList.contains('fullfix')?FFX.h0||innerHeight:innerHeight;FFX[k]=full>h+8&&full<h+120?full:0}
  if(FFX[k]){if(!de.classList.contains('fullfix')||de.style.getPropertyValue('--fullh')!==FFX[k]+'px'){de.classList.add('fullfix');de.style.setProperty('--fullh',FFX[k]+'px')}}else if(de.classList.contains('fullfix'))de.classList.remove('fullfix')}
 const safeTop=()=>{const p=document.getElementById('saprobe');return p?parseFloat(getComputedStyle(p).paddingTop)||0:0};
-function layout(){fullFix();const de=document.documentElement,vw=de.clientWidth||innerWidth,vh=de.classList.contains('fullfix')?parseFloat(de.style.getPropertyValue('--fullh')):(de.clientHeight||innerHeight),m=vw/vh>1.05?'h':'v',z=Z[m];
+try{if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.documentElement.classList.add('pc')}catch(e){}
+function layout(){fullFix();const de=document.documentElement,vw=de.clientWidth||innerWidth,vh=de.classList.contains('fullfix')?parseFloat(de.style.getPropertyValue('--fullh')):(de.clientHeight||innerHeight),m=vw/vh>1.05?'h':'v',z0=Z[m],PC=de.classList.contains('pc'),z=PC&&m==='v'?Object.assign({},z0,{req:[z0.req[0],z0.req[1],z0.req[2],1556]}):z0;
  if(m!==mode){mode=m;$('#pimg').src=z.img;$('#bgblur').style.backgroundImage=`url(${z.img})`}
  const st0=m==='v'?safeTop():0,vh0=vh-st0,R=z.req,rw=R[2]-R[0],rh=R[3]-R[1],cover=Math.max(vw/z.W,vh0/z.H),s=Math.min(cover,vw/rw,vh0/rh),w=z.W*s,h=z.H*s;
  const fit=(v,full,r0,rl)=>{let o=v/2-(r0+rl/2)*s;return full>=v?Math.min(0,Math.max(v-full,o)):(v-full)/2};
@@ -1755,13 +1756,13 @@ function renderElec(){const e=elec(),ph=ePhase(),open=ph==='open',hof=hofSave(e)
  <ol class="esteps">${step('pick','候補えらび','1〜9日')}${step('vote','投票','10〜25日')}${step('open','開票','25日 12:00')}</ol>
  ${open?'':`<div class="ecount"><small>${ph==='pick'?'投票開始まで':'開票まで'}</small><div id="eLeft">${ph==='pick'?(()=>{const t=new Date();const st=new Date(t.getFullYear(),t.getMonth(),10).getTime()-Date.now(),d=Math.floor(st/864e5),h=Math.floor(st%864e5/36e5);return dg(d,'日')+dg(h,'時間')})():dg(dd,'日')+dg(hh,'時間')+dg(mm,'分')}</div>${ph==='vote'?`<p class="etot">いま <b>${tot}</b> 票あつまっています</p>`:''}</div>`}
  <p class="stsub">${ph==='pick'?'掲示板で部員の紙を「推す」と、その紙が候補に入りやすくなります（1人3枚まで）':open?(hof?'開票しました！ もう一度見られます':'開票の時間です！ 幕を上げよう'):e.v?'投票ありがとう！ 25日のお昼12時に開票です':'左右にめくって、推しの1枚に投票しよう'}</p>
- <div class="posters2" id="eCar">${C.map((p,i)=>`<div class="cand${e.v===p.id?' voted':''}"><div class="cbadge"><b>No.${i+1}</b>${p.extra?'<small>運営の推薦</small>':''}</div>${mini(p.idea)}${cheer(p,i)}${ph==='vote'?`<button class="vbtn" data-v="${esc(p.id)}">${e.v===p.id?'投票済み':'この案に1票'}</button>`:''}${e.v===p.id?'<span class="vstamp">投票済</span>':''}</div>`).join('')}</div>
+ <div class="carw"><button class="cnav l" id="eL" aria-label="前の案"></button><div class="posters2" id="eCar">${C.map((p,i)=>`<div class="cand${e.v===p.id?' voted':''}"><div class="cbadge"><b>No.${i+1}</b>${p.extra?'<small>運営の推薦</small>':''}</div>${mini(p.idea)}${cheer(p,i)}${ph==='vote'?`<button class="vbtn" data-v="${esc(p.id)}">${e.v===p.id?'投票済み':'この案に1票'}</button>`:''}${e.v===p.id?'<span class="vstamp">投票済</span>':''}</div>`).join('')}</div><button class="cnav r" id="eR" aria-label="次の案"></button></div>
  <div class="cdots">${C.map((_,i)=>`<i data-i="${i}"></i>`).join('')}</div>
  <div class="stfoot"><button class="goopen${open?' ready':''}" id="eOpen"${open&&C.length?'':' disabled'} aria-label="開票スタート">${open?'<b>開票</b><small>スタート</small>':'<b class="lock">🔒</b><small>25日 12:00 に開票</small>'}</button></div><i class="flr"></i></div>
  ${yaruBox()}<div class="hof"><h4>殿堂入り</h4>${hofList().length?`<div class="hofrow">${hofList().map(h=>`<div class="hofi"><span class="hofm">${esc(h.m.replace('-','年'))}月 1位</span>${mini(h.idea)}<em>${h.votes}票</em></div>`).join('')}</div>`:'<p class="hofe">まだいません。今月の1位が最初の殿堂入りです。1位はホームの機械（右下）にも飾られます。</p>'}</div>`;
  hydrate(el,findAny);
  clearInterval(window.__eLT);if(!open)window.__eLT=setInterval(()=>{const l=$('#eLeft');if(!l||!l.isConnected)return clearInterval(window.__eLT);if(!document.hidden&&$('#cE')&&!$('#cE').hidden)renderElec()},60000);
- {const car=$('#eCar'),dots=[...el.querySelectorAll('.cdots i')];const upd=()=>{const w=car.firstElementChild?car.firstElementChild.getBoundingClientRect().width+14:1,i=Math.round(car.scrollLeft/w);dots.forEach((d,k)=>d.classList.toggle('on',k===i))};car.addEventListener('scroll',upd,{passive:true});upd();dots.forEach(d=>d.onclick=()=>{const w=car.firstElementChild.getBoundingClientRect().width+14;car.scrollTo({left:w*+d.dataset.i,behavior:'smooth'})})}
+ {const car=$('#eCar'),dots=[...el.querySelectorAll('.cdots i')];const upd=()=>{const w=car.firstElementChild?car.firstElementChild.getBoundingClientRect().width+14:1,i=Math.round(car.scrollLeft/w);dots.forEach((d,k)=>d.classList.toggle('on',k===i));const L=$('#eL'),R=$('#eR');if(L){L.disabled=i<=0;R.disabled=i>=dots.length-1}};car.addEventListener('scroll',upd,{passive:true});upd();{const go=d=>{const w=car.firstElementChild?car.firstElementChild.getBoundingClientRect().width+14:300;click();car.scrollBy({left:w*d,behavior:'smooth'})};const L=$('#eL'),R=$('#eR');if(L){L.onclick=()=>go(-1);R.onclick=()=>go(1)}}dots.forEach(d=>d.onclick=()=>{const w=car.firstElementChild.getBoundingClientRect().width+14;car.scrollTo({left:w*+d.dataset.i,behavior:'smooth'})})}
  el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(ePhase()==='pick'){toast('投票は10日から。いまは候補えらびの期間です');return}if(isOpen()){toast('今月の投票はしめきりました');return}const e2=elec();if(e2.v===b.dataset.v)return;e2.v=b.dataset.v;ls.set('ideabox.elec',e2);if(SH())IBS.vote(e2.m,e2.v);{const o=medalGet();if(o.voted!==e2.m){o.voted=e2.m;ls.set(MK,o);medalAdd(10,null,b)}}thud();charin();renderElec();const st=$(`#elec .cand.voted .vstamp`);if(st)IB.A(st,[{transform:'translate(-50%,-50%) rotate(-14deg) scale(3)',opacity:0},{transform:'translate(-50%,-50%) rotate(-14deg) scale(1)',opacity:1}],{duration:260,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'none'})});
  $('#eOpen').onclick=()=>{if(isOpen())reveal()};
  {const yb=$('#yaruB');if(yb)yb.onclick=async()=>{const h=hofList()[0];if(!h)return;if(!await ask('「やってみる」と宣言しますか？','部のみんなに「やってみる人」として表示されます（取り消せません）。','宣言する'))return;if(SH())IBS.yaru(h.m);else{const o=ls.get(YK,{});o[h.m]=1;ls.set(YK,o)}charin();try{medalAdd(10,null,yb)}catch(e){}toast('宣言しました！ 来月、進み具合を報告しよう');setTimeout(renderElec,600)};
@@ -2055,7 +2056,7 @@ function codeInput(el,cb){let comp=false;const fix=()=>{const v=el.value.normali
 {const X=$('#xf'),msg=t=>$('#xMsg').textContent=t||'';let sure=false;
  const tab=k=>{X.querySelectorAll('.xseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===k));X.querySelectorAll('.xp').forEach(p=>p.hidden=p.dataset.p!==k);msg('');sure=false;$('#xTake').textContent='受け取る'};
  $('#xfOpen').onclick=()=>{click();tab('link');lkPaint();X.classList.add('on')};
- const lkPaint=()=>{const n=SH()&&IBS.linked||1;$('#lkState').textContent=SH()?(n>1?`この端末は、ほかの ${n-1}台とつながっています`:'この端末は、まだどこともつながっていません'):'いまは共有につながっていません'};
+ const lkPaint=()=>{const n=SH()&&IBS.linked||1;$('#lkState').textContent=SH()?(n>1?`この端末は、ほかの ${n-1}台とつながっています`:'この端末は、まだどこともつながっていません')+(IBS.pid?`（つなぎ番号 ${String(IBS.pid).slice(-6).toUpperCase()}）`:''):'いまは共有につながっていません'};
  addEventListener('ib-linked',lkPaint);
  $('#lkMake').onclick=async()=>{if(!SH()||!IBS.linkMake)return msg('いまは共有につながっていないので使えません。');const b=$('#lkMake');b.disabled=true;b.textContent='用意しています…';msg('');
   try{const r=await IBS.linkMake();$('#lkCode').textContent=r.code;$('#lkTk').hidden=false;clearInterval(window.__lkT);const tick=()=>{const l=Math.max(0,r.exp-Date.now()),m=Math.floor(l/6e4),sec=Math.floor(l/1e3)%60;$('#lkLeft').textContent=l?`のこり ${m}:${String(sec).padStart(2,'0')}`:'期限切れ。出し直してね';if(!l)clearInterval(window.__lkT)};tick();window.__lkT=setInterval(tick,1000);charin();IB.A($('#lkTk'),[{transform:'translateY(14px) rotate(-3deg)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.4,.4,1)'});b.textContent='出し直す'}
@@ -4208,6 +4209,30 @@ html:has(.admp.on) .ask,html:has(.admp.on) .toast,html:has(.admp.on) #toast{z-in
 .admp .adli{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #2e251c}
 .admp .adli p{margin:0;font-size:13px;line-height:1.5;word-break:break-word}.admp .adli small{margin:2px 0 0}
 .admp .adli .adb{padding:8px 10px;font-size:12px}
+
+/* ===== PC：左右のぼやけをなくし、部品屋まで見せる ===== */
+html.pc .bgblur{filter:none!important;transform:none!important;inset:0!important;background:radial-gradient(ellipse 60% 90% at 50% 50%,#2a1810 0%,#140c08 55%,#070403 100%)!important}
+html.pc .bgblur::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,180,110,.025) 0 2px,transparent 2px 120px),repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 60px)}
+html.pc #panel{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%)}
+/* ===== 目にやさしく：速いチカチカをやめて、ゆっくり呼吸する光に ===== */
+@keyframes neon{0%,100%{opacity:1}50%{opacity:.9}}
+@keyframes neonf{0%,100%{opacity:1}50%{opacity:.9}}
+@keyframes crtfl{0%,100%{opacity:1}50%{opacity:.96}}
+@keyframes tvfl{0%,100%{opacity:1}50%{opacity:.96}}
+@keyframes bulb{0%,100%{opacity:1}50%{opacity:.85}}
+@keyframes flick{0%,100%{opacity:.7}50%{opacity:.85}}
+@keyframes flick2{0%,100%{opacity:.85}50%{opacity:.95}}
+@keyframes nbr{0%,100%{opacity:1}50%{opacity:.9}}
+@keyframes lanF{0%,100%{opacity:.9}50%{opacity:1}}
+@keyframes tcfl{0%,100%{opacity:.85}50%{opacity:1}}
+
+/* 総選挙：左右の送りボタン（点の列の両わき） */
+.carw{position:relative;padding-bottom:4px}
+.cnav{position:absolute;z-index:5;bottom:-52px;width:46px;height:46px;padding:0;border:0;cursor:pointer;background:url(img/ar_arrow.webp) center/contain no-repeat;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7));transition:opacity .2s}
+.cnav.l{left:calc(50% - 130px)}.cnav.r{right:calc(50% - 130px);transform:scaleX(-1)}
+.cnav:active{filter:brightness(.8) drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+.cnav:disabled{opacity:.25;cursor:default}
+.carw+.cdots{min-height:46px;display:flex;align-items:center;justify-content:center}
 </style>
 <div class="admp" id="admp" role="dialog" aria-label="管理"><div class="aw" id="admw"></div></div>
 <script>
