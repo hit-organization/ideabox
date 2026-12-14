@@ -39,7 +39,7 @@ async function boot() {
     AU.signInAnonymously(auth).catch(rej);
   });
   const uid = user.uid, me = 'u:' + uid;
-  const { collection, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, where, increment, arrayUnion, runTransaction } = F;
+  const { collection, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, where, increment, arrayUnion, runTransaction } = F;
 
   /* ---------- 部の合言葉（部員だけがデータを見られる） ---------- */
   // 合言葉の正解は Firestore のルールの中だけにあり、このコードには書かない。
@@ -153,6 +153,17 @@ async function boot() {
     document.addEventListener('visibilitychange', () => { if (document.hidden) push(); });
     setInterval(push, 60000);
     IBS.pvPush = push;
+    // 「保管庫をそろえ直す」：あずけ先の全部を読み直して合わせ、この端末の紙も全部あずけ直す
+    IBS.pvResync = async () => {
+      const sn = await getDocs(col);
+      let L = LS.get(VK, []) || [];const byId = new Map(L.map(x => [x.id, x]));let remote = 0;
+      H = { pid: PID, h: {} };
+      sn.docs.forEach(dd => { const id = dd.id, d = dd.data() || {}; if (id[0] === '_') return; if (d.del) { H.h[id] = 'del'; return } const it = dec(d.ij); if (!it) return; remote++;
+        const loc = byId.get(id); if (!loc || (d.u || 0) > (loc.u || 0)) { it.u = d.u || 0; byId.set(id, it) } });
+      L = [...byId.values()].sort((a, b) => (b.t || parseInt(String(b.id).replace(/\D/g, '')) || 0) - (a.t || parseInt(String(a.id).replace(/\D/g, '')) || 0));
+      apply(L); saveH(); ready = true; await push(); refresh(); try { window.dispatchEvent(new Event('ib-pv')) } catch (e) { }
+      return { local: L.filter(x => !x.deleted).length, remote };
+    };
   }
 
   /* ---------- 引く：みんなの投稿 ---------- */

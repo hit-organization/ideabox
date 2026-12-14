@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261214224302">
+<meta name="ib-build" content="20261214225145">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -509,6 +509,7 @@ window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeou
  <div class="xp" data-p="link">
   <p class="xl">自分のPCとスマホをつなぐと、<b>保管庫・スタンプ・自分の紙</b>がどの端末でも同じになります。端末ごとに最初の1回だけでOK。</p>
   <p class="xstate" id="lkState"></p>
+  <button class="xgo gray" id="lkSync" hidden>保管庫をそろえ直す</button><p class="xs" id="lkSyncM" hidden></p>
   <p class="xs">① つないである端末（どれでも）で「つなぎコードを出す」<br>② 新しい端末で、そのコードを入れて「つなぐ」</p>
   <button class="xgo" id="lkMake">つなぎコードを出す</button>
   <div class="xtk lkd" id="lkTk" hidden><small>つなぎコード</small><b id="lkCode"></b><small id="lkLeft"></small><button class="xcp" id="lkCopy">コピー</button></div>
@@ -2108,6 +2109,8 @@ function codeInput(el,cb){let comp=false;const fix=()=>{const v=el.value.normali
  $('#xfOpen').onclick=()=>{click();tab('link');lkPaint();X.classList.add('on')};
  const lkPaint=()=>{const I=window.IBS||{},n=I.linked||1,ok=!!I.pid;$('#lkState').textContent=ok?(n>1?`この端末は、ほかの ${n-1}台とつながっています`:'この端末は、まだどこともつながっていません')+`（つなぎ番号 ${String(I.pid).slice(-6).toUpperCase()}）`:(I.failed?'共有につながれませんでした。電波のよい所で開き直してください':'共有につないでいます…（数秒お待ちください）')};
  addEventListener('ib-linked',lkPaint);addEventListener('ib-ready',lkPaint);
+ {const b=$('#lkSync'),m=$('#lkSyncM');const sh=()=>{b.hidden=!((window.IBS&&IBS.linked)>1&&IBS.pvResync)};addEventListener('ib-linked',sh);addEventListener('ib-ready',sh);setTimeout(sh,1500);
+  b.onclick=async()=>{b.disabled=true;b.textContent='そろえています…';try{const r=await IBS.pvResync();m.hidden=false;m.textContent=`そろえました。保管庫は ${r.local}枚です（もう1台でも開き直すと同じになります）`;charin()}catch(e){m.hidden=false;m.textContent='うまくいきませんでした。電波のよい所でもう一度押してください'}b.disabled=false;b.textContent='保管庫をそろえ直す'}}
  $('#lkMake').onclick=async()=>{if(!(window.IBS&&IBS.linkMake))return msg('共有につないでいます。数秒たってからもう一度押してください。');const b=$('#lkMake');b.disabled=true;b.textContent='用意しています…';msg('');
   try{const r=await IBS.linkMake();$('#lkCode').textContent=r.code;$('#lkTk').hidden=false;clearInterval(window.__lkT);const tick=()=>{const l=Math.max(0,r.exp-Date.now()),m=Math.floor(l/6e4),sec=Math.floor(l/1e3)%60;$('#lkLeft').textContent=l?`のこり ${m}:${String(sec).padStart(2,'0')}`:'期限切れ。出し直してね';if(!l)clearInterval(window.__lkT)};tick();window.__lkT=setInterval(tick,1000);charin();IB.A($('#lkTk'),[{transform:'translateY(14px) rotate(-3deg)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.4,.4,1)'});b.textContent='出し直す'}
   catch(e){console.warn(e);msg(String(e&&e.message)==='perm'?'データベースのルールがまだ古いみたいです。Firebaseのルールを新しいものに置き換えてから、もう一度ためしてね。':'うまくいきませんでした。電波のよい所で、もう一度ためしてね。');b.textContent='つなぎコードを出す'}b.disabled=false};
@@ -4337,7 +4340,7 @@ html.pc #panel{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 3%,#0
 .mstane,.mssec{margin-top:12px;padding:10px 12px;background:#0a1024;box-shadow:inset 0 0 0 2px #2a3a6a}
 .mstane b,.mssec b{display:block;margin-bottom:4px;font:400 12px/1.3 var(--f-led);color:#ffd04a}
 .mstane p,.mssec p{margin:0 0 6px;font:400 14px/1.6 var(--f-ui)}.mssec p small{margin-left:6px;color:#8a90b0;font-size:11px}
-</style>
+.xgo.gray{background:linear-gradient(#4a3a2a,#2a2018)!important;color:#f3e6cc!important;box-shadow:inset 0 0 0 1px #a07a3a!important;margin-top:4px}</style>
 <div class="admp" id="admp" role="dialog" aria-label="管理"><div class="aw" id="admw"></div></div>
 <script>
 /* ホーム画面から起動できるようにする（PWA） */
