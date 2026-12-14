@@ -17,7 +17,7 @@ const ungate = () => { window.__ungateT = Date.now(); document.documentElement.c
 if (CONF && CONF.apiKey) {
   // つながらないまま待たせない（初めての端末で15秒たっても進まなければ、読み込み失敗の案内を出す）
   const slow = setTimeout(() => { if (document.documentElement.classList.contains('gating')) failGate() }, 15000);
-  boot().then(() => clearTimeout(slow)).catch(e => { clearTimeout(slow); console.warn('[IDEA BOX] 共有につながりませんでした。', e); if (document.documentElement.classList.contains('gating')) failGate(); else ungate() });
+  boot().then(() => clearTimeout(slow)).catch(e => { clearTimeout(slow); IBS.failed = true; try { window.dispatchEvent(new Event('ib-ready')) } catch (_) { } console.warn('[IDEA BOX] 共有につながりませんでした。', e); if (document.documentElement.classList.contains('gating')) failGate(); else ungate() });
 }
 function failGate() {
   const g = document.createElement('div'); g.className = 'gate';
@@ -469,7 +469,7 @@ async function boot() {
   IBS.admDel = (col, id) => deleteDoc(doc(db, col, id));
 
   await Promise.race([Promise.all([boardFirst, charsFirst]), new Promise(r => setTimeout(r, 8000))]);
-  IBS.uid = uid; IBS.me = me; IBS.on = true;
+  IBS.uid = uid; IBS.me = me; IBS.on = true; try { window.dispatchEvent(new Event('ib-ready')) } catch (e) { }
   document.documentElement.dataset.shared = '1';
   refresh();
 }
