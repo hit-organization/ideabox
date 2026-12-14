@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261214150816">
+<meta name="ib-build" content="20261214160113">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -191,7 +191,7 @@ function layout(){fullFix();const de=document.documentElement,vw=de.clientWidth|
  {const st=safeTop()+4,pr=$('#panel').getBoundingClientRect();{const e=$('#masc');if(e){e.style.translate='';const r=e.getBoundingClientRect(),d=st-r.top;if(d>0)e.style.translate=`0 ${d}px`}}}$("#dash").style.fontSize=Math.max(11,(z.dash[3]-z.dash[1])*s*.2)+"px";
  place($('#hole'),...z.flap,z);{const f=$('#flap');Object.assign(f.style,{backgroundImage:`url(${z.img})`,backgroundSize:`${w}px ${h}px`,backgroundPosition:`${-z.flap[0]*s}px ${-z.flap[1]*s}px`})}
  document.querySelectorAll('.gvent').forEach((b,i)=>place(b,...z.vents[i],z));place($('#hofc'),...z.vents[0],z);$('#hofc').style.fontSize=(z.vents[0][2]-z.vents[0][0])*s*.105+'px';
- de.dataset.hm=m;{const E=$('#emb'),t=z.top,cx=(t[0]+t[2])/2,r=(t[3]-t[1])*.42;place(E,cx-r,t[1]-r*1.25,cx+r,t[1]+r*.75,z)}{const M=$('#mdc');if(m==='v'){place(M,...z.mdc,z);M.style.fontSize=(z.mdc[3]-z.mdc[1])*s*.42+'px'}else{['left','top','width','height','fontSize'].forEach(k=>M.style[k]='')}}}
+ de.dataset.hm=m;{const E=$('#emb'),t=z.top,cx=(t[0]+t[2])/2,r=(t[3]-t[1])*.42;place(E,cx-r,t[1]-r*1.25,cx+r,t[1]+r*.75,z)}{const M=$('#mdc');if(m==='v'){place(M,...z.mdc,z);M.style.fontSize=(z.mdc[3]-z.mdc[1])*s*.42+'px';M.style.translate='';const st=safeTop()+4,r=M.getBoundingClientRect();if(r.top<st)M.style.translate=`0 ${st-r.top}px`}else{['left','top','width','height','fontSize','translate'].forEach(k=>M.style[k]='')}}}
 layout();addEventListener('resize',layout);addEventListener('load',layout);addEventListener('pageshow',layout);addEventListener('orientationchange',()=>setTimeout(layout,300));
 window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeout(window.__lt);window.__lt=setTimeout(layout,150)});$('#pimg').addEventListener('load',layout);
 {const lg=$('#logo3');lg.innerHTML=[...'IDEA BOX'].map(ch=>ch===' '?'<i> </i>':`<i>${ch}</i>`).join('');
@@ -1498,7 +1498,7 @@ const SHOP=[
  {id:'gl_std',k:'glass',n:'替えガラス：赤と青',p:0,v:'',ic:'lens_amber',f:'hue-rotate(-40deg) saturate(1.6)'},{id:'gl_purple',k:'glass',n:'替えガラス：アメジスト',p:70,v:'purple',ic:'lens_purple'},{id:'gl_green',k:'glass',n:'替えガラス：ペリドット',p:70,v:'green',ic:'lens_green'},{id:'gl_amber',k:'glass',n:'替えガラス：琥珀',p:70,v:'amber',ic:'lens_amber'},{id:'gl_obsidian',k:'glass',n:'替えガラス：黒曜石',p:0,v:'obsidian',ic:'lens_obsidian',rare:1},
  {id:'win_warm',k:'win',n:'窓の電球：あたたか',p:0,v:'warm',ic:'bulb_warm'},{id:'win_blue',k:'win',n:'窓の電球：ネオンブルー',p:30,v:'blue',ic:'bulb_blue'},{id:'win_pink',k:'win',n:'窓の電球：ピンク',p:30,v:'pink',ic:'bulb_warm',f:'hue-rotate(-45deg) saturate(1.5)'},{id:'win_green',k:'win',n:'窓の電球：グリーン',p:30,v:'green',ic:'bulb_warm',f:'hue-rotate(70deg) saturate(1.3)'},{id:'win_rainbow',k:'win',n:'窓の電球：虹色',p:0,v:'rainbow',ic:'bulb_rainbow',rare:1},
  {id:'emb_none',k:'emb',n:'看板の飾り：なし',p:0,v:''},{id:'emb_star',k:'emb',n:'看板の飾り：鉄の星',p:60,v:'star',ic:'emb_star'},{id:'emb_bull',k:'emb',n:'看板の飾り：牛の頭骨',p:120,v:'bull',ic:'emb_bull'},{id:'emb_wing',k:'emb',n:'看板の飾り：歯車の羽',p:0,v:'wing',ic:'emb_wing',rare:1},
- {id:'cat_black',k:'cat',n:'路地の猫：黒',p:0,v:'#0d0a08'},{id:'cat_white',k:'cat',n:'路地の猫：白',p:40,v:'#f2efe8'},{id:'cat_tora',k:'cat',n:'路地の猫：茶トラ',p:40,v:'#c8782a'},{id:'cat_gray',k:'cat',n:'路地の猫：グレー',p:40,v:'#7a7f86'},
+ {id:'cat_black',k:'cat',n:'路地の猫：黒',p:0,v:'#0d0a08',ic:'cat_black'},{id:'cat_white',k:'cat',n:'路地の猫：白',p:40,v:'#f2efe8',ic:'cat_white'},{id:'cat_tora',k:'cat',n:'路地の猫：茶トラ',p:40,v:'#c8782a',ic:'cat_tora'},{id:'cat_gray',k:'cat',n:'路地の猫：グレー',p:40,v:'#7a7f86',ic:'cat_gray'},
  {id:'col_none',k:'collar',n:'猫の首輪：なし',p:0,v:''},{id:'col_red',k:'collar',n:'猫の首輪：鈴つき',p:30,v:'red',ic:'cat_collar'},
  {id:'hat_none',k:'hat',n:'帽子なし',p:0,v:''},{id:'hat_beret',k:'hat',n:'帽子：ベレー帽',p:60,v:'beret'},{id:'hat_helmet',k:'hat',n:'帽子：工事ヘルメット',p:60,v:'helmet'},{id:'hat_straw',k:'hat',n:'帽子：麦わら',p:60,v:'straw'},{id:'hat_santa',k:'hat',n:'帽子：サンタ',p:60,v:'santa'},{id:'hat_crown',k:'hat',n:'帽子：王冠',p:0,v:'crown',rare:1}];
 const SHK='ideabox.shop',shopGet=()=>{const o=ls.get(SHK,null)||{};o.own=o.own||[];['win_warm','cat_black','hat_none','pl_std','gl_std','emb_none','col_none'].forEach(x=>{if(!o.own.includes(x))o.own.push(x)});o.eq=o.eq||{};return o};
@@ -1516,12 +1516,14 @@ const priceOf=x=>dealDay().includes(x.id)?Math.ceil(x.p*.7/5)*5:x.p;
 const LINES=['……いらっしゃい。今日はいい部品が入ってるぜ','ヒヒ……見るだけならタダだ','メダルの匂いがするな……','この街の機械は、だいたい俺の部品で動いてる','掛け値の棚は今日かぎりだ。明日には消えてる','ガチャ券？……裏の箱を回してみな','あんたの機械、まだまだ化けるぜ'];
 function openShop(){if(document.querySelector('.shop2'))return;const D=document.createElement('div');D.className='shop2';D.setAttribute('role','dialog');D.setAttribute('aria-label','部品屋');
  const day=[...todayS()].reduce((n,c)=>n+c.charCodeAt(0),0);
- D.innerHTML=`<div class="shsc"><img class="shbg" src="img/shop_bg.webp" alt=""><div class="shmc"><img class="shm" src="img/shop_merchant.webp" alt="怪しい商人"><i class="sheye a"></i><i class="sheye b"></i></div><i class="shlamp"></i>
+ D.innerHTML=`<div class="shsc"><img class="shbg" src="img/shop_bg.webp" alt=""><div class="shmc"><img class="shm" src="img/shop_merchant.webp" alt="怪しい商人"><img class="shm shc" src="img/shop_merchant_c.webp" alt=""><img class="shm shg" src="img/shop_merchant_g.webp" alt=""></div><i class="shlamp"></i>
   <button class="shbell" aria-label="ベルを鳴らして話しかける"><img src="img/shop_bell.webp" alt=""><span>チン</span></button>
   <p class="shsay" aria-live="polite"></p></div>
   <button class="shbal2 mdc"><i class="mdi"></i><b></b></button><button class="shout">店を出る</button>
   <div class="shcat" hidden><div class="shcin"><div class="shtabs"></div><div class="shbody"></div><button class="shclose">カウンターにもどる</button></div></div>`;
  document.body.appendChild(D);document.documentElement.classList.add('inshop');
+ const MC=D.querySelector('.shmc'),grin=(ms=1600)=>{MC.classList.add('grin');clearTimeout(D._gr);D._gr=setTimeout(()=>MC.classList.remove('grin'),ms)};
+ {const bl=()=>{if(!D.isConnected)return;if(!MC.classList.contains('grin')){MC.classList.add('blink');setTimeout(()=>MC.classList.remove('blink'),150)}setTimeout(bl,2600+Math.random()*3400)};setTimeout(bl,1800)}
  const say=(t)=>{const p=D.querySelector('.shsay');p.textContent='';let i=0;clearInterval(D._tw);D._tw=setInterval(()=>{p.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(D._tw)},45)};
  const bal=()=>{D.querySelector('.shbal2 b').textContent=medalGet().n};bal();
  say(LINES[day%LINES.length]);
@@ -1542,16 +1544,16 @@ function openShop(){if(document.querySelector('.shop2'))return;const D=document.
  const openCat=()=>{const c=D.querySelector('.shcat');c.hidden=false;paint();c.animate([{opacity:0,transform:'translateY(6%)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1)'})};
  D.onclick=e=>{
   if(e.target.closest('.shout')){click();clearInterval(D._tw);D.remove();document.documentElement.classList.remove('inshop');return}
-  if(e.target.closest('.shclose')){click();D.querySelector('.shcat').hidden=true;say(LINES[(day+3)%LINES.length]);return}
+  if(e.target.closest('.shclose')){click();D.querySelector('.shcat').hidden=true;grin(900);say(LINES[(day+3)%LINES.length]);return}
   if(e.target.closest('.shbal2')){click();return}
-  if(e.target.closest('.shbell')||e.target.closest('.shmc')){ding();const b=D.querySelector('.shbell');b.animate([{transform:'none'},{transform:'translateY(3%) scaleY(.96)'},{transform:'none'}],{duration:180});D.querySelector('.shm').animate([{transform:'none'},{transform:'translateY(-1.5%) scale(1.02)'},{transform:'none'}],{duration:600,easing:'ease-out'});say('ヒヒ……見ていきな');setTimeout(openCat,700);return}
+  if(e.target.closest('.shbell')||e.target.closest('.shmc')){ding();const b=D.querySelector('.shbell');b.animate([{transform:'none'},{transform:'translateY(3%) scaleY(.96)'},{transform:'none'}],{duration:180});D.querySelector('.shm').animate([{transform:'none'},{transform:'translateY(-1.5%) scale(1.02)'},{transform:'none'}],{duration:600,easing:'ease-out'});grin(1400);say('ヒヒ……見ていきな');setTimeout(openCat,700);return}
   const t=e.target.closest('[data-tab]');if(t){click();tab=t.dataset.tab;paint();return}
   if(e.target.closest('.shgacha')){const M=medalGet();if(!(M.tickets>0))return;const o=shopGet(),pool=SHOP.filter(x=>!o.own.includes(x.id)&&(x.rare||x.p));if(!pool.length){toast('もう全部そろっています！');return}
    M.tickets--;ls.set(MK,M);const rare=pool.filter(x=>x.rare),pick=rare.length&&Math.random()<.35?rnd(rare):rnd(pool.filter(x=>!x.rare).length?pool.filter(x=>!x.rare):pool);o.own.push(pick.id);ls.set(SHK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}
-   thud();setTimeout(()=>{try{fanfare()}catch(e){}toast((pick.rare?'レア！ ':'')+pick.n+' をゲット！')},300);say(pick.rare?'……ほう。そいつを引くとはな':'まあまあの当たりだ');paint();return}
+   thud();setTimeout(()=>{try{fanfare()}catch(e){}toast((pick.rare?'レア！ ':'')+pick.n+' をゲット！')},300);grin();say(pick.rare?'……ほう。そいつを引くとはな':'まあまあの当たりだ');paint();return}
   const mb=e.target.closest('[data-masc]');if(mb){const o=shopGet();o.eq.masc=mb.dataset.masc||'';ls.set(SHK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}click();paint();toast('次に開いたときから看板に座ります');return}
   const b=e.target.closest('[data-id]');if(!b)return;const x=SHOP.find(y=>y.id===b.dataset.id),o=shopGet();
-  if(!o.own.includes(x.id)){if(x.rare){toast('ガチャ券で当てると手に入ります');say('そいつは売り物じゃねえ……ガチャで当てな');return}const pr=priceOf(x);if(!medalSpend(pr)){toast('メダルが足りません（'+pr+'枚）');say('メダルが足りねえな……出直してきな');return}o.own.push(x.id);charin();say(['毎度……ヒヒ','いい買い物をしたな','大事に使いな'][Math.floor(Math.random()*3)]);b.animate([{transform:'none'},{transform:'translateY(-12%) scale(1.08)'},{transform:'none'}],{duration:420})}else click();
+  if(!o.own.includes(x.id)){if(x.rare){toast('ガチャ券で当てると手に入ります');say('そいつは売り物じゃねえ……ガチャで当てな');return}const pr=priceOf(x);if(!medalSpend(pr)){toast('メダルが足りません（'+pr+'枚）');say('メダルが足りねえな……出直してきな');return}o.own.push(x.id);charin();grin();say(['毎度……ヒヒ','いい買い物をしたな','大事に使いな'][Math.floor(Math.random()*3)]);b.animate([{transform:'none'},{transform:'translateY(-12%) scale(1.08)'},{transform:'none'}],{duration:420})}else click();
   o.eq[x.k]=x.id;ls.set(SHK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}shopApply();paint()}}
 IB.openShop=openShop;setTimeout(shopApply,50);addEventListener('ib-pv',shopApply);
 
@@ -3397,10 +3399,11 @@ html[data-hm=v] .mdc{position:absolute!important;z-index:7!important}
 .shsc{position:relative;height:100%;aspect-ratio:941/1672;container-type:inline-size;flex:none}
 .shop2{display:flex;justify-content:center}
 .shbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.shmc{position:absolute;left:12%;width:78%;top:7%;aspect-ratio:900/1407;cursor:pointer;animation:shBr 4.2s ease-in-out infinite;transform-origin:50% 100%}
+.shmc{position:absolute;left:12%;width:78%;top:8%;aspect-ratio:900/1380;cursor:pointer;animation:shBr 4.2s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes shBr{0%,100%{transform:none}50%{transform:scale(1.008,1.014)}}
 .shm{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(#000 86%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(#000 86%,transparent);mask-composite:intersect}
-.sheye{position:absolute;width:5%;height:2.2%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,215,120,.95),rgba(255,160,40,.35) 55%,transparent);mix-blend-mode:screen;animation:shEye 5.5s infinite}
+.shm.shc,.shm.shg{opacity:0;transition:opacity .12s}.shmc.blink .shc,.shmc.grin .shg{opacity:1}.shmc.grin .shc{opacity:0}
+.sheye{display:none;position:absolute;width:5%;height:2.2%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,215,120,.95),rgba(255,160,40,.35) 55%,transparent);mix-blend-mode:screen;animation:shEye 5.5s infinite}
 .sheye.a{left:53.3%;top:24.1%}.sheye.b{left:66.3%;top:25.8%}
 @keyframes shEye{0%,46%,54%,100%{opacity:1;transform:none}48%,52%{opacity:0;transform:scaleY(.1)}70%{opacity:.75}}
 .shlamp{position:absolute;left:30%;top:6%;width:40%;height:20%;border-radius:50%;background:radial-gradient(closest-side,rgba(230,255,140,.28),transparent);mix-blend-mode:screen;pointer-events:none;animation:shL 3.3s infinite}
