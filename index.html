@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261214190645">
+<meta name="ib-build" content="20261214194625">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -683,16 +683,17 @@ window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeou
  <div class="rbody"><div class="wrap">
   <div class="seg" id="ltabs"><button data-t="f" aria-pressed="true">合成</button><button data-t="b" aria-pressed="false">キャラ誕生</button></div>
   <div id="lF">
-   <div class="mach2" id="mach">
-    <img class="mimg" src="img/labmach.webp" alt="" draggable="false" loading="lazy">
-    <div class="mwin" style="left:8.37%;top:5.58%;width:80.14%;height:20.73%"></div>
-    <svg class="mneedle" viewBox="0 0 1254 1254" aria-hidden="true"><line id="needle" x1="320" y1="290" x2="320" y2="165" stroke="#1d1a17" stroke-width="7" stroke-linecap="round"/><circle cx="320" cy="290" r="22" fill="#8a6630" stroke="#2b2622" stroke-width="5"/><circle cx="314" cy="284" r="6" fill="#e9c77d"/></svg>
-    <div class="slotlbl" hidden style="left:11.96%;top:31.74%;width:33.89%;height:4.78%">左</div><div class="slotlbl" hidden style="left:53.83%;top:31.74%;width:33.89%;height:4.78%">右</div>
-    <div class="hopin2" id="hopL" role="button" tabindex="0" aria-label="左に入れる紙" style="left:13.16%;top:23.92%;width:31.10%;height:21.69%"></div>
-    <div class="hopin2" id="hopR" role="button" tabindex="0" aria-label="右に入れる紙" style="left:55.02%;top:23.92%;width:31.10%;height:21.69%"></div>
-    <div id="llamps"><i data-m="free" style="left:12.44%;top:57.42%;width:9.89%;height:9.89%"></i><i data-m="half" style="left:24.56%;top:57.42%;width:9.89%;height:9.89%"></i><i data-m="rand" style="left:37.64%;top:60.37%;width:6.06%;height:6.06%"></i><i style="left:45.61%;top:60.37%;width:6.06%;height:6.06%"></i><i style="left:53.19%;top:60.37%;width:6.06%;height:6.06%"></i></div>
-    <div id="outt" style="left:23.92%;top:74.16%;width:50.24%;height:6.78%"></div>
-    <img class="levimg" id="levimg" src="img/lever.webp" alt="" loading="lazy" style="left:80.14%;top:52.23%;width:11.16%;height:19.94%"><div class="mtags" id="mtags"><span style="left:17.38%">自分で選ぶ</span><span style="left:29.51%">片方おまかせ</span><span style="left:40.67%">全部おまかせ</span></div><div class="lever2" id="lever" role="button" tabindex="0" aria-label="合成レバーを引く" style="left:76.95%;top:51.04%;width:15.15%;height:34.29%"><span id="arm"></span></div>
+   <div class="mach2 dev3" id="mach">
+    <img class="mimg" src="img/lab_dev.webp" alt="" draggable="false">
+    <i class="plasma"></i>
+    <img class="bolt b1" src="img/lab_bolt1.webp" alt=""><img class="bolt b2" src="img/lab_bolt2.webp" alt="">
+    <div class="mwin" style="left:33.1%;top:26.2%;width:32.7%;height:8.7%"></div>
+    <img class="needle3" id="needle" src="img/lab_needle.webp" alt="" style="left:48.15%;top:39.05%;width:4.1%;height:12.4%">
+    <div class="hopin2" id="hopL" role="button" tabindex="0" aria-label="左に入れる紙" style="left:5.6%;top:25.6%;width:26%;height:15%"></div>
+    <div class="hopin2" id="hopR" role="button" tabindex="0" aria-label="右に入れる紙" style="left:68.2%;top:25.6%;width:26%;height:15%"></div>
+    <div id="llamps"><i data-m="free" style="left:32.2%;top:61.5%;width:10.1%;height:7.6%"></i><i data-m="half" style="left:55.7%;top:61.5%;width:10.1%;height:7.6%"></i><i data-m="rand" style="left:46.7%;top:64.8%;width:7%;height:3.4%;border-radius:30%"></i><i style="left:4.5%;top:52.6%;width:10.5%;height:9%"></i><i style="left:85%;top:52.6%;width:10.5%;height:9%"></i></div>
+    <div id="outt" style="left:36.4%;top:78%;width:27.2%;height:11%"></div>
+    <img class="levimg" id="levimg" src="img/lab_lev_up.webp" alt="" style="left:80%;top:56%;width:19%;height:31%"><div class="mtags" id="mtags"><span style="left:37.3%">自分で選ぶ</span><span style="left:60.8%">片方おまかせ</span><span style="left:50.2%">全部おまかせ</span></div><div class="lever2" id="lever" role="button" tabindex="0" aria-label="合成レバーを引く" style="left:78%;top:54%;width:23%;height:35%"><span id="arm"></span></div>
     <div id="lgears" hidden></div><svg hidden><g id="ticks"></g></svg>
    </div>
    <div class="ctrl2">
@@ -738,11 +739,12 @@ window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeou
 .coin{width:46px;height:14px;border-radius:3px;background:#0a0a0a;box-shadow:0 0 0 4px #8d9399,0 0 8px 3px rgba(255,90,60,.5)}
 .anav{display:flex;justify-content:center;gap:12px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
 </style>
-<section class="room" id="arcade" aria-label="ゲーム広場">
- <header class="rhead"><button class="backb" data-back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button><h2>ゲーム広場</h2></header>
+<section class="room" id="arcade" aria-label="ゲーム">
+ <header class="rhead"><button class="backb" data-back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button><h2>ゲーム</h2></header>
  <div class="rbody">
   <div class="row" id="arow"></div>
-  <button class="abtn l" id="aprev" aria-label="前の筐体"><span>◀</span></button><button class="abtn r" id="anext" aria-label="次の筐体"><span>▶</span></button>
+  <button class="abtn l" id="aprev" aria-label="前の筐体" hidden><span>◀</span></button><button class="abtn r" id="anext" aria-label="次の筐体" hidden><span>▶</span></button>
+  <div class="adeck"><button class="ajoy" id="ajoy" aria-label="ジョイスティック：左右に倒して台をえらぶ"><img src="img/ar_joy.webp" alt="" draggable="false"></button><div class="atray" aria-label="メダルの受け皿"><img src="img/ar_tray.webp" alt="" draggable="false"><i class="acoin" id="acoin"></i><b id="amn">0</b></div><button class="aslot" id="aslot" aria-label="メダルを入れて遊ぶ"><img src="img/ar_slot.webp" alt="" draggable="false"><span class="ains a">INSERT</span><span class="ains b">MEDAL</span></button></div>
  </div>
 </section>
 
@@ -2071,6 +2073,7 @@ function renderLab(){drawLabGears();segSet($('#ltabs'),'t',ltab);$('#lF').hidden
  $$('#lF [data-side]').forEach(b=>{const L=b.dataset.side==='L';gbtn(b,L?gL:gR);b.onclick=()=>genreSheet(L?gL:gR,g=>{if(L)gL=g;else gR=g;renderLab()})});
  hydrate($('#mach'),findAny);if(justIns){const m=$('#hop'+justIns+' .mini');if(m){shh(.25);IB.A(m,[{transform:'translateY(-160%) rotate(-6deg)'},{transform:'translateY(6%)',offset:.75},{transform:'none'}],{duration:520,easing:'cubic-bezier(.3,.8,.3,1)',fill:'none'})}justIns=null}renderBirth()}
 $('#ltabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){ltab=b.dataset.t;click();renderLab()}};
+setInterval(()=>{const m=$('#mach');if(!m||document.hidden||window.__idle||cur!=='lab'||m.classList.contains('lab-run'))return;if(Math.random()<.5){m.classList.remove('zap');void m.offsetWidth;m.classList.add('zap');try{IB.tone('sawtooth',1800,300,.25,.03,4000)}catch(e){}setTimeout(()=>m.classList.remove('zap'),700)}},9000);
 $('#llamps').onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!fusing){lMode=b.dataset.m;click();pon(700);renderLab();modeTag(lMode);IB.A(b,[{transform:'scale(.85)'},{transform:'none'}],{duration:200,fill:'none'})}};
 $('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(b){lMode=b.dataset.m;pon(700);renderLab()}};
 function openPicker(side,title){let g='all';const draw=()=>{const L=pool().filter(x=>gmatch(x,g));
@@ -2088,8 +2091,8 @@ async function pull(){if(fusing)return;const a=lMode==='rand'?drawFrom(gL):labL,
  if(!a||!b){toast(lMode==='free'?'紙を2枚入れてね':'その分類の紙が足りない…');thud();IB.A($('#mach'),[{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:220,fill:'none'});return}
  if(a.id===b.id){toast('同じ紙は入れられないよ');thud();return}
  fusing=true;lbegin();labL=a;labR=b;$('#hopL').innerHTML=mini(a);$('#hopR').innerHTML=mini(b);hydrate($('#mach'),findAny);$('#disp').textContent='合成中…';
- click();await LA($('#levimg'),[{transform:'none'},{transform:'translateY(62%) scaleY(.92)'}],{duration:240,easing:'cubic-bezier(.6,0,.9,.5)'});thud();LA($('#mach'),[{transform:'none'},{transform:'translateY(4px)'},{transform:'none'}],{duration:200,fill:'none'});
- LA($('#levimg'),[{transform:'translateY(62%) scaleY(.92)'},{transform:'none'}],{duration:520,delay:260,easing:'cubic-bezier(.2,1.5,.4,1)'});
+ click();{const lv=$('#levimg');await LA(lv,[{transform:'none'},{transform:'translateY(4%) scaleY(.96)'}],{duration:140,easing:'cubic-bezier(.6,0,.9,.5)'});lv.src='img/lab_lev_dn.webp';lv.classList.add('dn')}thud();LA($('#mach'),[{transform:'none'},{transform:'translateY(4px)'},{transform:'none'}],{duration:200,fill:'none'});
+ setTimeout(()=>{const lv=$('#levimg');lv.src='img/lab_lev_up.webp';lv.classList.remove('dn');LA(lv,[{transform:'translateY(3%) scaleY(.97)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,1.5,.4,1)'})},900);
  [$('#hopL .mini'),$('#hopR .mini')].forEach(m=>m&&LA(m,[{transform:'translateY(0)',opacity:1},{transform:'translateY(110%)',opacity:0}],{duration:380,easing:'cubic-bezier(.6,0,.9,.6)'}));
  shh(.4);await lwait(380);
  const f=fuse(a,b);$('#mach').classList.add('lab-run');whir(1.5);const lamps=$$('#llamps i');let li=0;const iv=setInterval(()=>{lamps.forEach((x,i)=>x.classList.toggle('on',i<=li%6));li++},180);
@@ -2235,15 +2238,40 @@ const MEDAL=(k)=>{const C={chio:['#fff3c4','#e8b53a','#8a5a0c','#5a3a06','知'],
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="'+a+'"/><stop offset=".5" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></radialGradient><filter id="gl"><feGaussianBlur stdDeviation="1.6" result="x"/><feMerge><feMergeNode in="x"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="50" cy="50" r="48" fill="'+c+'"/><circle cx="50" cy="50" r="45" fill="url(#g)"/><circle cx="50" cy="50" r="38" fill="none" stroke="'+d+'" stroke-opacity=".45" stroke-width="2" stroke-dasharray="2.4 3.2"/><circle cx="50" cy="50" r="34" fill="none" stroke="'+a+'" stroke-opacity=".5" stroke-width="1"/>'+m+'<ellipse cx="38" cy="28" rx="18" ry="8" fill="#fff" opacity=".28" transform="rotate(-25 38 28)"/></svg>';
  return "url('data:image/svg+xml,"+encodeURIComponent(svg).replace(/'/g,'%27')+"')"};
 $('#arow').innerHTML=REG.map(g=>`<div class="cab cab2" data-g="${g.id}" style="--tc:${g.bc}"><div class="cabbox"><img class="cabimg" src="img/cabinet.webp" alt="" draggable="false" loading="lazy"><div class="marq2">${g.n}</div><div class="crt crt2"><canvas></canvas><div class="msg">${g.msg}</div></div></div><button class="play"><i style="background-image:${MEDAL(g.id)}"></i>メダルを入れる</button></div>`).join('');
-$('#arow').onclick=e=>{const b=e.target.closest('.play');if(!b)return;const cab=b.closest('.cab'),m=cab.querySelector('.msg'),box=cab.querySelector('.cabbox').getBoundingClientRect(),br=b.getBoundingClientRect();
+const playCab=(cab,b)=>{const m=cab.querySelector('.msg'),box=cab.querySelector('.cabbox').getBoundingClientRect(),br=b.getBoundingClientRect();
  const coin=document.createElement('i');coin.className='coin2';coin.style.backgroundImage=MEDAL(cab.dataset.g);coin.style.left=(br.left+br.width/2-14)+'px';coin.style.top=(br.top)+'px';document.body.appendChild(coin);
  const tx=box.left+box.width*.5-br.left-br.width/2,ty=box.top+box.height*.76-br.top;
  coin.animate([{transform:'translate(0,0) rotateY(0)'},{transform:`translate(${tx*.6}px,${ty-80}px) rotateY(540deg)`,offset:.55},{transform:`translate(${tx}px,${ty}px) rotateY(900deg) scale(.6)`,opacity:1},{transform:`translate(${tx}px,${ty+10}px) scale(.3)`,opacity:0}],{duration:700,easing:'cubic-bezier(.3,.6,.4,1)'}).finished.then(()=>{coin.remove();charin();const g=REG.find(x=>x.id===cab.dataset.g);if(g&&g.url){m.innerHTML='<b class="ic">CREDIT 01</b>';m.classList.add('on');setTimeout(()=>{m.classList.remove('on');m.innerHTML=cab.dataset.msg;openGame(g)},700);return}m.innerHTML='<b class="ic">CREDIT 01</b>';m.classList.add('on');setTimeout(()=>{m.innerHTML=cab.dataset.msg},900);setTimeout(()=>m.classList.remove('on'),4200)})};
+$('#arow').onclick=e=>{const b=e.target.closest('.play');if(b){playCab(b.closest('.cab'),b);return}const c=e.target.closest('.cab');if(c&&!c.classList.contains('focus')){const row=$('#arow');if(row.scrollWidth>row.clientWidth+4)c.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});else{row.querySelectorAll('.cab').forEach(x=>x.classList.toggle('focus',x===c));click()}}};
+/* 操作台：ジョイスティックで台をえらび、受け皿のメダルを投入口へ */
+{const row=$('#arow'),J=$('#ajoy'),JI=J.querySelector('img'),S=$('#aslot'),C=$('#acoin'),N=$('#amn');
+ const paintN=()=>{try{N.textContent=medalGet().n}catch(e){}};paintN();addEventListener('ib-store',paintN);addEventListener('hashchange',()=>setTimeout(paintN,200));
+ const move=d=>{const cabs=[...row.querySelectorAll('.cab')],i=cabs.findIndex(c=>c.classList.contains('focus')),n=Math.max(0,Math.min(cabs.length-1,(i<0?0:i)+d));if(n===i){try{IB.tone('square',160,140,.08,.04)}catch(e){}return}click();
+  if(row.scrollWidth>row.clientWidth+4)cabs[n].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});else cabs.forEach((c,k)=>c.classList.toggle('focus',k===n))};
+ let sx=null,tilt=0;const setT=t=>{tilt=t;JI.style.transform=`rotate(${t}deg)`};
+ J.addEventListener('pointerdown',e=>{sx=e.clientX;J.setPointerCapture(e.pointerId)});
+ J.addEventListener('pointermove',e=>{if(sx==null)return;setT(Math.max(-22,Math.min(22,(e.clientX-sx)/2.2)))});
+ const up=e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;let d=0;if(Math.abs(dx)>18)d=dx>0?1:-1;else{const r=J.getBoundingClientRect();d=e.clientX<r.left+r.width/2?-1:1;setT(d*16)}
+  try{IB.tone('square',220,200,.04,.05)}catch(err){}move(d);JI.animate([{transform:`rotate(${tilt}deg)`},{transform:`rotate(${-tilt*.3}deg)`},{transform:'rotate(0)'}],{duration:300,easing:'cubic-bezier(.3,1.6,.5,1)'});setT(0)};
+ J.addEventListener('pointerup',up);J.addEventListener('pointercancel',()=>{sx=null;setT(0)});
+ addEventListener('keydown',e=>{if(cur!=='arcade')return;if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1);if(e.key==='Enter'||e.key===' ')insert()});
+ const insert=(from)=>{const cab=row.querySelector('.cab.focus');if(!cab)return;const g=REG.find(x=>x.id===cab.dataset.g);
+  if(g&&g.url){if(!medalSpend(1)){toast('メダルが足りません（1回1枚）');S.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:240});return}paintN()}
+  const sr=S.getBoundingClientRect(),fr=(from||C).getBoundingClientRect(),c=document.createElement('i');c.className='acoinfly';document.body.appendChild(c);
+  c.animate([{transform:`translate(${fr.left}px,${fr.top}px)`},{transform:`translate(${(fr.left+sr.left+sr.width*.43)/2}px,${Math.min(fr.top,sr.top)-60}px) rotateY(360deg)`,offset:.5},{transform:`translate(${sr.left+sr.width*.43}px,${sr.top+sr.height*.3}px) rotateY(720deg) scaleX(.15)`}],{duration:520,easing:'cubic-bezier(.3,.6,.4,1)'}).finished.then(()=>{c.remove();S.classList.add('in');setTimeout(()=>S.classList.remove('in'),500);
+   if(g&&g.url)playCab(cab,S);else{thud();const m=cab.querySelector('.msg');m.innerHTML='<b class="ic">COMING SOON</b>';m.classList.add('on');setTimeout(()=>{m.innerHTML=cab.dataset.msg},900);setTimeout(()=>m.classList.remove('on'),4200);
+    setTimeout(()=>{const t=$('.atray').getBoundingClientRect(),d=document.createElement('i');d.className='acoinfly';document.body.appendChild(d);d.animate([{transform:`translate(${sr.left+sr.width*.43}px,${sr.bottom}px)`},{transform:`translate(${t.left+t.width*.45}px,${t.top+t.height*.4}px)`}],{duration:420,easing:'cubic-bezier(.5,0,.8,.6)'}).finished.then(()=>{d.remove();try{IB.tone('triangle',2400,2200,.15,.05)}catch(e){}});toast('この台はまだ準備中。メダルは返しました')},600)}})};
+ S.onclick=()=>insert();
+ // 受け皿のメダルを指で投入口へ
+ let drag=null;C.addEventListener('pointerdown',e=>{e.preventDefault();C.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY}});
+ C.addEventListener('pointermove',e=>{if(!drag)return;C.style.transform=`translate(${e.clientX-drag.x}px,${e.clientY-drag.y}px) scale(1.15)`});
+ C.addEventListener('pointerup',e=>{if(!drag)return;const sr=S.getBoundingClientRect(),hit=e.clientX>sr.left&&e.clientX<sr.right&&e.clientY>sr.top-30&&e.clientY<sr.bottom;const moved=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);drag=null;
+  if(hit||moved<8){C.style.transform='';insert(C)}else C.animate([{transform:C.style.transform},{transform:'none'}],{duration:250}).finished.then(()=>C.style.transform='');C.style.transform=''});}
 $$('#arow .cab').forEach(c=>{c.dataset.msg=c.querySelector('.msg').innerHTML});
 {const row=$('#arow'),foc=()=>{const cx=row.getBoundingClientRect().left+row.clientWidth/2;let best=null,bd=1e9;row.querySelectorAll('.cab').forEach(c=>{const r=c.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-cx);if(d<bd){bd=d;best=c}});row.querySelectorAll('.cab').forEach(c=>c.classList.toggle('focus',c===best))};row.addEventListener('scroll',()=>requestAnimationFrame(foc));addEventListener('resize',foc);setTimeout(foc,300);OPEN.arcadeFoc=foc}
 $('#aprev').onclick=()=>$('#arow').scrollBy({left:-320,behavior:'smooth'});$('#anext').onclick=()=>$('#arow').scrollBy({left:320,behavior:'smooth'});
 let araf=0;const CHIO=new Image();
-function openGame(g){let gv=$('#gview');if(!gv){gv=document.createElement('div');gv.id='gview';gv.className='gview';gv.innerHTML='<iframe title="ゲーム" allow="autoplay; fullscreen"></iframe><button class="gback" aria-label="ゲーム広場にもどる">◀ ゲーム広場</button><button class="gcred">素材クレジット</button>';document.body.appendChild(gv);
+function openGame(g){let gv=$('#gview');if(!gv){gv=document.createElement('div');gv.id='gview';gv.className='gview';gv.innerHTML='<iframe title="ゲーム" allow="autoplay; fullscreen"></iframe><button class="gback" aria-label="ゲームにもどる">◀ ゲーム</button><button class="gcred">素材クレジット</button>';document.body.appendChild(gv);
   gv.querySelector('.gback').onclick=()=>{click();gv.classList.remove('on');gv.querySelector('iframe').src='about:blank'}}
  const fr=gv.querySelector('iframe'),cb=gv.querySelector('.gcred');
  cb.hidden=!g.credits;cb.onclick=()=>{click();window.open(g.credits,'_blank','noopener')};
@@ -3792,6 +3820,48 @@ html.neonfest .panel.baked .cap span,html.neonfest .panel.baked .fbtn,html.neonf
 .dri small{font-size:11px}.dri em{display:flex;align-items:center;gap:2px;font-style:normal;font-size:12px;color:#ffd34d}.dri em .mdi{width:13px;height:13px}
 .drnote{margin:10px 0 0;font-size:11px;color:#a8b0e0;text-align:center}
 .drb .mdx{display:block;margin:10px auto 0}
+
+/* ===== 工房の合成装置（ChatGPTの絵） ===== */
+.mach2.dev3{aspect-ratio:900/1200;width:min(400px,84%);margin:10px auto 0 6%}
+@media (min-aspect-ratio:1/1){.mach2.dev3{margin:10px auto 0}}
+.dev3 #needle{transform-origin:50% 87.5%;transform:rotate(-54deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));pointer-events:none}
+.dev3 .levimg{object-fit:contain;object-position:50% 0}
+.dev3 .levimg.dn{object-position:50% 0}
+.dev3 .plasma{left:40%;top:1.5%;width:20%;height:15%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(220,150,255,.55),rgba(160,80,255,.15) 55%,transparent 70%);mix-blend-mode:screen;will-change:opacity;animation:plz 3.2s ease-in-out infinite}
+@keyframes plz{0%,100%{opacity:.35}50%{opacity:.85}}
+.lab-run .plasma{animation-duration:.4s}
+.dev3 .bolt{left:17%;width:66%;top:3%;height:auto;pointer-events:none;opacity:0;mix-blend-mode:screen;filter:drop-shadow(0 0 6px #8ab4ff)}
+.dev3 .bolt.b2{top:1%}
+.lab-run .bolt.b1{animation:bolt .24s steps(1) infinite}.lab-run .bolt.b2{animation:bolt .24s steps(1) infinite .12s}
+.dev3.zap .bolt.b1{animation:bolt .2s steps(1) 3}.dev3.zap .bolt.b2{animation:bolt .2s steps(1) 3 .1s}
+@keyframes bolt{0%{opacity:1;transform:none}50%{opacity:0;transform:scaleY(-1)}}
+.dev3 .mtags span{top:57%}
+.dev3 #llamps i:not([data-m]){border-radius:40%}
+
+.dev3 .ph2{font-size:clamp(9px,2.6vw,12px)!important;padding:4px 6px!important;white-space:nowrap;letter-spacing:0!important}
+.dev3 .hopin2{padding:0 2%}
+
+/* ===== ゲーム：操作台（ChatGPTの絵） ===== */
+#arcade .rbody{padding-bottom:calc(min(26vh,210px) + env(safe-area-inset-bottom))!important}
+.marq2{background:url(img/ar_marq.webp) center/100% 100% no-repeat;color:rgba(255,255,255,.08)!important;-webkit-text-stroke:.045em color-mix(in srgb,var(--tc) 45%,#fff);paint-order:stroke fill;text-shadow:none!important;filter:drop-shadow(0 0 .05em var(--tc)) drop-shadow(0 0 .25em var(--tc));left:9%!important;width:82%!important;top:2.2%!important;height:11.5%!important;font-family:var(--f-sign)!important;font-size:clamp(14px,4.2vw,20px)!important}
+.adeck{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom);z-index:6;display:grid;grid-template-columns:27fr 38fr 35fr;align-items:end;gap:3%;padding:0 4% 10px;height:min(26vh,210px);max-width:620px;margin:0 auto;box-sizing:border-box}
+.adeck img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+.ajoy,.aslot{padding:0;border:0;background:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.ajoy{align-self:end;max-height:100%}.ajoy img{transform-origin:50% 72%;transition:transform .05s;max-height:min(18vh,150px);width:auto;max-width:100%;margin:0 auto}
+.atray{position:relative;align-self:end}
+.acoin{position:absolute;left:39%;top:30%;width:22%;aspect-ratio:1;background:url(img/coin_tilt.webp) center/contain no-repeat;cursor:grab;touch-action:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.6));animation:acoinB 2.6s ease-in-out infinite}
+@keyframes acoinB{0%,100%{translate:0 0}50%{translate:0 -6%}}
+.atray b{position:absolute;left:0;right:0;bottom:3%;text-align:center;font:400 clamp(12px,3.6vw,16px)/1 var(--f-led);color:#ffcf5a;text-shadow:0 0 6px #ff9a00}
+.atray b::before{content:"×"}
+.aslot{position:relative;align-self:end}
+.ains{position:absolute;top:50%;translate:0 -50%;font:400 clamp(9px,2.7vw,13px)/1 var(--f-led);color:#fff3c4;text-shadow:0 0 4px #ff9a00,0 0 10px #ff7a00;letter-spacing:.06em;animation:ains 1s steps(1) infinite}
+.ains.a{left:12%}.ains.b{right:12%;animation-delay:.5s}
+@keyframes ains{50%{opacity:.25}}
+.aslot.in img{filter:drop-shadow(0 0 14px #ffb000) brightness(1.3)}
+.acoinfly{position:fixed;left:0;top:0;z-index:70;width:34px;height:34px;margin:-6px 0 0 -6px;background:url(img/coin.webp) center/contain no-repeat;pointer-events:none}
+.cab2 .play{display:none!important}
+.abtn{display:none!important}
+@media (min-aspect-ratio:1/1){.adeck{height:min(24vh,170px);max-width:520px}.ajoy img{max-height:min(20vh,150px)}#arcade .rbody{padding-bottom:min(24vh,170px)!important}}
 </style>
 <script>
 /* ホーム画面から起動できるようにする（PWA） */
