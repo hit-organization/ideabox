@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261214223616">
+<meta name="ib-build" content="20261214224302">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -1250,7 +1250,7 @@ $('#pSend').onclick=send;
 /* ---------- 施設の入口 ---------- */
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(running)skipB.click();else{$('#reader').classList.remove('on');$('#pad').classList.remove('on')}}});
 window.IB={tone,thud,steam:r=>{for(let k=0;k<12;k++){const e=document.createElement('i');e.className='puff';e.style.left=(r.left+r.width*(.15+Math.random()*.7))+'px';e.style.top=(r.top+r.height*.4)+'px';document.body.appendChild(e);e.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:.9},{transform:`translate(${-50+(Math.random()-.5)*120}%,${-260-Math.random()*200}%) scale(${1.6+Math.random()})`,opacity:0}],{duration:900+Math.random()*700,delay:k*30,easing:'cubic-bezier(.2,.6,.4,1)'}).finished.then(()=>e.remove())}const c=ac();if(!c)return;const t=c.currentTime,n=noise(c,.9),f=c.createBiquadFilter(),g=c.createGain();f.type='highpass';f.frequency.value=1800;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.9);n.connect(f).connect(g).connect(c.destination);n.start(t)},store,G,GENRES,SAMPLES,click,gashan,charin,whir,shh,ac,noise,env,esc,paintStrokes,renderIdea,fuseAI,openReader,A:(el,kf,o)=>el.animate(kf,Object.assign({fill:'forwards',easing:'cubic-bezier(.3,.7,.2,1)'},o)).finished.catch(()=>{}),gearPath,press};
-IB.addMine=(text,genre,extra)=>{const d=new Date();const idea=Object.assign({id:'u'+d.getTime()+Math.random().toString(36).slice(2,5),genre:genre||'ideal',mode:'text',text:String(text||'').slice(0,300),ar:1.3,date:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`},extra||{});const L=store.get();L.unshift(idea);if(store.set(L)&&window.IBS&&IBS.on)IBS.postIdea(idea);try{IB.medal&&IB.medal.add(5,'post')}catch(err){}try{dispatchEvent(new CustomEvent('ib-req',{detail:{t:'post'}}))}catch(err){}try{IB.refresh&&IB.refresh()}catch(err){}return idea};
+IB.openPost=h=>{openPad();const t=document.getElementById('tarea');if(t&&h){t.dataset.ph=t.dataset.ph||t.placeholder;t.placeholder='ヒント：'+h;setTimeout(()=>{t.placeholder=t.dataset.ph},120000)}};IB.addMine=(text,genre,extra)=>{const d=new Date();const idea=Object.assign({id:'u'+d.getTime()+Math.random().toString(36).slice(2,5),genre:genre||'ideal',mode:'text',text:String(text||'').slice(0,300),ar:1.3,date:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`},extra||{});const L=store.get();L.unshift(idea);if(store.set(L)&&window.IBS&&IBS.on)IBS.postIdea(idea);try{IB.medal&&IB.medal.add(5,'post')}catch(err){}try{dispatchEvent(new CustomEvent('ib-req',{detail:{t:'post'}}))}catch(err){}try{IB.refresh&&IB.refresh()}catch(err){}return idea};
 }
 </script>
 <button class="skip" id="lskip">スキップ</button>
@@ -1487,7 +1487,7 @@ function aiRun(last){const B=board(),T=now(),hrs=Math.min((T-(last||0))/36e5,24)
   while(n-->0&&budget>0){const cand=B.slice().sort((a,b)=>(c.likes.includes(b.idea.genre)?1:0)-(c.likes.includes(a.idea.genre)?1:0)+(Math.random()-.5));const p=cand.find(p=>!p.aiSeen[c.id])||cand[0];if(!p)break;aiAct(c,p,B);budget--}}
  saveBoard(B);return true}
 function share(x){if(!x)return;const B=board(),key=x.from||x.id;if(B.some(p=>p.key===key)){toast('もう部室に貼ってあります');return}try{dispatchEvent(new CustomEvent('ib-req',{detail:{t:'board'}}))}catch(e){}
- const p={id:'p'+now()+Math.random().toString(36).slice(2,6),key,idea:snap(x),by:ME(),t:now(),rx:{},mine:{},reps:[],aiSeen:{}};const c=rnd(chars().filter(c=>c.likes.includes(x.genre)).concat(chars()));if(c)aiAct(c,p,B);
+ const p={id:'p'+now()+Math.random().toString(36).slice(2,6),key,idea:snap(x),by:ME(),t:now(),rx:{},mine:{},reps:[],aiSeen:{}};{const AF=affGet(),best=chars().filter(c=>lvOf((AF[c.id]||{}).xp||0)>=4);if(best.length){const c=rnd(best);const r=aiSay(c,p);p.reps.push({by:'c:'+c.id,text:r.t,k:r.k,t:now()});p.aiSeen[c.id]=1}else{const c=rnd(chars().filter(c=>c.likes.includes(x.genre)).concat(chars()));if(c)aiAct(c,p,B)}}
  B.unshift(p);saveBoard(B);slap();toast('部室の掲示板に貼りました')}
 /* ================= 部室 ================= */
 let cSort='new',cg='all',ctab='b',tid=null;
@@ -1561,30 +1561,80 @@ $('#rgo').onclick=()=>{const v=$('#rin').value.trim();if(!v||!tid)return;const B
   q3.reps.push({by:'c:'+c.id,text:aiResp(c,v,q3),t:now()});saveBoard(B3);pon(1180);openThread(keep,true)},1500)};
 $('#rin').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#rgo').click()}};
 $('#tClose').onclick=()=>{click();$('#tpage').classList.remove('on');tid=null;renderClub()};
-function renderMembers(){const B=board(),T=now(),L=chars(),M=$('#mem');M.className='mem pxroom';
- const LINES={hot:['燃えてるか！？ 試作あるのみ！','その思いつき、熱いうちに形にしよう！'],soft:['むりしないでね…ちゃんと見てるよ。','ちいさな思いつきも、大事にしようね。'],news:['最新情報、いつでも仕入れてます。','今日のトレンドを速報でお届け！'],cool:['……要点だけ聞こう。','一つに絞れば、もっと強くなる。'],silly:['今日もカレーの気分！','それ、合成したら面白くない？']};
- const info=L.map(c=>{const said=B.flatMap(p=>p.reps.filter(r=>r.by==='c:'+c.id)).sort((a,b)=>b.t-a.t),act=Math.min(1,c.freq*(.45+said.filter(r=>T-r.t<864e5).length*.15));return{c,said,lit:Math.max(1,Math.round(act*5))}});
- const rq=reqToday(),rc=charOf(rq.who),AF=affGet();
- M.innerHTML=`<div class="pxreq${rq.done?' done':''}"><img src="${rc&&rc.img||''}" alt=""><div><b>今日の頼みごと ・ ${esc(rc?rc.name:'')}</b><p>${esc(rq.s)}</p><em>${rq.done?'達成！ ありがとう':'ごほうび：メダル15・好感度'}</em></div></div><div class="pxstage"><div class="pxwall"><span class="pxsign">AI部員　${L.length}人</span><i class="pxwin"></i><i class="pxposter"></i></div><div class="pxfloor">${info.map((o,i)=>`<button class="pxm lv${lvOf((AF[o.c.id]||{}).xp||0)}" data-i="${i}" style="--d:${(i*0.37%1.2).toFixed(2)}s">${dchHTML(o.c)}<span>${esc(o.c.name)}</span>${o.c.fixed?'':'<em>工房生まれ</em>'}</button>`).join('')}</div></div>
-  <div class="pxdlg" id="pxdlg" hidden><div class="pxface"><img alt=""></div><div class="pxtxt"><b class="pxname"></b><p class="pxsay"></p><dl class="pxstat"></dl><div class="pxgive"><button data-give="paper">紙をあげる</button><button data-give="gift">好物をあげる</button><button data-give="dress">着せ替え</button></div></div><button class="pxclose" aria-label="とじる">▼</button></div>`;
- const D=$('#pxdlg');let tw=null,curI=-1;
- const open=i=>{const o=info[i],c=o.c;if(!o)return;curI=i;M.querySelectorAll('.pxm').forEach((b,k)=>b.classList.toggle('sel',k===i));click();D.hidden=false;D.querySelector('.pxface').innerHTML=dchHTML(c);D.querySelector('.pxname').textContent=c.name+(c.fixed?'':'（工房生まれ）');
-  const line=o.said[0]?o.said[0].text:rnd(LINES[c.tone]||['……']),el=D.querySelector('.pxsay');el.textContent='';clearInterval(tw);let k=0;tw=setInterval(()=>{el.textContent=line.slice(0,++k);if(k%2)try{pon(900+Math.random()*200)}catch(e){}if(k>=line.length)clearInterval(tw)},45);
-  const likes=(c.likes||[]).map(g=>(G[g]||G.other).n).join('・')||'なんでも';
-  D.querySelector('.pxstat').innerHTML=`<dt>せいかく</dt><dd>${esc(c.p)}</dd><dt>すきな紙</dt><dd>${esc(likes)}</dd><dt>げんき</dt><dd class="hp">${Array.from({length:5},(_,k)=>`<i class="${k<o.lit?'on':''}"></i>`).join('')}</dd><dt>こうかん度</dt><dd class="hp lvh">${Array.from({length:5},(_,k)=>`<i class="${k<lvOf((affGet()[c.id]||{}).xp||0)?'on':''}"></i>`).join('')} Lv${lvOf((affGet()[c.id]||{}).xp||0)}</dd><dt>書きこみ</dt><dd>${o.said.length}回${o.said[0]?'（さいご '+ago(o.said[0].t)+'）':''}</dd>`;
-  D.animate([{transform:'translateY(12px)',opacity:0},{transform:'none',opacity:1}],{duration:180,easing:'steps(3)'})};
- M.querySelector('.pxfloor').onclick=e=>{const b=e.target.closest('.pxm');if(b)open(+b.dataset.i)};
- const sayLine=t=>{const el=D.querySelector('.pxsay');el.textContent='';clearInterval(tw);let k=0;tw=setInterval(()=>{el.textContent=t.slice(0,++k);if(k>=t.length)clearInterval(tw)},40)};
- D.querySelector('.pxgive').onclick=e=>{const g=e.target.closest('[data-give]');if(!g||curI<0)return;const c=info[curI].c,af=affGet(),a=af[c.id]||{xp:0},d=todayS();if(g.dataset.give==='dress'){click();openDress(c);return}
-  if(g.dataset.give==='gift'){const Mo=medalGet();if(!(Mo.gifts>0)){toast('好物がありません（出勤5日目でもらえます）');return}Mo.gifts--;ls.set(MK,Mo);affAdd(c.id,30);charin();sayLine(({hot:'うおお！ これ大好物だ！ 燃えてきた！',soft:'わあ…覚えててくれたの？ ありがとう…',news:'速報！ 好物いただきました！',cool:'……悪くない。礼を言う',silly:'やったー！ カレー味だったらもっと最高！'})[c.tone]||'ありがとう！');open(curI);return}
+/* ===== AI部員の部屋（歩き回る部屋＋名簿＋くわしいカード） ===== */
+const MLINE={hot:['燃えてるか！？ 試作あるのみ！','その思いつき、熱いうちに形にしよう！','今日はなにを作る？'],soft:['むりしないでね…ちゃんと見てるよ。','ちいさな思いつきも、大事にしようね。','きょうも来てくれてうれしい…'],news:['最新情報、いつでも仕入れてます。','今日のトレンドを速報でお届け！','気になる噂を見つけました。'],cool:['……要点だけ聞こう。','一つに絞れば、もっと強くなる。','来たか。'],silly:['今日もカレーの気分！','それ、合成したら面白くない？','ねえねえ、あそぼ！']};
+const MNIGHT={hot:'ぐぉー…（試作の夢を見ている）',soft:'すぅ…すぅ…',news:'…ザザ…（ラジオの寝息）',cool:'……（目を閉じたまま）',silly:'むにゃ…カレー…'};
+const MSECRET={hot:'じつはオレ、最初に作った発明は「自動で靴ひもを結ぶ機械」なんだ。…3日で壊れた。でもあの日から、壊れるのがこわくなくなったんだよな。',soft:'わたし、ほんとうは人前で話すのが苦手で…だからメモを取るようになったの。メモって、言えなかったことの置き場所なんだよ。',news:'ここだけの話、ぼくが一番好きなニュースは「近所のパン屋が新作を出した」みたいな小さい話なんです。大きいニュースより、人の顔が見えるから。',cool:'……昔、全部ひとりで決めて失敗したことがある。だから今は、一つに絞る前にお前たちの紙を読むことにしている。',silly:'ぼくね、生まれたとき最初に見たのが合成の光だったの！ だからピカッてするもの全部すき！ あと、カレー！'};
+const TALK=[{q:'もし1日だけ部室を好きにできたら、なにする？',a:['巨大な模型を作る','みんなで鍋','昼寝部屋にする'],r:['いいね、その模型、ぜったい見に行く！','鍋！ 具はアイデアの数だけ入れよう！','それ、ある意味いちばん生産的かも…']},
+ {q:'アイデアが出ないとき、どうしてる？',a:['散歩する','とりあえず書く','人に話す'],r:['歩くと頭の中も動くよね。','書いてるうちに出てくるやつ、あるある！','話すと、自分の考えがはっきりするよね。']},
+ {q:'いちばん好きな季節は？',a:['春','夏','秋','冬'],r:['新しいことが始まる感じ、いいよね。','夏は夜のアイデアが冴える気がする！','秋は考えごとにちょうどいい。','冬の部室、あったかくてすき。']},
+ {q:'100円あったら、なにに使う？',a:['自販機のあたりに賭ける','ガチャ','貯める'],r:['当たったら、それはもう伝説だ。','中身がわからないって、わくわくするよね。','その100円、未来のアイデア代だね。']},
+ {q:'今週いちばん「おっ」と思ったことは？',a:['新しい店','友だちの一言','ニュース'],r:['その店、紙に書いておこう！','人の一言って、いちばんのヒントだよね。','そのニュース、困りごとの紙になりそう。']},
+ {q:'部室にあったらいいなと思うものは？',a:['ホワイトボード','冷蔵庫','ハンモック'],r:['書いて消して、また書く。最高の道具だ。','冷蔵庫…中身の管理アイデアが生まれそう。','ハンモック会議、やってみたい！']},
+ {q:'子どものころの夢はなんだった？',a:['発明家','お店屋さん','宇宙飛行士'],r:['今まさにその途中だね！','お店、いつか部で出そう！','宇宙…そのスケール感、大事にしてね。']},
+ {q:'ひとりで考える派？ みんなで考える派？',a:['ひとり','みんな','その日による'],r:['静かな時間、大事だよね。','にぎやかな方がひらめくよね！','それがいちばん正直な答えかも。']}];
+const TWRAP={hot:['おう！','オレはな、','いいね！'],soft:['あの…','えっと、','わたしね、'],news:['ちょっと質問です。','アンケートです。','速報…ではなく質問です。'],cool:['聞こう。','……','一つ聞く。'],silly:['ねえねえ！','しつもーん！','ぼくね、']};
+const PERKS=[[1,'掲示板に書きこむ'],[2,'あいさつが毎日かわる'],[3,'毎日「ひらめきのタネ」をくれる'],[4,'あなたが貼った紙に、かならず返事をくれる'],[5,'ひみつの話をしてくれる']];
+const TANE={ideal:['「あったらいいな」を、ひとつだけ思い浮かべて書いてみて','今日いちばん面倒だったことを、魔法で消せるなら？'],trouble:['今日、ちょっとだけイラッとしたことは？','だれかが困っていた場面を思い出して'],news:['最近見たニュースで、身近に関係ありそうなことは？','近所で変わったことはある？'],trend:['いま友だちの間ではやっているものは？','最近、行列を見かけた？'],other:['今日見たもので、いちばん変だったものは？','「なんで？」と思ったことを一つ']};
+let mSel=-1,mWalk=0;
+function renderMembers(){const B=board(),T=now(),L=chars(),M=$('#mem');M.className='mem pxroom mem2';clearInterval(mWalk);
+ const hr=new Date().getHours(),night=hr>=23||hr<6,AF=affGet();
+ const info=L.map(c=>{const said=B.flatMap(p=>p.reps.filter(r=>r.by==='c:'+c.id)).sort((a,b)=>b.t-a.t),act=Math.min(1,c.freq*(.45+said.filter(r=>T-r.t<864e5).length*.15)),xp=(AF[c.id]||{}).xp||0;return{c,said,lit:Math.max(1,Math.round(act*5)),xp,lv:lvOf(xp)}});
+ const rq=reqToday(),rc=charOf(rq.who);
+ const bar=xp=>{const l=lvOf(xp),a=LV[l-1]||0,b2=LV[l]||a;return l>=5?100:Math.round((xp-a)/(b2-a)*100)};
+ M.innerHTML=`<div class="pxreq${rq.done?' done':''}"><img src="${rc&&rc.img||''}" alt=""><div><b>今日の頼みごと ・ ${esc(rc?rc.name:'')}</b><p>${esc(rq.s)}</p><em>${rq.done?'達成！ ありがとう':'ごほうび：メダル15・好感度'}</em></div></div>
+ <div class="mroom${night?' night':''}" id="mroom"><div class="mwall"><span class="pxsign">AI部員の部屋　${L.length}人</span><i class="pxwin"></i><i class="pxposter"></i><i class="mclock">${String(hr).padStart(2,'0')}:${String(new Date().getMinutes()).padStart(2,'0')}</i></div><div class="mfloor">${info.map((o,i)=>`<button class="mw lv${o.lv}" data-i="${i}" style="left:${8+((i*37)%80)}%;--d:${(i*.37%1.2).toFixed(2)}s"><i class="mbub" hidden></i>${dchHTML(o.c)}<span>${esc(o.c.name)}</span>${night?'<b class="zz">Z<small>z</small></b>':''}</button>`).join('')}</div></div>
+ <div class="mlist">${info.map((o,i)=>`<button class="mrow" data-i="${i}"><span class="mrf">${dchHTML(o.c)}</span><span class="mri"><b>${esc(o.c.name)}${o.c.fixed?'':'<em>工房生まれ</em>'}</b><small>${esc(o.said[0]?o.said[0].text:rnd(MLINE[o.c.tone]||['……']))}</small></span><span class="mrl"><b>Lv${o.lv}</b><i><u style="width:${bar(o.xp)}%"></u></i></span></button>`).join('')}</div>`;
+ const R=$('#mroom'),W=[...R.querySelectorAll('.mw')];
+ const walk=()=>{if(cur!=='club'||ctab!=='m'||document.hidden)return;W.forEach((w,i)=>{if(night||Math.random()<.45)return;const x=6+Math.random()*78,old=parseFloat(w.style.left)||0;w.classList.toggle('flip',x<old);w.classList.add('walk');w.style.left=x+'%';setTimeout(()=>w.classList.remove('walk'),2400)});
+  if(!night&&Math.random()<.5){const i=Math.floor(Math.random()*W.length),o=info[i],bb=W[i].querySelector('.mbub');bb.textContent=rnd(MLINE[o.c.tone]||['……']);bb.hidden=false;setTimeout(()=>bb.hidden=true,2600)}};
+ setTimeout(walk,600);mWalk=setInterval(walk,4200);
+ const openI=i=>openMember(info[i],i,night);
+ R.onclick=e=>{const b=e.target.closest('.mw');if(b)openI(+b.dataset.i)};
+ M.querySelector('.mlist').onclick=e=>{const b=e.target.closest('.mrow');if(b)openI(+b.dataset.i)}}
+function openMember(o,i,night){let S=$('#msheet');if(!S){S=document.createElement('div');S.className='msheet';S.id='msheet';S.hidden=true;document.body.appendChild(S)}const c=o.c,d=todayS();mSel=i;click();
+ const af=affGet(),a=af[c.id]||{xp:0},lv=lvOf(a.xp),nx=LV[lv]||null;
+ const greet=night?MNIGHT[c.tone]||'……':lv>=2?rnd(MLINE[c.tone]||['……'])+(lv>=3?'　'+({hot:'今日も来たな、相棒！',soft:'待ってたよ…',news:'お待ちしてました！',cool:'…来たか、相棒。',silly:'やったー！ 来た来た！'})[c.tone]:''):rnd(MLINE[c.tone]||['……']);
+ const likes=(c.likes||[]).map(g=>(G[g]||G.other).n).join('・')||'なんでも';
+ S.hidden=false;S.innerHTML=`<div class="msb"><button class="msx" aria-label="とじる">×</button>
+ <div class="mshead"><div class="msface">${dchHTML(c)}</div><div><h3>${esc(c.name)}${c.fixed?'':'<em>工房生まれ</em>'}</h3><p class="msp">${esc(c.p)}　・　すきな紙：${esc(likes)}</p><div class="mslv"><b>Lv${lv}</b><i><u style="width:${nx?Math.round((a.xp-(LV[lv-1]||0))/(nx-(LV[lv-1]||0))*100):100}%"></u></i><small>${nx?`次まで ${nx-a.xp}`:'最大'}</small></div></div></div>
+ <p class="mssay" id="mssay"></p>
+ <div class="mstabs" role="tablist"><button data-t="talk" aria-pressed="true">話す</button><button data-t="soudan" aria-pressed="false">相談</button><button data-t="give" aria-pressed="false">あげる</button><button data-t="mem" aria-pressed="false">思い出</button></div>
+ <div class="msbody" id="msbody"></div></div>`;
+ let tw=0;const say=t=>{const el=$('#mssay');if(!el)return;el.textContent='';clearInterval(tw);let k=0;tw=setInterval(()=>{if(!el.isConnected)return clearInterval(tw);el.textContent=t.slice(0,++k);if(k%2)try{pon(900+Math.random()*200)}catch(e){}if(k>=t.length)clearInterval(tw)},40)};
+ say(greet);S.querySelector('.msb').animate([{transform:'translateY(30px)',opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.9,.3,1)'});
+ const close=()=>{click();S.hidden=true;clearInterval(tw)};S.querySelector('.msx').onclick=close;S.onclick=e=>{if(e.target===S)close()};
+ const tabs=S.querySelector('.mstabs'),body=$('#msbody');
+ const tab=t=>{tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+  if(t==='talk'){const A=affGet()[c.id]||{};const done=A.td===d;const q=TALK[(hash(c.id+d)>>>0)%TALK.length];
+   body.innerHTML=done?`<p class="msnote">今日はもうたくさん話した。また明日！</p>`:`<p class="msq"><b>${esc(c.name)}</b>${esc(rnd(TWRAP[c.tone]||['']))}${esc(q.q)}</p><div class="msch">${q.a.map((x,k)=>`<button data-k="${k}">${esc(x)}</button>`).join('')}</div>`;
+   if(night&&!done){body.innerHTML=`<p class="msnote">${esc(c.name)}は寝ている…（朝6時に起きる）</p>`;return}
+   body.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const af2=affGet(),A2=af2[c.id]||{xp:0};if(A2.td===d)return;A2.td=d;af2[c.id]=A2;ls.set(AFK,af2);affAdd(c.id,6);charin();say(q.r[+b.dataset.k]);body.innerHTML=`<p class="msnote">こうかん度 +6 ・ また明日話そう</p>`}}
+  else if(t==='soudan'){const A=affGet()[c.id]||{},n=A.sd===d?(A.sn||0):0;
+   body.innerHTML=`<p class="msnote">まだ形になっていない思いつきを書くと、${esc(c.name)}が一緒に考えてくれる（1日2回 こうかん度+4）</p><textarea class="mst" id="mst" maxlength="120" placeholder="例：雨の日の学食がすいてるのがもったいない"></textarea><div class="msrow"><button class="key" id="msgo">相談する</button></div><div id="msans"></div>`;
+   $('#msgo').onclick=()=>{const v=$('#mst').value.trim();if(!v){toast('思いつきを書いてね');return}
+    const fake={idea:{text:v,genre:(c.likes||['other'])[0]},reps:[]},ans=[];for(let k=0;k<3;k++){const r=aiSay(c,fake);fake.reps.push({k:r.k,text:r.t});ans.push(r.t)}
+    say(ans[0]);$('#msans').innerHTML=`<ul class="msul">${ans.slice(1).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="msrow"><button class="key red" id="mspost">この思いつきを紙にして箱へ</button></div>`;
+    const af2=affGet(),A2=af2[c.id]||{xp:0};if(A2.sd!==d){A2.sd=d;A2.sn=0}if(A2.sn<2){A2.sn++;af2[c.id]=A2;ls.set(AFK,af2);affAdd(c.id,4)}else{af2[c.id]=A2;ls.set(AFK,af2)}
+    $('#mspost').onclick=()=>{IB.addMine(v,(c.likes||['other'])[0],{from_char:c.id});toast('紙にして箱に入れました');$('#mspost').disabled=true}}}
+  else if(t==='give'){body.innerHTML=`<p class="msnote">好きな紙（${esc(likes)}）をあげると、こうかん度が多く上がる（1日3枚まで）</p><div class="msgive"><button data-give="paper">紙をあげる</button><button data-give="gift">好物をあげる</button><button data-give="dress">着せ替え</button></div>`;
+   body.onclick=e=>{const g=e.target.closest('[data-give]');if(!g)return;const af=affGet(),a=af[c.id]||{xp:0};const sayLine=say,open=()=>openMember(o,i,night),curI=i,info=[o];if(g.dataset.give==='dress'){click();openDress(c);return}
+    if(g.dataset.give==='gift'){const Mo=medalGet();if(!(Mo.gifts>0)){toast('好物がありません（出勤5日目でもらえます）');return}Mo.gifts--;ls.set(MK,Mo);affAdd(c.id,30);charin();sayLine(({hot:'うおお！ これ大好物だ！ 燃えてきた！',soft:'わあ…覚えててくれたの？ ありがとう…',news:'速報！ 好物いただきました！',cool:'……悪くない。礼を言う',silly:'やったー！ カレー味だったらもっと最高！'})[c.tone]||'ありがとう！');return}
   if((a.gd||'')===d&&(a.gn||0)>=3){toast('今日はもうおなかいっぱいみたい（1日3枚まで）');return}
   const L=all().filter(x=>!x.deleted).slice(0,30);if(!L.length){toast('保管庫に紙がありません');return}
   const P=document.createElement('div');P.className='mdp';P.innerHTML=`<div class="mdpb"><h3>${esc(c.name)}にあげる紙</h3><p class="mdsoon">好きな紙（${(c.likes||[]).map(x=>(G[x]||G.other).n).join('・')}）だと、こうかん度が多く上がります</p><div class="vgrid gvg">${L.map(x=>mini(x)).join('')}</div><button class="mdx">やめる</button></div>`;
   document.body.appendChild(P);hydrate(P,findAny);P.onclick=ev=>{if(ev.target===P||ev.target.closest('.mdx')){P.remove();return}const m=ev.target.closest('.mini');if(!m)return;const x=findAny(m.dataset.id);P.remove();if(!x)return;
    const like=(c.likes||[]).includes(x.parts?x.parts[0]:x.genre),af2=affGet(),a2=af2[c.id]||{xp:0};a2.gd=d;a2.gn=(a2.gd===d?(a2.gn||0):0)+1;af2[c.id]=a2;ls.set(AFK,af2);affAdd(c.id,like?20:10);thud();
    const kwd=snip(x.title||x.text,12);sayLine(like?({hot:`「${kwd}」…熱い！ これだよこれ！`,soft:`「${kwd}」、すごくいいね…大事にするね`,news:`「${kwd}」！ これは特ダネですね！`,cool:`「${kwd}」か。…気に入った`,silly:`「${kwd}」！？ 最高じゃん！ 宝物にする！`})[c.tone]:({hot:`「${kwd}」か！ もらっとく！`,soft:`「${kwd}」…ありがとう`,news:`「${kwd}」、メモしておきます`,cool:`「${kwd}」…ふむ`,silly:`「${kwd}」！ なにこれおもしろ〜い`})[c.tone]||'ありがとう！');
-   setTimeout(()=>open(curI),1800)}};
- D.querySelector('.pxclose').onclick=()=>{click();D.hidden=true;clearInterval(tw);M.querySelectorAll('.pxm').forEach(b=>b.classList.remove('sel'))}}
+   }};
+}
+  else{const A=affGet()[c.id]||{},lv2=lvOf(A.xp||0);const g0=(c.likes||['other'])[0],tn=(TANE[g0]||TANE.other)[(hash(c.id+d)>>>0)%2];
+   body.innerHTML=`<div class="msperk">${PERKS.map(([l,t])=>`<div class="${lv2>=l?'on':''}"><b>Lv${l}</b><span>${esc(t)}</span><i>${lv2>=l?'✓':'🔒'}</i></div>`).join('')}</div>
+   ${lv2>=3?`<div class="mstane"><b>今日のひらめきのタネ</b><p>${esc(tn)}</p><button class="key blue" id="mswrite">これで書く</button></div>`:''}
+   ${lv2>=5?`<div class="mssec"><b>ひみつの話</b><p>${esc(MSECRET[c.tone]||'……')}</p></div>`:''}
+   <div class="mssec"><b>最近の書きこみ（${o.said.length}回）</b>${o.said.slice(0,4).map(r=>`<p>「${esc(r.text)}」<small>${ago(r.t)}</small></p>`).join('')||'<p>まだありません</p>'}</div>`;
+   const wb=$('#mswrite');if(wb)wb.onclick=()=>{S.hidden=true;try{window.__tane=tn;location.hash='';setTimeout(()=>{IB.openPost&&IB.openPost(tn)},300)}catch(e){}}}};
+ tabs.onclick=e=>{const b=e.target.closest('[data-t]');if(b){click();tab(b.dataset.t)}};tab('talk')}
 /* ===== 部品屋（メダルで着せ替え）===== */
 const SHOP=[
  {id:'pl_std',k:'plate',n:'ネオン管：いつもの色',p:0,v:'',ic:'neon_cyan',f:'saturate(0) brightness(1.3)'},{id:'pl_cyan',k:'plate',n:'ネオン管：シアン',p:50,v:'cyan',ic:'neon_cyan'},{id:'pl_pink',k:'plate',n:'ネオン管：ピンク',p:50,v:'pink',ic:'neon_pink'},{id:'pl_green',k:'plate',n:'ネオン管：グリーン',p:50,v:'green',ic:'neon_green'},{id:'pl_purple',k:'plate',n:'ネオン管：むらさき',p:60,v:'purple',ic:'neon_purple'},{id:'pl_mono',k:'plate',n:'ネオン管：まっ白',p:50,v:'mono',ic:'neon_cyan',f:'saturate(0) brightness(1.7)'},{id:'pl_gold',k:'plate',n:'ネオン管：金',p:0,v:'gold',ic:'neon_gold',rare:1},
@@ -4233,6 +4283,60 @@ html.pc #panel{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 3%,#0
 .cnav:active{filter:brightness(.8) drop-shadow(0 2px 3px rgba(0,0,0,.7))}
 .cnav:disabled{opacity:.25;cursor:default}
 .carw+.cdots{min-height:46px;display:flex;align-items:center;justify-content:center}
+
+/* ===== AI部員の部屋 v2 ===== */
+.mem2 .mroom{position:relative;margin:12px 2px 0;border:4px solid #0c0a14;border-radius:4px;overflow:hidden;box-shadow:0 0 0 2px #e8e0f0,0 0 0 6px #0c0a14,0 10px 24px rgba(0,0,0,.6);image-rendering:pixelated}
+.mem2 .mwall{position:relative;height:110px;background:repeating-linear-gradient(90deg,#3a2a4a 0 16px,#33253f 16px 32px);border-bottom:6px solid #5a3e2a}
+.mem2 .mclock{position:absolute;right:12px;bottom:10px;padding:3px 6px;background:#101830;color:#7fe3ff;font:400 12px/1 var(--f-led);font-style:normal;box-shadow:0 0 0 2px #e8e0f0}
+.mem2 .mfloor{position:relative;height:clamp(170px,30vh,250px);background:repeating-conic-gradient(#6a4a30 0 25%,#5e4129 0 50%) 0 0/32px 32px}
+.mroom.night .mwall{filter:brightness(.45) saturate(.7)}.mroom.night .mfloor{filter:brightness(.5)}
+.mroom.night .pxwin{background:#0a1030!important;box-shadow:inset 0 0 0 3px #5a3e2a,inset 0 0 14px #2a3a90}
+.mw{position:absolute;bottom:14%;width:84px;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;border:0;background:none;cursor:pointer;transition:left 2.4s steps(12);-webkit-tap-highlight-color:transparent}
+.mw:nth-child(2n){bottom:38%}.mw:nth-child(3n){bottom:24%}
+.mw .dch{background:none!important;box-shadow:none!important;width:72px!important;height:72px!important;animation:pxIdle 1.2s steps(1) infinite;animation-delay:calc(var(--d) * -1);filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+.mw.walk .dch{animation:pxHop .3s steps(2) infinite}
+.mw.flip .dch{transform:scaleX(-1)}
+.mw span{padding:2px 5px;background:#1a1426;color:#f2ecff;font:400 11px/1 var(--f-led);box-shadow:0 0 0 2px #e8e0f0;white-space:nowrap}
+.mw.lv5 .dch{filter:drop-shadow(0 0 4px #ffd04a) drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+.mbub{position:absolute;bottom:100%;left:50%;translate:-50% -4px;min-width:90px;max-width:160px;padding:6px 8px;background:#fff;color:#1a1426;font:400 11px/1.4 var(--f-led);font-style:normal;box-shadow:0 0 0 2px #1a1426;white-space:normal;text-align:left;z-index:3}
+.mbub::after{content:"";position:absolute;top:100%;left:50%;margin-left:-4px;border:4px solid transparent;border-top-color:#1a1426}
+.mroom.night .mw .dch{filter:brightness(.6) drop-shadow(0 4px 0 rgba(0,0,0,.35));animation:none}
+.zz{position:absolute;top:-6px;right:6px;color:#bfe0ff;font:400 16px/1 var(--f-led);animation:zz 2s ease-in-out infinite}
+.zz small{font-size:11px}
+@keyframes zz{50%{translate:0 -6px;opacity:.6}}
+.mlist{display:grid;gap:8px;margin:14px 2px 0}
+.mrow{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:8px 12px 8px 8px;border:0;text-align:left;cursor:pointer;background:#101830;color:#f2f2ff;box-shadow:0 0 0 2px #e8e0f0,0 0 0 4px #101830}
+.mrow .mrf .dch{width:48px!important;height:48px!important;background:none!important;box-shadow:none!important}
+.mri b{display:block;font:400 14px/1.3 var(--f-led)}.mri b em{margin-left:6px;font-style:normal;font-size:10px;color:#ffd04a}
+.mri small{display:block;font:400 12px/1.4 var(--f-ui);color:#b8c0e0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.mrl{display:grid;justify-items:end;gap:4px}.mrl b{font:400 13px/1 var(--f-led);color:#ffd04a}
+.mrl i,.mslv i{display:block;width:64px;height:6px;background:#2a3050;box-shadow:0 0 0 1px #e8e0f0}.mrl u,.mslv u{display:block;height:100%;background:#ff6a9a;text-decoration:none}
+.msheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,4,12,.55)}
+.msheet[hidden]{display:none}
+.msb{position:relative;width:min(560px,100%);max-height:88vh;overflow:auto;padding:16px 16px calc(18px + env(safe-area-inset-bottom));background:#101830;color:#f2f2ff;box-shadow:0 0 0 3px #f2f2ff,0 0 0 6px #101830;border-radius:6px 6px 0 0}
+.msx{position:absolute;right:10px;top:8px;width:36px;height:36px;border:0;background:none;color:#f2f2ff;font:400 24px/1 sans-serif;cursor:pointer}
+.mshead{display:grid;grid-template-columns:88px 1fr;gap:12px;align-items:center}
+.msface{width:88px;height:88px;display:grid;place-items:center;background:#1a2240;box-shadow:0 0 0 2px #e8e0f0}.msface .dch{width:80px!important;height:80px!important}
+.mshead h3{margin:0;font:400 18px/1.3 var(--f-led)}.mshead h3 em{margin-left:6px;font-style:normal;font-size:11px;color:#ffd04a}
+.msp{margin:2px 0 6px;font:400 12px/1.5 var(--f-ui);color:#b8c0e0}
+.mslv{display:flex;align-items:center;gap:8px}.mslv b{font:400 14px/1 var(--f-led);color:#ffd04a}.mslv i{width:110px}.mslv small{font:400 11px/1 var(--f-ui);color:#b8c0e0}
+.mssay{min-height:3.2em;margin:12px 0 10px;padding:10px 12px;background:#0a1024;box-shadow:inset 0 0 0 2px #2a3a6a;font:400 14px/1.6 var(--f-led)}
+.mstabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}
+.mstabs button{padding:9px 0;border:0;background:#1a2240;color:#b8c0e0;font:400 13px/1 var(--f-led);cursor:pointer;box-shadow:inset 0 -2px 0 #2a3a6a}
+.mstabs button[aria-pressed=true]{background:#f2f2ff;color:#101830;box-shadow:none}
+.msnote{margin:0 0 8px;font:400 12px/1.6 var(--f-ui);color:#b8c0e0}
+.msq{margin:0 0 10px;font:400 14px/1.6 var(--f-ui)}.msq b{display:block;font:400 11px/1.3 var(--f-led);color:#ffd04a}
+.msch{display:grid;gap:6px}.msch button,.msgive button{padding:12px;border:0;text-align:left;background:#1a2240;color:#f2f2ff;font:400 14px/1.3 var(--f-ui);cursor:pointer;box-shadow:0 0 0 2px #e8e0f0}
+.msch button:active,.msgive button:active{background:#f2f2ff;color:#101830}
+.msgive{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.msgive button{text-align:center}
+.mst{width:100%;min-height:72px;padding:10px;border:0;background:#f2ecdc;color:#1a1426;font:400 15px/1.6 var(--f-paper);box-sizing:border-box}
+.msrow{display:flex;justify-content:flex-end;margin-top:8px}
+.msul{margin:10px 0 0;padding-left:1.2em;font:400 13px/1.6 var(--f-ui);color:#e8ecff}
+.msperk{display:grid;gap:4px}.msperk div{display:grid;grid-template-columns:44px 1fr 24px;gap:8px;align-items:center;padding:7px 10px;background:#141c38;color:#6a7090;font:400 13px/1.4 var(--f-ui)}
+.msperk div.on{color:#f2f2ff;background:#1e2a50}.msperk b{font:400 12px/1 var(--f-led);color:#ffd04a}.msperk i{font-style:normal;text-align:center}
+.mstane,.mssec{margin-top:12px;padding:10px 12px;background:#0a1024;box-shadow:inset 0 0 0 2px #2a3a6a}
+.mstane b,.mssec b{display:block;margin-bottom:4px;font:400 12px/1.3 var(--f-led);color:#ffd04a}
+.mstane p,.mssec p{margin:0 0 6px;font:400 14px/1.6 var(--f-ui)}.mssec p small{margin-left:6px;color:#8a90b0;font-size:11px}
 </style>
 <div class="admp" id="admp" role="dialog" aria-label="管理"><div class="aw" id="admw"></div></div>
 <script>
