@@ -245,6 +245,36 @@ async function boot() {
     onSnapshot(query(collection(db, 'votes'), where('m', '==', m)), s => { el.votes = s.docs.map(d => d.data()); refresh() }, () => { });
   };
   watchMonth(mk());
+  const ex = { hof: {}, yaru: [], task: {} };
+  onSnapshot(collection(db, 'elec'), s => {
+    ex.hof = {}; ex.yaru = []; ex.task = {};
+    s.docs.forEach(d => { const id = d.id, x = d.data();
+      if (id.startsWith('hof_')) { try { ex.hof[x.m] = JSON.parse(x.h) } catch (e) { } }
+      else if (id.startsWith('yaru_')) ex.yaru.push(x);
+      else if (id.startsWith('task_')) { try { ex.task[x.m] = JSON.parse(x.j) } catch (e) { } } });
+    refresh();
+  }, () => { });
+  IBS.hofs = () => Object.values(ex.hof);
+  IBS.hofPut = (m, h) => runTransaction(db, async tx => { const r = doc(db, 'elec', 'hof_' + m), g = await tx.get(r); if (!g.exists()) tx.set(r, { m, h: JSON.stringify(h), t: Date.now() }) }).catch(() => { });
+  IBS.yaru = m => setDoc(doc(db, 'elec', 'yaru_' + m + '_' + PID), { m, by: uid, t: Date.now() }).catch(e => console.warn(e));
+  IBS.yaruN = m => new Set(ex.yaru.filter(x => x.m === m).map(x => x.by)).size;
+  IBS.yaruMe = m => ex.yaru.some(x => x.m === m && ids.has(x.by));
+  IBS.tasks = m => ex.task[m] || null;
+  IBS.taskPut = (m, T) => runTransaction(db, async tx => { const r = doc(db, 'elec', 'task_' + m), g = await tx.get(r); if (!g.exists()) tx.set(r, { m, j: JSON.stringify(T), t: Date.now() }) }).catch(() => { });
+  IBS.aiTasks = async (m, idea) => {
+    if (ex.task[m]) return ex.task[m];
+    const prompt = `あなたは大学の起業部の頼れる先輩です。部の月例アイデア総選挙で、次のアイデアが1位になりました。
+「${cut(idea, 300)}」
+部員（大学生・お金はほぼ0円・時間は放課後だけ）が、来月までに実際に動き出すための「最初の3つのタスク」を作ってください。
+- 1つ30字以内。今週すぐできる小さい行動にする（聞きに行く・試作する・数える・見せるなど）。
+- 1つ目はいちばん簡単なもの。3つ目は「来月の総選挙で報告できる形」にする。
+- 実在の会社名やでっちあげの数字は使わない。
+次の形のJSONだけを返す: {"tasks":["…","…","…"]}`;
+    const out = await gem({}, { prompt, parse: o => o && Array.isArray(o.tasks) && o.tasks.length >= 3 ? { tasks: o.tasks.slice(0, 3).map(t => cut(String(t), 40)) } : null });
+    if (!out) return null;
+    try { await runTransaction(db, async tx => { const r = doc(db, 'elec', 'task_' + m), g = await tx.get(r); if (!g.exists()) tx.set(r, { m, j: JSON.stringify(out.tasks), t: Date.now() }) }) } catch (e) { }
+    return out.tasks;
+  };
   IBS.elecC = m => { watchMonth(m); return el.m === m ? el.c : null };
   IBS.ensureElec = (m, c) => runTransaction(db, async tx => { const r = doc(db, 'elec', m), g = await tx.get(r); if (!g.exists()) tx.set(r, { c, t: Date.now() }) }).catch(() => { });
   IBS.vote = (m, p) => setDoc(doc(db, 'votes', m + '_' + PID), { m, pid: p, by: uid, t: Date.now() }).catch(e => console.warn(e));
@@ -284,14 +314,14 @@ async function boot() {
   async function aiGate() { try { const g = await getDoc(doc(db, 'meta', 'aiday')), d = g.exists() ? g.data() : {}; return !(d.d === aiDay() && (d.full || (d.n || 0) >= AICAP)) } catch (e) { return true } }
   function aiMark(full) { const r = doc(db, 'meta', 'aiday'); runTransaction(db, async tx => { const g = await tx.get(r), d = g.exists() ? g.data() : {}, same = d.d === aiDay(); tx.set(r, { d: aiDay(), n: (same ? d.n || 0 : 0) + (full ? 0 : 1), full: !!full || (same && !!d.full) }) }).catch(() => { }) }
   IBS.aiLeft = async () => { try { const g = await getDoc(doc(db, 'meta', 'aiday')), d = g.exists() ? g.data() : {}; return d.d === aiDay() ? (d.full ? 0 : Math.max(0, AICAP - (d.n || 0))) : AICAP } catch (e) { return null } };
-  async function gem(req) {
+  async function gem(req, P) {
     if (aiOff) return null;
     if (!(await aiGate())) return null;
     const used = LS.get('ideabox.aiuse', {}), day = new Date().toDateString();
     if (used.d === day && used.n >= 6) return null;   // 1台あたり1日6回まで（みんなの無料枠を守る）
     let M; try { M = await aiLoad() } catch (e) { console.warn('[IDEA BOX] AIを読み込めませんでした', e); aiOff = true; return null }
     const src = x => `「${cut(x.t, 160)}」${x.p ? `（この紙は前の合成で生まれたもの。そのときのひらめき：${cut(x.p, 160)}）` : ''}`;
-    const prompt = `あなたは大学の起業部の部室にいる、発想がぶっ飛んでいて話のうまい先輩です。部員が2枚の紙を合成しました（これで${req.depth || 1}回目の合成）。
+    const prompt = P ? P.prompt : `あなたは大学の起業部の部室にいる、発想がぶっ飛んでいて話のうまい先輩です。部員が2枚の紙を合成しました（これで${req.depth || 1}回目の合成）。
 紙A（${req.a.g}）: ${src(req.a)}
 紙B（${req.b.g}）: ${src(req.b)}
 合成の名前:「${cut(req.title, 40)}」
@@ -309,7 +339,7 @@ async function boot() {
       try {
         const model = M.AI.getGenerativeModel(M.ai, Object.assign({ model: t.m, generationConfig: { temperature: 1.0, maxOutputTokens: 900 } }, t.g ? { tools: [{ googleSearch: {} }] } : {}));
         const r = await model.generateContent(prompt), res = r.response, txt = res.text();
-        const out = clean(pickJSON(txt));
+        const out = P ? P.parse(pickJSON(txt)) : clean(pickJSON(txt));
         if (!out) continue;
         out.model = t.m;
         LS.set('ideabox.aimodel', t.m); aiMark(false);
