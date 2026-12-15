@@ -7,11 +7,21 @@ const CONF = window.IB_FB;
 const V = '10.12.2', CDN = 'https://www.gstatic.com/firebasejs/' + V + '/';
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (e) { return d } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } }
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { if (/quota/i.test(e && e.name || '') && !window.__qw) { window.__qw = 1; setTimeout(() => { window.__qw = 0 }, 60000); try { window.toast && toast('この端末の保存場所がいっぱいです。保管庫の手描きの紙を少し整理してね') } catch (_) { } } } }
 };
 const refresh = () => { try { window.IB && IB.refresh && IB.refresh() } catch (e) { } };
 const clone = o => JSON.parse(JSON.stringify(o));
 const dec = s => { try { return JSON.parse(s) } catch (e) { return null } };
+// ほかの部員から来たデータは、画面に出す前に「タグとして読まれる文字」を全角にして無害化する（悪意ある書き込み対策）
+const SAFE_IMG = /^img\/[\w\-./]+$/;
+const sane = (v, k, d = 0) => {
+  if (d > 12) return null;
+  if (typeof v === 'string') { if (k === 'img' || k === 'src') return SAFE_IMG.test(v) ? v : ''; return v.replace(/[<>"'`]/g, c => ({ '<': '＜', '>': '＞', '"': '”', "'": '’', '`': '｀' })[c]) }
+  if (Array.isArray(v)) return v.map(x => sane(x, k, d + 1));
+  if (v && typeof v === 'object') { const o = {}; for (const kk of Object.keys(v)) { if (kk === '__proto__' || kk === 'constructor') continue; o[kk] = sane(v[kk], kk, d + 1) } return o }
+  return v;
+};
+const sdec = s => { const x = dec(s); return x == null ? x : sane(x) };
 
 const ungate = () => { window.__ungateT = Date.now(); document.documentElement.classList.remove('gating'); setTimeout(() => window.dispatchEvent(new Event('resize')), 60) };
 if (CONF && CONF.apiKey) {
@@ -177,14 +187,14 @@ async function boot() {
       IBS.boxStat = { last, lastOther: lo, today: D.filter(x => (x.t || 0) >= t0.getTime()).length, n: D.length };
       if (prev && lo > prev && !(s.metadata && s.metadata.fromCache)) { try { window.dispatchEvent(new Event('ib-newpost')) } catch (e) { } }
       try { window.dispatchEvent(new Event('ib-boxstat')) } catch (e) { } }
-    rawIdeas = s.docs.map(d => ({ id: d.id, t: d.data().t || 0, idea: dec(d.data().ij) || {} }));
+    rawIdeas = s.docs.map(d => ({ id: d.id, t: d.data().t || 0, idea: sdec(d.data().ij) || {} }));
     ideaDocs = s.docs.map(d => ({ id: d.id, x: d.data() }));
     repool();
   }, e => console.warn('[IDEA BOX] ideas', e));
   // つないだ端末の一覧が届いたら、その端末の紙も「自分の紙」として箱の数から外す
   function repool() {
     mineShared = new Set(ideaDocs.filter(d => ids.has(d.x.by)).map(d => d.id));
-    pool = ideaDocs.map(d => d.x).filter(x => !ids.has(x.by)).map(x => dec(x.ij)).filter(Boolean).map(x => { delete x.kind; delete x.deleted; delete x.fav; return x });
+    pool = ideaDocs.map(d => d.x).filter(x => !ids.has(x.by)).map(x => sdec(x.ij)).filter(Boolean).map(x => { delete x.kind; delete x.deleted; delete x.fav; return x });
   }
   IBS.repool = () => { repool(); refresh() };
   IBS.pool = () => pool.slice();
@@ -205,9 +215,9 @@ async function boot() {
   /* ---------- 掲示板 ---------- */
   const base = new Map();
   const toPost = d => {
-    const x = d.data();
+    const x = sane(d.data());
     const by = isMe(x.by) ? me : x.by, reps = (x.reps || []).map(r => isMe(r.by) ? { ...r, by: me } : r);
-    return { id: d.id, key: x.key, idea: dec(x.ij) || {}, by, t: x.t || 0, rx: x.rx || {}, reps, aiSeen: x.aiSeen || {} };
+    return { id: d.id, key: x.key, idea: sdec(x.ij) || {}, by, t: x.t || 0, rx: x.rx || {}, reps, aiSeen: x.aiSeen || {} };
   };
   let boardReady;
   const boardFirst = new Promise(r => boardReady = r);
@@ -247,7 +257,7 @@ async function boot() {
   const charsFirst = new Promise(r => charsReady = r);
   let allChars = [];
   onSnapshot(query(collection(db, 'chars'), orderBy('t', 'desc'), limit(250)), s => {
-    allChars = s.docs.slice().reverse().map(d => { const c = { ...d.data(), id: d.id }; if (ids.has(c.by)) c.by = uid; return c });
+    allChars = s.docs.slice().reverse().map(d => { const c = { ...sane(d.data()), id: d.id }; if (ids.has(c.by)) c.by = uid; return c });
     LS.set('ideabox.chars.all', allChars);
     charsReady(); refresh();
   }, e => { console.warn('[IDEA BOX] chars', e); charsReady() });
@@ -265,17 +275,17 @@ async function boot() {
   const el = { m: null, c: null, votes: [] };
   const watchMonth = m => {
     if (el.m === m) return; el.m = m; el.c = null; el.votes = [];
-    onSnapshot(doc(db, 'elec', m), d => { el.c = d.exists() ? d.data().c : null; refresh() }, () => { });
-    onSnapshot(query(collection(db, 'votes'), where('m', '==', m)), s => { el.votes = s.docs.map(d => d.data()); refresh() }, () => { });
+    onSnapshot(doc(db, 'elec', m), d => { el.c = d.exists() ? sane(d.data().c) : null; refresh() }, () => { });
+    onSnapshot(query(collection(db, 'votes'), where('m', '==', m)), s => { el.votes = s.docs.map(d => sane(d.data())); refresh() }, () => { });
   };
   watchMonth(mk());
   const ex = { hof: {}, yaru: [], task: {} };
   onSnapshot(collection(db, 'elec'), s => {
     ex.hof = {}; ex.yaru = []; ex.task = {};
     s.docs.forEach(d => { const id = d.id, x = d.data();
-      if (id.startsWith('hof_')) { try { ex.hof[x.m] = JSON.parse(x.h) } catch (e) { } }
-      else if (id.startsWith('yaru_')) ex.yaru.push(x);
-      else if (id.startsWith('task_')) { try { ex.task[x.m] = JSON.parse(x.j) } catch (e) { } } });
+      if (id.startsWith('hof_')) { try { ex.hof[x.m] = sane(JSON.parse(x.h)) } catch (e) { } }
+      else if (id.startsWith('yaru_')) ex.yaru.push(sane(x));
+      else if (id.startsWith('task_')) { try { ex.task[x.m] = sane(JSON.parse(x.j)) } catch (e) { } } });
     refresh();
   }, () => { });
   IBS.hofs = () => Object.values(ex.hof);
@@ -397,7 +407,7 @@ async function boot() {
   }
   IBS.aiFuse = async (key, req) => {
     const r = doc(db, 'aifuse', key);
-    try { const g = await getDoc(r); if (g.exists()) { const d = g.data(); if (d && d.pitch) return d } } catch (e) { }
+    try { const g = await getDoc(r); if (g.exists()) { const d = sane(g.data()); if (d && d.pitch) return d } } catch (e) { }
     const out = await gem(req);
     if (!out) return null;
     try { await setDoc(r, Object.assign({ ideas: [] }, out, { t: Date.now(), by: uid })) } catch (e) { console.warn('[IDEA BOX] aifuse保存', e) }

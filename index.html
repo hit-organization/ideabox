@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261215172000">
+<meta name="ib-build" content="20261215182631">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -1261,7 +1261,7 @@ IB.openPost=h=>{openPad();const t=document.getElementById('tarea');if(t&&h){t.da
 const IB=window.IB,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const {store,G,GENRES,SAMPLES,esc,click,gashan,charin,whir,shh,ac,noise,env}=IB;
 const now=()=>Date.now();
-const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){if(/quota/i.test(e&&e.name||'')&&!window.__qw){window.__qw=1;setTimeout(()=>{window.__qw=0},60000);try{toast('この端末の保存場所がいっぱいです。保管庫の手描きの紙を少し整理してね')}catch(_){}}}}};
 const snip=(t,n=24)=>{if(!t)return '手書きのメモ';const s=t.replace(/\s+/g,' ').split(/[。！？!?\n]/)[0]||t;return s.length>n?s.slice(0,n)+'…':s};
 const KSTOP=new Set(['自分','今日','最近','毎回','以外','場合','感じ','一緒','本当','全部','絶対','普通','時間','毎日','部分','方法','必要','これ','それ']);
 function kw(t){if(!t)return '手書きメモ';t=String(t).trim().replace(/^[「『（(]/,'');
@@ -1655,7 +1655,7 @@ const GF={purple:'hue-rotate(-75deg) saturate(1.15)',green:'hue-rotate(105deg) s
 IB.myStyle=()=>{const o=shopGet(),v=k=>{const x=SHOP.find(y=>y.id===o.eq[k]);return x&&x.v||undefined};const r={pp:v('paper'),ink:v('ink'),seal:v('seal')};Object.keys(r).forEach(k=>r[k]===undefined&&delete r[k]);return r};
 
 /* ===== ホームの飾り（テーマ） ===== */
-const DECO={xmas:{n:'クリスマス',c:[238,360],dl:[340,300],dr:[203,300],mon:[[11,15],[12,31]]},ny:{n:'お正月',c:[212,360],dl:[229,300],dr:[236,300],mon:[[12,20],[1,20]]},sakura:{n:'春（桜）',c:[188,360],dl:[261,300],dr:[595,300],mon:[[3,1],[4,30]]},natsu:{n:'夏祭り',c:[125,360],dl:[277,300],dr:[483,300],mon:[[7,1],[8,31]]},hallo:{n:'ハロウィン',c:[257,360],dl:[390,300],dr:[380,300],mon:[[10,1],[10,31]]},star:{n:'星空',c:[198,360],dl:[269,300],dr:[226,300]}};
+const DECO={xmas:{n:'クリスマス',c:[238,360],dl:[340,300],dr:[203,300],mon:[[11,15],[12,31]]},ny:{n:'お正月',c:[212,360],dl:[229,300],dr:[236,300],mon:[[12,1],[1,20]]},sakura:{n:'春（桜）',c:[188,360],dl:[261,300],dr:[595,300],mon:[[3,1],[4,30]]},natsu:{n:'夏祭り',c:[125,360],dl:[277,300],dr:[483,300],mon:[[7,1],[8,31]]},hallo:{n:'ハロウィン',c:[257,360],dl:[390,300],dr:[380,300],mon:[[10,1],[10,31]]},star:{n:'星空',c:[198,360],dl:[269,300],dr:[226,300]}};
 const decoSeason=v=>{const D=DECO[v];if(!D||!D.mon)return true;const d=new Date(),x=(d.getMonth()+1)*100+d.getDate(),[a,b]=D.mon,A=a[0]*100+a[1],B=b[0]*100+b[1];return A<=B?(x>=A&&x<=B):(x>=A||x<=B)};
 const decoCur=()=>{try{const o=shopGet(),x=SHOP.find(y=>y.id===o.eq.theme);return x&&x.v||''}catch(e){return ''}};
 function decoLayout(z,m){const v=decoCur(),W=$('#deco');if(!W)return;W.hidden=!v;if(!v)return;const D=DECO[v];
@@ -2476,13 +2476,13 @@ function openGame(g){let gv=$('#gview');if(!gv){gv=document.createElement('div')
 const SCRI={ant:new Image(),beat:new Image()};
 const drawScr=(x,im,W,H,T,k)=>{if(!(im.complete&&im.naturalWidth)){x.fillStyle='#0a0c12';x.fillRect(0,0,W,H);return}const z=1.04+.03*Math.sin(T*.5+k),ox=Math.sin(T*.3+k)*W*.012;x.drawImage(im,W*(1-z)/2+ox,H*(1-z)/2,W*z,H*z);
  if(Math.floor(T*1.6+k)%2){x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,H*.86,W,H*.11);x.font=`400 ${H*.075}px "DotGothic16",monospace`;x.fillStyle='#ffd064';x.textAlign='center';x.fillText('PRESS PLAY',W/2,H*.945)}};
-function attract(){const T=performance.now()/1000;$$('#arow .cab').forEach(cab=>{const c=cab.querySelector('canvas'),r=c.getBoundingClientRect();if(!r.width)return;if(c.width!==Math.round(r.width*1.5)){c.width=r.width*1.5;c.height=r.height*1.5}
+let atk=0,atl=0;function attract(now){if(cur==='arcade')araf=requestAnimationFrame(attract);else return;if(document.hidden||document.documentElement.classList.contains('idle')||(now||0)-atl<33)return;atl=now||0;atk++;const T=performance.now()/1000;$$('#arow .cab').forEach(cab=>{if(!cab.classList.contains('focus')&&atk%4)return;const c=cab.querySelector('canvas'),r=c.getBoundingClientRect();if(!r.width)return;if(c.width!==Math.round(r.width*1.5)){c.width=r.width*1.5;c.height=r.height*1.5}
  const x=c.getContext('2d'),W=c.width,H=c.height,id=cab.dataset.g;x.save();
 if(id==='kake'||id==='saka'){const im=SCRN[id];if(im.complete&&im.naturalWidth){const z=1.04+.03*Math.sin(T*.5),ox=Math.sin(T*.3)*W*.015;x.drawImage(im,W*(1-z)/2+ox,H*(1-z)/2,W*z,H*z)}else{x.fillStyle='#14182a';x.fillRect(0,0,W,H)}
   if(Math.floor(T*1.6)%2){x.fillStyle='rgba(8,8,16,.75)';x.fillRect(0,H*.84,W,H*.12);x.font=`400 ${H*.075}px "DotGothic16",monospace`;x.fillStyle='#ffd064';x.textAlign='center';x.fillText('PRESS PLAY',W/2,H*.925)}}
  else if(id==='chio'){if(CHIO.complete&&CHIO.naturalWidth){const z=1+.03*Math.sin(T*.4);x.drawImage(CHIO,W*(1-z)/2,H*(1-z)/2,W*z,H*z)}else{x.fillStyle='#14182a';x.fillRect(0,0,W,H)}x.fillStyle='rgba(8,8,16,.92)';x.fillRect(0,H*.855,W,H*.12);if(Math.floor(T*1.6)%2){x.font=`400 ${H*.075}px "DotGothic16",monospace`;x.fillStyle='#ffd064';x.textAlign='center';x.fillText('INSERT MEDAL',W/2,H*.945)}}
  else{const im=x.createImageData(W/3|0,H/3|0);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*90;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}x.putImageData(im,0,0);x.drawImage(c,0,0,W/3,H/3,0,0,W,H)}
- x.restore()});if(cur==='arcade')araf=requestAnimationFrame(attract)}
+ x.restore()})}
 OPEN.arcade=()=>{if(!CHIO.src)CHIO.src='img/chio_screen.webp';if(!SCRN.kake.src){SCRN.kake.src='img/scr_kake.webp';SCRN.saka.src='img/scr_saka.webp'}if(!SCRI.ant.src){SCRI.ant.src='img/scr_ant.webp';SCRI.beat.src='img/scr_saber.webp'}cancelAnimationFrame(araf);araf=requestAnimationFrame(attract);setTimeout(()=>OPEN.arcadeFoc&&OPEN.arcadeFoc(),60)};
 {const row=$('#arow'),D=$('.adeck'),G=$('#aghost'),nm=$('#aname'),sb=$('#asub'),dots=$('#adots'),HK='ideabox.arcHint';
  let step=1,seen=0;try{seen=+localStorage.getItem(HK)||0}catch(e){}
@@ -2736,7 +2736,7 @@ img.slap{position:absolute!important;z-index:4!important;width:58px;height:58px;
 #vault .rhead h2,#pview .rhead h2{color:#2b1d0a;text-shadow:0 1px 0 rgba(255,240,200,.6);background:radial-gradient(circle at 8px 50%,#5a4216 0 2.5px,transparent 3.5px),radial-gradient(circle at calc(100% - 8px) 50%,#5a4216 0 2.5px,transparent 3.5px),linear-gradient(#f0d58e,#b38a38 55%,#7d5c1f);box-shadow:inset 0 0 0 2px #5a4216,inset 0 2px 0 rgba(255,255,255,.55),0 5px 12px rgba(0,0,0,.65)}
 #club .rhead h2,#tpage .rhead h2{color:#fff4e0;font-family:var(--f-ui)!important;letter-spacing:.06em!important;transform:rotate(-2deg);text-shadow:0 2px 0 rgba(0,0,0,.5);background:radial-gradient(circle at 10px 50%,#c9ced2 0 3px,transparent 4px),radial-gradient(circle at calc(100% - 10px) 50%,#c9ced2 0 3px,transparent 4px),repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px),linear-gradient(#80522c,#4e3017);box-shadow:inset 0 0 0 2px #2c1a0c,0 6px 14px rgba(0,0,0,.6)}
 #lab .rhead h2{color:#f2c230;background:#2c2f33;border:5px solid transparent;border-image:repeating-linear-gradient(45deg,#f2c230 0 9px,#1b1b1b 9px 18px) 5;box-shadow:0 6px 14px rgba(0,0,0,.6);text-shadow:0 2px 0 #000}
-#arcade .rhead h2{color:#c8261c;font-family:var(--f-led)!important;font-size:clamp(19px,5vw,25px)!important;letter-spacing:.12em!important;background:radial-gradient(120% 140% at 50% 50%,#fff8e0,#f2d79a);box-shadow:0 0 0 3px #3a3a42,0 0 22px rgba(255,220,150,.75),0 6px 14px rgba(0,0,0,.6);animation:marq 6s infinite}
+#arcade .rhead h2{color:#c8261c;font-family:var(--f-led)!important;font-size:clamp(19px,5vw,25px)!important;letter-spacing:.12em!important;background:radial-gradient(120% 140% at 50% 50%,#fff8e0,#f2d79a);box-shadow:0 0 0 3px #3a3a42,0 0 22px rgba(255,220,150,.75),0 6px 14px rgba(0,0,0,.6);animation:none}
 @keyframes marq{0%,100%{filter:none}91%{filter:none}92%{filter:brightness(.6)}93%{filter:none}95%{filter:brightness(.7)}96%{filter:none}}
 .backb{border-radius:8px 18px 18px 8px!important;padding:0 16px 0 22px!important;color:#2b2622!important;background:linear-gradient(#f4ecd8,#d8ccb0)!important;box-shadow:0 3px 0 #6b604b,0 4px 10px rgba(0,0,0,.5)!important;position:relative}
 .backb::before{content:"";position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#2b2622;box-shadow:inset 0 1px 1px #000}
@@ -4312,7 +4312,8 @@ html.pc #panel{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 3%,#0
 @keyframes bulb{0%,100%{opacity:1}50%{opacity:.85}}
 @keyframes flick{0%,100%{opacity:.7}50%{opacity:.85}}
 @keyframes flick2{0%,100%{opacity:.85}50%{opacity:.95}}
-@keyframes nbr{0%,100%{opacity:1}50%{opacity:.9}}
+@keyframes nbr{0%,100%{opacity:1}}
+.panel.baked .cap span{animation:none!important}
 @keyframes lanF{0%,100%{opacity:.9}50%{opacity:1}}
 @keyframes tcfl{0%,100%{opacity:.85}50%{opacity:1}}
 
@@ -4446,6 +4447,16 @@ html:not([data-hm]) #decoFx{display:none}
 .thpb p{margin:0 0 10px;font:400 12px/1.6 var(--f-ui);color:#d8c39a}
 .thpb img{display:block;width:min(240px,70vw);margin:0 auto 12px;border-radius:6px;box-shadow:0 0 0 2px #6a4a1e,0 6px 14px rgba(0,0,0,.6)}
 .thpr{display:flex;gap:8px;justify-content:center}.thpr .xgo{flex:1}
+
+/* ===== 軽くする：メインスレッドで動くアニメを止める・置きかえる ===== */
+.msp2{animation:none!important}.mw.walk .msp2{animation:mspRun .48s steps(1) infinite!important}
+.aplay{animation:none!important}
+.aplay::after{content:"";position:absolute;inset:-6px;border-radius:50%;box-shadow:0 0 16px 4px rgba(255,80,40,.7);opacity:0;animation:aplayO 1.6s ease-in-out infinite;pointer-events:none}
+.aplay.off::after{display:none}
+@keyframes aplayO{50%{opacity:1}}
+.hopin2.nx,.lever2.nx{animation:none!important;position:relative}
+.hopin2.nx::before,.lever2.nx::before{content:"";position:absolute;inset:0;border-radius:12px;box-shadow:0 0 0 6px rgba(255,190,80,.35),inset 0 0 0 2px rgba(255,230,160,.95),0 0 24px rgba(255,170,60,.7);opacity:0;animation:aplayO 1.3s ease-in-out infinite;pointer-events:none}
+.bpanel.need-a .hop:first-child .hopin{animation:none!important}
 </style>
 <div class="admp" id="admp" role="dialog" aria-label="管理"><div class="aw" id="admw"></div></div>
 <script>
