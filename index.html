@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261215152715">
+<meta name="ib-build" content="20261215161121">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -156,7 +156,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
   <button class="fbtn" data-f="部室" data-room="club">部室</button>
   <button class="fbtn" data-f="工房" data-room="lab">工房</button>
   <button class="fbtn" data-f="ゲーム" data-room="arcade">ゲーム</button>
-  <div class="hole3" id="hole"><div class="hdark"></div><i class="hpeek"></i><div class="flapimg" id="flap"></div><i class="hleak t"></i><i class="hleak b"></i></div><button class="gvent" data-v="0" aria-label="通気口"></button><button class="shopb" id="shopB" aria-label="部品屋"><img src="img/shop_bell.webp" alt=""><b>部品屋</b><em id="shopN" hidden>NEW</em></button><button class="hofc" id="hofc" aria-label="総選挙"><i class="hofl" id="hofL"></i><small id="hofS"></small><i class="hofp" id="hofP" hidden></i><b id="hofT"></b></button><button class="gvent" data-v="1" aria-label="通気口"></button>
+  <div class="hole3" id="hole"><div class="hdark"></div><i class="hpeek"></i><div class="flapimg" id="flap"></div><i class="hleak t"></i><i class="hleak b"></i></div><button class="gvent" data-v="0" aria-label="通気口"></button><div id="deco" aria-hidden="true"><img id="dA" alt=""><img id="dB" alt=""><img id="dCL" alt=""><img id="dCR" alt=""><img id="dDL" alt=""><img id="dDR" alt=""></div><button class="shopb" id="shopB" aria-label="部品屋"><img src="img/shop_bell.webp" alt=""><b>部品屋</b><em id="shopN" hidden>NEW</em></button><button class="hofc" id="hofc" aria-label="総選挙"><i class="hofl" id="hofL"></i><small id="hofS"></small><i class="hofp" id="hofP" hidden></i><b id="hofT"></b></button><button class="gvent" data-v="1" aria-label="通気口"></button>
  </div>
 </main>
 <script>
@@ -193,7 +193,7 @@ function layout(){fullFix();const de=document.documentElement,vw=de.clientWidth|
  {const st=safeTop()+4,pr=$('#panel').getBoundingClientRect();{const e=$('#masc');if(e){e.style.translate='';const r=e.getBoundingClientRect(),d=st-r.top;if(d>0)e.style.translate=`0 ${d}px`}}}$("#dash").style.fontSize=Math.max(11,(z.dash[3]-z.dash[1])*s*.2)+"px";
  place($('#hole'),...z.flap,z);{const f=$('#flap');Object.assign(f.style,{backgroundImage:`url(${z.img})`,backgroundSize:`${w}px ${h}px`,backgroundPosition:`${-z.flap[0]*s}px ${-z.flap[1]*s}px`})}
  document.querySelectorAll('.gvent').forEach((b,i)=>place(b,...z.vents[i],z));place($('#hofc'),...z.vents[0],z);$('#hofc').style.fontSize=(z.vents[0][2]-z.vents[0][0])*s*.105+'px';
- de.dataset.hm=m;{const B=$('#shopB');place(B,...z.shop,z);B.style.fontSize=(z.shop[3]-z.shop[1])*s*.4+'px'}{const E=$('#emb'),t=z.top,cx=(t[0]+t[2])/2,r=(t[3]-t[1])*.42;place(E,cx-r,t[1]-r*1.25,cx+r,t[1]+r*.75,z)}{const M=$('#mdc');if(m==='v'){place(M,...z.mdc,z);M.style.fontSize=(z.mdc[3]-z.mdc[1])*s*.42+'px';M.style.translate='';const st=safeTop()+4,r=M.getBoundingClientRect();if(r.top<st)M.style.translate=`0 ${st-r.top}px`}else{['left','top','width','height','fontSize','translate'].forEach(k=>M.style[k]='')}}}
+ de.dataset.hm=m;try{window.decoLayout&&decoLayout(z,m)}catch(e){};{const B=$('#shopB');place(B,...z.shop,z);B.style.fontSize=(z.shop[3]-z.shop[1])*s*.4+'px'}{const E=$('#emb'),t=z.top,cx=(t[0]+t[2])/2,r=(t[3]-t[1])*.42;place(E,cx-r,t[1]-r*1.25,cx+r,t[1]+r*.75,z)}{const M=$('#mdc');if(m==='v'){place(M,...z.mdc,z);M.style.fontSize=(z.mdc[3]-z.mdc[1])*s*.42+'px';M.style.translate='';const st=safeTop()+4,r=M.getBoundingClientRect();if(r.top<st)M.style.translate=`0 ${st-r.top}px`}else{['left','top','width','height','fontSize','translate'].forEach(k=>M.style[k]='')}}}
 layout();addEventListener('resize',layout);addEventListener('load',layout);addEventListener('pageshow',layout);addEventListener('orientationchange',()=>setTimeout(layout,300));
 window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeout(window.__lt);window.__lt=setTimeout(layout,150)});$('#pimg').addEventListener('load',layout);
 {const lg=$('#logo3');lg.innerHTML=[...'IDEA BOX'].map(ch=>ch===' '?'<i> </i>':`<i>${ch}</i>`).join('');
@@ -1644,14 +1644,42 @@ const SHOP=[
  {id:'emb_none',k:'emb',n:'看板の飾り：なし',p:0,v:''},{id:'emb_star',k:'emb',n:'看板の飾り：鉄の星',p:60,v:'star',ic:'emb_star'},{id:'emb_bull',k:'emb',n:'看板の飾り：牛の頭骨',p:120,v:'bull',ic:'emb_bull'},{id:'emb_wing',k:'emb',n:'看板の飾り：歯車の羽',p:0,v:'wing',ic:'emb_wing',rare:1},
  {id:'cat_black',k:'cat',n:'路地の猫：黒',p:0,v:'#0d0a08',ic:'cat_black'},{id:'cat_white',k:'cat',n:'路地の猫：白',p:40,v:'#f2efe8',ic:'cat_white'},{id:'cat_tora',k:'cat',n:'路地の猫：茶トラ',p:40,v:'#c8782a',ic:'cat_tora'},{id:'cat_gray',k:'cat',n:'路地の猫：グレー',p:40,v:'#7a7f86',ic:'cat_gray'},
  {id:'col_none',k:'collar',n:'猫の首輪：なし',p:0,v:''},{id:'col_red',k:'collar',n:'猫の首輪：鈴つき',p:30,v:'red',ic:'cat_collar'},
+ {id:'th_none',k:'theme',n:'ホームの飾り：なし',p:0,v:''},{id:'th_xmas',k:'theme',n:'ホームの飾り：クリスマス',p:150,v:'xmas'},{id:'th_ny',k:'theme',n:'ホームの飾り：お正月',p:150,v:'ny'},{id:'th_sakura',k:'theme',n:'ホームの飾り：春（桜）',p:150,v:'sakura'},{id:'th_natsu',k:'theme',n:'ホームの飾り：夏祭り',p:150,v:'natsu'},{id:'th_hallo',k:'theme',n:'ホームの飾り：ハロウィン',p:150,v:'hallo'},{id:'th_star',k:'theme',n:'ホームの飾り：星空',p:200,v:'star'},
  {id:'fu_gramo',k:'furn',n:'家具：蓄音機',p:120,v:'gramo'},{id:'fu_fish',k:'furn',n:'家具：金魚鉢',p:100,v:'fish'},{id:'fu_neon',k:'furn',n:'家具：歯車のネオン看板',p:140,v:'neon'},{id:'fu_desk',k:'furn',n:'家具：本の積まれた机',p:150,v:'desk'},{id:'fu_plant',k:'furn',n:'家具：大きな観葉植物',p:80,v:'plant'},{id:'fu_arcade',k:'furn',n:'家具：小さなゲーム筐体',p:160,v:'arcade'},{id:'fu_hammock',k:'furn',n:'家具：ハンモック',p:130,v:'hammock'},{id:'fu_star',k:'furn',n:'家具：星のランプ',p:0,v:'star',rare:1},
  {id:'pp_std',k:'paper',n:'紙の柄：いつもの',p:0,v:''},{id:'pp_kraft',k:'paper',n:'紙の柄：黄色いクラフト紙',p:60,v:'kraft'},{id:'pp_pink',k:'paper',n:'紙の柄：ピンクの罫線',p:60,v:'pink'},{id:'pp_grid',k:'paper',n:'紙の柄：古い方眼',p:60,v:'grid'},{id:'pp_blue',k:'paper',n:'紙の柄：設計図',p:90,v:'blue'},{id:'pp_chalk',k:'paper',n:'紙の柄：黒板',p:90,v:'chalk'},{id:'pp_gold',k:'paper',n:'紙の柄：金ぱく',p:0,v:'gold',rare:1},
  {id:'ink_std',k:'ink',n:'インク：墨',p:0,v:''},{id:'ink_blue',k:'ink',n:'インク：ブルーブラック',p:40,v:'blue'},{id:'ink_red',k:'ink',n:'インク：朱',p:40,v:'red'},{id:'ink_green',k:'ink',n:'インク：深緑',p:40,v:'green'},{id:'ink_sepia',k:'ink',n:'インク：セピア',p:40,v:'sepia'},{id:'ink_purple',k:'ink',n:'インク：むらさき',p:40,v:'purple'},
  {id:'seal_none',k:'seal',n:'封ろう：なし',p:0,v:''},{id:'seal_red',k:'seal',n:'封ろう：赤',p:50,v:'red'},{id:'seal_blue',k:'seal',n:'封ろう：青',p:50,v:'blue'},{id:'seal_green',k:'seal',n:'封ろう：緑',p:50,v:'green'},{id:'seal_black',k:'seal',n:'封ろう：黒',p:70,v:'black'},{id:'seal_gold',k:'seal',n:'封ろう：金',p:0,v:'gold',rare:1},
  {id:'hat_none',k:'hat',n:'帽子なし',p:0,v:''},{id:'hat_beret',k:'hat',n:'帽子：ベレー帽',p:60,v:'beret'},{id:'hat_helmet',k:'hat',n:'帽子：工事ヘルメット',p:60,v:'helmet'},{id:'hat_straw',k:'hat',n:'帽子：麦わら',p:60,v:'straw'},{id:'hat_santa',k:'hat',n:'帽子：サンタ',p:60,v:'santa'},{id:'hat_crown',k:'hat',n:'帽子：王冠',p:0,v:'crown',rare:1}];
-const SHK='ideabox.shop',shopGet=()=>{const o=ls.get(SHK,null)||{};o.own=o.own||[];['win_warm','cat_black','hat_none','pl_std','gl_std','emb_none','col_none','pp_std','ink_std','seal_none'].forEach(x=>{if(!o.own.includes(x))o.own.push(x)});o.eq=o.eq||{};return o};
+const SHK='ideabox.shop',shopGet=()=>{const o=ls.get(SHK,null)||{};o.own=o.own||[];['win_warm','cat_black','hat_none','pl_std','gl_std','emb_none','col_none','pp_std','ink_std','seal_none','th_none'].forEach(x=>{if(!o.own.includes(x))o.own.push(x)});o.eq=o.eq||{};return o};
 const GF={purple:'hue-rotate(-75deg) saturate(1.15)',green:'hue-rotate(105deg) saturate(1.1) brightness(1.05)',amber:'hue-rotate(38deg) saturate(1.3) brightness(1.2)',obsidian:'grayscale(1) brightness(.42) contrast(1.5)'};
 IB.myStyle=()=>{const o=shopGet(),v=k=>{const x=SHOP.find(y=>y.id===o.eq[k]);return x&&x.v||undefined};const r={pp:v('paper'),ink:v('ink'),seal:v('seal')};Object.keys(r).forEach(k=>r[k]===undefined&&delete r[k]);return r};
+
+/* ===== ホームの飾り（テーマ） ===== */
+const DECO={xmas:{n:'クリスマス',c:[238,360],dl:[340,300],dr:[203,300],mon:[[11,15],[12,31]]},ny:{n:'お正月',c:[212,360],dl:[229,300],dr:[236,300],mon:[[12,20],[1,20]]},sakura:{n:'春（桜）',c:[188,360],dl:[261,300],dr:[595,300],mon:[[3,1],[4,30]]},natsu:{n:'夏祭り',c:[125,360],dl:[277,300],dr:[483,300],mon:[[7,1],[8,31]]},hallo:{n:'ハロウィン',c:[257,360],dl:[390,300],dr:[380,300],mon:[[10,1],[10,31]]},star:{n:'星空',c:[198,360],dl:[269,300],dr:[226,300]}};
+const decoSeason=v=>{const D=DECO[v];if(!D||!D.mon)return true;const d=new Date(),x=(d.getMonth()+1)*100+d.getDate(),[a,b]=D.mon,A=a[0]*100+a[1],B=b[0]*100+b[1];return A<=B?(x>=A&&x<=B):(x>=A||x<=B)};
+const decoCur=()=>{try{const o=shopGet(),x=SHOP.find(y=>y.id===o.eq.theme);return x&&x.v||''}catch(e){return ''}};
+function decoLayout(z,m){const v=decoCur(),W=$('#deco');if(!W)return;W.hidden=!v;if(!v)return;const D=DECO[v];
+ const set=(id,src,x0,y0,x1,y1)=>{const el=$(id);if(el.dataset.src!==src){el.src=src;el.dataset.src=src}place(el,x0,y0,x1,y1,z)};
+ const P=`img/deco/${v}_`;
+ if(m==='v'){set('#dA',P+'a.webp',150,-24,832,112);set('#dB',P+'b.webp',131,200,869,698);
+  const cw=78,ch=cw*D.c[1]/D.c[0];set('#dCL',P+'c.webp',158-cw/2,232,158+cw/2,232+ch);set('#dCR',P+'c.webp',824-cw/2,232,824+cw/2,232+ch);
+  const lh=104,lw=lh*D.dl[0]/D.dl[1],rw=lh*D.dr[0]/D.dr[1];set('#dDL',P+'dl.webp',Math.max(150,362-lw),1556-lh,Math.max(150,362-lw)+lw,1556);set('#dDR',P+'dr.webp',620,1556-lh*Math.min(1,210/rw),620+Math.min(rw,210),1556)}
+ else{set('#dA',P+'a.webp',340,-62,1340,138);set('#dB',P+'b.webp',153,202,867,730);
+  const cw=80,ch=cw*D.c[1]/D.c[0];set('#dCL',P+'c.webp',190-cw/2,196,190+cw/2,196+ch);set('#dCR',P+'c.webp',1490-cw/2,196,1490+cw/2,196+ch);
+  const lh=130,lw=lh*D.dl[0]/D.dl[1],rw=lh*D.dr[0]/D.dr[1];set('#dDL',P+'dl.webp',710-lw,936-lh,710,936);set('#dDR',P+'dr.webp',962,936-lh*Math.min(1,240/rw),962+Math.min(rw,240),936)}}
+window.decoLayout=decoLayout;
+// 舞うもの：軽いキャンバス（ホームにいる・見えている・放置中でない時だけ）
+{const cv=document.createElement('canvas');cv.id='decoFx';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);const x=cv.getContext('2d');let P=[],raf=0,img=[],cur='',last=0;
+ const load=v=>{cur=v;img=[0,1,2,3].map(i=>{const m=new Image();m.src=`img/deco/${v}_e${i}.webp`;return m})};
+ const fit=()=>{const d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;x.setTransform(d,0,0,d,0,0)};addEventListener('resize',fit);fit();
+ const spawn=y=>({x:Math.random()*innerWidth,y:y==null?-40:y,s:14+Math.random()*18,vy:.35+Math.random()*.6,vx:(Math.random()-.5)*.4,r:Math.random()*6.3,vr:(Math.random()-.5)*.03,ph:Math.random()*6.3,i:Math.floor(Math.random()*4)});
+ const ok=()=>cur&&!document.hidden&&!document.documentElement.classList.contains('idle')&&(typeof window.cur==='undefined'||true)&&!location.hash.replace('#','');
+ const step=t=>{raf=0;if(!ok()){x.clearRect(0,0,innerWidth,innerHeight);return}raf=requestAnimationFrame(step);if(t-last<33)return;last=t;x.clearRect(0,0,innerWidth,innerHeight);
+  const fire=cur==='natsu'||cur==='star';for(const p of P){p.y+=p.vy;p.x+=p.vx+Math.sin(p.ph+=.02)*.35;p.r+=p.vr;if(p.y>innerHeight+40)Object.assign(p,spawn());const m=img[p.i];if(!m.complete||!m.naturalWidth)continue;
+   x.save();x.translate(p.x,p.y);x.rotate(fire?0:p.r);x.globalAlpha=fire?.5+.5*Math.abs(Math.sin(p.ph*2)):.9;const w=p.s*m.naturalWidth/96,h=p.s*m.naturalHeight/96;x.drawImage(m,-w/2,-h/2,w,h);x.restore()}};
+ const kick=()=>{const v=decoCur();if(v!==cur){if(v){load(v);P=Array.from({length:innerWidth>700?22:14},()=>spawn(Math.random()*innerHeight))}else{cur='';P=[];x.clearRect(0,0,innerWidth,innerHeight)}}if(cur&&!raf)raf=requestAnimationFrame(step)};
+ addEventListener('ib-store',()=>{kick();try{layout()}catch(e){}});addEventListener('hashchange',kick);document.addEventListener('visibilitychange',kick);
+ new MutationObserver(kick).observe(document.documentElement,{attributes:true,attributeFilter:['class']});setTimeout(kick,800)}
 function shopApply(){const o=shopGet(),eq=o.eq,it=k=>SHOP.find(x=>x.id===eq[k]),de=document.documentElement;
  const w=it('win');de.dataset.win=w?w.v:'warm';
  const c=it('cat'),cl=it('collar'),pc=document.querySelector('#catw .pxcat');if(pc)pc.style.backgroundImage=`url(img/pcat_${c?c.id.split('_')[1]:'black'}${cl&&cl.v?'_c':''}.png)`;
@@ -1685,9 +1713,9 @@ function openShop(){if(document.querySelector('.shop2'))return;const D=document.
   const f0=1760,P=[[1,1,2.6],[2.32,.55,1.6],[2.75,.38,1.3],[4.16,.22,.8],[5.43,.16,.6],[6.8,.08,.35],[8.2,.05,.25]];
   P.forEach(([r,a,d])=>{[0,1].forEach(k=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f0*r*(1+(k?.0022:-.0011));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*.18,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.05)})});
   const n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*.03,c.sampleRate),dd=b.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.exp(-i/(c.sampleRate*.003));n.buffer=b;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=3000;const ng=c.createGain();ng.gain.value=.35;n.connect(hp).connect(ng).connect(out);n.start(t)}catch(e){}};
- const TABS=[['deal','今日の掛け値'],['tool','道具'],['furn','部屋の家具'],['paper','紙の柄'],['ink','インク'],['seal','封ろう'],['plate','ネオン管'],['glass','替えガラス'],['win','窓の電球'],['emb','看板の飾り'],['hat','部員の帽子'],['masc','看板の部員'],['cat','路地の猫'],['gacha','ガチャ']];let tab='deal';
- const icon=x=>x.k==='furn'?`<img class="sic" src="img/fu_${x.v}.webp" alt="">`:(x.k==='paper'||x.k==='ink'||x.k==='seal')?`<i class="sic sw sw-${x.k} v-${x.v||'std'}">${x.k==='ink'?'あ':x.k==='paper'?'<b>紙</b>':''}</i>`:x.ic?`<img class="sic" src="img/it_${x.ic}.webp" alt=""${x.f?` style="filter:${x.f}"`:''}>`:x.k==='hat'?(x.v?`<img class="sic px" src="img/hat_${x.v}.webp" alt="">`:'<i class="sic none">なし</i>'):x.k==='cat'?`<svg class="sic" viewBox="0 0 64 40"><g fill="${x.v}"><path d="M8 22c0-7 8-11 18-11h14c6 0 9-3 11-6l2-4 3 6 3-5 1 8c2 3 2 8-1 11-2 2-5 3-8 3H22c-7 0-14-1-14-2z"/><path d="M9 21C3 19 1 13 3 7c1-3 4-3 4 0-1 5 0 9 4 11z"/><rect x="14" y="26" width="4" height="12" rx="2"/><rect x="40" y="26" width="4" height="12" rx="2"/><rect x="20" y="26" width="4" height="12" rx="2"/><rect x="46" y="26" width="4" height="12" rx="2"/></g><circle cx="56" cy="13" r="1.4" fill="#ffd34d"/></svg>`:'<i class="sic none">なし</i>';
- const tagOf=(x,o)=>{if(x.k==='furn'){const own=o.own.includes(x.id),on=(o.furn||[]).includes(x.id),pr=priceOf(x);return `<span class="shtag${on?' eq':''}"><small>${esc(x.n.split('：')[1])}</small><b>${own?(on?'部屋にある':'部屋に置く'):x.rare?'ガチャ限定':`<i class="mdi"></i>${pr}`}</b></span>`}const own=o.own.includes(x.id),eq=(o.eq[x.k]||(SHOP.find(y=>y.k===x.k)||{}).id)===x.id,pr=priceOf(x),deal=pr!==x.p;
+ const TABS=[['deal','今日の掛け値'],['theme','ホームの飾り'],['tool','道具'],['furn','部屋の家具'],['paper','紙の柄'],['ink','インク'],['seal','封ろう'],['plate','ネオン管'],['glass','替えガラス'],['win','窓の電球'],['emb','看板の飾り'],['hat','部員の帽子'],['masc','看板の部員'],['cat','路地の猫'],['gacha','ガチャ']];let tab='deal';
+ const icon=x=>x.k==='theme'?(x.v?`<img class="sic" src="img/deco/${x.v}_c.webp" alt="">`:'<i class="sic none">なし</i>'):x.k==='furn'?`<img class="sic" src="img/fu_${x.v}.webp" alt="">`:(x.k==='paper'||x.k==='ink'||x.k==='seal')?`<i class="sic sw sw-${x.k} v-${x.v||'std'}">${x.k==='ink'?'あ':x.k==='paper'?'<b>紙</b>':''}</i>`:x.ic?`<img class="sic" src="img/it_${x.ic}.webp" alt=""${x.f?` style="filter:${x.f}"`:''}>`:x.k==='hat'?(x.v?`<img class="sic px" src="img/hat_${x.v}.webp" alt="">`:'<i class="sic none">なし</i>'):x.k==='cat'?`<svg class="sic" viewBox="0 0 64 40"><g fill="${x.v}"><path d="M8 22c0-7 8-11 18-11h14c6 0 9-3 11-6l2-4 3 6 3-5 1 8c2 3 2 8-1 11-2 2-5 3-8 3H22c-7 0-14-1-14-2z"/><path d="M9 21C3 19 1 13 3 7c1-3 4-3 4 0-1 5 0 9 4 11z"/><rect x="14" y="26" width="4" height="12" rx="2"/><rect x="40" y="26" width="4" height="12" rx="2"/><rect x="20" y="26" width="4" height="12" rx="2"/><rect x="46" y="26" width="4" height="12" rx="2"/></g><circle cx="56" cy="13" r="1.4" fill="#ffd34d"/></svg>`:'<i class="sic none">なし</i>';
+ const tagOf=(x,o)=>{if(x.k==='theme'&&x.v&&!o.own.includes(x.id)&&!decoSeason(x.v)){const D=DECO[x.v];return `<span class="shtag"><small>${esc(x.n.split('：')[1])}</small><b class="soon">${D.mon[0][0]}月に入荷</b></span>`}if(x.k==='furn'){const own=o.own.includes(x.id),on=(o.furn||[]).includes(x.id),pr=priceOf(x);return `<span class="shtag${on?' eq':''}"><small>${esc(x.n.split('：')[1])}</small><b>${own?(on?'部屋にある':'部屋に置く'):x.rare?'ガチャ限定':`<i class="mdi"></i>${pr}`}</b></span>`}const own=o.own.includes(x.id),eq=(o.eq[x.k]||(SHOP.find(y=>y.k===x.k)||{}).id)===x.id,pr=priceOf(x),deal=pr!==x.p;
   return `<span class="shtag${eq?' eq':''}"><small>${esc(x.n.split('：')[1]||x.n)}</small><b>${own?(eq?'つけている':'つける'):x.rare?'ガチャ限定':(deal?`<s>${x.p}</s>`:'')+`<i class="mdi"></i>${pr}`}</b></span>`};
  const shelf=(L,o,cush)=>{const rows=[];for(let i=0;i<L.length;i+=3)rows.push(L.slice(i,i+3));return rows.map(r=>`<div class="shf">${r.map(x=>`<button class="si${x.rare?' rare':''}${o.own.includes(x.id)?' own':''}" data-id="${x.id}">${cush?'<img class="cush" src="img/shop_cushion.webp" alt="">':''}${icon(x)}${tagOf(x,o)}</button>`).join('')}<img class="shboard" src="img/shop_shelf.webp" alt=""></div>`).join('')};
  const paint=()=>{const o=shopGet(),M=medalGet();bal();
@@ -1697,6 +1725,7 @@ function openShop(){if(document.querySelector('.shop2'))return;const D=document.
   else if(tab==='masc'){B.innerHTML=`<p class="shnote">ホームの看板に座る部員を選ぶ（無料）</p>`+(()=>{const L=chars().filter(c=>c.img);const rows=[];const all=[...L.map(c=>({c})),{c:null}];for(let i=0;i<all.length;i+=3)rows.push(all.slice(i,i+3));return rows.map(r=>`<div class="shf">${r.map(({c})=>`<button class="si own" data-masc="${c?esc(c.id):''}"><${c?`img class="sic px" src="${c.img}" alt=""`:'i class="sic none"'}>${c?'':'日がわり</i>'}<span class="shtag${(o.eq.masc||'')===(c?c.id:'')?' eq':''}"><small>${c?esc(c.name):'日がわり'}</small><b>${(o.eq.masc||'')===(c?c.id:'')?'座っている':'座らせる'}</b></span></button>`).join('')}<img class="shboard" src="img/shop_shelf.webp" alt=""></div>`).join('')})()}
   else if(tab==='gacha'){B.innerHTML=`<div class="shga"><p>ガチャ券 <b>${M.tickets||0}</b>枚</p><p class="shnote">ここでしか出ない品：金のネオン管・黒曜石のガラス・虹色の電球・歯車の羽・王冠</p><button class="shgacha"${(M.tickets||0)?'':' disabled'}>券を入れて回す</button><p class="shnote">券は出勤カードの3日目・7日目でもらえる</p></div>`}
   else if(tab==='tool'){B.innerHTML=`<p class="shnote">使うとなくなる道具。好物はAI部員にあげると好感度が大きく上がる</p><div class="shf">${TOOLS.map(t=>`<button class="si tool" data-tool="${t.id}"><img class="sic" src="img/${t.img}.webp" alt=""><span class="shtag"><small>${esc(t.n)}${t.have?`（${t.have()}）`:''}</small><b><i class="mdi"></i>${t.p}</b></span></button>`).join('')}<img class="shboard" src="img/shop_shelf.webp" alt=""></div><div class="shf">${TOOLS2.map(t=>`<button class="si tool" data-tool="${t.id}"><img class="sic" src="img/${t.img}.webp" alt=""><span class="shtag"><small>${esc(t.n)}${t.have?`（${t.have()}）`:''}</small><b><i class="mdi"></i>${t.p}</b></span></button>`).join('')}<img class="shboard" src="img/shop_shelf.webp" alt=""></div>`}
+  else if(tab==='theme'){B.innerHTML=`<p class="shnote">ホームの機械を飾る。季節の飾りはその時期だけ入荷（買ったものはいつでも使える）</p>`+shelf(SHOP.filter(x=>x.k==='theme'),o)}
   else if(tab==='furn'){B.innerHTML=`<p class="shnote">AI部員の部屋に置ける。もう一度押すと片づける。部員がよろこぶ</p>`+shelf(SHOP.filter(x=>x.k==='furn'),o)}
   else if(tab==='paper'||tab==='ink'||tab==='seal'){B.innerHTML=`<p class="shnote">これから投稿する紙に使われる。掲示板や箱でみんなに見える</p>`+shelf(SHOP.filter(x=>x.k===tab),o)}
   else if(tab==='cat'){B.innerHTML=shelf(SHOP.filter(x=>x.k==='cat'||x.k==='collar'),o)}
@@ -1714,6 +1743,7 @@ function openShop(){if(document.querySelector('.shop2'))return;const D=document.
   const tb=e.target.closest('[data-tool]');if(tb){const t=[...TOOLS,...TOOLS2].find(x=>x.id===tb.dataset.tool);if(!t)return;if(t.can&&!t.can()){toast(t.why||'いまは買えません');return}if(!medalSpend(t.p)){toast('メダルが足りません（'+t.p+'枚）');say('メダルが足りねえな……出直してきな');return}t.buy();charin();say(['毎度……ヒヒ','使いどころを間違えるなよ','いい目利きだ'][Math.floor(Math.random()*3)]);tb.animate([{transform:'none'},{transform:'translateY(-12%) scale(1.08)'},{transform:'none'}],{duration:420});paint();return}
   const mb=e.target.closest('[data-masc]');if(mb){const o=shopGet();o.eq.masc=mb.dataset.masc||'';ls.set(SHK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}click();paint();toast('次に開いたときから看板に座ります');return}
   const b=e.target.closest('[data-id]');if(!b)return;const x=SHOP.find(y=>y.id===b.dataset.id),o=shopGet();b.dataset.was=o.own.includes(x.id)?'1':'0';
+  if(x.k==='theme'&&x.v&&!o.own.includes(x.id)&&!decoSeason(x.v)){toast(DECO[x.v].n+'は'+DECO[x.v].mon[0][0]+'月に入荷します');say('そいつは季節ものだ……時期が来たら並べてやる');return}
   if(!o.own.includes(x.id)){if(x.rare){toast('ガチャ券で当てると手に入ります');say('そいつは売り物じゃねえ……ガチャで当てな');return}const pr=priceOf(x);if(!medalSpend(pr)){toast('メダルが足りません（'+pr+'枚）');say('メダルが足りねえな……出直してきな');return}o.own.push(x.id);charin();say(['毎度……ヒヒ','いい買い物をしたな','大事に使いな'][Math.floor(Math.random()*3)]);b.animate([{transform:'none'},{transform:'translateY(-12%) scale(1.08)'},{transform:'none'}],{duration:420})}else click();
   if(x.k==='furn'){o.furn=o.furn||[];const i=o.furn.indexOf(x.id);if(i>=0&&o.own.includes(x.id)&&b.dataset.was==='1')o.furn.splice(i,1);else if(i<0)o.furn.push(x.id);ls.set(SHK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}paint();return}
   o.eq[x.k]=x.id;ls.set(SHK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}shopApply();paint()}}
@@ -4395,6 +4425,17 @@ html.pc #panel{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 3%,#0
 @keyframes fuGlow{50%{filter:drop-shadow(0 0 6px rgba(255,200,90,.8)) drop-shadow(0 3px 0 rgba(0,0,0,.3))}}
 .mroom.night .fu:not(.fu-star):not(.fu-neon) img{filter:brightness(.55) drop-shadow(0 3px 0 rgba(0,0,0,.3))}
 .mroom .mw{z-index:2}
+
+/* ホームの飾り */
+#deco{position:absolute;inset:0;pointer-events:none;z-index:6}
+#deco[hidden]{display:none}
+#deco img{position:absolute;display:block;object-fit:fill;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+#deco #dB{filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+#dCL,#dCR{transform-origin:50% 0;animation:dsway 5s ease-in-out infinite}#dCR{animation-delay:-2.5s}
+@keyframes dsway{0%,100%{rotate:-2.5deg}50%{rotate:2.5deg}}
+#decoFx{position:fixed;inset:0;width:100vw;height:100vh;z-index:7;pointer-events:none}
+html:not([data-hm]) #decoFx{display:none}
+.shtag b.soon{color:#8fd0ff!important;font-size:.9em}
 </style>
 <div class="admp" id="admp" role="dialog" aria-label="管理"><div class="aw" id="admw"></div></div>
 <script>
