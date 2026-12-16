@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261216232523">
+<meta name="ib-build" content="20261217022032">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -1933,7 +1933,7 @@ function medalFx(n,from){const C=document.getElementById('mdc');medalPaint();if(
   const x0=r.left+r.width/2+(Math.random()-.5)*40,y0=r.top+r.height/2+(Math.random()-.5)*30,x1=vis?to.left+to.height*.5:x0,y1=vis?to.top+to.height/2:y0-80;
   c.animate([{transform:`translate(${x0}px,${y0}px) scale(.6)`,opacity:0},{transform:`translate(${x0}px,${y0-40}px) scale(1.1)`,opacity:1,offset:.3},{transform:`translate(${x1}px,${y1}px) scale(.7)`,opacity:vis?1:0}],{duration:700+i*70,easing:'cubic-bezier(.5,0,.4,1)'}).finished.then(()=>{c.remove();if(i===k-1){try{pon(1320)}catch(e){}C.animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:220})}})}
  const t=document.createElement('b');t.className='mplus';t.textContent='+'+n;t.style.left=(vis?to.right:r.left+r.width/2)+'px';t.style.top=(vis?to.top:r.top)+'px';document.body.appendChild(t);t.animate([{transform:'translateY(0)',opacity:0},{transform:'translateY(-14px)',opacity:1,offset:.3},{transform:'translateY(-30px)',opacity:0}],{duration:1400}).finished.then(()=>t.remove())}
-IB.medal={get:medalGet,add:medalAdd,spend:medalSpend,paint:medalPaint};IB.gamePay=n=>{n=Math.max(0,Math.min(10,n|0));if(!n)return 0;const r=medalAdd(n,'game');if(r)toast(`ゲームでメダル+${r}`);return r};IB.papers=n=>{try{const L=pool().map(x=>String(x.title||x.text||'').split('\n')[0].trim()).filter(t=>t&&t.length<=40);for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return [...new Set(L)].slice(0,n||60)}catch(e){return []}};
+IB.medal={get:medalGet,add:medalAdd,spend:medalSpend,paint:medalPaint};IB.gamePay=n=>{n=Math.max(0,Math.min(10,n|0));if(!n)return 0;const r=medalAdd(n,'game');if(r)toast(`ゲームでメダル+${r}`);return r};IB.words=n=>{try{const M=new Map();pool().forEach(x=>{const t=String(x.title||x.text||'');const g=(x.parts&&x.parts[0])||x.genre||'other';(t.match(/[一-龠々]{2,6}|[ァ-ヴー]{3,8}/g)||[]).forEach(w=>{if(!KSTOP.has(w)&&!M.has(w))M.set(w,g)})});const L=[...M].map(([w,g])=>({w,g}));for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L.slice(0,n||120)}catch(e){return []}};IB.papers=n=>{try{const L=pool().map(x=>String(x.title||x.text||'').split('\n')[0].trim()).filter(t=>t&&t.length<=40);for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return [...new Set(L)].slice(0,n||60)}catch(e){return []}};
 const ago=t=>{const m=Math.max(0,Math.round((now()-t)/6e4));return m<1?'たった今':m<60?m+'分前':m<1440?Math.round(m/60)+'時間前':Math.round(m/1440)+'日前'};
 function ledText(){if($('#ledt')&&$('#ledt').dataset.busy)return;const sh=window.IBS&&IBS.on?IBS.pool():[];const mine=store.get().filter(x=>(x.kind||'mine')==='mine'&&!x.deleted).length;
  const n=stockN();const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),left=last-d.getDate();
@@ -2407,7 +2407,7 @@ function makeChar(a,b){const ga=a.parts?a.parts[0]:a.genre,gb=b?(b.parts?b.parts
 /* ================= ゲーム広場（増やせる登録表） ================= */
 const REG=[
  {id:'kake',n:'ことばのかけら',url:'games/kakera/index.html',mc:'linear-gradient(#1d5bd2,#0b2a6e)',bd:'#0f1a3a',bc:'#6ad1ff',msg:'部員になって走って、<br>ことばのかけらを集めて紙にしよう。'},
- {id:'saka',n:'決裁ラッシュ',url:'games/kessai/index.html',mc:'linear-gradient(#d2263a,#6e0b16)',bd:'#3a0f14',bc:'#ff6a5a',msg:'部員の稟議書にハンコを押しまくれ！<br>ルールは毎日増える。3回ミスでクビ。'},
+ {id:'saka',n:'ひらめきドロップ',url:'games/drop/index.html',mc:'linear-gradient(#7d3cc6,#35166e)',bd:'#1e0f3a',bc:'#c79bff',msg:'みんなの投稿のことばを落として合体！<br>育ったひらめきが投稿の種になる。'},
  {id:'chio',n:'知王伝',url:'games/chioden/index.html',credits:'games/chioden/credits.html',hideDev:true,mc:'linear-gradient(#2f6a3a,#143a1c)',bd:'#10261a',bc:'#6ad17a',msg:'神々とクイズで対戦！<br>神に勝つとメダル+5（初めての神は+15）。'},
  {id:'new',n:'新作準備中',mc:'linear-gradient(#5a5a60,#2a2a30)',bd:'#1a1a1e',bc:'#999',msg:'新しいゲームが入る予定の筐体です。'}];
 const MEDAL=(k)=>{const C={chio:['#fff3c4','#e8b53a','#8a5a0c','#5a3a06','知'],ant:['#ffd9b0','#c06a2c','#6a2c0c','#3e1806','ant'],beat:['#e8f8ff','#4fb3ff','#1240a8','#061a4a','beat'],new:['#ffffff','#c9ced6','#6c727c','#3a3f46','？']}[k]||['#fff','#ccc','#777','#333','?'];
@@ -2489,7 +2489,7 @@ if(id==='kake'||id==='saka'){const im=SCRN[id];if(im.complete&&im.naturalWidth){
  else if(id==='chio'){if(CHIO.complete&&CHIO.naturalWidth){const z=1+.03*Math.sin(T*.4);x.drawImage(CHIO,W*(1-z)/2,H*(1-z)/2,W*z,H*z)}else{x.fillStyle='#14182a';x.fillRect(0,0,W,H)}x.fillStyle='rgba(8,8,16,.92)';x.fillRect(0,H*.855,W,H*.12);if(Math.floor(T*1.6)%2){x.font=`400 ${H*.075}px "DotGothic16",monospace`;x.fillStyle='#ffd064';x.textAlign='center';x.fillText('INSERT MEDAL',W/2,H*.945)}}
  else{const im=x.createImageData(W/3|0,H/3|0);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*90;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}x.putImageData(im,0,0);x.drawImage(c,0,0,W/3,H/3,0,0,W,H)}
  x.restore()})}
-OPEN.arcade=()=>{if(!CHIO.src)CHIO.src='img/chio_screen.webp';if(!SCRN.kake.src){SCRN.kake.src='img/scr_kake.webp';SCRN.saka.src='img/scr_kessai.webp'}if(!SCRI.ant.src){SCRI.ant.src='img/scr_ant.webp';SCRI.beat.src='img/scr_saber.webp'}cancelAnimationFrame(araf);araf=requestAnimationFrame(attract);setTimeout(()=>OPEN.arcadeFoc&&OPEN.arcadeFoc(),60)};
+OPEN.arcade=()=>{if(!CHIO.src)CHIO.src='img/chio_screen.webp';if(!SCRN.kake.src){SCRN.kake.src='img/scr_kake.webp';SCRN.saka.src='img/scr_drop.webp'}if(!SCRI.ant.src){SCRI.ant.src='img/scr_ant.webp';SCRI.beat.src='img/scr_saber.webp'}cancelAnimationFrame(araf);araf=requestAnimationFrame(attract);setTimeout(()=>OPEN.arcadeFoc&&OPEN.arcadeFoc(),60)};
 {const row=$('#arow'),D=$('.adeck'),G=$('#aghost'),nm=$('#aname'),sb=$('#asub'),dots=$('#adots'),HK='ideabox.arcHint';
  let step=1,seen=0;try{seen=+localStorage.getItem(HK)||0}catch(e){}
  const setStep=n=>{step=n;D.classList.remove('st1','st2','st3');if(seen<3)D.classList.add('st'+n)};
