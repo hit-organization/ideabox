@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261217022032">
+<meta name="ib-build" content="20261217144956">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -2407,7 +2407,6 @@ function makeChar(a,b){const ga=a.parts?a.parts[0]:a.genre,gb=b?(b.parts?b.parts
 /* ================= ゲーム広場（増やせる登録表） ================= */
 const REG=[
  {id:'kake',n:'ことばのかけら',url:'games/kakera/index.html',mc:'linear-gradient(#1d5bd2,#0b2a6e)',bd:'#0f1a3a',bc:'#6ad1ff',msg:'部員になって走って、<br>ことばのかけらを集めて紙にしよう。'},
- {id:'saka',n:'ひらめきドロップ',url:'games/drop/index.html',mc:'linear-gradient(#7d3cc6,#35166e)',bd:'#1e0f3a',bc:'#c79bff',msg:'みんなの投稿のことばを落として合体！<br>育ったひらめきが投稿の種になる。'},
  {id:'chio',n:'知王伝',url:'games/chioden/index.html',credits:'games/chioden/credits.html',hideDev:true,mc:'linear-gradient(#2f6a3a,#143a1c)',bd:'#10261a',bc:'#6ad17a',msg:'神々とクイズで対戦！<br>神に勝つとメダル+5（初めての神は+15）。'},
  {id:'new',n:'新作準備中',mc:'linear-gradient(#5a5a60,#2a2a30)',bd:'#1a1a1e',bc:'#999',msg:'新しいゲームが入る予定の筐体です。'}];
 const MEDAL=(k)=>{const C={chio:['#fff3c4','#e8b53a','#8a5a0c','#5a3a06','知'],ant:['#ffd9b0','#c06a2c','#6a2c0c','#3e1806','ant'],beat:['#e8f8ff','#4fb3ff','#1240a8','#061a4a','beat'],new:['#ffffff','#c9ced6','#6c727c','#3a3f46','？']}[k]||['#fff','#ccc','#777','#333','?'];
@@ -2489,7 +2488,7 @@ if(id==='kake'||id==='saka'){const im=SCRN[id];if(im.complete&&im.naturalWidth){
  else if(id==='chio'){if(CHIO.complete&&CHIO.naturalWidth){const z=1+.03*Math.sin(T*.4);x.drawImage(CHIO,W*(1-z)/2,H*(1-z)/2,W*z,H*z)}else{x.fillStyle='#14182a';x.fillRect(0,0,W,H)}x.fillStyle='rgba(8,8,16,.92)';x.fillRect(0,H*.855,W,H*.12);if(Math.floor(T*1.6)%2){x.font=`400 ${H*.075}px "DotGothic16",monospace`;x.fillStyle='#ffd064';x.textAlign='center';x.fillText('INSERT MEDAL',W/2,H*.945)}}
  else{const im=x.createImageData(W/3|0,H/3|0);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*90;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}x.putImageData(im,0,0);x.drawImage(c,0,0,W/3,H/3,0,0,W,H)}
  x.restore()})}
-OPEN.arcade=()=>{if(!CHIO.src)CHIO.src='img/chio_screen.webp';if(!SCRN.kake.src){SCRN.kake.src='img/scr_kake.webp';SCRN.saka.src='img/scr_drop.webp'}if(!SCRI.ant.src){SCRI.ant.src='img/scr_ant.webp';SCRI.beat.src='img/scr_saber.webp'}cancelAnimationFrame(araf);araf=requestAnimationFrame(attract);setTimeout(()=>OPEN.arcadeFoc&&OPEN.arcadeFoc(),60)};
+OPEN.arcade=()=>{if(!CHIO.src)CHIO.src='img/chio_screen.webp';if(!SCRN.kake.src){SCRN.kake.src='img/scr_kake.webp'}if(!SCRI.ant.src){SCRI.ant.src='img/scr_ant.webp';SCRI.beat.src='img/scr_saber.webp'}cancelAnimationFrame(araf);araf=requestAnimationFrame(attract);setTimeout(()=>OPEN.arcadeFoc&&OPEN.arcadeFoc(),60)};
 {const row=$('#arow'),D=$('.adeck'),G=$('#aghost'),nm=$('#aname'),sb=$('#asub'),dots=$('#adots'),HK='ideabox.arcHint';
  let step=1,seen=0;try{seen=+localStorage.getItem(HK)||0}catch(e){}
  const setStep=n=>{step=n;D.classList.remove('st1','st2','st3');if(seen<3)D.classList.add('st'+n)};
