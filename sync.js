@@ -110,6 +110,15 @@ async function boot() {
     const col = collection(db, 'pv', PID, 'i');
     let ready = false, pt = 0;
     const apply = L => { window.__pvApply = true; try { localStorage.setItem(VK, JSON.stringify(L)) } catch (e) { } window.__pvApply = false };
+    // 管理者の「全部リセット」：この人の保管庫（この端末とあずけ先）を空にする
+    const RK = 'ideabox.resetAt';
+    const wipe = async r => {
+      apply([]); ['ideabox.gotx', 'ideabox.board', 'ideabox.seen', 'ideabox.unpost', 'ideabox.elec'].forEach(k => { try { localStorage.removeItem(k) } catch (e) { } });
+      H = { pid: PID, h: {} }; saveH(); LS.set(RK, r);
+      try { const sn = await getDocs(col); await Promise.all(sn.docs.filter(d => d.id[0] !== '_').map(d => deleteDoc(d.ref).catch(() => { }))) } catch (e) { }
+    };
+    IBS.resetCheck = async r => { if (r && r > (LS.get(RK, 0) || 0)) { await wipe(r); return true } return false };
+    try { const g = await getDoc(doc(db, 'meta', 'admin')); const r = g.exists() ? (g.data() || {}).reset || 0 : 0; if (g.exists()) LS.set('ideabox.adm', g.data() || {}); await IBS.resetCheck(r) } catch (e) { }
     onSnapshot(col, snap => {
       let L = LS.get(VK, []) || [], byId = new Map(L.map(x => [x.id, x])), changed = false, changed2 = false;
       snap.docChanges().forEach(ch => {
@@ -271,7 +280,7 @@ async function boot() {
   };
 
   /* ---------- 月例IDEA総選挙 ---------- */
-  const mk = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) };
+  const mk = () => { const d = new Date(); const r = (LS.get('ideabox.adm', {}) || {}).reset || 0, q = new Date(r); return d.getFullYear() + '-' + (d.getMonth() + 1) + (r && q.getFullYear() === d.getFullYear() && q.getMonth() === d.getMonth() ? '-r' + r.toString(36) : '') };
   const el = { m: null, c: null, votes: [] };
   const watchMonth = m => {
     if (el.m === m) return; el.m = m; el.c = null; el.votes = [];
@@ -483,7 +492,7 @@ async function boot() {
   IBS.isAdmin = () => admin;
   IBS.adminJoin = async w => { try { await setDoc(doc(db, 'admins', uid), { code: String(w || '').slice(0, 60), t: Date.now() }); admin = true; return true } catch (e) { return false } };
   IBS.adm = LS.get('ideabox.adm', {}) || {};
-  onSnapshot(doc(db, 'meta', 'admin'), s => { IBS.adm = s.exists() ? s.data() || {} : {}; LS.set('ideabox.adm', IBS.adm); try { window.dispatchEvent(new Event('ib-admin')) } catch (e) { } }, () => { });
+  onSnapshot(doc(db, 'meta', 'admin'), s => { IBS.adm = s.exists() ? s.data() || {} : {}; LS.set('ideabox.adm', IBS.adm); if (IBS.resetCheck) IBS.resetCheck(IBS.adm.reset || 0).then(d => { if (d) setTimeout(() => location.reload(), 300) }); try { window.dispatchEvent(new Event('ib-admin')) } catch (e) { } }, () => { });
   IBS.admSet = patch => setDoc(doc(db, 'meta', 'admin'), patch, { merge: true });
   IBS.admIdeas = () => rawIdeas.slice();
   IBS.admChars = () => allChars.slice();

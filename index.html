@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261217144956">
+<meta name="ib-build" content="20261218171149">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -764,23 +764,32 @@ const weekKey=(d=new Date())=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMo
 const THEME=(()=>{const k=weekKey(),[y,w]=k.split('-W').map(Number);
  return THEMES[(y*53+w)%THEMES.length]})();window.THEME=THEME;window.__nextTheme=()=>{const [y,w]=weekKey().split('-W').map(Number);return THEMES[(y*53+w+1)%THEMES.length]};window.weekKey=weekKey;
 const SAMPLES=[
- ['trouble','傘を持って出た日に限って降らない。降る日だけ傘が玄関で光ってくれたらいいのに。'],
- ['ideal','学食のメニューを前日に投票で決められるアプリ。売れ残りも減りそう。'],
- ['news','近所の商店街が空き店舗を学生に安く貸し出すらしい。部室の外の拠点にできないかな。'],
- ['trend','レトロな写ルンですっぽく撮れるカメラアプリが周りで流行ってる。わざと不便なのがいい。'],
- ['trouble','講義のプリントがどこにいったか毎回わからなくなる。'],
- ['ideal','忘れ物をしたら家を出る前にスマホが教えてくれるタグ。'],
- ['other','自販機の「あたり」ってもう一本もらえる以外に何があったら嬉しいか考えてみる。'],
- ['trend','短い縦動画で「1分でわかる○○」が強い。サークル紹介もこれでいける気がする。'],
- ['ideal','空きコマに同じ建物にいる人どうしで、30分だけ雑談できるマッチング。'],
- ['trouble','バイトのシフト交代を頼むLINEが毎回気まずい。頼みやすい仕組みがほしい。'],
- ['ideal','使わなくなった教科書を、次にその授業をとる後輩に直接ゆずれる掲示板。'],
- ['news','市の補助金で、学生の小さな起業に数万円出してくれる制度があるらしい。'],
- ['trend','「推し活」の遠征費をみんなで記録して見せ合うのが流行ってる。'],
- ['other','雨の日だけ開く、学内の小さな傘のレンタル屋さん。返すと1ポイント。'],
- ['trouble','グループ課題で、誰がどこまでやったか分からなくなる。'],
- ['ideal','部室の冷蔵庫の中身を、写真1枚で「誰の何がいつまで」か分かるようにする。']
-].map((s,i)=>({id:'s'+i,genre:s[0],mode:'text',text:s[1],sample:true,date:''}));
+ ['news','宮島では、島に入る人から「訪問税」をもらうようになった。観光地が入る人からお金をもらう仕組み、ほかの場所でも作れる？'],
+ ['news','トラック運転手の残業規制で「物流の2024年問題」と言われた。運ぶ人が足りない時代に、学生にできる運び方ってある？'],
+ ['news','全国で空き家が増えていて、使い道に困っている家が多い。大学生が1軒まるごと借りられたら、何に使う？'],
+ ['news','路線バスの減便や廃止が各地で続いている。バスがなくなった町で、通学や買い物はどう変わる？'],
+ ['news','生成AIで、だれでも絵や文章や曲を作れるようになった。「作れる」が当たり前になったら、次にお金になるのは何？'],
+ ['trend','わざと画質の悪いデジカメやフィルムカメラが人気。「きれいすぎないこと」が価値になるものは、ほかに何がある？'],
+ ['trend','1人焼肉、1人カラオケ…「ソロ活」向けのお店が増えている。大学のまわりにあったらうれしい「1人用」は？'],
+ ['trend','推しのグッズを飾るための棚や収納が売れている。「好きなものを見せたい」気持ちに、ほかに何を届けられる？'],
+ ['trend','短い縦動画で情報を集める人が増えた。教科書の1章を60秒で見せるなら、どう作る？'],
+ ['trend','古着や中古品をアプリで売り買いするのが当たり前になった。大学の中だけで回したら、何がよくなる？'],
+ ['trouble','グループ課題で、だれがどこまでやったか分からなくなり、最後に1人が全部かかえることになる。'],
+ ['trouble','講義の資料がメール、学習サイト、紙とバラバラで、どこにあるか毎回さがしている。'],
+ ['trouble','朝の電車やバスが混みすぎて、座れないし、移動時間に何もできない。'],
+ ['trouble','一人暮らしで自炊したいけど、食材を使いきれずに捨ててしまう。'],
+ ['trouble','バイトのシフト交代を頼むのが気まずくて、結局むりして入ってしまう。'],
+ ['ideal','空きコマに、同じ建物にいる人と30分だけ話せる「となりの席」マッチング。知らない学科の人と話すきっかけに。'],
+ ['ideal','卒業する先輩の家電や教科書を、入学する後輩にそのまま引きつぐ「バトン市」。'],
+ ['ideal','研究室や部活の「やってみたい」を貼っておくと、手伝える人が手を挙げられる掲示板。'],
+ ['ideal','学食の混み具合が、行く前にスマホで分かる。並ぶ時間が減れば、昼休みにもう1つ何かできる。'],
+ ['ideal','使っていない時間の教室を、学生が小さなお店や展示に使える「1日だけの店」。'],
+ ['other','自販機の「あたり」が、もう1本じゃなくて「となりの人にもう1本」だったら、何が起きる？'],
+ ['other','傘を「持ち主のもの」じゃなく「雨の日にそこにいる人のもの」にしたら、街はどうなる？'],
+ ['other','10年後の自分に向けて、大学の中に埋めておけるタイムカプセル。何を入れたい？'],
+ ['other','「失敗したこと」だけを集めた展示。成功した話より、役に立つかもしれない。'],
+ ['other','キャンパスの「名前のない場所」に名前をつけて、自分たちだけの地図をつくる。']
+].map((s,i)=>({id:'k'+i,genre:s[0],mode:'text',text:s[1],sample:true,date:''}));
 const store={get(){try{return JSON.parse(localStorage.getItem('ideabox.v1')||'[]')}catch(e){return[]}},set(v){
  for(let i=0;i<40;i++){try{localStorage.setItem('ideabox.v1',JSON.stringify(v));try{if(!window.__pvApply)dispatchEvent(new Event('ib-store'))}catch(e){}return true}catch(e){
   /* 容量いっぱい：お気に入りでない一番古い「引いた紙」から1枚ずつ減らす */
@@ -1131,7 +1140,7 @@ function renderIdea(el,idea){const g=G[idea.genre]||G.other,pa=idea.parts;
  if(pa&&idea.title){el.className='sheet pp fsh g-'+pa[0];const S=idea.src||[];
   el.innerHTML=`<div class="split"><i class="pp g-${pa[0]}"></i><i class="pp g-${pa[1]}"></i></div><span class="gomark">合成！</span><div class="fbody"><span class="fk"><i class="fkm" style="--v:${idea.spark||0}"></i>ひらめき度<b>${idea.spark||0}</b>%</span><h3 class="ftl">${esc(idea.title)}</h3><p class="fq">${esc(idea.q||'')}</p><div class="fai"></div><div class="fsrc">${S.map(x=>`<div class="fs pp g-${x.genre||'other'}"><span>${x.fused?'合成':(G[x.genre]||G.other).n}</span><p>${esc(x.text||'')}</p></div>`).join('<b class="fplus">＋</b>')}</div>${idea.next?`<p class="fnext">${esc(idea.next)}</p>`:''}<span class="fdate">${esc(idea.date||'')}</span></div><div class="back"></div>`;paintFai(el.querySelector('.fai'),idea,idea.ai?'ai':'tpl');return}
  el.className='sheet pp g-'+(pa?pa[0]:g.id)+(idea.pp?' pps-'+idea.pp:'')+(idea.ink?' ink-'+idea.ink:'');
- el.innerHTML=(pa?`<div class="split"><i class="pp g-${pa[0]}"></i><i class="pp g-${pa[1]}"></i></div><span class="gomark">合成！</span>`:'')+(pa?`<span class="gl" style="background:#3b3f44">${G[pa[0]].n} × ${G[pa[1]].n}</span>`:`<span class="gl" style="background:${g.c}">${g.n}</span>`)+(idea.theme?`<span class="odtag">お題「${esc(idea.theme)}」</span>`:'')+(idea.mode==='hand'?'<canvas></canvas>':'<div class="tx"></div>')+`<div class="ft"><span>${idea.date?esc(idea.date):''}</span>${idea.sample?'<span class="sample">見本</span>':''}</div>${idea.seal?`<i class="seal seal-${esc(idea.seal)}"></i>`:''}<div class="back"></div>`;
+ el.innerHTML=(pa?`<div class="split"><i class="pp g-${pa[0]}"></i><i class="pp g-${pa[1]}"></i></div><span class="gomark">合成！</span>`:'')+(pa?`<span class="gl" style="background:#3b3f44">${G[pa[0]].n} × ${G[pa[1]].n}</span>`:`<span class="gl" style="background:${g.c}">${g.n}</span>`)+(idea.theme?`<span class="odtag">お題「${esc(idea.theme)}」</span>`:'')+(idea.mode==='hand'?'<canvas></canvas>':'<div class="tx"></div>')+`<div class="ft"><span>${idea.date?esc(idea.date):''}</span>${idea.sample?'<span class="sample">起業部</span>':''}</div>${idea.seal?`<i class="seal seal-${esc(idea.seal)}"></i>`:''}<div class="back"></div>`;
  if(idea.mode==='hand'){requestAnimationFrame(()=>paintStrokes(el.querySelector('canvas'),idea))}else el.querySelector('.tx').textContent=idea.text}
 function openReader(idea){renderIdea($('#sheet'),idea);$('#reader').classList.add('on');window.IB&&(IB.current=idea,IB.onReader&&IB.onReader(idea))}
 async function unfold(){const s=$('#sheet'),b=s.querySelector('.back');
@@ -1801,7 +1810,7 @@ function reqHit(t,g){const o=affGet(),r=o._req;if(!r||r.d!==todayS()||r.done||r.
 addEventListener('ib-posted',()=>{try{const L=all().filter(x=>(x.kind||'mine')==='mine');reqHit('post',L[0]&&L[0].genre)}catch(e){}});
 addEventListener('ib-req',e=>reqHit(e.detail&&e.detail.t,e.detail&&e.detail.g));
 /* 月例IDEA総選挙 */
-const mkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
+const mkey=()=>{const d=new Date();let r=0;try{r=(JSON.parse(localStorage.getItem('ideabox.adm')||'{}')||{}).reset||0}catch(e){}const q=new Date(r);return d.getFullYear()+'-'+(d.getMonth()+1)+(r&&q.getFullYear()===d.getFullYear()&&q.getMonth()===d.getMonth()?'-r'+r.toString(36):'')};
 /* 1〜9日：候補えらび（上位5案を集める） ／ 10日〜25日12:00：投票 ／ 25日12:00：開票 */
 const ePhase=()=>{const d=new Date();if(d.getDate()<=9)return 'pick';return Date.now()>=new Date(d.getFullYear(),d.getMonth(),25,12).getTime()?'open':'vote'};
 /* 今回だけ：候補が足りない月を運営（AI部員）が埋める */
@@ -4504,6 +4513,7 @@ html:not([data-hm]) #decoFx{display:none}
   <section><h3>メンテナンス（緊急停止）</h3><small>オンにすると、管理者以外は「整備中」の画面だけになります。データは消えません。</small><input type="text" id="axM" maxlength="200" placeholder="表示する文（空なら決まった文）" value="${esc(m.msg||'')}"><div class="adrow"><button class="adb red" id="axMOn">止める</button><button class="adb gray" id="axMOff">再開する</button></div></section>
   <section><h3>合成AI</h3><small>無料枠が心配なときや、変な答えが出るときに止められます。止めている間は決まった文が出ます。</small><div class="adrow"><button class="adb ${a.aiOff?'gray':'red'}" id="axAI">${a.aiOff?'AIを再開する':'AIを止める'}</button></div></section>
   <section><h3>全員を最新版にする</h3><small>不具合を直したあとに押すと、古い版を開いている全員の画面が自動で読み直されます（この端末の版が基準）。</small><div class="adrow"><button class="adb" id="axUp">全員を更新</button>${a.minBuild?`<small style="margin:0">前回：${esc(a.minBuild)}</small>`:''}</div></section>
+  <section><h3>全部リセット</h3><small>みんなの投稿・掲示板・全員の保管庫（引いた紙と自分の紙）を消して、はじめの状態にします。メダル・部品・AI部員・キャラは残ります。戻せません。</small><div class="adrow"><button class="adb red" id="axRs">全部リセット</button>${a.reset?`<small style="margin:0">前回：${new Date(a.reset).toLocaleString('ja-JP')}</small>`:''}</div></section>
   <section><h3>紙の管理</h3><small>不適切なものを消せます。消すと全員の画面から消え、戻せません。</small><div class="adtabs"><button data-t="board" aria-pressed="${tab==='board'}">掲示板 ${B.length}</button><button data-t="ideas" aria-pressed="${tab==='ideas'}">箱の紙 ${I.length}</button><button data-t="chars" aria-pressed="${tab==='chars'}">キャラ ${C.length}</button></div>
    <div id="axL">${list.length?list.map(x=>`<div class="adli"><div><p>${x.txt}</p><small>${x.sub}</small></div><button class="adb red" data-del="${esc(x.col)}|${esc(x.id)}">消す</button></div>`).join(''):'<small>ありません</small>'}</div></section>`;
   $('#axX').onclick=close;
@@ -4514,6 +4524,10 @@ html:not([data-hm]) #decoFx{display:none}
   $('#axMOff').onclick=()=>set({maint:{on:false,msg:'',t:Date.now()}},'再開しました');
   $('#axAI').onclick=()=>set({aiOff:!a.aiOff},a.aiOff?'AIを再開しました':'AIを止めました');
   $('#axUp').onclick=async()=>{if(!await ask('全員を最新版にしますか？','開いている人の画面が一度読み直されます。書きかけの紙は下書きに残ります。','更新する'))return;set({minBuild:BUILD,mbT:Date.now()},'全員に更新を送りました')};
+  $('#axRs').onclick=async()=>{if(busy)return;if(!await ask('全部リセットしますか？','みんなの投稿、掲示板、全員の保管庫が消えます。戻せません。','リセットする',true))return;if(!await ask('ほんとうに？','開いている人の画面も、すぐにはじめの状態に戻ります。','消す',true))return;
+   busy=true;toast('リセット中…');let n=0,ng=0;try{const I=IBS.admIdeas();for(const x of I){try{await IBS.admDel('ideas',x.id);n++}catch(e){ng++}}
+    for(const p of board().filter(p=>!p.sample&&!p.extra)){try{await IBS.admDel('board',p.id);n++}catch(e){ng++}}
+    await IBS.admSet({reset:Date.now()});toast(`リセットしました（${n}件消去${ng?`、${ng}件失敗`:''}）`)}catch(e){toast('リセットできませんでした（ルールを確認）')}busy=false;setTimeout(()=>location.reload(),1500)};
   W.querySelector('.adtabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;paint()}};
   $('#axL').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;const [col,id]=b.dataset.del.split('|');if(!await ask('本当に消しますか？','全員の画面から消えます。戻せません。','消す',true))return;
    try{await IBS.admDel(col,id);if(col==='board')ls.set('ideabox.board',board().filter(x=>x.id!==id));toast('消しました')}catch(err){toast('消せませんでした（ルールを確認）')}paint()}};
