@@ -1,0 +1,77 @@
+# IDEA BOX — Claude向けの引き継ぎメモ
+
+広島工業大学 起業部の、部員だけが使う匿名アイデア投稿サービス兼ゲーム広場。
+作者・依頼者は赤瀬空良。公開URL https://hit-organization.github.io/ideabox/ （GitHub Pages、main に push すると公開）。
+
+## 依頼者とのやりとり
+- **返答は必ず日本語。** 英語で返すと「日本語で頼む」と言われる。
+- 説明はやさしい言葉で。専門用語やファイル名は、必要なときだけ。
+- 「妥協はしたくない」。見た目の質を上げたいときは、ChatGPT（依頼者は「チャッピー」と呼ぶ）で画像を作ってもらうので、**そのためのプロンプトを用意して頼んでよい**（画風・サイズ・透過の有無まで指定する）。
+- ゲームの企画では、ほかのゲームの型を借りただけのもの（スイカゲーム風、Papers Please風など）は「つまらない」と却下された。
+  求められているのは「やるごとに違う体験・結果」「操作は誰でも分かる」「でも簡単ではない」「そのゲームならではの操作の手触り」。
+  作る前に、操作と体験を依頼者と一緒に決めること。
+
+## 守ること（重要）
+- **合言葉は絶対にリポジトリに入れない。** 部員の合言葉・管理者の合言葉は Firebase コンソールのルールにだけある。
+  `firestore.rules` の `'__AIKOTOBA__'`（部員）と `'__KANRI__'`（管理者）は置き換え用の印。ルールを変えたら、依頼者に「コンソールで印を本物に置き換えて貼り直して」と頼む。
+- Discord の Webhook URL もリポジトリに入れない。
+- 部外者に部のデータが見えてはいけない（ルールで members に入った人だけ読める）。
+- **知王伝（games/chioden）の中身は書き換えない。** つなぐときは外から（保存データを読む等）。
+- 0円で動かす（GitHub Pages ＋ Firebase 無料プラン Spark ＋ Firebase AI Logic）。
+- 既存の画面・機能・保存データを壊さない。部員の保存データを消す変更は、必ず依頼者に確認。
+- force push は依頼者の明示的な許可があるときだけ。
+- 掲示板の下の「AI部員がまざっている」表示は消さない。
+
+## ファイルの地図
+- `index.html` — 画面のほぼ全部（1ファイル、約5000行）。`<script>` が複数ある：
+  - 最初のscript：`$`、`place`、`layout`（画面の拡大縮小。PCでは `html.pc`）
+  - script 1（ブロックスコープ）：保存 `store`、投稿 `openPad`、`window.IB`（ゲームや他scriptに渡す窓口）
+  - script 2：ほとんどの部屋（保管庫・部室・工房・ゲーム広場・部品屋・メダル・AI部員…）
+  - 最後のscript：管理画面（`#kanri` で開く）と更新処理
+- `sync.js` — Firebase とのやりとり（ESモジュール）。API は `window.IBS`。
+  ほかの部員から来たデータは必ず `sane()` / `sdec()` を通す（XSS対策。`<>"'\`` を全角にし、img は `img/...` だけ許す）。
+- `firestore.rules` — 上の印に注意。
+- `config.js` — Firebase の公開設定（APIキーは公開して良い種類）。`null` だと端末内だけで動く。
+- `games/` — `kakera`（ことばのかけら）、`chioden`（知王伝・34MB、中身は触らない）。ゲームは iframe（`#gview`）で開く。
+- `img/`、`snd/`、`icons/`、`sw.js`（ネット優先のサービスワーカー）、`manifest.webmanifest`。
+- `tools/bump.py` — `index.html` の `ib-build` を今の時刻にする（更新検知用）。push 前に必ず実行。
+- `tools/video/` — 紹介動画（影絵版）の作り方。README あり。
+- `tests/` — 自動テスト（下記）。
+- `docs/`、`README.md`、`CHANGELOG.md`、`discord/`。
+
+## 主な仕組み
+- 匿名ログイン（Firebase Auth anonymous）→ 合言葉を入れると `members/{uid}` ができ、共有データが読めるようになる。
+- 共有データ（Firestore）：`ideas`（投稿）、`board`（掲示板・ステッカー・返信）、`chars`、`elec`/`votes`（月間アイデア総選挙）、
+  `people`/`xlink`/`pv`（端末つなぎ・保管庫の預け先）、`xfer`（引き継ぎ番号）、`aifuse`（AI合成の結果）、`meta/ai`、`meta/aiday`、`meta/admin`（お知らせ・整備中・AI停止・全員更新 `minBuild`・全部リセット `reset`）、`admins`。
+- 端末の保存（localStorage、キーは `ideabox.*`）：保管庫 `ideabox.v1`、メダル、部品屋 `ideabox.shop`、引いた履歴 `ideabox.gotx` など。
+- 端末をつなぐ：つなぎ番号で同じ `pid` を共有し、保管庫を `pv/{pid}` 経由で同期。「保管庫をそろえ直す」ボタンあり。
+- 全部リセット（管理画面）：ideas と board を消し、`meta/admin.reset` を立てる → 各端末が保管庫と預け先を空にする。今月の総選挙はキー `年-月-r…` で作り直し。
+- はじまりの紙：`SAMPLES`（ジャンルごとに5枚、計25枚、「起業部」の札）はいつも箱に入っている。
+- AI：Firebase AI Logic（Gemini）。合成は1端末1日6回・部全体1日40回。管理画面で止められる。
+- ゲーム広場：`REG` 配列（index.html）に筐体を登録。今は `kake`（ことばのかけら）と `chio`（知王伝）と準備中の枠。
+  メダルは `IB.gamePay(n)`（ゲーム、1日5回まで）、知王伝は勝ち記録を見て `chioPay()` が +5（初めて倒した神は +15）。
+  ゲームから投稿画面を開くときは `parent.IB.openPost(ヒント)`、保管庫に入れるときは `parent.IB.addMine(...)`。
+
+## テスト（push 前に回す）
+```
+pip install playwright && python -m playwright install chromium   # 初回だけ
+sh tests/run_all.sh
+```
+- 偽の Firebase（`tests/mock/`）でアプリを実際に動かす。偽の合言葉は `test-aikotoba`、管理者は `kanri`（本物とは無関係）。
+- 各テストの最後のエラー一覧（`errors [] ...` / `ERRORS []`）が空なら合格。画面写真は `tests/out/`。
+- 新しいテストは `tests/ibtest.py` の `mk(browser, uid, docs)`（docs で偽Firestoreに最初のデータを入れられる）と `enter(page)` を使う。
+- 動作確認用のローカルサーバーは ibtest が自動で `python -m http.server 8765` を立てる。
+- フォントは任意（`IB_FONTDIR` に npm の `@fontsource` を指すと本番に近い見た目になる）。
+
+## 公開の手順
+```
+python3 tools/bump.py
+git add -A && git commit -m "（日本語で何をしたか）" && git push origin main
+```
+数分で GitHub Pages に反映。部員の端末に確実に行き渡らせたいときは、依頼者に管理画面の「全員を更新」を押してもらう。
+
+## これからの予定
+- **スーパーアイデア大冒険**：依頼者が ChatGPT と Codex で作っている、AI部員（gear / memo / radio）が主役のマリオ風アクション。
+  届いたら `games/` に入れて、`REG` の `kake`（ことばのかけら）の枠を差し替える。ゲーム広場は当面「大冒険」と「知王伝」の2本。
+- ゲーム広場の3本目は企画からやり直し（上の「依頼者とのやりとり」を参照）。
+- 紹介動画を差し替えるときは `tools/video/README.md`。大冒険が入ったら「遊ぶ。」の場面だけ撮り直せばよい。

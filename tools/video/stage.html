@@ -1,0 +1,170 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="google.css">
+<style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+.L{position:absolute}
+#cam{inset:0;transform-origin:50% 50%}
+/* 色の世界（明かりが前に回った状態） */
+#col{inset:0;overflow:hidden}
+#bg{inset:-80px;background:radial-gradient(60% 70% at var(--lx,50%) 45%,#5a3418 0%,#2a160a 45%,#0c0603 100%)}
+#bgimg{inset:-80px;background-size:cover;background-position:center;filter:blur(38px) brightness(.45) saturate(1.2);opacity:.85}
+.phone{width:452px;height:944px;border-radius:64px;background:linear-gradient(145deg,#3a3d42,#111214 40%,#2a2c30);box-shadow:0 0 0 3px #5a5d63,0 50px 90px rgba(0,0,0,.8);padding:18px;box-sizing:border-box;transform-style:preserve-3d}
+.phone .scr{position:relative;width:416px;height:900px;border-radius:48px;overflow:hidden;background:#000}
+.phone .scr img{width:100%;height:100%;object-fit:cover;display:block}
+.phone .isl{position:absolute;left:50%;top:14px;width:120px;height:34px;margin-left:-60px;border-radius:20px;background:#000;z-index:2}
+.phone .gl{position:absolute;inset:0;border-radius:48px;background:linear-gradient(120deg,rgba(255,255,255,.14),transparent 35%);pointer-events:none}
+.txt{width:900px}
+.num{font:400 40px/1 'DotGothic16';color:#ffb347;text-shadow:0 0 10px #ff8a1f,0 0 22px #ff5a00;letter-spacing:.14em;margin-bottom:18px}
+.big{font:400 230px/1 'Dela Gothic One';color:#fff3d6;-webkit-text-stroke:14px #120a04;paint-order:stroke fill;text-shadow:0 12px 0 #120a04,0 26px 50px rgba(0,0,0,.6);white-space:nowrap;transform-origin:0 60%}
+.sub{margin-top:30px;font:400 54px/1.35 'Mochiy Pop One';color:#f6e2b4;text-shadow:0 4px 0 #120a04,0 0 18px rgba(0,0,0,.9);white-space:nowrap}
+#glow{inset:0;pointer-events:none;mix-blend-mode:screen}
+/* 影の世界（障子の向こうに明かり） */
+#sh{inset:0;overflow:hidden}
+#washi{inset:-40px;background:
+ radial-gradient(42% 55% at var(--lx,50%) var(--ly,50%),#fff4d6 0%,#ffd99a 26%,#e8a258 52%,#8a4818 80%,#3a1806 100%)}
+#fiber{inset:-40px;opacity:.55;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .38  0 0 0 0 .2  0 0 0 -2.2 1.6'/></filter><rect width='600' height='600' filter='url(%23f)'/></svg>")}
+#frame{inset:0;pointer-events:none}
+#frame i{position:absolute;background:#120803;box-shadow:0 0 30px rgba(0,0,0,.6)}
+.shd{filter:brightness(0) blur(var(--b,2px));opacity:.88}
+.shd .phone{box-shadow:none}
+.prop{width:520px;height:520px}
+.prop svg{width:100%;height:100%;overflow:visible}
+.prop path,.prop rect,.prop circle,.prop polygon{fill:#140a04}
+#shTitle{left:0;right:0;top:50%;text-align:center;font:400 250px/1 'Dela Gothic One';color:#140a04;letter-spacing:.04em;white-space:nowrap}
+#slips i{position:absolute;width:120px;height:160px;background:#140a04;border-radius:4px}
+/* 光と仕上げ */
+#rays{inset:0;pointer-events:none;mix-blend-mode:screen}
+#title{left:0;right:0;top:50%;text-align:center}
+#title b{display:block;font:400 250px/1 'Saira Stencil One';color:#ffd27a;letter-spacing:.06em;text-shadow:0 0 18px rgba(255,170,60,.95),0 0 60px rgba(255,110,20,.75),0 0 140px rgba(255,80,0,.5)}
+#title span{display:block;margin-top:26px;font:400 58px/1 'Mochiy Pop One';color:#fff3d6;text-shadow:0 4px 0 #120a04,0 0 24px rgba(0,0,0,.9)}
+#end{left:0;right:0;top:50%;text-align:center}
+#end b{display:block;font:400 176px/1 'Dela Gothic One';color:#fff3d6;-webkit-text-stroke:14px #5a0905;paint-order:stroke fill;text-shadow:0 12px 0 #3a0603,0 26px 50px rgba(0,0,0,.65)}
+#end span{display:block;margin-top:36px;font:400 56px/1 'Mochiy Pop One';color:#ffd34d;text-shadow:0 4px 0 #120a04,0 0 20px rgba(0,0,0,.9)}
+#flash{inset:0;background:#fff6e0;pointer-events:none}
+#vig{inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 50%,rgba(0,0,0,.7) 100%);pointer-events:none}
+#black{inset:0;background:#000;pointer-events:none}
+#grain{inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+</style></head><body>
+<div class="L" id="cam">
+ <div class="L" id="col">
+  <div class="L" id="bg"></div><div class="L" id="bgimg"></div>
+  <canvas class="L" id="glow" width="1920" height="1080"></canvas>
+  <div class="L phone" id="ph"><div class="scr"><img id="scr"><i class="isl"></i><i class="gl"></i></div></div>
+  <div class="L txt" id="tx"><div class="num" id="num"></div><div class="big" id="big"></div><div class="sub" id="sub"></div></div>
+  <div class="L" id="title"><b>IDEA BOX</b><span>部員だけの、アイデア自販機</span></div>
+  <div class="L" id="end"><b>アイデアボックス</b><span>まずは1枚、引いてみて。</span></div>
+ </div>
+ <div class="L" id="sh">
+  <div class="L" id="washi"></div>
+  <div class="L" id="slips"></div>
+  <div class="L shd prop" id="pr"></div>
+  <div class="L shd" id="sph"><div class="phone"><div class="scr"><img id="sscr"></div></div></div>
+  <div class="L shd txt" id="stx"><div class="big" id="sbig" style="-webkit-text-stroke:0;text-shadow:none"></div></div>
+  <div class="L shd" id="shTitle">IDEA BOX</div>
+  <div class="L" id="fiber"></div>
+  <div class="L" id="frame"></div>
+ </div>
+ <canvas class="L" id="rays" width="1920" height="1080"></canvas>
+</div>
+<div class="L" id="vig"></div>
+<div class="L" id="grain"></div>
+<div class="L" id="flash"></div>
+<div class="L" id="black"></div>
+<script>
+const $=s=>document.querySelector(s);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lin=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3),ei=x=>x*x*x,eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eob=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const mix=(a,b,k)=>a+(b-a)*k;
+const F=[{id:'draw',n:186,num:'01',big:'引く。',sub:'だれかのひらめきが、出てくる',p:'draw'},
+ {id:'post',n:120,num:'02',big:'書く。',sub:'思いついたら、匿名で投稿',p:'pen'},
+ {id:'club',n:123,num:'03',big:'貼る。',sub:'ステッカーと返信で、ふくらむ',p:'pin'},
+ {id:'lab',n:183,num:'04',big:'混ぜる。',sub:'2枚の紙を、AIが1つの案に',p:'flask'},
+ {id:'mem',n:147,num:'05',big:'話す。',sub:'AI部員に、相談できる',p:'bot'},
+ {id:'arc',n:165,num:'06',big:'遊ぶ。',sub:'ゲーム広場で、ひと休み',p:'pad'},
+ {id:'link',n:120,num:'07',big:'つなぐ。',sub:'スマホとPCで、同じ保管庫',p:'link'}];
+const OP=3.6;let s=OP;F.forEach(f=>{f.s=s;f.d=f.n/30;s+=f.d});const ED=s,END=ED+4.2;window.TOTAL=END;
+/* 影絵の小道具（どれも単純な形） */
+const P={
+ draw:'<circle cx="100" cy="78" r="58"/><rect x="72" y="128" width="56" height="26" rx="4"/><rect x="76" y="158" width="48" height="10" rx="5"/><rect x="82" y="172" width="36" height="10" rx="5"/><rect x="96" y="0" width="8" height="10"/><rect x="20" y="30" width="8" height="18" transform="rotate(-45 24 39)"/><rect x="172" y="30" width="8" height="18" transform="rotate(45 176 39)"/>',
+ pen:'<polygon points="150,20 180,50 70,160 36,170 46,136"/><polygon points="36,170 30,190 50,184"/><rect x="20" y="186" width="120" height="6" rx="3"/>',
+ pin:'<circle cx="100" cy="50" r="34"/><polygon points="80,70 120,70 112,110 88,110"/><rect x="96" y="108" width="8" height="70"/><rect x="40" y="96" width="120" height="8" rx="4" transform="rotate(-6 100 100)"/>',
+ flask:'<rect x="80" y="14" width="40" height="60"/><polygon points="80,70 120,70 176,180 24,180"/><polygon points="108,96 84,140 104,140 92,176 128,124 106,124 118,96"/><circle cx="60" cy="40" r="8"/><circle cx="150" cy="30" r="6"/>',
+ bot:'<rect x="40" y="50" width="120" height="100" rx="26"/><rect x="96" y="18" width="8" height="34"/><circle cx="100" cy="16" r="12"/><rect x="18" y="84" width="22" height="36" rx="8"/><rect x="160" y="84" width="22" height="36" rx="8"/><polygon points="70,150 130,150 150,190 50,190"/>',
+ pad:'<rect x="30" y="70" width="140" height="80" rx="40"/><rect x="58" y="88" width="12" height="44"/><rect x="42" y="104" width="44" height="12"/><circle cx="132" cy="100" r="9"/><circle cx="150" cy="118" r="9"/><rect x="96" y="30" width="8" height="42"/>',
+ link:'<rect x="14" y="40" width="64" height="120" rx="12"/><rect x="122" y="40" width="64" height="120" rx="12"/><rect x="72" y="92" width="56" height="16" rx="8"/><circle cx="100" cy="100" r="16"/>'};
+const SL=[...Array(14)].map((_,i)=>({x:120+((i*263)%1700),d:.2+((i*37)%10)/14,r:((i*71)%60)-30,sp:.8+((i*13)%7)/10}));
+$('#slips').innerHTML=SL.map(()=>'<i></i>').join('');const SLI=[...$('#slips').children];
+const frame=()=>{let h='';for(const x of [0,640,1280,1920])h+=`<i style="left:${x-9}px;top:0;width:18px;height:1080px"></i>`;for(const y of [0,360,720,1080])h+=`<i style="left:0;top:${y-7}px;width:1920px;height:14px"></i>`;$('#frame').innerHTML=h};frame();
+const rays=$('#rays').getContext('2d'),glow=$('#glow').getContext('2d');
+function drawRays(cx,cy,a,rot){rays.clearRect(0,0,1920,1080);if(a<=0)return;rays.save();rays.translate(cx,cy);rays.rotate(rot);for(let i=0;i<18;i++){const g=rays.createLinearGradient(0,0,1400,0);g.addColorStop(0,`rgba(255,210,140,${.5*a})`);g.addColorStop(1,'rgba(255,160,60,0)');rays.fillStyle=g;rays.beginPath();rays.moveTo(0,0);rays.arc(0,0,1500,-.045,.045);rays.closePath();rays.fill();rays.rotate(Math.PI*2/18)}rays.restore();
+ const g2=rays.createRadialGradient(cx,cy,0,cx,cy,420);g2.addColorStop(0,`rgba(255,240,200,${.8*a})`);g2.addColorStop(1,'rgba(255,170,80,0)');rays.fillStyle=g2;rays.fillRect(0,0,1920,1080)}
+function drawGlow(t,x,y){glow.clearRect(0,0,1920,1080);const g=glow.createRadialGradient(x,y,0,x,y,700);g.addColorStop(0,'rgba(255,150,60,.22)');g.addColorStop(1,'rgba(255,120,40,0)');glow.fillStyle=g;glow.fillRect(0,0,1920,1080);
+ for(let i=0;i<40;i++){const px=(i*197+t*(20+i%5*9))%1920,py=(1080-((i*331+t*(30+i%7*8))%1080)),r=1+(i%4);glow.fillStyle=`rgba(255,214,150,${.18+.25*Math.sin(t*1.7+i)**2})`;glow.beginPath();glow.arc(px,py,r,0,7);glow.fill()}}
+/* 障子の影の世界をどれだけ見せるか：中心(x,y)から半径rの穴があき、色の世界がのぞく */
+function hole(x,y,r){const m=r<=0?'none':`radial-gradient(circle at ${x}px ${y}px, transparent ${Math.max(0,r-60)}px, #000 ${r+60}px)`;const e=$('#sh');e.style.webkitMaskImage=m;e.style.maskImage=m;e.style.display=r>2600?'none':'block'}
+function setSrc(el,src){if(el.getAttribute('src')!==src)el.setAttribute('src',src)}
+window.render=function(t){
+ const cam=$('#cam'),fl=$('#flash'),bk=$('#black');fl.style.opacity=0;bk.style.opacity=0;
+ ['#title','#end','#shTitle','#tx','#ph','#pr','#sph','#stx'].forEach(q=>$(q).style.opacity=0);$('#slips').style.opacity=0;
+ let shake=0;drawRays(0,0,0,0);
+ /* ===== はじまり：暗闇→障子の向こうに灯り→紙の影が舞う→「IDEA BOX」の影→表へ ===== */
+ if(t<OP){
+  hole(960,540,0);
+  const fk=t<.25?0:t<.32?.55:t<.42?.08:t<.5?.8:t<.56?.3:1;const on=fk*eo(lin(t,.25,1.2));
+  $('#washi').style.filter=`brightness(${mix(.04,1,on)})`;$('#fiber').style.opacity=.55;
+  const lx=mix(30,52,eio(lin(t,.3,3.3)));$('#washi').style.setProperty('--lx',lx+'%');$('#washi').style.setProperty('--ly','48%');
+  // 紙の影が上から舞い落ちる（明かりに近いほど大きくぼやける）
+  $('#slips').style.opacity=on;SLI.forEach((e,i)=>{const d=SL[i],k=(t*d.sp*.55+d.d)%1.3,y=-260+k*1500,sc=.7+d.d*1.6,bl=d.d*14;
+   e.style.cssText=`left:${d.x+Math.sin(t*1.4+i)*60}px;top:${y}px;transform:rotate(${d.r+t*40*(i%2?1:-1)}deg) scale(${sc}) skewX(${Math.sin(t*2+i)*14}deg);filter:blur(${bl}px);opacity:${.85-d.d*.3}`});
+  // 「IDEA BOX」の影：明かりの手前から近づくように、大きくぼやけた影→くっきり
+  const a=lin(t,1.25,2.2),st=$('#shTitle');st.style.opacity=lin(t,1.25,1.5)*.92;st.style.setProperty('--b',mix(40,1.5,eo(a))+'px');st.style.transform=`translateY(-50%) scale(${mix(3.2,1,eo(a))}) skewX(${(1-eo(a))*-18}deg)`;
+  if(t>=2.2&&t<2.32)shake=10*(1-lin(t,2.2,2.32));
+  // 表に回る：中心から光が抜けて、ネオンの「IDEA BOX」
+  const r=eio(lin(t,2.55,3.05))*2700;hole(960,540,r);
+  if(t>2.55){const ti=$('#title');ti.style.opacity=1;ti.style.transform=`translateY(-50%) scale(${mix(1.25,1,eo(lin(t,2.55,3.1)))})`;$('#bg').style.setProperty('--lx','50%');$('#bgimg').style.backgroundImage='none';drawGlow(t,960,540);
+   drawRays(960,520,(1-lin(t,2.6,3.4))*1,t*.3);ti.querySelector('span').style.opacity=lin(t,2.9,3.15)}
+  fl.style.opacity=Math.max(lin(t,2.5,2.6)*(1-lin(t,2.6,2.85))*.85,lin(t,3.42,3.6)*.95);
+  cam.style.transform=`scale(${mix(1.08,1,eo(lin(t,0,2.3)))+lin(t,3.25,3.6)**3*.5}) translate(${shake*(Math.random()-.5)}px,${shake*(Math.random()-.5)}px)`;
+  return}
+ /* ===== おわり ===== */
+ if(t>=ED){
+  const lt=t-ED;$('#bgimg').style.backgroundImage='none';
+  // 影の世界に戻る（すべての小道具の影が集まる）→表で「アイデアボックス」
+  const r=eio(1-lin(lt,0,.35))*2700;hole(960,540,r);$('#washi').style.filter='brightness(1)';$('#washi').style.setProperty('--lx','50%');$('#washi').style.setProperty('--ly','50%');
+  const pr=$('#pr');pr.style.opacity=lin(lt,.1,.3)*(1-lin(lt,1.0,1.2));pr.innerHTML=`<svg viewBox="0 0 200 200">${P.draw}</svg>`;const k=eo(lin(lt,.1,.9));pr.style.left='700px';pr.style.top='280px';pr.style.setProperty('--b',mix(30,2,k)+'px');pr.style.transform=`scale(${mix(2.6,1,k)}) rotate(${(1-k)*25}deg)`;
+  if(lt>1.05){hole(960,540,eio(lin(lt,1.05,1.5))*2700);const e=$('#end'),a=lin(lt,1.1,1.45);e.style.opacity=a;e.querySelector('b').style.transform=`scale(${mix(1.8,1,eob(a))})`;const sp=e.querySelector('span');sp.style.opacity=lin(lt,1.7,2.1);sp.style.transform=`translateY(${(1-eo(lin(lt,1.7,2.1)))*26}px)`;
+   drawGlow(t,960,540);drawRays(960,500,(1-lin(lt,1.1,2.2))*.9,t*.25);e.style.transform=`translateY(-50%) scale(${1+lin(lt,1.5,4.2)*.05})`}
+  fl.style.opacity=lin(lt,.95,1.05)*(1-lin(lt,1.05,1.35))*.8;
+  if(lt>1.1&&lt<1.25)shake=12*(1-lin(lt,1.1,1.25));
+  cam.style.transform=`translate(${shake*(Math.random()-.5)}px,${shake*(Math.random()-.5)}px)`;
+  bk.style.opacity=lin(t,END-.6,END);return}
+ /* ===== 機能の場面：影絵で登場 → 光が抜けて本物に ===== */
+ const i=F.findIndex(f=>t>=f.s&&t<f.s+f.d),f=F[i],lt=t-f.s,left=i%2===0,d=f.d;
+ const fr=Math.min(f.n,Math.floor(lt*30)+1),src=`seq/${f.id}/${String(fr).padStart(4,'0')}.jpg`;setSrc($('#scr'),src);setSrc($('#sscr'),`seq/${f.id}/0001.jpg`);
+ $('#bgimg').style.backgroundImage=`url(seq/${f.id}/${String(Math.max(1,fr-(fr%15))).padStart(4,'0')}.jpg)`;
+ const PX=left?280:1920-280-452,PY=68,TX=left?840:140,TY=310,cx=PX+226,cy=PY+472;
+ $('#washi').style.filter='brightness(1)';$('#fiber').style.opacity=.55;
+ // 明かりが小道具の後ろで揺れる
+ const lx=(left?62:38)+Math.sin(lt*3)*4;$('#washi').style.setProperty('--lx',lx+'%');$('#washi').style.setProperty('--ly','46%');
+ // 影の動き（0〜0.55秒）：遠くの大きなぼやけ影 → 障子にぴたっと
+ const a=eo(lin(lt,0,.5));
+ const sp=$('#sph');sp.style.opacity=.9;sp.style.left=PX+'px';sp.style.top=PY+'px';sp.style.setProperty('--b',mix(26,1.5,a)+'px');sp.style.transform=`translate(${(1-a)*(left?-420:420)}px,${(1-a)*80}px) scale(${mix(1.9,1,a)}) skewX(${(1-a)*(left?16:-16)}deg) rotate(${(1-a)*(left?-10:10)}deg)`;
+ const pr=$('#pr');pr.innerHTML=`<svg viewBox="0 0 200 200">${P[f.p]}</svg>`;const pa=eo(lin(lt,.05,.5));pr.style.opacity=.9;pr.style.left=(left?1180:220)+'px';pr.style.top='420px';pr.style.setProperty('--b',mix(34,2,pa)+'px');
+ pr.style.transform=`translate(${(1-pa)*(left?500:-500)}px,${(1-pa)*-300}px) scale(${mix(2.8,.85,pa)}) rotate(${(1-pa)*(left?40:-40)+Math.sin(lt*5)*3}deg)`;
+ const sx=$('#stx');sx.style.left=TX+'px';sx.style.top=(TY+58)+'px';$('#sbig').textContent=f.big;const ba=eob(lin(lt,.18,.45));sx.style.opacity=lin(lt,.18,.26)*.92;sx.style.setProperty('--b',mix(18,1,lin(lt,.18,.45))+'px');sx.style.transform=`scale(${mix(2.4,1,ba)})`;sx.style.transformOrigin='0 60%';
+ if(lt>.45&&lt<.58)shake=14*(1-lin(lt,.45,.58));
+ // 光が抜ける（0.55〜0.95秒）：スマホの中心から穴が広がり、色の世界へ
+ const open=eio(lin(lt,.55,.98));const close=eio(lin(lt,d-.34,d));
+ let r=open*2700;if(close>0)r=(1-close)*2700;
+ const ox=close>0?(left?1920-280-226:280+226):cx;hole(ox,cy,r);
+ // 色の世界
+ const ph=$('#ph');ph.style.opacity=1;ph.style.left=PX+'px';ph.style.top=PY+'px';
+ const push=lin(lt,.55,d);ph.style.transform=`perspective(1800px) rotateY(${(left?1:-1)*mix(14,-4,eio(push))}deg) rotateX(${mix(4,0,push)}deg) scale(${mix(.94,1.04,push)})`;
+ const tx=$('#tx');tx.style.opacity=1;tx.style.left=TX+'px';tx.style.top=TY+'px';$('#num').textContent=f.num+' / 07';$('#big').textContent=f.big;$('#sub').textContent=f.sub;
+ $('#big').style.transform=`scale(${1+lin(lt,.55,d)*.05})`;$('#num').style.opacity=lin(lt,.7,.9);const sb=lin(lt,.8,1.1);$('#sub').style.opacity=sb;$('#sub').style.transform=`translateX(${(1-eo(sb))*(left?60:-60)}px)`;
+ $('#bg').style.setProperty('--lx',(left?30:70)+'%');drawGlow(t,cx,cy);
+ drawRays(cx,cy,(lin(lt,.55,.62)*(1-lin(lt,.62,1.25)))*1.0,lt*.4);
+ fl.style.opacity=lin(lt,.5,.56)*(1-lin(lt,.56,.8))*.7;
+ cam.style.transform=`scale(${1.0+(1-eo(lin(lt,.55,1.1)))*.06+close*.06}) translate(${shake*(Math.random()-.5)}px,${shake*(Math.random()-.5)}px)`;
+};
+window.ready=async()=>{await document.fonts.ready;const ims=[...document.images].filter(i=>i.getAttribute('src'));await Promise.all(ims.map(i=>i.decode().catch(()=>{})))};
+</script></body></html>
