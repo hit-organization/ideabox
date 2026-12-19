@@ -2,7 +2,7 @@
 # すべての自動テストを順に動かす。各テストの最後に出るエラー一覧（errors / ERRORS）が空なら合格。
 # 使い方: sh tests/run_all.sh   （初回は: pip install playwright && python -m playwright install chromium）
 cd "$(dirname "$0")"
-for t in test_nav test_transfer test_link test_fuse test_admin test_reset test_xss test_arcade test_chio_medal; do
+for t in test_nav test_transfer test_link test_fuse test_admin test_reset test_xss test_arcade test_chio_medal test_chio_nx; do
   echo "===== $t"
   python3 $t.py 2>&1 | grep -v "^\[agent-proxy\]" | tail -6
 done

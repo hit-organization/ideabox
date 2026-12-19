@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261219001327">
+<meta name="ib-build" content="20261219214720">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="1.0.0">
+<meta name="ib-version" content="1.1.0">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -1918,7 +1918,7 @@ addEventListener('resize',clubLayout);
 /* ===== メダル：毎日の出勤・投稿・引く・合成・投票でたまる。部品や衣装に使う ===== */
 const MK='ideabox.medal',todayS=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const medalGet=()=>{const o=ls.get(MK,null)||{n:30,total:30,first:1};o.day=o.day&&o.day.d===todayS()?o.day:{d:todayS()};return o};
-const MEDAL_RULE={post:[5,3],draw:[1,5],fuse:[2,5],react:[1,5],got:[3,5],game:[1,5],chio:[5,4]};
+const MEDAL_RULE={post:[5,3],draw:[1,5],fuse:[2,5],react:[1,5],got:[3,5],game:[1,5],chio:[5,4],chiodai:[10,1]};
 const WK_M=[{k:'post',n:3,t:'紙を3枚投稿する'},{k:'draw',n:5,t:'箱から5回引く'},{k:'fuse',n:2,t:'工房で2回合成する'},{k:'react',n:5,t:'掲示板の紙に5回反応する'}];
 const wkGet=o=>{const k=window.weekKey?weekKey():'';if(!o.wk||o.wk.k!==k)o.wk={k,c:{},done:[]};return o.wk};
 function wkReward(M){medalAdd(20);toast(`今週のミッション「${M.t}」達成！ メダル+20`);const o=medalGet(),w=wkGet(o);if(WK_M.every(m=>w.done.includes(m.k))&&!w.done.includes('all')){w.done.push('all');ls.set(MK,o);setTimeout(()=>{medalAdd(30);toast('今週のミッションをぜんぶ達成！ ボーナス+30')},1600)}}
@@ -2148,7 +2148,7 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
 }
 /* 投稿したあとのホームの反応 */
 addEventListener('ib-led',()=>{try{ledText()}catch(e){}});
-addEventListener('ib-posted',()=>{try{medalAdd(window.__lastOdai?10:5,'post',$('#postBtn'))}catch(e){}const L=$('#ledt');if(L){L.dataset.busy='1';L.textContent='★ 受付完了！ ありがとう ★ みんなの箱に入りました ★';setTimeout(()=>{delete L.dataset.busy;ledText()},5000)}
+addEventListener('ib-posted',()=>{try{medalAdd(window.__lastOdai?10:5,'post',$('#postBtn'))}catch(e){}if(window.__chioOdai&&Date.now()-window.__chioOdai<1800000){window.__chioOdai=0;setTimeout(()=>{try{const r=medalAdd(10,'chiodai',$('#postBtn'));toast(r?'神託のお題で投稿！ メダル+10':'神託のお題で投稿！（メダルは1日1回まで）')}catch(e){}},1600)}const L=$('#ledt');if(L){L.dataset.busy='1';L.textContent='★ 受付完了！ ありがとう ★ みんなの箱に入りました ★';setTimeout(()=>{delete L.dataset.busy;ledText()},5000)}
  const P=$('#panel');P&&P.classList.add('thanks');setTimeout(()=>P&&P.classList.remove('thanks'),2600);IB.say&&IB.say(rnd(['ナイス投稿！','受け取ったよ！','いいね、それ！','みんなの箱に入ったよ']));
  setTimeout(()=>IB.shoot&&IB.shoot(),900)});
 /* 箱の紙をぜんぶ引いたとき */
@@ -2416,7 +2416,7 @@ function makeChar(a,b){const ga=a.parts?a.parts[0]:a.genre,gb=b?(b.parts?b.parts
 /* ================= ゲーム広場（増やせる登録表） ================= */
 const REG=[
  {id:'kake',n:'ことばのかけら',url:'games/kakera/index.html',mc:'linear-gradient(#1d5bd2,#0b2a6e)',bd:'#0f1a3a',bc:'#6ad1ff',msg:'部員になって走って、<br>ことばのかけらを集めて紙にしよう。'},
- {id:'chio',n:'知王伝',url:'games/chioden/index.html',credits:'games/chioden/credits.html',hideDev:true,mc:'linear-gradient(#2f6a3a,#143a1c)',bd:'#10261a',bc:'#6ad17a',msg:'神々とクイズで対戦！<br>神に勝つとメダル+5（初めての神は+15）。'},
+ {id:'chio',n:'知王伝',url:'games/chioden/index.html',credits:'games/chioden/credits.html',hideDev:true,mc:'linear-gradient(#2f6a3a,#143a1c)',bd:'#10261a',bc:'#6ad17a',msg:'12柱の神々と知恵くらべ！<br>勝つとメダル+5、神のお題で投稿すると+10。'},
  {id:'new',n:'新作準備中',mc:'linear-gradient(#5a5a60,#2a2a30)',bd:'#1a1a1e',bc:'#999',msg:'新しいゲームが入る予定の筐体です。'}];
 const MEDAL=(k)=>{const C={chio:['#fff3c4','#e8b53a','#8a5a0c','#5a3a06','知'],ant:['#ffd9b0','#c06a2c','#6a2c0c','#3e1806','ant'],beat:['#e8f8ff','#4fb3ff','#1240a8','#061a4a','beat'],new:['#ffffff','#c9ced6','#6c727c','#3a3f46','？']}[k]||['#fff','#ccc','#777','#333','?'];
  const [a,b,c,d,sym]=C;let m='';
@@ -2479,6 +2479,8 @@ function chioPay(){try{const raw=localStorage.getItem('chiouden.gods.r01.v1');if
  const nw=R.slice(0,R.length-seen);let got=0,bonus=0;nw.forEach(r=>{got+=medalAdd(5,'chio',$('#mdc'));const op=r.opponent;const o2=medalGet();o2.chioBeat=o2.chioBeat||[];if(op!=null&&!o2.chioBeat.includes(op)){o2.chioBeat.push(op);ls.set(MK,o2);bonus+=medalAdd(15)}});
  toast(got||bonus?`知王伝で勝利！ メダル+${got+bonus}`+(bonus?'（はじめて倒した神のボーナス込み）':''):'知王伝で勝利！ 今日のメダルは上限です（明日またもらえる）')}catch(e){}}
 addEventListener('storage',e=>{if(e.key==='chiouden.gods.r01.v1')chioPay()});setTimeout(chioPay,1500);
+/* 知王伝で勝つと神から「お題」。ゲームを閉じて、そのお題で投稿画面を開く。投稿するとメダル+10（1日1回） */
+IB.chioOracle=h=>{try{const gv=$('#gview');if(gv&&gv.classList.contains('on')){chioPay();gv.classList.remove('on');gv.querySelector('iframe').src='about:blank'}}catch(e){}window.__chioOdai=Date.now();IB.openPost(h);toast('神のお題で書いてみよう。投稿するとメダル+10')};
 let araf=0;const KIMG=new Image(),CHIO=new Image(),SCRN={kake:new Image(),saka:new Image()};
 function openGame(g){let gv=$('#gview');if(!gv){gv=document.createElement('div');gv.id='gview';gv.className='gview';gv.innerHTML='<iframe title="ゲーム" allow="autoplay; fullscreen"></iframe><button class="gback" aria-label="ゲームにもどる">◀ ゲーム</button><button class="gcred">素材クレジット</button>';document.body.appendChild(gv);
   gv.querySelector('.gback').onclick=()=>{click();chioPay();gv.classList.remove('on');gv.querySelector('iframe').src='about:blank'}}

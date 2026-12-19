@@ -1,0 +1,208 @@
+/* 知王伝 新モード「神々の試練」の見た目（nx.js とセット） */
+body.nx-mode #shell{padding:0;min-height:100dvh}
+.game.nx-on{width:100%;max-width:none;min-height:100dvh;height:100dvh;border:0;box-shadow:none;background:#07090e}
+.game.nx-on:after{opacity:.5}
+.nx{--gold:#f4cf72;--gold2:#a87a2c;--ink:#f6efdf;--dim:#b9b2a1;--bad:#ff7a66;--good:#7fe0a8;--panel:#0c0f17e6;
+ position:absolute;inset:0;display:flex;flex-direction:column;color:var(--ink);overflow:hidden;
+ font-family:'Noto Sans CJK JP','Noto Sans JP','Hiragino Sans','Yu Gothic',Meiryo,sans-serif;font-weight:700;letter-spacing:.02em}
+.nx button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nx button:disabled{cursor:default}
+.nx h1,.nx h2,.nx .nx-kicker,.nx-oracle p{font-family:'Noto Serif CJK JP','Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',Georgia,serif}
+.nx-stagebg{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;image-rendering:pixelated;filter:saturate(1.05)}
+.nx-stagebg:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 40%,transparent 0,#05070cb0 70%),linear-gradient(180deg,#05070c99 0,#05070c40 35%,#05070cf2 100%)}
+.nx-body{image-rendering:pixelated;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--gc) 55%,transparent)) drop-shadow(0 10px 0 #0008)}
+.nx-chip{padding:8px 14px;border:1.5px solid #ffffff40!important;background:#0009!important;border-radius:999px;font-size:13px;color:#e9e3d4}
+.nx-go{position:relative;display:inline-flex;min-width:min(280px,100%);flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:12px 44px;
+ font-size:clamp(22px,3vw,30px);letter-spacing:.3em;color:#24170a!important;background:linear-gradient(180deg,#ffe8a3,#f1c25b 55%,#c98d32)!important;
+ border-radius:10px;box-shadow:0 0 0 2px #2a1a08,0 0 0 4px #e9bd62,0 8px 0 4px #6d4615,0 14px 26px #000a;transition:transform .08s,box-shadow .08s;text-indent:.3em}
+.nx-go small{font-size:12px;letter-spacing:.05em;text-indent:0;opacity:.8}
+.nx-go:hover{filter:brightness(1.07)}
+.nx-go:active{transform:translateY(5px);box-shadow:0 0 0 2px #2a1a08,0 0 0 4px #e9bd62,0 3px 0 4px #6d4615,0 6px 12px #000a}
+.nx-go.small{min-height:48px;padding:8px 28px;font-size:18px;letter-spacing:.12em;text-indent:.12em}
+.nx-sub{min-height:48px;padding:8px 24px;border:1.5px solid #ffffff55!important;border-radius:10px;background:#0008!important;font-size:16px}
+.nx-kicker{margin:0;color:var(--gold);font-size:clamp(15px,1.8vw,20px);letter-spacing:.12em}
+.nx-kicker small{color:var(--dim);font-size:.8em}
+
+/* ホーム */
+.nx-top{display:flex;align-items:center;justify-content:space-between;padding:14px 22px 0}
+.nx-logo{height:clamp(46px,8vh,74px);filter:drop-shadow(0 4px 8px #000)}
+.nx-hero{flex:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:10px;padding:0 6vw;min-height:0}
+.nx-hero-txt{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.nx-hero h1{margin:0;font-size:clamp(46px,8vw,96px);line-height:1;letter-spacing:.08em;color:#fff6dc;text-shadow:0 0 30px color-mix(in srgb,var(--gc) 70%,transparent),0 4px 0 #000}
+.nx-myth{margin:0;color:var(--dim);font-size:14px;letter-spacing:.1em}
+.nx-curse{display:flex;flex-direction:column;gap:3px;margin:6px 0 10px;padding:10px 14px;border-left:4px solid var(--gc);background:linear-gradient(90deg,#000b,#0000);max-width:460px}
+.nx-curse b{color:var(--gc);font-size:16px}
+.nx-curse span{font-size:14px;color:#e8e1cf;font-weight:500}
+.nx-rule{margin:8px 0 0;font-size:13px;color:var(--dim);font-weight:500}
+.nx-hero .nx-body{justify-self:center;height:min(58vh,520px);width:auto;animation:nxFloat 4s ease-in-out infinite}
+@keyframes nxFloat{50%{transform:translateY(-10px)}}
+.nx-ladder{display:flex;justify-content:center;gap:6px;margin:0;padding:10px 16px;list-style:none}
+.nx-ladder li{position:relative;width:clamp(28px,4.2vw,50px);aspect-ratio:236/271;border:1.5px solid #ffffff30;border-radius:5px;overflow:hidden;background:#000}
+.nx-ladder img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.28)}
+.nx-ladder li.done img{filter:none;opacity:.75}
+.nx-ladder li.done span{position:absolute;right:2px;bottom:0;font-size:12px;color:var(--good);text-shadow:0 1px 2px #000}
+.nx-ladder li.cur{border-color:var(--gold);box-shadow:0 0 0 2px #000,0 0 14px var(--gold);transform:translateY(-4px)}
+.nx-ladder li.cur img{filter:none}
+.nx-links{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 22px;padding:4px 16px 16px}
+.nx-links button{padding:8px 4px;font-size:14px;color:#d8d0bd;border-bottom:1px solid #ffffff30!important}
+.nx-links button:hover{color:#fff}
+
+/* 遊び方 */
+.nx-help{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:#000c;padding:16px}
+.nx-help[hidden]{display:none}
+.nx-help-in{width:min(520px,100%);padding:24px 26px;border:2px solid var(--gold2);border-radius:14px;background:linear-gradient(180deg,#1b1710,#0c0b09);text-align:center;box-shadow:0 20px 50px #000}
+.nx-help h2{margin:0 0 12px;color:var(--gold);font-size:26px;letter-spacing:.2em}
+.nx-help ol{margin:0 0 12px;padding:0;list-style:none;counter-reset:s;text-align:left}
+.nx-help li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:0 10px;padding:9px 0;border-bottom:1px solid #ffffff18}
+.nx-help li:before{content:counter(s);grid-row:span 2;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#221608;font-size:16px}
+.nx-help li span{color:var(--dim);font-size:13px;font-weight:500}
+.nx-help p{font-size:14px;font-weight:500;color:#e4ddcc;line-height:1.7;margin:0 0 16px}
+.nx-help p b{color:var(--gold)}
+
+/* 対戦 */
+.nx-bhead{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:10px 16px;background:linear-gradient(180deg,#000d,#0000)}
+.nx-gname{display:flex;align-items:center;gap:10px}
+.nx-gname img{width:44px;height:50px;object-fit:cover;border:1.5px solid var(--gc);border-radius:4px}
+.nx-gname small{display:block;font-size:11px;color:var(--dim);letter-spacing:.1em}
+.nx-gname b{font-size:20px;font-family:'Noto Serif CJK JP','Noto Serif JP',serif;letter-spacing:.08em}
+.nx-hp{position:relative;height:20px;border-radius:4px;background:#1a0d0d;box-shadow:inset 0 0 0 1.5px #ffffff30,0 2px 0 #000;overflow:hidden}
+.nx-hp i{position:absolute;inset:0 auto 0 0;transition:width .55s cubic-bezier(.3,1.3,.5,1)}
+.nx-hp.god i{background:linear-gradient(180deg,#ff9a7a,#d23a2a 60%,#8d1d14)}
+.nx-hp.me i{background:linear-gradient(180deg,#9ff3ff,#3cb0dc 60%,#1d5d86)}
+.nx-hp b{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:13px;text-shadow:0 1px 2px #000}
+.nx-arena{position:relative;flex:1;min-height:90px;display:flex;justify-content:center;align-items:flex-end}
+.nx-arena .nx-body{height:100%;max-height:40vh;width:auto;transition:transform .2s}
+.nx-arena .nx-body.hit{animation:nxHit .45s}
+.nx-arena .nx-body.cast{animation:nxCast 1.2s}
+@keyframes nxHit{20%{transform:translateX(14px);filter:brightness(3) drop-shadow(0 0 20px #fff)}40%{transform:translateX(-10px)}60%{transform:translateX(5px)}}
+@keyframes nxCast{30%{transform:scale(1.12);filter:brightness(1.6) drop-shadow(0 0 40px var(--gc))}}
+.nx-pop{position:absolute;top:18%;left:50%;transform:translateX(-50%);text-align:center;opacity:0;pointer-events:none}
+.nx-pop b{display:block;font-size:clamp(44px,7vw,72px);font-family:Impact,'Arial Black',sans-serif;line-height:1;text-shadow:0 4px 0 #000,0 0 20px currentColor}
+.nx-pop span{font-size:16px;text-shadow:0 2px 3px #000}
+.nx-pop.hit{color:#ffe07a}.nx-pop.hurt{color:var(--bad);top:auto;bottom:-6px}
+.nx-pop.show{animation:nxPop 1.4s forwards}
+@keyframes nxPop{0%{opacity:0;transform:translate(-50%,20px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.15)}30%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-20px)}}
+.nx-banner{position:absolute;top:8%;left:0;right:0;padding:10px 20px;text-align:center;background:linear-gradient(90deg,#0000,#000e 20%,#000e 80%,#0000);border-block:2px solid var(--gc)}
+.nx-banner small{display:block;font-size:12px;color:var(--dim);letter-spacing:.2em}
+.nx-banner b{display:block;font-size:clamp(26px,4vw,40px);color:var(--gc);font-family:'Noto Serif CJK JP','Noto Serif JP',serif;letter-spacing:.15em;text-shadow:0 0 18px var(--gc)}
+.nx-banner span{font-size:14px;font-weight:500}
+.nx-banner.in{animation:nxBan 2.6s forwards}
+@keyframes nxBan{0%{opacity:0;transform:scaleY(0)}10%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+.nx-card{position:relative;margin:0 auto;width:min(860px,calc(100% - 20px));padding:14px 18px 16px;border-radius:12px;background:var(--panel);box-shadow:0 0 0 1.5px #ffffff22,0 12px 30px #000a;backdrop-filter:blur(2px)}
+.nx-qhead{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--gold)}
+.nx-genre{padding:2px 10px;border-radius:999px;background:#f4cf7224;border:1px solid #f4cf7266}
+.nx-qno{color:var(--dim)}
+.nx-mybet{margin-left:auto;color:#fff}
+.nx-q{margin:10px 0 12px;font-size:clamp(18px,2.3vw,26px);line-height:1.5;font-weight:700}
+.nx-darkq{color:#6f6a60;font-weight:500;letter-spacing:.1em;text-align:center}
+.nx-reveal{animation:nxReveal 6s forwards}
+@keyframes nxReveal{0%{opacity:.04;filter:blur(6px)}100%{opacity:1;filter:none}}
+.nx-ask{margin:0 0 8px;color:var(--dim);font-size:14px;text-align:center}
+.nx-bets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.nx-bets.one{grid-template-columns:1fr}
+.nx-bet{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px 12px;border-radius:10px;background:linear-gradient(180deg,#2b2a33,#16151b)!important;box-shadow:inset 0 0 0 1.5px #ffffff2a,0 4px 0 #000;transition:transform .08s}
+.nx-bet:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--gold),0 4px 0 #000}
+.nx-bet:active:not(:disabled){transform:translateY(3px)}
+.nx-bet b{font-size:28px;font-family:'Noto Serif CJK JP','Noto Serif JP',serif}
+.nx-bet span{font-size:12px;color:var(--dim);font-weight:500}
+.nx-bet em{font-style:normal;font-weight:800;color:var(--good);font-size:15px}
+.nx-bet em.bad{color:var(--bad)}
+.nx-bet.b-l b{color:#ffcf6a}.nx-bet.b-m b{color:#f1e7cf}.nx-bet.b-s b{color:#bfc4cc}
+.nx-bet.b-x b{font-size:22px;color:var(--gc)}
+.nx-bet:disabled{opacity:.25;filter:grayscale(1)}
+.nx kbd{position:absolute;left:8px;top:6px;font:700 11px/1 monospace;color:#ffffff60}
+.nx-timer{height:6px;border-radius:3px;background:#ffffff1a;overflow:hidden;margin:-4px 0 12px}
+.nx-timer i{display:block;height:100%;background:linear-gradient(90deg,#ff6a4d,#ffd36b 40%,#8fe3ff);transform-origin:left;animation:nxTime linear forwards}
+@keyframes nxTime{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.nx-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nx-opt{position:relative;display:flex;align-items:center;min-height:58px;padding:10px 14px 10px 34px;border-radius:10px;text-align:left;font-size:clamp(16px,1.9vw,20px);line-height:1.35;
+ color:#20160a!important;background:linear-gradient(180deg,#fbf1d8,#e4cf9f)!important;box-shadow:0 0 0 1.5px #7b5a25,0 4px 0 #5c401a;transition:transform .08s,opacity .3s,filter .3s}
+.nx-opt kbd{left:10px;top:50%;transform:translateY(-50%);color:#7b5a25;font-size:13px}
+.nx-opt:hover:not(:disabled){filter:brightness(1.06)}
+.nx-opt:active:not(:disabled){transform:translateY(3px)}
+.nx-opt.right{background:linear-gradient(180deg,#d3ffe1,#7cd99c)!important;box-shadow:0 0 0 2px #1f7a45,0 0 18px #7fe0a8}
+.nx-opt.wrong{background:linear-gradient(180deg,#ffd6cf,#e98b7b)!important;box-shadow:0 0 0 2px #8d2b1d}
+.nx-opt:disabled:not(.right):not(.wrong){opacity:.45}
+.nx-opts.mirror .nx-opt span{display:inline-block;transform:scaleX(-1)}
+.nx-opts.quake .nx-opt{animation:nxQuake .32s infinite}
+.nx-opts.quake .nx-opt:nth-child(2n){animation-delay:-.15s}
+@keyframes nxQuake{25%{transform:translate(3px,-2px) rotate(.6deg)}50%{transform:translate(-3px,2px)}75%{transform:translate(2px,2px) rotate(-.6deg)}}
+.nx-opts.waving{animation:nxWave .6s}
+@keyframes nxWave{40%{transform:skewX(-6deg) translateX(10px);filter:hue-rotate(160deg) brightness(.8)}}
+.nx-opts.moon .nx-opt{opacity:.06;filter:brightness(.3)}
+.nx-opts.moon .nx-opt.lit{opacity:1;filter:none;box-shadow:0 0 0 2px #cfd3ff,0 0 22px #b9c3ff}
+.nx-opt.bolted span,.nx-opt.bolted kbd{visibility:hidden}
+.nx-opt.bolted{background:repeating-linear-gradient(115deg,#1b1d2c 0 10px,#2c3052 10px 20px)!important;box-shadow:0 0 0 2px #fff7b0,0 0 26px #fff7b0}
+.nx-opt.glare:after{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 50%,#fffef6,#fff6c8 50%,#ffe48a);animation:nxGlare 6s forwards;pointer-events:none}
+@keyframes nxGlare{0%,40%{opacity:.97}100%{opacity:0}}
+.nx-battle.flash:before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;background:#fffbe0;animation:nxFlash .5s forwards}
+@keyframes nxFlash{from{opacity:.85}to{opacity:0}}
+.nx-battle.hurt{animation:nxShake .35s}
+.nx-battle.hurt:before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 120px #ff2a1a;animation:nxFlash .6s forwards}
+@keyframes nxShake{25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,2px)}}
+.nx-after{display:flex;align-items:center;gap:14px;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff1c}
+.nx-exp{flex:1;margin:0;font-size:14px;line-height:1.6;color:#dcd4c2;font-weight:500}
+.nx-exp b{display:block;color:var(--good);font-size:15px}
+.nx-me{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:12px 16px 14px;margin-top:10px;background:linear-gradient(0deg,#000e,#0000)}
+.nx-turns{display:flex;align-items:baseline;gap:4px;color:var(--dim);font-size:12px}
+.nx-turns b{font-size:26px;color:#fff;font-family:Impact,'Arial Black',sans-serif}
+.nx-mebar{display:flex;flex-direction:column;gap:3px}
+.nx-mebar small{font-size:11px;color:#9fd8ee;letter-spacing:.2em}
+.nx-combo{min-width:90px;text-align:right;line-height:1.1}
+.nx-combo b{font-size:26px;color:#ffd36b;font-family:Impact,'Arial Black',sans-serif;margin-right:3px}
+.nx-combo small{font-size:12px;color:var(--dim)}
+.nx-combo em{display:block;font-style:normal;font-size:11px;color:var(--good)}
+
+/* 結果 */
+.nx-result{justify-content:center;align-items:center;overflow:auto}
+.nx-res-in{width:min(760px,calc(100% - 24px));display:flex;flex-direction:column;gap:14px;padding:20px 0}
+.nx-res-head{display:flex;align-items:center;gap:22px}
+.nx-res-head .nx-body{height:min(34vh,260px)}
+.nx-result.lose .nx-res-head .nx-body{filter:grayscale(.4) brightness(.8) drop-shadow(0 0 22px #ff40404d)}
+.nx-result.win .nx-res-head .nx-body{filter:grayscale(.7) brightness(.55);transform:rotate(-6deg) translateY(10px)}
+.nx-res-head h1{margin:2px 0;font-size:clamp(56px,10vw,96px);line-height:1;letter-spacing:.25em}
+.nx-result.win h1{color:#ffe38f;text-shadow:0 0 30px #ffbf3a,0 4px 0 #000}
+.nx-result.lose h1{color:#d9d4cb;text-shadow:0 4px 0 #000}
+.nx-res-why{margin:0;font-size:16px}
+.nx-stats{margin:6px 0 0;color:var(--dim);font-size:14px;font-weight:500}
+.nx-medal{margin:6px 0 0;color:#ffd36b;font-size:15px}
+.nx-medal small{display:block;color:var(--dim);font-size:12px;font-weight:500}
+.nx-oracle{padding:16px 20px;border-radius:12px;background:linear-gradient(180deg,#2a2113f2,#15110bf2);box-shadow:0 0 0 1.5px var(--gold2),0 10px 30px #000a;text-align:center}
+.nx-oracle small{color:var(--gold);letter-spacing:.25em;font-size:13px}
+.nx-oracle p{margin:8px 0 14px;font-size:clamp(18px,2.4vw,24px);line-height:1.5}
+.nx-oracle .nx-go{font-size:18px;letter-spacing:.08em;text-indent:0;min-height:56px;padding:8px 28px}
+.nx-note{font-size:13px;color:var(--dim);font-weight:500}
+.nx-review{padding:12px 16px;border-radius:12px;background:var(--panel)}
+.nx-review small{color:var(--dim);letter-spacing:.15em;font-size:12px}
+.nx-review p{margin:8px 0 0;display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:500}
+.nx-review b{color:var(--good);font-size:14px}
+.nx-res-btns{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+
+/* 縦長（スマホ） */
+@media (max-aspect-ratio:1/1),(max-width:700px){
+ .nx-hero{grid-template-columns:1fr;grid-template-rows:auto 1fr;justify-items:center;text-align:center;padding:0 18px;gap:0}
+ .nx-hero-txt{align-items:center;order:2;gap:6px}
+ .nx-hero .nx-body{order:1;height:min(34vh,330px);align-self:end}
+ .nx-curse{align-items:center;border-left:0;border-top:3px solid var(--gc);background:#000a;margin:4px 0 8px}
+ .nx-ladder{gap:3px;padding:10px 8px;flex-wrap:wrap}
+ .nx-ladder li{width:calc((100% - 33px)/12)}
+ .nx-links{gap:4px 16px}
+ .nx-bhead{gap:8px;padding:8px 10px}
+ .nx-gname img{width:34px;height:40px}.nx-gname b{font-size:16px}.nx-gname small{display:none}
+ .nx-arena .nx-body{max-height:26vh}
+ .nx-card{padding:12px 12px 14px}
+ .nx-opts{grid-template-columns:1fr;gap:8px}
+ .nx-opt{min-height:50px}
+ .nx-bet b{font-size:24px}
+ .nx-after{flex-direction:column;align-items:stretch}
+ .nx-res-head{flex-direction:column;text-align:center;gap:6px}
+ .nx-res-head .nx-body{height:20vh}
+ .nx-me{padding:10px 12px 12px;gap:10px}
+}
+@media (max-height:560px) and (min-aspect-ratio:1/1){
+ .nx-arena .nx-body{max-height:22vh}.nx-opt{min-height:44px}.nx-q{margin:6px 0 8px}
+}
+@media (prefers-reduced-motion:reduce){.nx *{animation-duration:.01s!important}.nx-opts.quake .nx-opt{animation:none}}
+/* 神託の投稿ボタンは、IDEA BOXの「投稿」と同じ青 */
+.nx-oracle .nx-go{color:#fff!important;text-shadow:0 1px 2px #0008;background:linear-gradient(180deg,#9fdcff,#3c8fe0 55%,#1f5fae)!important;box-shadow:0 0 0 2px #0b1d3a,0 0 0 4px #8fcfff,0 8px 0 4px #123a73,0 14px 26px #000a}
+.nx-oracle .nx-go small{opacity:.95}

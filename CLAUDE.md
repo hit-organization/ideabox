@@ -16,7 +16,9 @@
   `firestore.rules` の `'__AIKOTOBA__'`（部員）と `'__KANRI__'`（管理者）は置き換え用の印。ルールを変えたら、依頼者に「コンソールで印を本物に置き換えて貼り直して」と頼む。
 - Discord の Webhook URL もリポジトリに入れない。
 - 部外者に部のデータが見えてはいけない（ルールで members に入った人だけ読める）。
-- **知王伝（games/chioden）の中身は書き換えない。** つなぐときは外から（保存データを読む等）。
+- 知王伝（games/chioden）：2026-12に依頼者の許可を得て、中身も直してよくなった。
+  ただし `index.html`（34MB・1ファイル・改修が何層も重なっている）には直接手を入れず、上にかぶせる `nx.js` / `nx.css` で直すのが基本。
+  保存データ `chiouden.gods.r01.v1`（records / history）の形は変えない（博物館・称号・IDEA BOXのメダルが読んでいる）。
 - 0円で動かす（GitHub Pages ＋ Firebase 無料プラン Spark ＋ Firebase AI Logic）。
 - 既存の画面・機能・保存データを壊さない。部員の保存データを消す変更は、必ず依頼者に確認。
 - force push は依頼者の明示的な許可があるときだけ。
@@ -32,7 +34,10 @@
   ほかの部員から来たデータは必ず `sane()` / `sdec()` を通す（XSS対策。`<>"'\`` を全角にし、img は `img/...` だけ許す）。
 - `firestore.rules` — 上の印に注意。
 - `config.js` — Firebase の公開設定（APIキーは公開して良い種類）。`null` だと端末内だけで動く。
-- `games/` — `kakera`（ことばのかけら）、`chioden`（知王伝・34MB、中身は触らない）。ゲームは iframe（`#gview`）で開く。
+- `games/` — `kakera`（ことばのかけら）、`chioden`（知王伝・34MB）。ゲームは iframe（`#gview`）で開く。
+  - 知王伝の `nx.js` / `nx.css`：新モード「神々の試練」（ホーム・対戦・結果）。はじめの画面は「挑む」1つ、12柱を順に倒す。
+    答える前に自信（小10・中20・大35）を選び、当てれば神に・外せば自分にダメージ。8問以内に神の体力を0に。偶数番目の問題で神ごとの妨害。
+    進み具合は `chiouden.nx.v1`。昔の画面（博物館・自由対戦・設定）は下のリンクから今も入れる。
 - `img/`、`snd/`、`icons/`、`sw.js`（ネット優先のサービスワーカー）、`manifest.webmanifest`。
 - `tools/bump.py` — `index.html` の `ib-build` を今の時刻にする（更新検知用）。push 前に必ず実行。
 - `tools/video/` — 紹介動画（影絵版）の作り方。README あり。
@@ -49,7 +54,8 @@
 - はじまりの紙：`SAMPLES`（ジャンルごとに5枚、計25枚、「起業部」の札）はいつも箱に入っている。
 - AI：Firebase AI Logic（Gemini）。合成は1端末1日6回・部全体1日40回。管理画面で止められる。
 - ゲーム広場：`REG` 配列（index.html）に筐体を登録。今は `kake`（ことばのかけら）と `chio`（知王伝）と準備中の枠。
-  メダルは `IB.gamePay(n)`（ゲーム、1日5回まで）、知王伝は勝ち記録を見て `chioPay()` が +5（初めて倒した神は +15）。
+  メダルは `IB.gamePay(n)`（ゲーム、1日5回まで）、知王伝は勝ち記録を見て `chioPay()` が +5（初めて倒した神は +15、1日4勝まで）。
+  知王伝で勝つと神の「お題」が出て、`IB.chioOracle(お題)` でゲームを閉じて投稿画面へ。そのまま投稿すると +10（`chiodai`、1日1回）。
   ゲームから投稿画面を開くときは `parent.IB.openPost(ヒント)`、保管庫に入れるときは `parent.IB.addMine(...)`。
 
 ## テスト（push 前に回す）
@@ -57,6 +63,7 @@
 pip install playwright && python -m playwright install chromium   # 初回だけ
 sh tests/run_all.sh
 ```
+- Claude Code のクラウド環境ではブラウザが入っているので `python -m playwright install` はしない。代わりに pip の playwright を、入っている Node 版と同じ版にそろえる（例：`pip install playwright==1.63.0`）。
 - 偽の Firebase（`tests/mock/`）でアプリを実際に動かす。偽の合言葉は `test-aikotoba`、管理者は `kanri`（本物とは無関係）。
 - 各テストの最後のエラー一覧（`errors [] ...` / `ERRORS []`）が空なら合格。画面写真は `tests/out/`。
 - 新しいテストは `tests/ibtest.py` の `mk(browser, uid, docs)`（docs で偽Firestoreに最初のデータを入れられる）と `enter(page)` を使う。
