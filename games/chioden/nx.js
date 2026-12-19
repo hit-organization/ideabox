@@ -7,6 +7,11 @@
    保存：進み具合は chiouden.nx.v1。勝ち負けと解いた問題は本体の records / history にも書く
    （博物館・称号・IDEA BOXのメダル（chioPay）がそのまま動くように）。 */
 (()=>{
+/* 公開スイッチ：false の間は、試し用アドレス（?nx=1）を一度開いた端末だけ新モードになる。?nx=0 で元に戻す。
+   部員全員に公開するときは true にする。 */
+const NX_PUBLIC=false;
+try{if(/[?&]nx=1/.test(location.search))localStorage.setItem('chiouden.nx.on','1');if(/[?&]nx=0/.test(location.search))localStorage.removeItem('chiouden.nx.on')}catch(e){}
+if(!NX_PUBLIC&&(()=>{try{return localStorage.getItem('chiouden.nx.on')!=='1'}catch(e){return true}})())return;
 const NX_KEY='chiouden.nx.v1';
 const ORDER=[1,8,5,11,3,7,10,9,6,2,4,0];
 const TURNS=8,TIME=15,BET={s:10,m:20,l:35},BETN={s:'小',m:'中',l:'大'};
