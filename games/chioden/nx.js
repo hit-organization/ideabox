@@ -9,7 +9,7 @@
 (()=>{
 /* 公開スイッチ：false の間は、試し用アドレス（?nx=1）を一度開いた端末だけ新モードになる。?nx=0 で元に戻す。
    部員全員に公開するときは true にする。 */
-const NX_PUBLIC=false;
+const NX_PUBLIC=true;
 try{if(/[?&]nx=1/.test(location.search))localStorage.setItem('chiouden.nx.on','1');if(/[?&]nx=0/.test(location.search))localStorage.removeItem('chiouden.nx.on')}catch(e){}
 if(!NX_PUBLIC&&(()=>{try{return localStorage.getItem('chiouden.nx.on')!=='1'}catch(e){return true}})())return;
 const NX_KEY='chiouden.nx.v1';
