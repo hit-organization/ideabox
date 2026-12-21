@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261221150732">
+<meta name="ib-build" content="20261221154045">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -176,7 +176,7 @@ const FFX={};function fullFix(){const de=document.documentElement,sa=matchMedia(
 const safeTop=()=>{const p=document.getElementById('saprobe');return p?parseFloat(getComputedStyle(p).paddingTop)||0:0};
 try{if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.documentElement.classList.add('pc')}catch(e){}
 function layout(){fullFix();const de=document.documentElement,vw=de.clientWidth||innerWidth,vh=de.classList.contains('fullfix')?parseFloat(de.style.getPropertyValue('--fullh')):(de.clientHeight||innerHeight),m=vw/vh>1.05?'h':'v',z0=Z[m],PC=de.classList.contains('pc'),z=PC&&m==='v'?Object.assign({},z0,{req:[z0.req[0],z0.req[1],z0.req[2],1556]}):z0;
- if(m!==mode){mode=m;$('#pimg').src=z.img;$('#bgblur').style.backgroundImage=`url(${z.img})`}
+ {let sk=z.img;try{sk=window.decoSkin&&decoSkin(m)||z.img}catch(e){}if(m!==mode||sk!==window.__skin){mode=m;window.__skin=sk;$('#pimg').src=sk;$('#bgblur').style.backgroundImage=`url(${sk})`}}
  const st0=m==='v'?safeTop():0,vh0=vh-st0,R=z.req,rw=R[2]-R[0],rh=R[3]-R[1],cover=Math.max(vw/z.W,vh0/z.H),s=Math.min(cover,vw/rw,vh0/rh),w=z.W*s,h=z.H*s;
  const fit=(v,full,r0,rl)=>{let o=v/2-(r0+rl/2)*s;return full>=v?Math.min(0,Math.max(v-full,o)):(v-full)/2};
  const pl=fit(vw,w,R[0],rw),pt=st0+fit(vh0,h,R[1],rh);de.classList.toggle('stb',st0>0);Object.assign($('#panel').style,{width:w+'px',height:h+'px',left:pl+'px',top:pt+'px'});
@@ -191,7 +191,7 @@ function layout(){fullFix();const de=document.documentElement,vw=de.clientWidth|
  place($('#dash'),...z.dash,z);$('#wall').dataset.m=m;$('#wall').style.fontSize=Math.max(9,Math.min((z.wall[2]-z.wall[0]),(z.wall[3]-z.wall[1]))*s*(m==='v'?.13:.1))+'px';
  z.lan.forEach(([x,y],i)=>{const L=$(i?'#lanR':'#lanL'),r=95;place(L,x-r,y-r,x+r,y+r,z)});{const c=$('#catw');c.style.top=(z.pipe/z.H*100)+'%';c.style.setProperty('--cs',Math.max(46,96*s)+'px')}
  {const st=safeTop()+4,pr=$('#panel').getBoundingClientRect();{const e=$('#masc');if(e){e.style.translate='';const r=e.getBoundingClientRect(),d=st-r.top;if(d>0)e.style.translate=`0 ${d}px`}}}$("#dash").style.fontSize=Math.max(11,(z.dash[3]-z.dash[1])*s*.2)+"px";
- place($('#hole'),...z.flap,z);{const f=$('#flap');Object.assign(f.style,{backgroundImage:`url(${z.img})`,backgroundSize:`${w}px ${h}px`,backgroundPosition:`${-z.flap[0]*s}px ${-z.flap[1]*s}px`})}
+ place($('#hole'),...z.flap,z);{const f=$('#flap');Object.assign(f.style,{backgroundImage:`url(${window.__skin||z.img})`,backgroundSize:`${w}px ${h}px`,backgroundPosition:`${-z.flap[0]*s}px ${-z.flap[1]*s}px`})}
  document.querySelectorAll('.gvent').forEach((b,i)=>place(b,...z.vents[i],z));place($('#hofc'),...z.vents[0],z);$('#hofc').style.fontSize=(z.vents[0][2]-z.vents[0][0])*s*.105+'px';
  de.dataset.hm=m;try{window.decoLayout&&decoLayout(z,m)}catch(e){};{const B=$('#shopB');place(B,...z.shop,z);B.style.fontSize=(z.shop[3]-z.shop[1])*s*.4+'px'}{const E=$('#emb'),t=z.top,cx=(t[0]+t[2])/2,r=(t[3]-t[1])*.42;place(E,cx-r,t[1]-r*1.25,cx+r,t[1]+r*.75,z)}{const M=$('#mdc');if(m==='v'){place(M,...z.mdc,z);M.style.fontSize=(z.mdc[3]-z.mdc[1])*s*.42+'px';M.style.translate='';const st=safeTop()+4,r=M.getBoundingClientRect();if(r.top<st)M.style.translate=`0 ${st-r.top}px`}else{['left','top','width','height','fontSize','translate'].forEach(k=>M.style[k]='')}}}
 layout();addEventListener('resize',layout);addEventListener('load',layout);addEventListener('pageshow',layout);addEventListener('orientationchange',()=>setTimeout(layout,300));
@@ -1664,10 +1664,11 @@ const GF={purple:'hue-rotate(-75deg) saturate(1.15)',green:'hue-rotate(105deg) s
 IB.myStyle=()=>{const o=shopGet(),v=k=>{const x=SHOP.find(y=>y.id===o.eq[k]);return x&&x.v||undefined};const r={pp:v('paper'),ink:v('ink'),seal:v('seal')};Object.keys(r).forEach(k=>r[k]===undefined&&delete r[k]);return r};
 
 /* ===== ホームの飾り（テーマ） ===== */
-const DECO={xmas:{n:'クリスマス',c:[238,360],dl:[340,300],dr:[203,300],mon:[[11,15],[12,31]]},ny:{n:'お正月',c:[212,360],dl:[229,300],dr:[236,300],mon:[[12,1],[1,20]]},sakura:{n:'春（桜）',c:[188,360],dl:[261,300],dr:[595,300],mon:[[3,1],[4,30]]},natsu:{n:'夏祭り',c:[125,360],dl:[277,300],dr:[483,300],mon:[[7,1],[8,31]]},hallo:{n:'ハロウィン',c:[257,360],dl:[390,300],dr:[380,300],mon:[[10,1],[10,31]]},star:{n:'星空',c:[198,360],dl:[269,300],dr:[226,300]}};
+const DECO={xmas:{skin:1,n:'クリスマス',c:[238,360],dl:[340,300],dr:[203,300],mon:[[11,15],[12,31]]},ny:{skin:1,n:'お正月',c:[212,360],dl:[229,300],dr:[236,300],mon:[[12,1],[1,20]]},sakura:{n:'春（桜）',c:[188,360],dl:[261,300],dr:[595,300],mon:[[3,1],[4,30]]},natsu:{n:'夏祭り',c:[125,360],dl:[277,300],dr:[483,300],mon:[[7,1],[8,31]]},hallo:{n:'ハロウィン',c:[257,360],dl:[390,300],dr:[380,300],mon:[[10,1],[10,31]]},star:{n:'星空',c:[198,360],dl:[269,300],dr:[226,300]}};
 const decoSeason=v=>{const D=DECO[v];if(!D||!D.mon)return true;const d=new Date(),x=(d.getMonth()+1)*100+d.getDate(),[a,b]=D.mon,A=a[0]*100+a[1],B=b[0]*100+b[1];return A<=B?(x>=A&&x<=B):(x>=A||x<=B)};
 const decoCur=()=>{try{const o=shopGet(),x=SHOP.find(y=>y.id===o.eq.theme);return x&&x.v||''}catch(e){return ''}};
-function decoLayout(z,m){const v=decoCur(),W=$('#deco');if(!W)return;W.hidden=!v;if(!v)return;const D=DECO[v];
+window.decoSkin=m=>{const v=decoCur(),D=DECO[v];return D&&D.skin?`img/deco/${v}_${m}.webp`:''};
+function decoLayout(z,m){const v=decoCur(),W=$('#deco');if(!W)return;const D=DECO[v];W.hidden=!v||!!(D&&D.skin);if(W.hidden)return;
  const set=(id,src,x0,y0,x1,y1)=>{const el=$(id);if(el.dataset.src!==src){el.src=src;el.dataset.src=src}place(el,x0,y0,x1,y1,z)};
  const P=`img/deco/${v}_`;
  if(m==='v'){set('#dA',P+'a.webp',150,-24,832,112);set('#dB',P+'b.webp',131,200,869,698);
@@ -1753,7 +1754,7 @@ function openShop(){if(document.querySelector('.shop2'))return;const D=document.
   const mb=e.target.closest('[data-masc]');if(mb){const o=shopGet();o.eq.masc=mb.dataset.masc||'';ls.set(SHK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}click();paint();toast('次に開いたときから看板に座ります');return}
   const b=e.target.closest('[data-id]');if(!b)return;const x=SHOP.find(y=>y.id===b.dataset.id),o=shopGet();b.dataset.was=o.own.includes(x.id)?'1':'0';
   if(x.k==='theme'&&x.v&&!o.own.includes(x.id)&&b.dataset.ok!=='1'){const D=DECO[x.v],inS=decoSeason(x.v),pr=priceOf(x);const M=document.createElement('div');M.className='thpv';
-   M.innerHTML=`<div class="thpb"><h3>ホームの飾り「${esc(D.n)}」一式</h3><p>上の飾り・窓の飾り・吊り飾り・足元の飾り・舞うもの、の5つがそろってホームにつく</p><img src="img/deco/${x.v}_pv.webp" alt=""><div class="thpr"><button class="xgo gray" data-x>やめる</button>${inS?`<button class="xgo" data-y><i class="mdi"></i>${pr}で買う</button>`:`<button class="xgo gray" disabled>${D.mon[0][0]}月に入荷</button>`}</div></div>`;
+   M.innerHTML=`<div class="thpb"><h3>ホームの飾り「${esc(D.n)}」一式</h3><p>${D.skin?'ホームの機械がまるごと'+esc(D.n)+'仕様に着せ替わる（舞うものつき）':'上の飾り・窓の飾り・吊り飾り・足元の飾り・舞うもの、の5つがそろってホームにつく'}</p><img src="img/deco/${x.v}_pv.webp" alt=""><div class="thpr"><button class="xgo gray" data-x>やめる</button>${inS?`<button class="xgo" data-y><i class="mdi"></i>${pr}で買う</button>`:`<button class="xgo gray" disabled>${D.mon[0][0]}月に入荷</button>`}</div></div>`;
    document.body.appendChild(M);M.onclick=ev=>{if(ev.target===M||ev.target.closest('[data-x]')){M.remove();return}if(ev.target.closest('[data-y]')){M.remove();b.dataset.ok='1';b.click();b.dataset.ok=''}};return}
   if(x.k==='theme'&&x.v&&!o.own.includes(x.id)&&!decoSeason(x.v)){toast(DECO[x.v].n+'は'+DECO[x.v].mon[0][0]+'月に入荷します');say('そいつは季節ものだ……時期が来たら並べてやる');return}
   if(!o.own.includes(x.id)){if(x.rare){toast('ガチャ券で当てると手に入ります');say('そいつは売り物じゃねえ……ガチャで当てな');return}const pr=priceOf(x);if(!medalSpend(pr)){toast('メダルが足りません（'+pr+'枚）');say('メダルが足りねえな……出直してきな');return}o.own.push(x.id);charin();say(['毎度……ヒヒ','いい買い物をしたな','大事に使いな'][Math.floor(Math.random()*3)]);b.animate([{transform:'none'},{transform:'translateY(-12%) scale(1.08)'},{transform:'none'}],{duration:420})}else click();
