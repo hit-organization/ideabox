@@ -1,7 +1,7 @@
 /* 知王伝 新モード「神々の試練」
    本体（index.html）の上にかぶせる層。ホーム・対戦・結果の3画面をこのファイルで描く。
    ・はじめの画面は「挑む」1つ。12柱を順に倒していく勝ち抜き。
-   ・問題が出たら4つから選ぶだけ。当てれば神に（速いほど大きく）、外せば自分にダメージ。答えたら自動で次へ。
+   ・神との綱引き。神は休まず綱を引き続け、クイズに正解するほど（速いほど強く）引き戻せる。外すとずるっと持っていかれる。
    ・神ごとに妨害（MOVの技名）がある。
    ・勝つと神から「お題」。IDEA BOXの中で遊んでいれば、そのまま投稿画面へ。
    保存：進み具合は chiouden.nx.v1。勝ち負けと解いた問題は本体の records / history にも書く
@@ -34,6 +34,8 @@ const CURSE=[
  {k:'scale',d:'当てても外しても、ダメージが2倍'},
  {k:'sun',d:'まぶしい光で、2つの選択肢が読みにくい'}];
 const cName=i=>MOV[i][1];
+/* 綱引き用の神の絵（ふんばる・引く・よろける）。届いた神だけ { brace, pull, stagger } を入れる。無い神は立ち絵を傾けて動かす */
+const TUG={};
 
 /* 勝つともらえるお題（神の領分 × 大学生活） */
 const ORACLE=[
@@ -56,15 +58,16 @@ const hpMax=(stage,loop)=>100+stage*8+loop*40;
 let m=null,timers=[];
 const later=(f,t)=>{const id=setTimeout(f,t);timers.push(id);return id};
 const clearT=()=>{timers.forEach(clearTimeout);timers=[]};
+const stopLoop=()=>{if(m&&m.raf)cancelAnimationFrame(m.raf)};
 
 /* ---------- 問題えらび ---------- */
-function pickQs(stage,loop){
+function pickQs(stage,loop,n=TURNS){
  const want=loop>0?[2,3]:stage<3?[1]:stage<9?[1,2]:[2,3];
  const pool=DATA.questions.filter(q=>want.includes(q.d)&&!q.media&&!q.visual);
  const seen=new Set(state.history.map(h=>h.id));
  const a=shuffle(pool.filter(q=>!seen.has(q.id))),b=shuffle(pool.filter(q=>seen.has(q.id)));
- const src=a.length>=TURNS*2?a:a.concat(b),out=[];let last=-1;
- while(out.length<TURNS&&src.length){let j=src.findIndex(q=>q.g!==last);const q=src.splice(j<0?0:j,1)[0];out.push(q);last=q.g}
+ const src=a.length>=n*2?a:a.concat(b),out=[];let last=-1;
+ while(out.length<n&&src.length){let j=src.findIndex(q=>q.g!==last);const q=src.splice(j<0?0:j,1)[0];out.push(q);last=q.g}
  return out.map(q=>{const o=shuffle(q.options);return {...q,options:o,a:o.indexOf(q.options[0])}});
 }
 
@@ -92,15 +95,22 @@ function home(){
 
 function battle(){
  const g=m.god;
- return `<section class="nx nx-battle" style="--gc:${GCOL[g]}">
+ return `<section class="nx nx-battle nx-tug" style="--gc:${GCOL[g]}">
  <div class="nx-stagebg" style="background-image:url('${GOD.stages[g]}')"></div>
  <header class="nx-bhead">
-  <div class="nx-side god"><span>${GN[g]}</span>${bar(m.hpG,m.hpGMax,'god')}</div>
+  <img class="nx-face" id="nxFace" src="${GOD.faces[g][0]}" alt="">
+  <div class="nx-bname"><small>第${m.stage+1}の試練</small><span>${GN[g]}</span></div>
   ${btn('やめる','nxQuit()','nx-chip')}
  </header>
- <div class="nx-arena"><img class="nx-body" id="nxBody" src="${GOD.bodies[g]}" alt=""><div class="nx-pop" id="nxPop"></div><div class="nx-banner" id="nxBanner" hidden></div></div>
+ <div class="nx-field" id="nxField">
+  <i class="nx-line you"></i><i class="nx-line mid"></i><i class="nx-line god"></i>
+  <span class="nx-zone you">あなた</span><span class="nx-zone god">${GN[g]}</span>
+  <svg class="nx-rope" id="nxRope" preserveAspectRatio="none"><path id="nxRopeP"/><path id="nxRopeH"/></svg>
+  <i class="nx-flag" id="nxFlag"></i>
+  <div class="nx-god" id="nxGod">${TUG[g]?`<img id="nxBody" src="${TUG[g].brace}" alt="">`:`<img id="nxBody" class="nx-body" src="${GOD.bodies[g]}" alt="">`}<i class="nx-dust" id="nxDust"></i></div>
+  <div class="nx-pop" id="nxPop"></div><div class="nx-banner" id="nxBanner" hidden></div>
+ </div>
  <div class="nx-card" id="nxCard" onclick="nxSkip(event)"></div>
- <footer class="nx-me"><div class="nx-side me"><span>あなた</span>${bar(m.hpP,100,'me')}</div><ol class="nx-pips" id="nxPips"></ol></footer>
 </section>`}
 
 function result(){
@@ -120,25 +130,21 @@ function result(){
 
 const VIEWS={nxHome:home,nxBattle:battle,nxResult:result};
 
-/* ---------- 対戦 ---------- */
+/* ---------- 対戦（神との綱引き） ----------
+   p：綱の目印の位置。-1 であなたの勝ち、+1 で神の勝ち。神は休まず引き続け、正解するとぐいっと引き戻す。 */
+const PULL=.20,SPEEDP=.12,SLIP=.09,QTIME=10;
+const drift=()=>(.016+.004*m.stage+.012*m.loop)*(m.curse?1.6:1);
 window.nxStart=()=>{
  const stage=nx.stage,loop=nx.loop,g=godAt(stage);
- m={id:'nx'+Date.now(),stage,loop,god:g,hpGMax:hpMax(stage,loop),hpG:hpMax(stage,loop),hpP:100,turn:0,qs:pickQs(stage,loop),log:[],phase:'answer'};
+ m={id:'nx'+Date.now(),stage,loop,god:g,p:0,show:0,vel:0,turn:0,qs:pickQs(stage,loop,40),log:[],phase:'answer',kick:0,t:0};
  sfx('ui_ready',.7);go('nxBattle');
 };
-const cursed=()=>m.loop>0?m.turn>=1:m.turn%2===1;
-function paintTop(){
- const s=document.querySelector('.nx-battle');if(!s)return;
- s.querySelector('.nx-side.god .nx-hp i').style.width=Math.max(0,m.hpG/m.hpGMax*100)+'%';
- s.querySelector('.nx-side.me .nx-hp i').style.width=Math.max(0,m.hpP)+'%';
- document.getElementById('nxPips').innerHTML=Array.from({length:TURNS},(_,i)=>{const r=m.log[i];return `<li class="${r?(r.correct?'ok':'ng'):i===m.turn?'now':''}"></li>`}).join('');
-}
+const cursed=()=>m.loop>0?m.turn%2===1:m.turn%4===3;
 function turnStart(){
- clearT();if(state.screen!=='nxBattle')return;
- const q=m.qs[m.turn];if(!q){end();return}
+ clearT();if(state.screen!=='nxBattle'||!m||m.phase==='done')return;
+ const q=m.qs[m.turn%m.qs.length];
  m.phase='answer';m.q=q;m.curse=cursed()?CURSE[m.god].k:null;
- paintTop();
- const k=m.curse,t=k==='haste'?6:TIME,card=document.getElementById('nxCard');m.limit=t;
+ const k=m.curse,t=k==='haste'?5:QTIME,card=document.getElementById('nxCard');m.limit=t;
  const cls=['quake','mirror','moon','storm','stagger'].filter(x=>x===k).join(' ');
  card.innerHTML=`<p class="nx-genre">${E(G[q.g])}</p>
  <p class="nx-q${k==='dark'?' nx-reveal':''}">${E(q.text)}</p>
@@ -148,59 +154,109 @@ function turnStart(){
  m.t0=performance.now();
  const opts=[...document.querySelectorAll('.nx-opt')];
  if(k)announce();
- if(k==='bolt'){const v=opts[Math.floor(Math.random()*4)];v.classList.add('bolted');document.querySelector('.nx-battle').classList.add('flash');later(()=>v.classList.remove('bolted'),4000)}
- if(k==='wave'){later(()=>{const box=document.getElementById('nxOpts');if(!box||m.phase!=='answer')return;box.classList.add('waving');const ord=shuffle([0,1,2,3]);opts.forEach((o,i)=>o.style.order=ord[i]);sfx('ui_wheel',.4)},3500)}
- if(k==='moon'){let n=0;const tick=()=>{if(m.phase!=='answer')return;opts.forEach((o,i)=>o.classList.toggle('lit',i===n%4));n++;later(tick,1000)};tick()}
+ if(k==='bolt'){const v=opts[Math.floor(Math.random()*4)];v.classList.add('bolted');document.querySelector('.nx-battle').classList.add('flash');later(()=>{v.classList.remove('bolted');document.querySelector('.nx-battle')?.classList.remove('flash')},3500)}
+ if(k==='wave'){later(()=>{const box=document.getElementById('nxOpts');if(!box||m.phase!=='answer')return;box.classList.add('waving');const ord=shuffle([0,1,2,3]);opts.forEach((o,i)=>o.style.order=ord[i]);sfx('ui_wheel',.4)},3000)}
+ if(k==='moon'){let n=0;const tick=()=>{if(m.phase!=='answer')return;opts.forEach((o,i)=>o.classList.toggle('lit',i===n%4));n++;later(tick,900)};tick()}
  if(k==='sun'){shuffle([0,1,2,3]).slice(0,2).forEach(i=>opts[i].classList.add('glare'))}
  if(k==='storm'){opts.forEach(o=>{o.style.setProperty('--r',(Math.random()*10-5).toFixed(1)+'deg');o.style.setProperty('--x',(Math.random()*24-12).toFixed(0)+'px')})}
- if(k==='stagger'){opts.forEach((o,i)=>o.style.animationDelay=(i*1.1)+'s')}
+ if(k==='stagger'){opts.forEach((o,i)=>o.style.animationDelay=(i*.9)+'s')}
  later(()=>nxAns(-1),t*1000);
- later(()=>{if(m.phase==='answer')sfx('ui_countdown',.45)},(t-3)*1000);
+ later(()=>{if(m.phase==='answer')sfx('ui_countdown',.4)},(t-3)*1000);
 }
 function announce(){
  const b=document.getElementById('nxBanner');if(!b)return;
  b.innerHTML=`<b>${cName(m.god)}</b>`;b.hidden=false;b.classList.remove('in');void b.offsetWidth;b.classList.add('in');
- document.getElementById('nxBody')?.classList.add('cast');
- sfx('move_'+R06PAD(m.god)+'_1',.55);
- later(()=>{b.hidden=true;document.getElementById('nxBody')?.classList.remove('cast')},1500);
+ m.kick=Math.max(m.kick,1);sfx('move_'+R06PAD(m.god)+'_1',.55);
+ later(()=>{b.hidden=true},1500);
 }
 window.nxAns=i=>{
  if(!m||m.phase!=='answer')return;clearT();m.phase='reveal';
  const q=m.q,ok=i===q.a,el=(performance.now()-m.t0)/1000,mul=m.curse==='scale'?2:1;
- let dmg=0,loss=0,fast=false;
- if(ok){const left=Math.max(0,1-el/m.limit);fast=left>.6;dmg=Math.round((HIT+SPEED*left)*mul);m.hpG=Math.max(0,m.hpG-dmg)}
- else{loss=Math.round(HURT*(m.curse==='hell'?1.4:1)*mul);m.hpP=Math.max(0,m.hpP-loss)}
+ let tug=0;
+ if(ok){const left=Math.max(0,1-el/m.limit);tug=(PULL+SPEEDP*left)*mul;m.p-=tug;m.vel-=tug*5;m.yank=1;m.fast=left>.6}
+ else{tug=SLIP*(m.curse==='hell'?1.6:1)*mul;m.p+=tug;m.vel+=tug*4;m.kick=1}
  const rec={...q,pick:i<0?null:i,correct:ok,winner:ok?'player':'cpu',elapsed:i<0?null:el,at:Date.now(),matchId:m.id,mode:'cpu'};
  m.log.push(rec);try{state.history.unshift(rec)}catch(e){}
  document.querySelectorAll('.nx-opt').forEach(o=>{const j=+o.dataset.i;o.disabled=true;o.classList.remove('bolted','glare','lit');if(j===q.a)o.classList.add('right');else if(j===i)o.classList.add('wrong')});
  document.getElementById('nxOpts')?.classList.remove('quake','mirror','moon','storm','stagger');
- const pop=document.getElementById('nxPop'),body=document.getElementById('nxBody'),sec=document.querySelector('.nx-battle');
- pop.className='nx-pop '+(ok?'hit':'hurt');pop.innerHTML=ok?`<b>${dmg}</b>${fast?'<span>速攻</span>':''}`:`<b>${loss}</b><span>${i<0?'時間切れ':''}</span>`;
+ const pop=document.getElementById('nxPop');
+ pop.className='nx-pop '+(ok?'hit':'hurt');pop.innerHTML=ok?`<b>${m.fast?'ぐいっ！':'ぐっ'}</b>`:`<b>${i<0?'時間切れ':'ずるっ'}</b>`;
  void pop.offsetWidth;pop.classList.add('show');
- if(ok)body?.classList.add('hit');else sec.classList.add('hurt');
- sfx(ok?(m.hpG<=0?'ui_ko':'ui_correct'):i<0?'ui_timeout':'ui_wrong',.6);
- if(ok&&fast)sfx('move_'+R06PAD(m.god)+'_0',.35);
- paintTop();
- if(!ok){const x=document.getElementById('nxExp');x.textContent=q.explanation||'';x.classList.add('on')}
- later(()=>{body?.classList.remove('hit');sec?.classList.remove('hurt')},700);
- later(nxNext,ok?1500:3200);
+ sfx(ok?'ui_correct':i<0?'ui_timeout':'ui_wrong',.55);
+ if(ok&&m.fast)sfx('move_'+R06PAD(m.god)+'_0',.3);
+ if(!ok){document.querySelector('.nx-battle')?.classList.add('hurt');const x=document.getElementById('nxExp');x.textContent='答え：'+q.options[q.a];x.classList.add('on')}
+ later(()=>document.querySelector('.nx-battle')?.classList.remove('hurt'),600);
+ later(nxNext,ok?650:1600);
 };
 window.nxSkip=e=>{if(m&&m.phase==='reveal'&&!e.target.closest('.nx-chip'))nxNext()};
-window.nxNext=()=>{if(!m||m.phase!=='reveal')return;clearT();m.turn++;if(m.hpG<=0||m.hpP<=0||m.turn>=TURNS){end();return}turnStart()};
+window.nxNext=()=>{if(!m||m.phase!=='reveal')return;clearT();m.turn++;turnStart()};
+
+/* 毎フレーム：神が引く → 綱・目印・神の体を連動して動かす */
+function loop(now){
+ if(!m||state.screen!=='nxBattle'||m.phase==='done')return;
+ const dt=Math.min(.05,(now-(m.last||now))/1000);m.last=now;
+ if(!document.hidden&&!m.over){m.p+=drift()*dt;m.t+=dt}
+ /* 表示用の位置はばねで追いかける（ぐいっと引くと、ゆれて止まる） */
+ const f=(m.p-m.show)*60-m.vel*9;m.vel+=f*dt;m.show+=m.vel*dt;
+ m.kick=Math.max(0,m.kick-dt*1.6);m.yank=Math.max(0,(m.yank||0)-dt*2.2);
+ paintTug(now);
+ if(!m.over&&(m.p<=-1||m.p>=1)){m.over=true;m.win=m.p<=-1;finish();return}
+ m.raf=requestAnimationFrame(loop);
+}
+function paintTug(now){
+ const F=document.getElementById('nxField');if(!F)return;
+ const W=F.clientWidth,H=F.clientHeight,narrow=W<700,c=W*(narrow?.4:.46),span=W*(narrow?.27:.28),x=c+Math.max(-1.08,Math.min(1.08,m.show))*span;
+ const god=document.getElementById('nxGod'),body=document.getElementById('nxBody');
+ const gx=x+(narrow?W*.06:W*.07),ground=H*.86,hand=H*.52;
+ const effort=.5+drift()*20+m.kick*1.2;            /* 神のふんばり具合 */
+ const shake=Math.sin(now/38)*1.6*effort;
+ const real=!!TUG[m.god];
+ const lean=10+effort*5-m.yank*24+Math.sin(now/260)*1.5; /* 後ろに反る。引き戻されると前につんのめる */
+ god.style.transform=`translate(${gx+shake}px,0)`;
+ /* 綱引きの絵があれば体を傾ける。立ち絵しかない神は傾けず、踏ん張り（上下のゆれ）と前後の動きで見せる */
+ body.style.transform=real?`rotate(${lean}deg)`:`translate(${(-m.yank*26).toFixed(1)}px,${(Math.abs(Math.sin(now/110))*3*effort).toFixed(1)}px) scale(${(1+m.yank*.04).toFixed(3)},${(1-Math.abs(Math.sin(now/110))*.015*effort).toFixed(3)})`;
+ const dust=document.getElementById('nxDust');dust.style.opacity=Math.min(1,Math.max(m.kick,Math.abs(m.vel)*.8,.15+drift()*6));
+ /* 綱：左はしから神の手まで。張っているほどまっすぐ、ゆるむとたわむ */
+ const tense=Math.min(1,.55+effort*.25+m.yank*.4),sag=(1-tense)*28+Math.sin(now/90)*1.2*effort;
+ const hx=gx-6,hy=hand+Math.sin(now/38)*1.2;
+ const d=`M0 ${hand+8} Q ${hx/2} ${hand+8+sag} ${hx} ${hy}`;
+ document.getElementById('nxRopeP').setAttribute('d',d);document.getElementById('nxRopeH').setAttribute('d',d);
+ const r=document.getElementById('nxRope');r.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const fl=document.getElementById('nxFlag');fl.style.transform=`translate(${x}px,${hand+6+sag*.9}px) rotate(${Math.sin(now/120)*6-m.vel*8}deg)`;
+ document.querySelectorAll('.nx-line').forEach(l=>{const k=l.classList.contains('you')?-1:l.classList.contains('god')?1:0;l.style.left=(c+k*span)+'px'});
+ document.querySelector('.nx-zone.you').style.left=(c-span-8)+'px';document.querySelector('.nx-zone.god').style.left=(c+span+8)+'px';
+ /* 顔：ふつう → 必死 → 勝ち誇る／苦しい */
+ const face=document.getElementById('nxFace'),fi=m.yank>.3||m.show<-.6?3:m.show>.55||m.kick>.5?2:effort>1?1:0;
+ if(face&&face.dataset.i!=fi){face.dataset.i=fi;face.src=GOD.faces[m.god][fi]}
+ if(TUG[m.god]){const want=m.yank>.3?TUG[m.god].stagger:m.kick>.3?TUG[m.god].pull:TUG[m.god].brace;if(body.getAttribute('src')!==want)body.src=want}
+}
+function finish(){
+ clearT();m.phase='over';
+ const sec=document.querySelector('.nx-battle');sec?.classList.add(m.win?'won':'lost');
+ const pop=document.getElementById('nxPop');pop.className='nx-pop '+(m.win?'hit':'hurt')+' big';pop.innerHTML=`<b>${m.win?'引き倒した！':'引きずりこまれた'}</b>`;void pop.offsetWidth;pop.classList.add('show');
+ sfx(m.win?'ui_ko':'ui_wrong',.7);
+ document.querySelectorAll('.nx-opt').forEach(o=>o.disabled=true);
+ /* 最後の一瞬：勝てば神が前に倒れこみ、負ければ自分が引きずられる */
+ const t0=performance.now(),god=document.getElementById('nxGod'),body=document.getElementById('nxBody');
+ const step=now=>{const k=Math.min(1,(now-t0)/1100);if(!document.getElementById('nxGod'))return;
+  if(m.win){body.style.transform=TUG[m.god]?`rotate(${10-80*k*k}deg)`:`translate(${-60*k}px,${40*k*k}px)`;god.style.opacity=1-k*.6}else{m.show+=.012;paintTug(now)}
+  if(k<1)requestAnimationFrame(step);else later(end,500)};
+ requestAnimationFrame(step);
+}
 function end(){
- clearT();const win=m.hpG<=0;
- const why=m.hpP<=0?'体力が尽きた':`${GN[m.god]}は倒れなかった`;
+ clearT();const win=!!m.win;
+ const why='綱を引きずりこまれた';
  const first=win&&(()=>{try{return !(NXP.IB.medal.get().chioBeat||[]).includes(m.god)}catch(e){return false}})();
  m.res={win,why,first,oracle:Math.floor(Math.random()*3)};
  const best=m.log.reduce((a,x)=>{a.c=x.correct?a.c+1:0;a.b=Math.max(a.b,a.c);return a},{c:0,b:0}).b;
- try{state.records.unshift({id:m.id,at:Date.now(),mode:'cpu',p:win?1:0,c:win?0:1,goal:1,total:m.log.length,best,player:state.p??0,opponent:m.god,cpu:Math.min(4,Math.floor(m.stage/3)+m.loop),time:TIME,style:'nx',log:m.log.slice()});}catch(e){}
+ try{state.records.unshift({id:m.id,at:Date.now(),mode:'cpu',p:win?1:0,c:win?0:1,goal:1,total:m.log.length,best,player:state.p??0,opponent:m.god,cpu:Math.min(4,Math.floor(m.stage/3)+m.loop),time:QTIME,style:'nx',log:m.log.slice()});}catch(e){}
  try{checkAwards()}catch(e){}
  try{saveTrial()}catch(e){}
  if(win){if(!nx.beaten.includes(m.god))nx.beaten.push(m.god);nx.stage++;if(nx.stage>=12){nx.stage=0;nx.loop++;m.cleared=true}nx.best=Math.max(nx.best,nx.loop*12+nx.stage)}
  save();
  m.phase='done';go('nxResult');
 }
-window.nxQuit=()=>{if(!m)return;if(m.phase!=='done'&&!confirm('対戦をやめますか？（負けにはなりません）'))return;clearT();m=null;go('nxHome')};
+window.nxQuit=()=>{if(!m)return;if(m.phase!=='done'&&!confirm('対戦をやめますか？（負けにはなりません）'))return;clearT();stopLoop();m=null;go('nxHome')};
 window.nxHome=()=>{clearT();go('nxHome')};
 window.nxSound=()=>{state.sound=!state.sound;try{saveTrial()}catch(e){}render()};
 window.nxOracle=()=>{
@@ -218,7 +274,7 @@ render=function(){
  if(state.screen!=='nxBattle')clearT();
  game.classList.add('nx-on');document.body.classList.add('nx-mode');
  game.innerHTML=v();game.dataset.screen=state.screen;
- if(state.screen==='nxBattle')turnStart();
+ if(state.screen==='nxBattle'){turnStart();m.last=0;cancelAnimationFrame(m.raf);m.raf=requestAnimationFrame(loop)}
  try{syncMusic()}catch(e){}
 };
 const oldPlan=audio6Plan;

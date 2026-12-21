@@ -154,3 +154,42 @@ body.nx-mode #shell{padding:0;min-height:100dvh}
 .nx-body{clip-path:inset(1px 3px 0 3px)}
 .nx-pop{top:6%}
 .nx-banner{top:auto;bottom:18%}
+
+/* ===== 綱引き ===== */
+.nx-tug .nx-bhead{gap:12px;padding:12px 16px 0}
+.nx-face{width:46px;height:41px;object-fit:cover;image-rendering:pixelated;box-shadow:0 0 0 1px var(--gc)}
+.nx-bname{flex:1;display:flex;flex-direction:column;line-height:1.2}
+.nx-bname small{font-size:11px;letter-spacing:.3em;color:var(--dim)}
+.nx-bname span{font-family:'Noto Serif CJK JP','Noto Serif JP',serif;font-size:20px;letter-spacing:.2em}
+.nx-field{position:relative;flex:1;min-height:150px;overflow:hidden}
+.nx-field:before{content:'';position:absolute;left:0;right:0;bottom:0;height:14%;background:linear-gradient(180deg,#00000000,#0008 40%,#000c);box-shadow:0 -1px 0 #e8c77a33}
+.nx-line{position:absolute;top:30%;bottom:6%;width:0;border-left:1px dashed #ffffff30;transform:translateX(-.5px)}
+.nx-line.mid{border-left:1px solid #e8c77a66}
+.nx-line.you{border-left:2px solid #7cc7ea99}
+.nx-line.god{border-left:2px solid #e0634a99}
+.nx-zone{position:absolute;top:22%;font-size:12px;letter-spacing:.3em;white-space:nowrap}
+.nx-zone.you{transform:translateX(-100%);color:#9cc9e6}
+.nx-zone.god{color:#f0a090}
+.nx-rope{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.nx-rope path{fill:none;stroke-linecap:round}
+#nxRopeP{stroke:#6b4a22;stroke-width:9}
+#nxRopeH{stroke:#d8b071;stroke-width:5;stroke-dasharray:7 5;opacity:.9}
+.nx-flag{position:absolute;left:0;top:0;width:16px;height:30px;margin-left:-8px;background:linear-gradient(180deg,#e2453a,#9c1f17);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);transform-origin:50% 0;box-shadow:0 0 12px #ff5a4a88}
+.nx-god{position:absolute;left:0;bottom:12%;width:0;height:min(62%,280px)}
+.nx-god img{position:absolute;bottom:0;left:-6px;height:100%;width:auto;transform-origin:30% 100%;image-rendering:pixelated;filter:drop-shadow(0 0 20px color-mix(in srgb,var(--gc) 40%,transparent))}
+.nx-dust{position:absolute;left:10px;bottom:-4px;width:90px;height:26px;border-radius:50%;background:radial-gradient(ellipse at 30% 60%,#d6c3a0aa,#d6c3a033 45%,transparent 70%);filter:blur(3px);opacity:0;animation:nxDust .5s linear infinite;pointer-events:none}
+@keyframes nxDust{0%{transform:translateX(0) scaleX(.8)}100%{transform:translateX(18px) scaleX(1.2)}}
+.nx-tug .nx-pop{top:8%}
+.nx-tug .nx-pop b{font-size:clamp(30px,5vw,46px);letter-spacing:.15em}
+.nx-tug .nx-pop.big b{font-size:clamp(36px,7vw,60px)}
+.nx-tug .nx-pop.big.show{animation:nxPopStay 1.6s forwards}
+@keyframes nxPopStay{0%{opacity:0;transform:translate(-50%,12px)}15%{opacity:1;transform:translate(-50%,0)}100%{opacity:1}}
+.nx-tug .nx-banner{top:auto;bottom:auto;top:30%}
+.nx-tug .nx-card{margin-bottom:14px}
+.nx-tug .nx-exp.on{color:var(--good)}
+.nx-battle.won .nx-field{animation:nxWon .8s}
+@keyframes nxWon{30%{filter:brightness(1.6)}}
+@media (max-aspect-ratio:1/1),(max-width:700px){
+ .nx-god{height:min(66%,230px)}
+ .nx-zone{font-size:11px;letter-spacing:.15em}
+}
