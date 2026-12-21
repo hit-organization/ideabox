@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261221155853">
+<meta name="ib-build" content="20261221171438">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -1664,7 +1664,7 @@ const GF={purple:'hue-rotate(-75deg) saturate(1.15)',green:'hue-rotate(105deg) s
 IB.myStyle=()=>{const o=shopGet(),v=k=>{const x=SHOP.find(y=>y.id===o.eq[k]);return x&&x.v||undefined};const r={pp:v('paper'),ink:v('ink'),seal:v('seal')};Object.keys(r).forEach(k=>r[k]===undefined&&delete r[k]);return r};
 
 /* ===== ホームの飾り（テーマ） ===== */
-const DECO={xmas:{skin:1,n:'クリスマス',c:[238,360],dl:[340,300],dr:[203,300],mon:[[11,15],[12,31]]},ny:{skin:1,n:'お正月',c:[212,360],dl:[229,300],dr:[236,300],mon:[[12,1],[1,20]]},sakura:{n:'春（桜）',c:[188,360],dl:[261,300],dr:[595,300],mon:[[3,1],[4,30]]},natsu:{n:'夏祭り',c:[125,360],dl:[277,300],dr:[483,300],mon:[[7,1],[8,31]]},hallo:{n:'ハロウィン',c:[257,360],dl:[390,300],dr:[380,300],mon:[[10,1],[10,31]]},star:{n:'星空',c:[198,360],dl:[269,300],dr:[226,300]}};
+const DECO={xmas:{skin:1,n:'クリスマス',c:[238,360],dl:[340,300],dr:[203,300],mon:[[11,15],[12,31]]},ny:{skin:1,n:'お正月',c:[212,360],dl:[229,300],dr:[236,300],mon:[[12,1],[1,20]]},sakura:{skin:1,n:'春（桜）',c:[188,360],dl:[261,300],dr:[595,300],mon:[[3,1],[4,30]]},natsu:{skin:1,n:'夏祭り',c:[125,360],dl:[277,300],dr:[483,300],mon:[[7,1],[8,31]]},hallo:{skin:1,n:'ハロウィン',c:[257,360],dl:[390,300],dr:[380,300],mon:[[10,1],[10,31]]},star:{skin:1,n:'星空',c:[198,360],dl:[269,300],dr:[226,300]}};
 const decoSeason=v=>{const D=DECO[v];if(!D||!D.mon)return true;const d=new Date(),x=(d.getMonth()+1)*100+d.getDate(),[a,b]=D.mon,A=a[0]*100+a[1],B=b[0]*100+b[1];return A<=B?(x>=A&&x<=B):(x>=A||x<=B)};
 const decoCur=()=>{try{const o=shopGet(),x=SHOP.find(y=>y.id===o.eq.theme);return x&&x.v||''}catch(e){return ''}};
 window.decoSkin=m=>{const v=decoCur(),D=DECO[v];return D&&D.skin?`img/deco/${v}_${m}.webp`:''};

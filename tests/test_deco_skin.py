@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch();errs=[]
-    for th in ['xmas','ny']:
+    for th in ['xmas','ny','sakura','natsu','hallo','star']:
       for vp in [(390,844),(1280,720)]:
         c,pg,e=await ibtest.mk(b,'u'+th,vp=vp)
         await c.add_init_script("localStorage.setItem('ideabox.shop',JSON.stringify({own:['th_%s'],eq:{theme:'th_%s'}}))"%(th,th))
