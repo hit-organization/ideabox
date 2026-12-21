@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261221154045">
+<meta name="ib-build" content="20261221155853">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a0d08">
@@ -1679,15 +1679,15 @@ function decoLayout(z,m){const v=decoCur(),W=$('#deco');if(!W)return;const D=DEC
   const lh=130,lw=lh*D.dl[0]/D.dl[1],rw=lh*D.dr[0]/D.dr[1];set('#dDL',P+'dl.webp',710-lw,936-lh,710,936);set('#dDR',P+'dr.webp',962,936-lh*Math.min(1,240/rw),962+Math.min(rw,240),936)}}
 window.decoLayout=decoLayout;
 // 舞うもの：軽いキャンバス（ホームにいる・見えている・放置中でない時だけ）
-{const cv=document.createElement('canvas');cv.id='decoFx';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);const x=cv.getContext('2d');let P=[],raf=0,img=[],cur='',last=0;
+{const cv=document.createElement('canvas');cv.id='decoFx';cv.setAttribute('aria-hidden','true');{const pi=document.getElementById('pimg');pi?pi.after(cv):document.body.appendChild(cv)}const CW=()=>cv.clientWidth||innerWidth,CH=()=>cv.clientHeight||innerHeight;const x=cv.getContext('2d');let P=[],raf=0,img=[],cur='',last=0;
  const load=v=>{cur=v;img=[0,1,2,3].map(i=>{const m=new Image();m.src=`img/deco/${v}_e${i}.webp`;return m})};
- const fit=()=>{const d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;x.setTransform(d,0,0,d,0,0)};addEventListener('resize',fit);fit();
- const spawn=y=>({x:Math.random()*innerWidth,y:y==null?-40:y,s:14+Math.random()*18,vy:.35+Math.random()*.6,vx:(Math.random()-.5)*.4,r:Math.random()*6.3,vr:(Math.random()-.5)*.03,ph:Math.random()*6.3,i:Math.floor(Math.random()*4)});
+ const fit=()=>{const d=Math.min(2,devicePixelRatio||1);cv.width=CW()*d;cv.height=CH()*d;x.setTransform(d,0,0,d,0,0)};addEventListener('resize',fit);try{new ResizeObserver(fit).observe(cv)}catch(e){}fit();
+ const spawn=y=>({x:Math.random()*CW(),y:y==null?-40:y,s:14+Math.random()*18,vy:.35+Math.random()*.6,vx:(Math.random()-.5)*.4,r:Math.random()*6.3,vr:(Math.random()-.5)*.03,ph:Math.random()*6.3,i:Math.floor(Math.random()*4)});
  const ok=()=>cur&&!document.hidden&&!document.documentElement.classList.contains('idle')&&(typeof window.cur==='undefined'||true)&&!location.hash.replace('#','');
- const step=t=>{raf=0;if(!ok()){x.clearRect(0,0,innerWidth,innerHeight);return}raf=requestAnimationFrame(step);if(t-last<33)return;last=t;x.clearRect(0,0,innerWidth,innerHeight);
-  const fire=cur==='natsu'||cur==='star';for(const p of P){p.y+=p.vy;p.x+=p.vx+Math.sin(p.ph+=.02)*.35;p.r+=p.vr;if(p.y>innerHeight+40)Object.assign(p,spawn());const m=img[p.i];if(!m.complete||!m.naturalWidth)continue;
+ const step=t=>{raf=0;if(!ok()){x.clearRect(0,0,CW(),CH());return}raf=requestAnimationFrame(step);if(t-last<33)return;last=t;x.clearRect(0,0,CW(),CH());
+  const fire=cur==='natsu'||cur==='star';for(const p of P){p.y+=p.vy;p.x+=p.vx+Math.sin(p.ph+=.02)*.35;p.r+=p.vr;if(p.y>CH()+40)Object.assign(p,spawn());const m=img[p.i];if(!m.complete||!m.naturalWidth)continue;
    x.save();x.translate(p.x,p.y);x.rotate(fire?0:p.r);x.globalAlpha=fire?.5+.5*Math.abs(Math.sin(p.ph*2)):.9;const w=p.s*m.naturalWidth/96,h=p.s*m.naturalHeight/96;x.drawImage(m,-w/2,-h/2,w,h);x.restore()}};
- const kick=()=>{const v=decoCur();if(v!==cur){if(v){load(v);P=Array.from({length:innerWidth>700?22:14},()=>spawn(Math.random()*innerHeight))}else{cur='';P=[];x.clearRect(0,0,innerWidth,innerHeight)}}if(cur&&!raf)raf=requestAnimationFrame(step)};
+ const kick=()=>{const v=decoCur();if(v!==cur){if(v){load(v);P=Array.from({length:CW()>700?22:14},()=>spawn(Math.random()*CH()))}else{cur='';P=[];x.clearRect(0,0,CW(),CH())}}if(cur&&!raf)raf=requestAnimationFrame(step)};
  addEventListener('ib-store',()=>{kick();try{layout()}catch(e){}});addEventListener('hashchange',kick);document.addEventListener('visibilitychange',kick);
  new MutationObserver(kick).observe(document.documentElement,{attributes:true,attributeFilter:['class']});setTimeout(kick,800)}
 function shopApply(){const o=shopGet(),eq=o.eq,it=k=>SHOP.find(x=>x.id===eq[k]),de=document.documentElement;
@@ -4454,7 +4454,7 @@ html.pc #panel{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 3%,#0
 #deco #dB{filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
 #dCL,#dCR{transform-origin:50% 0;animation:dsway 5s ease-in-out infinite}#dCR{animation-delay:-2.5s}
 @keyframes dsway{0%,100%{rotate:-2.5deg}50%{rotate:2.5deg}}
-#decoFx{position:fixed;inset:0;width:100vw;height:100vh;z-index:7;pointer-events:none}
+#decoFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 html:not([data-hm]) #decoFx{display:none}
 .shtag b.soon{color:#8fd0ff!important;font-size:.9em}
 
