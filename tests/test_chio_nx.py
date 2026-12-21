@@ -14,12 +14,10 @@ async def main():
     await pg.click('#aplay');await pg.wait_for_timeout(6000)
     fr=[f for f in pg.frames if 'chioden' in f.url][0]
     print('home buttons',await fr.evaluate("[...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>b.textContent.trim())"))
-    await fr.click('.nx-go');await fr.wait_for_timeout(400);await fr.click('.nx-help .nx-go');await fr.wait_for_timeout(800)
+    await fr.click('.nx-go');await fr.wait_for_timeout(800)
     for t in range(8):
       if not await fr.query_selector('.nx-battle'):break
-      bets=await fr.query_selector_all('.nx-bet:not([disabled])');await bets[-1].click();await fr.wait_for_timeout(300)
-      a=await fr.evaluate("nxState().m.q.a");await fr.click(f'.nx-opt[data-i="{a}"]');await fr.wait_for_timeout(300)
-      await fr.click('.nx-after button');await fr.wait_for_timeout(2800)
+      a=await fr.evaluate("nxState().m.q.a");await fr.click(f'.nx-opt[data-i="{a}"]',force=True);await fr.wait_for_timeout(2200)
     await fr.wait_for_timeout(800)
     res=await fr.evaluate("document.querySelector('.nx-result h1')?.textContent")
     await pg.screenshot(path=ibtest.OUT+'/chionx_result.png')
