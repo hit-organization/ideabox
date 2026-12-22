@@ -116,6 +116,7 @@ function battle(){
   <span class="nx-zone you">あなた</span><span class="nx-zone god">${GN[g]}</span>
   <svg class="nx-rope" id="nxRope" preserveAspectRatio="none"><path id="nxRopeP"/><path id="nxRopeH"/></svg>
   <i class="nx-flag" id="nxFlag"></i>
+  ${['gear','memo','radio'].some(c=>TUG[c])?`<div class="nx-crew" id="nxCrew">${['gear','memo','radio'].filter(c=>TUG[c]).map(c=>`<div class="nx-mate"><div class="nx-spr" data-c="${c}"></div></div>`).join('')}</div>`:''}
   <div class="nx-god" id="nxGod">${tugHas(g,'pull')?`<div id="nxBody" class="nx-spr"></div>`:`<img id="nxBody" class="nx-body" src="${GOD.bodies[g]}" alt="">`}<i class="nx-dust" id="nxDust"></i></div>
   <div class="nx-pop" id="nxPop"></div><div class="nx-banner" id="nxBanner" hidden></div>
  </div>
@@ -216,48 +217,80 @@ function paintTug(now){
  const F=document.getElementById('nxField');if(!F)return;
  const W=F.clientWidth,H=F.clientHeight,narrow=W<700,c=W*(narrow?.4:.46),span=W*(narrow?.27:.28),x=c+Math.max(-1.08,Math.min(1.08,m.show))*span;
  const god=document.getElementById('nxGod'),body=document.getElementById('nxBody');
- const gx=x+(narrow?W*.06:W*.07),ground=H*.86,hand=H*.52;
+ const gh=god.clientHeight,gap=W*(narrow?.05:.04),hand=H*.52;
  const effort=.5+drift()*20+m.kick*1.2;            /* 神のふんばり具合 */
  const shake=Math.sin(now/38)*1.6*effort;
  const real=body.classList.contains('nx-spr');
+ /* 連番の絵がある神は、綱の端が旗の少し右に来るように立たせる。無い神は今までどおり */
+ const T=TUG[m.god];let gx=x+(narrow?W*.06:W*.07);
+ if(real){const w=gh*T.w/T.h;gx=x+gap-(ropeMid(T)-T.ax)*w}
  god.style.transform=`translate(${gx+(real?shake*.4:shake)}px,0)`;
  /* 連番の絵がある神はコマを送る（体の動きは絵がやる）。立ち絵しかない神は、踏ん張り（上下のゆれ）と前後の動きで見せる */
  let rope=null;
- if(real)rope=sprite(body,now,effort);
+ if(real)rope=sprite(body,T,godState(now),now,effort,KUSE[m.god]||1);
  else body.style.transform=`translate(${(-m.yank*26).toFixed(1)}px,${(Math.abs(Math.sin(now/110))*3*effort).toFixed(1)}px) scale(${(1+m.yank*.04).toFixed(3)},${(1-Math.abs(Math.sin(now/110))*.015*effort).toFixed(3)})`;
  const dust=document.getElementById('nxDust');dust.style.opacity=Math.min(1,Math.max(m.kick,Math.abs(m.vel)*.8,.15+drift()*6));
- /* 綱：左はしから神の手まで。張っているほどまっすぐ、ゆるむとたわむ */
+ /* プレイヤー側：AI部員がいっしょに引く（絵が届いた部員だけ）。綱の端が旗の少し左に来るように立たせる */
+ let sx=0,sy=hand+8;
+ const crew=document.getElementById('nxCrew');
+ if(crew){const fr=F.getBoundingClientRect();let lead=null;
+  crew.querySelectorAll('.nx-spr').forEach((el,n)=>{const C=TUG[el.dataset.c],ch=gh*.46,cw=ch*C.w/C.h;
+   el.parentElement.style.height=ch+'px';
+   const cx=x-gap-(ropeMid(C)-C.ax)*cw-n*cw*.55;
+   el.parentElement.style.transform=`translate(${cx}px,0)`;
+   const r=sprite(el,C,crewState(now),now+n*170,1,1);
+   if(n===0)lead=[cx+r[0],el.parentElement.getBoundingClientRect().top-fr.top+r[1]]});
+  if(lead){sx=lead[0];sy=lead[1]}}
+ /* 綱：部員（いなければ左はし）から神の手まで。張っているほどまっすぐ、ゆるむとたわむ */
  const tense=Math.min(1,.55+effort*.25+m.yank*.4),sag=(1-tense)*28+Math.sin(now/90)*1.2*effort;
  let hx=gx-6,hy=hand+Math.sin(now/38)*1.2;
  if(rope){const gr=god.getBoundingClientRect(),fr=F.getBoundingClientRect();hx=gr.left-fr.left+rope[0];hy=gr.top-fr.top+rope[1]}
- const d=`M0 ${hand+8} Q ${hx/2} ${hand+8+sag} ${hx} ${hy}`;
+ const mx=(sx+hx)/2,c1y=sy+sag*.6,c2y=hy+sag*.6;            /* 両はしは水平に手へ入る（S字） */
+ const d=`M${sx} ${sy} C ${mx} ${c1y} ${mx} ${c2y} ${hx} ${hy}`;
  document.getElementById('nxRopeP').setAttribute('d',d);document.getElementById('nxRopeH').setAttribute('d',d);
  const r=document.getElementById('nxRope');r.setAttribute('viewBox',`0 0 ${W} ${H}`);
- const fl=document.getElementById('nxFlag');fl.style.transform=`translate(${x}px,${hand+6+sag*.9}px) rotate(${Math.sin(now/120)*6-m.vel*8}deg)`;
+ /* 旗：綱の上の、今の位置 */
+ const u=Math.max(0,Math.min(1,(x-sx)/((hx-sx)||1))),v=1-u,fy=v*v*v*sy+3*v*v*u*c1y+3*v*u*u*c2y+u*u*u*hy;
+ const fl=document.getElementById('nxFlag');fl.style.transform=`translate(${x}px,${fy-2}px) rotate(${Math.sin(now/120)*6-m.vel*8}deg)`;
  document.querySelectorAll('.nx-line').forEach(l=>{const k=l.classList.contains('you')?-1:l.classList.contains('god')?1:0;l.style.left=(c+k*span)+'px'});
  document.querySelector('.nx-zone.you').style.left=(c-span-8)+'px';document.querySelector('.nx-zone.god').style.left=(c+span+8)+'px';
  /* 顔：ふつう → 必死 → 勝ち誇る／苦しい */
  const face=document.getElementById('nxFace'),fi=m.yank>.3||m.show<-.6?3:m.show>.55||m.kick>.5?2:effort>1?1:0;
  if(face&&face.dataset.i!=fi){face.dataset.i=fi;face.src=GOD.faces[m.god][fi]}
- }
-/* 連番アニメ：今の状況から状態を選び、コマを送る。返すのは綱をにぎる手の位置（神の足元からの px） */
+}
+/* 連番アニメ：今の状況から状態を選び、コマを送る */
 function act(k){if(m){m.act=k;m.actT=performance.now()}}
-function sprite(el,now,effort){
- const g=m.god,t=TUG[g];let k;
- if(m.over)k=m.win?'down':'gloat';
- else if(m.act&&tugHas(g,m.act)){const a=tugHas(g,m.act),S=t.s[a],dur=S.n/(TUGS[a]?.fps||10)*1000;if(now-m.actT<dur)k=m.act;else m.act=''}
- if(!k)k=m.show>.45?'push':m.show<-.45?'strain':'pull';
- const a=tugHas(g,k),S=t.s[a],sp=TUGS[k]||TUGS.pull;
- let i;
- if(sp.loop){const fps=sp.fps*(KUSE[g]||1)*(k==='pull'?(.8+effort*.25):1);i=Math.floor(now/1000*fps)%S.n}
- else{const t0=m.over?(m.overT||(m.overT=now)):m.actT;i=Math.min(S.n-1,Math.floor((now-t0)/1000*sp.fps))}
- const key=a+i;
- const h=el.parentElement.clientHeight,w=h*t.w/t.h;
+const ropeMid=t=>{const r=t.s.pull.rope;return r.reduce((a,b)=>a+b[0],0)/r.length};
+const has=(t,k,alt)=>{if(!t||!t.s)return '';if(t.s[k])return k;for(const a of alt[k]||[])if(t.s[a])return a;return ''};
+function godState(now){
+ const base=m.show>.45?'push':m.show<-.45?'strain':'pull';
+ if(m.over)return {k:m.win?'down':'gloat',t0:m.overT||(m.overT=now)};
+ if(m.act){const k={yanked:'yanked',heave:'heave',special:'special'}[m.act];if(k)return {k,t0:m.actT,base}}
+ return {k:base};
+}
+/* AI部員：正解でせーの（yank）、外すとずるずる（slip）、勝ったら跳ねる、負けたら転ぶ */
+const CREWS={pull:{fps:6,loop:1},yank:{fps:10},slip:{fps:9},win:{fps:7,loop:1},lose:{fps:8}};
+const CREWALT={yank:['pull'],slip:['pull'],win:['pull'],lose:['slip','pull']};
+function crewState(now){
+ if(m.over)return {k:m.win?'win':'lose',t0:m.overT||(m.overT=now),crew:1};
+ if(m.act==='yanked')return {k:'yank',t0:m.actT,crew:1};
+ if(m.act==='heave')return {k:'slip',t0:m.actT,crew:1};
+ return {k:'pull',crew:1};
+}
+function sprite(el,t,st,now,effort,tempo){
+ const SP=st.crew?CREWS:TUGS,AL=st.crew?CREWALT:TUGALT;
+ let k=st.k,a=has(t,k,AL),sp=SP[k]||SP.pull;
+ /* 1回きりの動きは、終わったらふだんの引き方に戻る */
+ if(!sp.loop&&!m.over){const S=t.s[a];if(now-st.t0>S.n/sp.fps*1000){k=st.base||'pull';a=has(t,k,AL);sp=SP[k]||SP.pull}}
+ const S=t.s[a];let i;
+ if(sp.loop){const fps=sp.fps*tempo*(k==='pull'?(.8+effort*.25):1);i=Math.floor(now/1000*fps)%S.n}
+ else i=Math.min(S.n-1,Math.floor((now-st.t0)/1000*sp.fps));
+ const key=a+i,h=el.parentElement.clientHeight,w=h*t.w/t.h;
  if(el.dataset.k!==key){el.dataset.k=key;
   el.style.backgroundImage=`url(tug/${t.id}_${a}.webp?v=${t.v||0})`;
   el.style.backgroundSize=`${S.n*100}% 100%`;el.style.backgroundPosition=`${S.n>1?i/(S.n-1)*100:0}% 0`}
  el.style.width=w+'px';el.style.left=(-t.ax*w)+'px';
- const r=S.rope[i]||S.rope[0];return [ -t.ax*w + r[0]*w , h*(r[1]) ];
+ const r=S.rope[i]||S.rope[0];return [-t.ax*w+r[0]*w,h*r[1]];
 }
 function finish(){
  clearT();m.phase='over';
