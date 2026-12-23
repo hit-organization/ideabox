@@ -1,0 +1,31 @@
+/* ホーム画面：実物の「アイデアBOX」（段ボール箱）。2026-12-23 依頼者と決定。
+   昔の機械の画面は下に残してあり（部屋や演出の仕組みはそのまま使う）、この画面がその上にかぶさる。 */
+html.boxmode #vm{visibility:hidden}
+html.boxmode .xfh{display:none}
+.bxh{display:none;position:fixed;inset:0;z-index:10;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;
+ background:repeating-linear-gradient(92deg,#0000 0 7px,#6b4a2a14 7px 9px,#0000 9px 23px,#fff2 23px 24px),linear-gradient(#c6aa85,#b59570);color:#2b241c;-webkit-tap-highlight-color:transparent}
+html.boxmode .bxh{display:flex}
+.bxh button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;font-family:"Zen Kaku Gothic New",sans-serif}
+.bxh .bwrap{flex:1;min-height:0;width:100%;max-width:520px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.bxh .bbox{position:relative;width:min(96%,calc((100vh - 230px)*.84));width:min(96%,calc((100dvh - 230px)*.84));filter:drop-shadow(0 16px 14px #0007)}
+.bxh .btop{position:relative;transform-origin:50% 100%;transform:perspective(900px) rotateX(28deg)}
+.bxh img{display:block;width:100%;-webkit-user-drag:none;user-select:none}
+.bxh .bfront{margin-top:-1px}
+.bxh .hot{position:absolute;border-radius:10px}.bxh .hot:active{background:#fff5}
+.bxh .bslot{left:31%;top:35%;width:40%;height:22%}
+.bxh .bacts{display:flex;justify-content:center;gap:18px;width:100%;max-width:430px;margin:2.2vh 0}
+.bxh .bacts button{width:40%;background:#fffdf6;padding:1.6vh 0;font-size:25px;font-weight:900;letter-spacing:.2em;box-shadow:0 5px 8px #0005;transform:rotate(-1.4deg)}
+.bxh .bacts button+button{transform:rotate(1.2deg)}.bxh .bacts button:active{translate:0 3px;box-shadow:0 2px 4px #0005}
+.bxh .bmenu{display:flex;justify-content:space-between;width:100%;max-width:430px;padding:0 10px max(14px,env(safe-area-inset-bottom));box-sizing:border-box}
+.bxh .bmenu button{background:#e9d9a8;padding:11px 0;width:23.5%;font-size:13px;font-weight:700;clip-path:polygon(3% 8%,0 30%,4% 52%,0 75%,3% 100%,97% 94%,100% 70%,96% 50%,100% 25%,97% 0)}
+.bxh .betc{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:42px;height:42px;background:#fffdf6;box-shadow:0 3px 5px #0004;font-size:20px;z-index:2}
+.bxh .betc.new::after{content:"";position:absolute;right:-4px;top:-4px;width:12px;height:12px;border-radius:50%;background:#d9342a}
+.bxh .bdim{display:none;position:absolute;inset:0;background:#0007;z-index:3}
+.bxh .bside{position:absolute;left:0;top:0;bottom:0;width:min(290px,82%);background:#fffdf6;z-index:4;translate:-102% 0;transition:translate .22s;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 22px 20px;overflow-y:auto;box-sizing:border-box;visibility:hidden}
+.bxh.open .bside{translate:0 0;visibility:visible}.bxh.open .bdim{display:block}
+.bxh .bside button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;font-size:17px;font-weight:700;padding:14px 0;border-bottom:1px solid #e2d8c0}
+.bxh .bside button i{font-style:normal;font-size:12px;font-weight:400;color:#8a7c60;text-align:right}
+.bxh .bside .bclose{align-self:flex-start;border:0;font-size:22px;padding:4px 8px 10px 0}
+.bxh .rattle{animation:bxrat .55s}
+@keyframes bxrat{15%{transform:translateX(-6px) rotate(-1deg)}35%{transform:translateX(5px) rotate(1deg)}55%{transform:translate(-3px,-3px)}75%{transform:translateX(2px)}}
+html.boxmode .bgmb{top:max(10px,env(safe-area-inset-top))!important;bottom:auto!important;right:max(10px,env(safe-area-inset-right))!important}

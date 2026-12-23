@@ -877,6 +877,11 @@ const R=el=>el.getBoundingClientRect();
 function press(btn){btn.classList.add('dn');click();setTimeout(()=>btn.classList.remove('dn'),180)}
 
 /* ---------- 引く ---------- */
+/* ホームが箱のとき：箱がガサゴソ揺れて、投函口から紙が1枚出てくる */
+async function boxDraw(idea){IBBox.rattle();for(let i=0;i<5;i++)setTimeout(()=>shh(.12),i*130);await wait(700);
+ const sr=R(IBBox.slot()),w=Math.min(sr.width*.8,190),h=w*.62,x=sr.left+sr.width/2-w/2,y=sr.top+sr.height/2;
+ const q=ov('',`left:${x}px;top:${y-h/2}px;width:${w}px;height:${h}px;z-index:2`,'fly pp g-'+idea.genre+(curCat>=2?' foil'+curCat:''));q.classList.remove('fxo');
+ await A(q,[{transform:'scale(.6,0)'},{transform:`translateY(${-h*.3}px) scale(.8,.45)`,offset:.35},{transform:`translateY(${-h*1.1}px) rotate(-5deg) scale(1)`}],{duration:620,easing:'cubic-bezier(.2,.8,.3,1)'});click();return q}
 let last=null;
 const ls0=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')||[]}catch(e){return []}};
 function boxNow(){const on=window.IBS&&IBS.on,L=store.get(),own=new Set(L.filter(x=>x.kind!=='drawn').map(x=>x.id)),got=new Set(L.filter(x=>x.kind==='drawn').map(x=>x.from).concat(ls0('ideabox.gotx')));
@@ -1110,7 +1115,7 @@ function pickFx(){const h=location.hash.match(/^#fx-(\w+)$/);if(h){const f=FX.fi
  if(window.__forceCat!=null){const c=window.__forceCat;window.__forceCat=null;const L=FX.filter(x=>x.cat===c);if(L.length)return L[Math.floor(Math.random()*L.length)]}
  let r=Math.random()*100,c=0;for(;c<4;c++){if((r-=CATW[c])<0)break}const L=FX.filter(x=>x.cat===Math.min(c,3));return L.length?L[Math.floor(Math.random()*L.length)]:FX[0]}
 async function draw(){if(running)return;const idea=pick();if(!idea){press($('#drawBtn'));try{dispatchEvent(new Event('ib-empty'))}catch(e){}return}press($('#drawBtn'));begin();window.IB&&IB.onDraw&&IB.onDraw(idea);
- const fx=pickFx();window.IB&&(IB.lastFx=fx.id);curCat=fx.cat;const td=window.__today;window.__today=false;await prelude(fx.cat);const q=await fx.run(idea);await revealStd(idea,q,fx.cat);
+ const fx=pickFx();window.IB&&(IB.lastFx=fx.id);curCat=fx.cat;const td=window.__today;window.__today=false;let q;if(window.IBBox&&IBBox.on())q=await boxDraw(idea);else{await prelude(fx.cat);q=await fx.run(idea)}await revealStd(idea,q,fx.cat);
  if(td){const sh=$('#sheet');sh.insertAdjacentHTML('beforeend','<span class="tdy">今日の1枚</span>');sh.querySelector('.tdy').animate([{transform:'scale(2) rotate(-20deg)',opacity:0},{transform:'rotate(-8deg)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.4,.4,1)',fill:'both'})}
  {const n=stockN();setTimeout(()=>toast(n?`箱の中、あなたがまだ引いていない紙は あと${n}枚`:'これで箱の紙はぜんぶ引きました！'),900)}
  end()}
@@ -1213,7 +1218,7 @@ async function send(){const text=$('#tarea').value.trim();if(mode==='text'?!text
  await A(bk,[{transform:'rotateX(-180deg)'},{transform:'rotateX(0deg)'}],{duration:480,easing:'cubic-bezier(.45,.05,.3,1)'});
  // 投稿の演出（レア度で6種類）
  const pk=postFx(od);window.IB&&(IB.lastPostFx=pk);
- const sr=R($('#slot')),openW=sr.width*.76,fw=openW*.92,fh=fw*(pr.height/2)/pr.width,tx=sr.left+sr.width/2-fw/2,ty=sr.top+sr.height*.45-fh;
+ const box=window.IBBox&&IBBox.on(),sr=R(box?IBBox.slot():$('#slot')),openW=sr.width*.76,fw=openW*.92,fh=fw*(pr.height/2)/pr.width,tx=sr.left+sr.width/2-fw/2,ty=sr.top+sr.height*.45-fh;
  const carry=async(fr,o={})=>{const g=document.createElement('div');g.className='fly pp g-'+genre;Object.assign(g.style,{left:fr.left+'px',top:fr.top+'px',width:fr.width+'px',height:fr.height+'px',boxShadow:'0 6px 16px rgba(0,0,0,.55)',transformOrigin:'0 0'});
   stage.appendChild(g);if(f.isConnected)f.remove();
   const sx=fw/fr.width,sy=fh/fr.height,dx=tx-fr.left,dy=ty-fr.top;
@@ -1223,6 +1228,7 @@ async function send(){const text=$('#tarea').value.trim();if(mode==='text'?!text
   const gr=R(g);g.remove();const k=document.createElement('div');k.className='fly pp g-'+genre;Object.assign(k.style,{left:gr.left+'px',top:gr.top+'px',width:gr.width+'px',height:gr.height+'px'});clip.appendChild(k);stage.appendChild(clip);
   await A(k,[{transform:'translateY(0)'},{transform:'translateY(-6%)',offset:.2},{transform:`translateY(${gr.height+4}px)`}],{duration:380,easing:'cubic-bezier(.5,0,.9,.4)'})};
  const half={left:pr.left,top:pr.top,width:pr.width,height:pr.height/2};
+ if(box){await carry(half);IBBox.rattle();thud();charin();toast('コトン。箱に入りました。ありがとう！');await wait(600);end();try{dispatchEvent(new Event('ib-posted'))}catch(e){}return}
  if(pk==='plane'){f.remove();const W=innerWidth,H=innerHeight,pw=Math.min(W*.3,130),ph=pw*.55,x0=pr.left+pr.width/2-pw/2,y0=pr.top+pr.height*.2;
   const pl=ov('',`left:${x0}px;top:${y0}px;width:${pw}px;height:${ph}px`,'plane pp g-'+genre);windS&&windS(1.4);
   await A(pl,[{transform:'translate(0,0) rotate(0) scale(.6)',opacity:0},{transform:`translate(${W*.18}px,${-H*.12}px) rotate(-18deg) scale(1)`,opacity:1,offset:.25},{transform:`translate(${-W*.12}px,${-H*.2}px) rotate(-200deg) scale(.9)`,offset:.55},{transform:`translate(${tx-x0}px,${ty-y0-60}px) rotate(-340deg) scale(.7)`,offset:.85},{transform:`translate(${tx-x0}px,${ty-y0-30}px) rotate(-360deg) scale(.5)`}],{duration:1500,easing:'cubic-bezier(.4,0,.3,1)'});
@@ -4543,6 +4549,50 @@ html:not([data-hm]) #decoFx{display:none}
   if(!busy&&done!==m[1]){try{sessionStorage.setItem('ib.reloaded',m[1])}catch(e){}location.reload();return}bar(m[1])}catch(e){}};
  addEventListener('load',()=>setTimeout(chk,2500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,10*60*1000)}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(e=>console.warn('[PWA]',e))})}
+</script>
+<!-- ホーム画面：実物のアイデアBOX（boxhome.css）。下の機械の画面のボタンを代わりに押すだけなので、部屋や保存の仕組みは変わらない -->
+<link rel="stylesheet" href="boxhome.css">
+<div class="bxh" id="bxh">
+ <button class="betc" aria-label="そのほか" aria-expanded="false">≡</button>
+ <div class="bwrap">
+  <div class="bbox">
+   <div class="btop"><img src="img/box/top.jpg" alt="アイデアボックスの上の面">
+    <button class="hot bslot" data-put="" aria-label="投函口（入れる）"></button>
+    <button class="hot" data-put="困ったこと" style="left:5%;top:9%;width:37%;height:22%" aria-label="困ったことを入れる"></button>
+    <button class="hot" data-put="理想や夢のもの" style="left:50%;top:7%;width:47%;height:23%" aria-label="理想や夢のものを入れる"></button>
+    <button class="hot" data-put="今日見たニュース" style="left:6%;top:58%;width:40%;height:22%" aria-label="今日見たニュースを入れる"></button>
+    <button class="hot" data-put="最近の流行" style="left:52%;top:60%;width:35%;height:21%" aria-label="最近の流行を入れる"></button>
+   </div>
+   <img class="bfront" src="img/box/front.jpg" alt="アイデアBOX">
+  </div>
+ </div>
+ <div class="bacts"><button data-go="#postBtn">入れる</button><button data-go="#drawBtn">引く</button></div>
+ <div class="bmenu"><button data-go="[data-room=vault]">保管庫</button><button data-go="[data-room=lab]">工房</button><button data-go="[data-room=arcade]">ゲーム広場</button><button data-go="[data-room=club]">部室</button></div>
+ <div class="bdim"></div>
+ <nav class="bside" aria-label="そのほか"><button class="bclose" aria-label="閉じる">✕</button>
+  <button data-go="#hofc">総選挙<i data-from="#hofS"></i></button>
+  <button data-go="#dkOd">今週のお題<i data-from="#dkOdT"></i></button>
+  <button data-go="#dkTd">今日の1枚<i data-from="#dkTdN"></i></button>
+  <button data-go="#dkSt">出勤カード<i data-from="#dkStN"></i></button>
+  <button data-go="#mdc">メダル・お知らせ<i data-from="#mdN"></i></button>
+  <button data-go="#shopB">部品屋</button>
+  <button data-go="#xfh">端末をつなぐ</button>
+ </nav>
+</div>
+<script>
+{const H=document.getElementById('bxh'),q=s=>H.querySelector(s),de=document.documentElement;
+ /* 昔の機械の画面を見たいとき：アドレスの末尾に ?machine=1（テストは ideabox.machine を使う） */
+ let on=!/[?&]machine=1/.test(location.search);try{if(localStorage.getItem('ideabox.machine')==='1')on=false}catch(e){}
+ de.classList.toggle('boxmode',on);
+ window.IBBox={on:()=>on,slot:()=>q('.bslot'),rattle:()=>{const b=q('.bbox');b.classList.remove('rattle');void b.offsetWidth;b.classList.add('rattle')}};
+ const fill=()=>{H.querySelectorAll('[data-from]').forEach(i=>{const e=document.querySelector(i.dataset.from);i.textContent=e?(i.dataset.from==='#mdN'?e.textContent+'枚':e.textContent):''});
+  const nw=['#mdB','#shopN'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});q('.betc').classList.toggle('new',nw)};
+ const menu=v=>{if(v)fill();H.classList.toggle('open',v);q('.betc').setAttribute('aria-expanded',String(v))};
+ q('.betc').onclick=()=>menu(true);q('.bclose').onclick=q('.bdim').onclick=()=>menu(false);
+ H.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-put]');if(!b)return;menu(false);
+  if(b.dataset.go){const t=document.querySelector(b.dataset.go);t&&t.click()}
+  else if(b.dataset.put){window.IB&&IB.openPost&&IB.openPost(b.dataset.put)}else document.getElementById('postBtn').click()});
+ if(on){setTimeout(fill,1500);setInterval(fill,20000)}}
 </script>
 </body>
 </html>

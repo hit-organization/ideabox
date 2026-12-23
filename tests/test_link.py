@@ -10,6 +10,7 @@ async def dev(b,uid,docs,state=None):
   await ctx.route('https://fonts.googleapis.com/**',lambda r:r.fulfill(body='',content_type='text/css'))
   await ctx.route('**/config.js',lambda r:r.fulfill(body="window.IB_FB={apiKey:'test',projectId:'test'};",content_type='text/javascript'))
   init=f"window.__UID={json.dumps(uid)};window.__MOCK={{docs:new Map({json.dumps(docs)}),ls:[],writes:0}};"
+  init+="try{localStorage.setItem('ideabox.machine','1')}catch(e){};"
   await ctx.add_init_script(init)
   pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.on('console',lambda m:errs.append(m.text) if m.type=='error' and 'fonts' not in m.text and 'gstatic' not in m.text else None)
