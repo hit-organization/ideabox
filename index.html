@@ -4553,7 +4553,8 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 <!-- ホーム画面：実物のアイデアBOX（boxhome.css）。下の機械の画面のボタンを代わりに押すだけなので、部屋や保存の仕組みは変わらない -->
 <link rel="stylesheet" href="boxhome.css">
 <div class="bxh" id="bxh">
- <button class="betc" aria-label="そのほか" aria-expanded="false">≡</button>
+ <button class="betc" aria-label="そのほか" aria-expanded="false"><svg viewBox="0 0 28 28"><path d="M5 8c6-1 12 .5 18-.5M5.5 14.5c5-.7 11 .3 17-.2M5 21c6 .5 11-1 18-.3"/></svg></button>
+ <button class="bnote" data-go="#dkOd"><small>今週のお題</small><b id="bxTheme"></b></button>
  <div class="bwrap">
   <div class="bbox">
    <div class="btop"><img src="img/box/top.jpg" alt="アイデアボックスの上の面">
@@ -4567,7 +4568,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   </div>
  </div>
  <div class="bacts"><button data-go="#postBtn">入れる</button><button data-go="#drawBtn">引く</button></div>
- <div class="bmenu"><button data-go="[data-room=vault]">保管庫</button><button data-go="[data-room=lab]">工房</button><button data-go="[data-room=arcade]">ゲーム広場</button><button data-go="[data-room=club]">部室</button></div>
+ <div class="bmenu"><button data-go="[data-room=vault]"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 7c9-1 19-1 28 0l-1 27c-9 1-18 1-26 0zM6 16c9 1 19 0 28 0M7 25c9 0 18 1 26 0M17 11.500h7M17 20.500h7M17 29.500h6"/></svg>保管庫</button><button data-go="[data-room=lab]"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 6h11M17 6v10L8 32c-1 2 0 3 2 3h21c2 0 3-1 2-3l-9-16V6M13 25c5-2 9 2 15 0"/><circle cx="18" cy="30" r="1.400"/></svg>工房</button><button data-go="[data-room=arcade]"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 13c6-1 12-1 18 0 6 1 9 17 5 19-3 1-6-5-8-6h-11c-2 1-5 7-8 6-4-2-2-18 4-19zM13 17v7M9.500 20.500h7"/><circle cx="27" cy="19" r="1.500"/><circle cx="30" cy="23" r="1.500"/></svg>ゲーム広場</button><button data-go="[data-room=club]"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 35V6c7-1 15-1 22 0v29M5 35c10-1 20 0 30 0M15 10c4 0 8 0 11 1v24M25 22v2"/></svg>部室</button></div>
  <div class="bdim"></div>
  <nav class="bside" aria-label="そのほか"><button class="bclose" aria-label="閉じる">✕</button>
   <button data-go="#hofc">総選挙<i data-from="#hofS"></i></button>
@@ -4585,14 +4586,14 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  let on=!/[?&]machine=1/.test(location.search);try{if(localStorage.getItem('ideabox.machine')==='1')on=false}catch(e){}
  de.classList.toggle('boxmode',on);
  window.IBBox={on:()=>on,slot:()=>q('.bslot'),rattle:()=>{const b=q('.bbox');b.classList.remove('rattle');void b.offsetWidth;b.classList.add('rattle')}};
- const fill=()=>{H.querySelectorAll('[data-from]').forEach(i=>{const e=document.querySelector(i.dataset.from);i.textContent=e?(i.dataset.from==='#mdN'?e.textContent+'枚':e.textContent):''});
+ const fill=()=>{q('#bxTheme').textContent=window.THEME||'';H.querySelectorAll('[data-from]').forEach(i=>{const e=document.querySelector(i.dataset.from);i.textContent=e?(i.dataset.from==='#mdN'?e.textContent+'枚':e.textContent):''});
   const nw=['#mdB','#shopN'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});q('.betc').classList.toggle('new',nw)};
  const menu=v=>{if(v)fill();H.classList.toggle('open',v);q('.betc').setAttribute('aria-expanded',String(v))};
  q('.betc').onclick=()=>menu(true);q('.bclose').onclick=q('.bdim').onclick=()=>menu(false);
  H.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-put]');if(!b)return;menu(false);
   if(b.dataset.go){const t=document.querySelector(b.dataset.go);t&&t.click()}
   else if(b.dataset.put){window.IB&&IB.openPost&&IB.openPost(b.dataset.put)}else document.getElementById('postBtn').click()});
- if(on){setTimeout(fill,1500);setInterval(fill,20000)}}
+ if(on){fill();setTimeout(fill,1500);setInterval(fill,20000)}}
 </script>
 </body>
 </html>

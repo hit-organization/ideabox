@@ -29,3 +29,51 @@ html.boxmode .bxh{display:flex}
 .bxh .rattle{animation:bxrat .55s}
 @keyframes bxrat{15%{transform:translateX(-6px) rotate(-1deg)}35%{transform:translateX(5px) rotate(1deg)}55%{transform:translate(-3px,-3px)}75%{transform:translateX(2px)}}
 html.boxmode .bgmb{top:max(10px,env(safe-area-inset-top))!important;bottom:auto!important;right:max(10px,env(safe-area-inset-right))!important}
+
+/* ===== 手づくりの部室ふう（2026-12-23「UIと文字がダサい」を受けて）。文字は箱のマジック書きに合わせて手書き体 ===== */
+.bxh{background:url(img/box/desk.jpg) center/620px auto;--hand:"Yusei Magic","Klee One",sans-serif;--ink:#211c17}
+.bxh::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,#0000 55%,#3a240f55);pointer-events:none}
+.bxh button{font-family:var(--hand);color:var(--ink)}
+.bxh .bwrap,.bxh .bacts,.bxh .bmenu{position:relative}
+/* お題のメモ（テープで貼った紙） */
+.bxh .bnote{position:absolute;left:50%;top:max(62px,calc(env(safe-area-inset-top) + 56px));translate:-50% 0;rotate:-2deg;background:#fdf0a6;padding:16px 30px 12px;box-shadow:0 6px 10px #0004;text-align:center;white-space:nowrap}
+.bxh .bnote small{display:block;font-size:12px;color:#7a5c12;letter-spacing:.14em}
+.bxh .bnote b{display:block;font-size:26px;font-weight:400;letter-spacing:.08em;margin-top:2px}
+.bxh .bnote::before{content:"";position:absolute;left:50%;top:-9px;width:76px;height:21px;translate:-50% 0;rotate:3deg;background:#e8dcc0b8;box-shadow:0 1px 2px #0002}
+@media (max-height:700px){.bxh .bnote{display:none}}
+/* 入れる・引く */
+.bxh .bacts{gap:14px;margin:1.8vh 0 1.6vh}
+.bxh .bacts button{width:43%;background:none;box-shadow:none;transform:rotate(-1.2deg);border:12px solid transparent;border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M7 9 C40 5 82 8 113 6 C115 40 112 80 114 112 C80 115 42 111 6 114 C8 82 5 40 7 9 Z' fill='%23fffdf6' stroke='%23211c17' stroke-width='3.2' stroke-linejoin='round'/%3E%3Cpath d='M10 6 C50 9 80 4 111 9' fill='none' stroke='%23211c17' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M111 16 C116 52 110 84 111 108' fill='none' stroke='%23211c17' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 14 fill/14px stretch;padding:2px 0 0;font-size:31px;font-weight:400;letter-spacing:.14em;filter:drop-shadow(0 5px 5px #0005)}
+.bxh .bacts button::after{content:"";display:block;height:12px;margin:-3px 14px 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14' preserveAspectRatio='none'%3E%3Cpath d='M4 9 C34 4 76 11 116 5 M16 11 C50 8 80 12 104 9' fill='none' stroke='%232667c9' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.bxh .bacts button+button{transform:rotate(1.3deg)}.bxh .bacts button+button::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14' preserveAspectRatio='none'%3E%3Cpath d='M4 9 C34 4 76 11 116 5 M16 11 C50 8 80 12 104 9' fill='none' stroke='%23d6342a' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E")}
+.bxh .bacts button:active{translate:0 3px;box-shadow:none;filter:drop-shadow(0 2px 2px #0005)}
+/* 下の4つ：段ボールの帯に、マジックの絵 */
+.bxh .bmenu{max-width:430px;width:calc(100% - 16px);margin-bottom:max(8px,env(safe-area-inset-bottom));padding:8px 4px 6px;background:url(img/box/card.jpg) center/480px auto;box-shadow:0 5px 9px #0005,inset 0 0 0 1px #6b4a2a55;border-radius:5px}
+.bxh .bmenu button{width:25%;background:none;clip-path:none;padding:2px 0;font-size:12.5px;font-weight:400;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bxh .bmenu svg{width:34px;height:34px;fill:none;stroke:var(--ink);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.bxh .bmenu button:active svg{transform:scale(.86)}
+/* 左上の≡ */
+.bxh .betc{background:url(img/box/card.jpg) center/300px;width:46px;height:44px;border-radius:5px;rotate:-3deg;box-shadow:0 3px 6px #0006}
+.bxh .betc svg{width:28px;height:28px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;vertical-align:middle}
+/* 横から出るメニュー */
+.bxh .bside{background:url(img/box/card.jpg) center/480px auto;box-shadow:6px 0 18px #0006}
+.bxh .bside button{font-size:20px;font-weight:400;padding:15px 2px;border-bottom:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14' preserveAspectRatio='none'%3E%3Cpath d='M4 9 C34 4 76 11 116 5 M16 11 C50 8 80 12 104 9' fill='none' stroke='%235a4020' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") left bottom/100% 9px no-repeat}
+.bxh .bside button i{font-size:13px;color:#4c3a1e}
+/* 右上の音 */
+html.boxmode .bgmb{background:#fffdf6!important;border-radius:5px;rotate:3deg;box-shadow:0 3px 6px #0006;filter:none!important}
+html.boxmode .bgmb svg{stroke:#211c17!important}
+/* 引いた紙の下のボタン：紙のふだ */
+html.boxmode .racts.tray2{border:0!important;border-image:none!important;filter:none!important;background:none!important;gap:8px;align-items:stretch;padding:4px!important}
+html.boxmode .racts .tb2,html.boxmode .racts .tb2.pri{min-height:66px;background:#fffdf6!important;border-radius:6px;color:#211c17!important;text-shadow:none!important;font:400 12px/1.15 "Yusei Magic",sans-serif!important;box-shadow:0 4px 8px #0007}
+html.boxmode .racts .tb2 svg,html.boxmode .racts .tb2.pri svg{width:26px!important;height:26px!important;padding:0!important;background:none!important;stroke:#211c17!important;filter:none!important}
+html.boxmode .racts .tb2 i{all:unset;display:block}
+html.boxmode .racts .tb2.pri{background:#d6342a!important;color:#fff!important}html.boxmode .racts .tb2.pri svg{stroke:#fff!important}
+html.boxmode .racts .tb2[aria-pressed=true] svg{fill:#f2b92a!important}
+/* 書く画面 */
+html.boxmode .pad{background:url(img/box/desk.jpg) center/620px auto!important}
+html.boxmode .pad .rbtn{background:#fffdf6!important;color:#211c17!important;border:0!important;border-radius:5px!important;box-shadow:0 4px 7px #0006!important;font:400 17px "Yusei Magic",sans-serif!important;text-shadow:none!important;padding:12px 28px}
+html.boxmode .pad .rbtn.blu{background:#2667c9!important;color:#fff!important}
+html.boxmode #toast{background:#fffdf6!important;color:#211c17!important;font-family:"Yusei Magic",sans-serif!important;font-weight:400!important;box-shadow:0 6px 14px #0006!important;rotate:-1deg;width:max-content;max-width:88vw}
+html.boxmode .racts.tray2 .tb2,html.boxmode .racts.tray2 .tb2.pri{border:0!important;border-image:none!important;-webkit-text-stroke:0!important;text-shadow:none!important;filter:none!important;letter-spacing:.06em!important;font-size:13px!important}
+html.boxmode .racts.tray2 .tb2::before,html.boxmode .racts.tray2 .tb2::after{display:none!important}
+.bxh .bside .bclose{background:none}
