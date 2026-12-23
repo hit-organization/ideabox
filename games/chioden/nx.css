@@ -254,3 +254,4 @@ body.nx-mode #shell{padding:0;min-height:100dvh}
  .nx-tug .nx-q{font-size:18px}
 }
 .nx-god .nx-spr{image-rendering:pixelated}
+.nx-stage{position:absolute;inset:0;background-repeat:no-repeat;image-rendering:pixelated;filter:brightness(.86) saturate(.95)}

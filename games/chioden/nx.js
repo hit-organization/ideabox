@@ -112,8 +112,8 @@ function battle(){
  </header>
  <div class="nx-gauge"><i class="nx-gb"></i><i class="nx-gr"></i><i class="nx-gd" id="nxGauge"></i></div>
  <div class="nx-field" id="nxField">
-  <div class="nx-sky" style="background-image:url('${GOD.stages[g]}')"></div>
-  <div class="nx-floor"><i class="nx-floorline"></i></div>
+  ${TUG[g]&&TUG[g].stage?`<div class="nx-stage" id="nxStage" style="background-image:url('tug/stage_${TUG[g].id}.webp?v=${TUG[g].stage.v}')"></div>`:`<div class="nx-sky" style="background-image:url('${GOD.stages[g]}')"></div>
+  <div class="nx-floor"><i class="nx-floorline"></i></div>`}
   <svg class="nx-rope" id="nxRope" preserveAspectRatio="none"><path id="nxRopeP"/><path id="nxRopeH"/></svg>
   <i class="nx-flag" id="nxFlag"><svg viewBox="0 0 24 34"><path d="M12 6 L3 2 L4 11 Z M12 6 L21 2 L20 11 Z" fill="#c9241c"/><path d="M11 6 L6 32 L9 29 L12 33 L12 7 Z M13 6 L18 32 L15 29 L12 33 L12 7 Z" fill="#e0352a"/><circle cx="12" cy="6.5" r="3" fill="#a8160f"/></svg></i>
   ${['gear','memo','radio'].some(c=>TUG[c])?`<div class="nx-crew" id="nxCrew">${['gear','memo','radio'].filter(c=>TUG[c]).map(c=>`<div class="nx-mate"><div class="nx-spr" data-c="${c}"></div></div>`).join('')}</div>`:''}
@@ -245,8 +245,9 @@ function paintTug(now){
  const tense=Math.min(1,.55+effort*.25+m.yank*.4),sag=(1-tense)*28+Math.sin(now/90)*1.2*effort;
  let hx=gx-6,hy=hand+Math.sin(now/38)*1.2;
  if(rope){const gr=god.getBoundingClientRect(),fr=F.getBoundingClientRect();hx=gr.left-fr.left+rope[0];hy=gr.top-fr.top+rope[1]}
- const mx=(sx+hx)/2,c1y=sy+sag*.6,c2y=hy+sag*.6;            /* 両はしは水平に手へ入る（S字） */
- const d=`M${sx} ${sy} C ${mx} ${c1y} ${mx} ${c2y} ${hx} ${hy}`;
+ const mx=(sx+hx)/2,my=(sy+hy)/2+sag;                     /* 手から手へまっすぐ。ゆるむと少したわむ */
+ const c1y=sy+(my-sy)*2/3,c2y=hy+(my-hy)*2/3;
+ const d=`M${sx} ${sy} Q ${mx} ${my} ${hx} ${hy}`;
  document.getElementById('nxRopeP').setAttribute('d',d);document.getElementById('nxRopeH').setAttribute('d',d);
  const r=document.getElementById('nxRope');r.setAttribute('viewBox',`0 0 ${W} ${H}`);
  /* 旗：綱の上の、今の位置 */
@@ -254,6 +255,11 @@ function paintTug(now){
  const gd=document.getElementById('nxGauge');if(gd)gd.style.left=(50+Math.max(-1,Math.min(1,m.show))*50)+'%';
  const fl=document.getElementById('nxFlag');fl.style.transform=`translate(${x}px,${fy-2}px) rotate(${Math.sin(now/120)*6-m.vel*8}deg)`;
  const fln=document.querySelector('.nx-floorline');if(fln)fln.style.left=c+'px';
+ /* ドット絵の舞台：絵のまん中の金の線を中央線に、絵の床（stage.floor）を足もとに合わせる */
+ const stg=document.getElementById('nxStage');
+ if(stg){const fl=TUG[m.god].stage.floor||.8,feet=H*.87,D=Math.max(H*1.02/fl*.92,W/1.5,(H-feet)/(1-fl)+2),DW=D*1.5;
+  const L=Math.min(0,Math.max(W-DW,c-DW/2)),T=Math.min(0,feet-fl*D),k=`${DW|0} ${D|0} ${L|0} ${T|0}`;
+  if(stg.dataset.k!==k){stg.dataset.k=k;stg.style.backgroundSize=`${DW}px ${D}px`;stg.style.backgroundPosition=`${L}px ${T}px`}}
  /* 顔：ふつう → 必死 → 勝ち誇る／苦しい */
  const face=document.getElementById('nxFace'),fi=m.yank>.3||m.show<-.6?3:m.show>.55||m.kick>.5?2:effort>1?1:0;
  if(face&&face.dataset.i!=fi){face.dataset.i=fi;face.src=GOD.faces[m.god][fi]}
