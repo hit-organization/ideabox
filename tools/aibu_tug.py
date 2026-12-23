@@ -172,7 +172,7 @@ def build(sheet=False):
     rows = []
     for name in CHAR:
         body, arm, limb = parts(name)
-        ent = dict(id=name, w=CW * SC, h=CH * SC, v=v, s={})
+        ent = dict(id=name, w=CW * SC, h=CH * SC, rows=CH, v=v, s={})
         for st, poses in POSES.items():
             fr, rp = [], []
             for i, P in enumerate(poses):

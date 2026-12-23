@@ -62,6 +62,27 @@ def find(gid,s):
     p=os.path.join(RAW,f'{gid}_{s}.{ext}')
     if os.path.exists(p):return p
 
+GROWS,GCOLS=72,24      # 神はドット絵にする：1コマの高さ72ドット・全コマ共通の24色（2026-12-23 依頼者が選んだ見た目）
+OL=(26,18,16,255)
+
+def pixelize(strips,W,H):
+  """神の全コマを、本物のドット絵（高さ GROWS ドット・共通 GCOLS 色・1ドットのふちどり）にして、8倍で返す"""
+  w=max(1,round(W*GROWS/H));sm={}
+  for s,(st,n) in strips.items():sm[s]=[st.crop((i*W,0,(i+1)*W,H)).resize((w,GROWS),Image.LANCZOS) for i in range(n)]
+  allf=[f for v in sm.values() for f in v];ref=Image.new('RGB',(w*len(allf),GROWS))
+  for i,f in enumerate(allf):ref.paste(f.convert('RGB'),(i*w,0))
+  pal=ref.quantize(colors=GCOLS,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE)
+  out={}
+  for s,v in sm.items():
+    fs=[]
+    for f in v:
+      a=np.asarray(f);q=np.asarray(f.convert('RGB').quantize(palette=pal,dither=Image.Dither.NONE).convert('RGB'))
+      al=a[...,3]>120;o=np.zeros((GROWS,w,4),np.uint8);o[al,:3]=q[al];o[al,3]=255
+      sol=np.zeros_like(al);sol[1:]|=al[:-1];sol[:-1]|=al[1:];sol[:,1:]|=al[:,:-1];sol[:,:-1]|=al[:,1:]
+      o[sol&~al]=OL;fs.append(o)
+    out[s]=Image.fromarray(np.concatenate(fs,1)).resize((w*8*len(fs),GROWS*8),Image.NEAREST)
+  return out,w*8,GROWS*8
+
 def main(gid,grid=(2,2)):
   crew=gid in CREW
   files={s:find(gid,s) for s in (CREW_STATES if crew else STATES)}
@@ -77,6 +98,7 @@ def main(gid,grid=(2,2)):
   U=max(m['bot']-m['top'] for v in ms.values() for m in v)*sc
   W=int(L+Rr+PAD*2);H=int(U+PAD);AX=L+PAD
   os.makedirs(OUT,exist_ok=True);meta={'id':gid,'w':W,'h':H,'ax':round((W-AX)/W if crew else AX/W,4),'v':int(time.time()),'s':{}}
+  strips={}
   for s,v in fr.items():
     strip=Image.new('RGBA',(W*len(v),H),(0,0,0,0));rope=[]
     for i,(f,m) in enumerate(zip(v,ms[s])):
@@ -87,8 +109,13 @@ def main(gid,grid=(2,2)):
       if crew:tile=tile.transpose(Image.FLIP_LEFT_RIGHT);rx=1-rx
       strip.paste(tile,(i*W,0))
       rope.append([round(rx,4),round((m['rope'][1]*sc+oy)/H,4)])
-    strip.save(os.path.join(OUT,f'{gid}_{s}.webp'),quality=90,method=6)
+    strips[s]=(strip,len(v))
     meta['s'][s]={'n':len(v),'rope':rope};print(s,len(v),'コマ',W,'x',H)
+  if crew:
+    for s,(st,n) in strips.items():st.save(os.path.join(OUT,f'{gid}_{s}.webp'),quality=90,method=6)
+  else:
+    px,meta['w'],meta['h']=pixelize(strips,W,H);meta['rows']=GROWS
+    for s,st in px.items():st.save(os.path.join(OUT,f'{gid}_{s}.webp'),lossless=True)
   jp=os.path.join(OUT,'tug.json');j=json.load(open(jp)) if os.path.exists(jp) else {}
   j[gid if crew else str(int(gid))]=meta;json.dump(j,open(jp,'w'),ensure_ascii=False,indent=1)
   print('tug.json に登録：神',gid,'状態',list(meta['s']))

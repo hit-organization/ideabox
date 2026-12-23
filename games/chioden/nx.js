@@ -234,7 +234,7 @@ function paintTug(now){
  let sx=0,sy=hand+8;
  const crew=document.getElementById('nxCrew');
  if(crew){const fr=F.getBoundingClientRect();let lead=null;
-  crew.querySelectorAll('.nx-spr').forEach((el,n)=>{const C=TUG[el.dataset.c],ch=gh*(narrow?.5:.6),cw=ch*C.w/C.h;
+  crew.querySelectorAll('.nx-spr').forEach((el,n)=>{const C=TUG[el.dataset.c],ch=real&&T.rows&&C.rows?gh*C.rows/T.rows:gh*(narrow?.5:.6),cw=ch*C.w/C.h;   /* 神と同じドットの大きさにそろえる */
    el.parentElement.style.height=ch+'px';
    const cx=x-gap-(ropeMid(C)-C.ax)*cw-n*cw*(narrow?.5:.55);
    el.parentElement.style.transform=`translate(${cx}px,0)`;
