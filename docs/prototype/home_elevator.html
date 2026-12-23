@@ -1,0 +1,82 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IDEA BOX エレベーター試作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#2b2d31;font-family:'Noto Sans CJK JP','Noto Sans JP','Hiragino Sans',sans-serif;color:#23252a;display:flex;justify-content:center}
+#app{width:100%;max-width:430px;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:10px;padding:10px 12px 12px;
+ background:linear-gradient(90deg,#7d8188,#c6c9ce 14%,#b0b4ba 50%,#c6c9ce 86%,#7d8188);overflow:hidden}
+h1{font-size:13px;letter-spacing:.5em;text-align:center;color:#3a3d43}
+.led{background:#0d0d0f;border:3px solid #5c6066;border-radius:8px;height:52px;display:flex;align-items:center;gap:12px;padding:0 14px;color:#ffb23a;font-family:ui-monospace,monospace;box-shadow:inset 0 0 14px #000}
+#arw{width:18px;font-size:18px}#flr{font-size:30px;font-weight:700;width:52px}#msg{flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit}
+.shaft{flex:1;min-height:0;position:relative;background:#6a6e75;border-radius:6px;padding:10px 12px 0;box-shadow:0 8px 18px #0004}
+.car{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 0,#fff6df,#d8cfb8 55%,#a49c8a);box-shadow:inset 0 0 30px #0006}
+.car:after{content:'';position:absolute;left:8%;right:8%;bottom:9%;height:6px;border-radius:3px;background:linear-gradient(#eee,#8d9197)}
+#in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;z-index:1;text-align:center}
+.door{position:absolute;top:0;bottom:0;width:50.3%;z-index:3;background:linear-gradient(100deg,#9ea2a9,#e4e6e9 30%,#aaaeb5 55%,#d3d6da 80%,#989ca3);transition:transform .75s cubic-bezier(.65,0,.25,1)}
+.door.l{left:0;border-right:2px solid #55585e}.door.r{right:0;border-left:2px solid #55585e}
+.door:after{content:'';position:absolute;top:14%;height:34%;width:14px;border-radius:7px;background:#3a4048;box-shadow:inset 0 0 6px #000}
+.door.l:after{right:14px}.door.r:after{left:14px}
+.open .door.l{transform:translateX(-94%)}.open .door.r{transform:translateX(94%)}
+.paper{width:min(270px,84%);background:#fffdf3;box-shadow:0 8px 20px #0005;padding:18px 16px;transform:rotate(-1.5deg)}
+.paper small{display:block;font-size:10px;letter-spacing:.3em;color:#9a8c66}.paper p{word-break:auto-phrase;font-size:19px;font-weight:700;line-height:1.6;margin:10px 0}.paper span{font-size:12px;color:#6b665a}
+textarea{width:100%;height:92px;border:0;background:transparent;resize:none;font:700 17px/1.6 inherit;font-family:inherit;outline:none;margin-top:8px;border-bottom:1px dashed #c9bd97}
+.act{border:0;border-radius:20px;padding:10px 26px;font:700 15px inherit;font-family:inherit;background:#23252a;color:#fff;cursor:pointer}
+.act.sub{background:#fff;color:#23252a}
+.row{display:flex;gap:10px}
+.room{font-size:34px;font-weight:900;letter-spacing:.2em}.room+p{font-size:13px;color:#4c493f}
+.rider{position:absolute;bottom:3%;right:6%;width:76px;image-rendering:pixelated;z-index:2;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.say{position:absolute;bottom:27%;right:4%;background:#fff;border-radius:12px;padding:6px 10px;font-size:11px;z-index:2;max-width:150px}
+.panel{background:linear-gradient(#e6e8ea,#b6babf);border-radius:14px;padding:12px;box-shadow:0 6px 14px #0004,inset 0 0 0 1px #fff}
+.floors{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:9px 10px}
+.f{display:flex;align-items:center;gap:9px;border:0;background:none;cursor:pointer;font:700 14px inherit;font-family:inherit;color:#23252a;text-align:left}
+.b{flex:none;width:40px;height:40px;border-radius:50%;background:linear-gradient(#fff,#cbced3);box-shadow:0 0 0 3px #71767d,0 4px 5px #0005;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}
+.on .b,.go.on{box-shadow:0 0 0 3px #ffb23a,0 0 18px #ffb23a}
+.f:active .b,.go:active{transform:translateY(2px)}
+.main{display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+.go{width:104px;height:104px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(#fff,#cbced3);box-shadow:0 0 0 5px #71767d,0 7px 10px #0005;font:900 20px inherit;font-family:inherit;color:#23252a}
+.go i{display:block;font-style:normal;font-size:26px;line-height:1;color:#2c6bb8}.go.d i{color:#c8392e}
+.oc{display:flex;flex-direction:column;gap:12px}
+.oc button{width:56px;height:40px;border-radius:9px;border:0;background:linear-gradient(#fff,#cbced3);box-shadow:0 0 0 2px #71767d;font:900 13px inherit;cursor:pointer;color:#23252a}
+</style>
+<div id="app">
+ <h1>IDEA BOX</h1>
+ <div class="led" role="status"><span id="arw"></span><span id="flr">1</span><span id="msg">今週のお題「学園祭」</span></div>
+ <div class="shaft"><div class="car" id="car"><div id="in"></div><div class="door l"></div><div class="door r"></div></div></div>
+ <div class="main"><button class="go" id="put"><i>▲</i>入れる</button>
+  <div class="oc"><button id="bo">◀▶開</button><button id="bc">▶◀閉</button></div>
+  <button class="go d" id="draw"><i>▼</i>引く</button></div>
+ <div class="panel"><div class="floors" id="floors"></div></div>
+</div>
+<script>
+const CH={"gear": "data:image/webp;base64,UklGRs4BAABXRUJQVlA4TMIBAAAv/8A/EIegJpKt5kl45a8CmRp1qMZAtKEmkqRoJVz4PxJOAmYxhBIiUtRGspV8g0gjYg21SCqlAypg/gMA//8bj1jSFyAJ3IZzaTrSmnNBCtbp8Iwx28SRdgRIkiTHbUAPQWwijP//t6IH1HKbiIj+T0D62CYnNOxY0TChyennjnsMO1Y0mTISd6xoGKdVuctV7nLFjPGZuXesj89o7nGYYXevb9/lioZxWMWMdfsp+3GW4zA2uaPfczOanH7OuMfcK+aPqXHcZTi+dkPDOMtwYNtesD2+YHusYfxV8HQvqBX5dNcKxl8FD3nigSdSwYknTjxw4sD4bOIfTrxxuR/4hxNvjNdMpoEND5xocpw28caJt0wFJ9448ZbjMh7YkIbc5IENachNjsf0gQ0N/90NB7bt8Zm/ubfHx13tZ4y32JAKfr4iG6avGwfpA/cVeV9Bc4+zDF/ywn0FO1Z8zkteaBhvLbzQr2DH6j5w38IL47YTM8Z31T1eW3jJfjplHNjcaeElx1lscnv8kNvjTU5fN/7RDal8bMP0c8ZBL/eFtv3lvjBOW/KFlGRtyRfGZwsv930LL/e4jG172m7b088brwA=", "memo": "data:image/webp;base64,UklGRrwBAABXRUJQVlA4TK8BAAAv/8A/EIegKJKk5u6IT3QgHwkYyBaSAF5Rh9IAQBoibf0fuGs5oo0LRE0kScpBemLevwhGBR8zhPMfe3qEr92Pa1W/0CQCBOcxuJudZvUHrTjUvndmEa/etAyQJEmO22iDMbIAu/H/91bMYBFvExHR/wkYl1PuR/gH5R6XP+8R3vGJ9HH/4R2fKMzThHd84hs/+BfuY2Eepuk+vk9/ut+Ydym8hFf0/S6ffwlLeA1v6Ns33xIWrMvH/S6fbwkL1m3pecz8SliwHpfe2wrHsfOrsnxF4Th+3iMsWC+rMA+Tez254xrmU3LXZYX1uMJ5nDcJX27DgnHfs+HLbSjMnww7zruhcJ8bCucZdsy75N5H7jzte+Zd1f3jPtePO78y7G4hrf/vXocbCg27O29ihQ8U+lr4vBZODYUDFT62z3/WFdLLbViwuhu+3IYkHJczLzLsuI5hx3zNsLvnGXZ3XiYsSCW8Ti/hxMI8rH7NhnkYCwuep6FwXM48qGLD/Zo7L2O5qW0r97i8eY/wFW6o6a9wQ2F+Zu6ONNw+c3fMzwx7+DzDHp6XsaaP6Zo+Lm++AgA=", "radio": "data:image/webp;base64,UklGRqwBAABXRUJQVlA4TKABAAAv/8A/EIegNJKt5hfyS4j994BDoZDonKlDTW2rzT9sbCjACf6biZQp0dCURrYT5ZKZtJAG0gNdUDMSxaDRp2KQ8x8AsP99MeWlKirvH0j3Sbhq2jRhF7ENqT10MuRgmog5OHLbRpJqlp7K1LiX//9XSG3dfQomov8TkC6v8OVeUJhuazy04Bfjva87zltQ7nR74x7hgsJ0m+Me4YLCdJvjE52mr996csdLwuOy7igkYUZDYXwkPHB3b9Pfh5WbCsZHwgN394bPab9xHI6nNnzi+zQP7GfDjIbx1QOF7R4o9H0wvlL1/uRuJ3e8xdlt2J9f6BO+m8dbhgXrvbuX+93teIbFHTf56TPtA7fq7VQ9Yfx0TH/DjObuJ1WPgwyLu9463d29YcaCC2Y0PDBeYlWvN/96PzQsGD/5263TbWfuHxrGW/MncxdcMO5ap+vz+wwP3N1x1H4Zj+p79fiJhefX74bCNHz8w0LaLqswTTf+YblzdUMNn6sbyp2mH/+wz9wFKXXvM3dBSqf7P5hhqT6eYaked7Gap+HVPJ1+/PP/PQ=="};
+const $=s=>document.querySelector(s),car=$('#car'),inn=$('#in');
+// 階：下から順。並びは 左の列=上の3つ、右の列=下の3つ
+const FL=[['R','総選挙',6,'今月の1位を決める投票所'],['3','部室',5,'みんなの掲示板'],['2','ゲーム広場',4,'知王伝・ことばのかけら'],['1','ロビー',3,'入れる・引く はここ'],['B1','工房',2,'紙と紙をかけ合わせる'],['B2','保管庫',1,'引いた紙・書いた紙']];
+const label={1:'B2',2:'B1',3:'1',4:'2',5:'3',6:'R'};
+let at=3,busy=false,ac;
+$('#floors').innerHTML=FL.map(f=>`<button class="f" data-n="${f[2]}"><span class="b">${f[0]}</span>${f[1]}</button>`).join('');
+function tone(f,d,v,t=0,type='sine'){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const click=()=>tone(900,.05,.08,0,'square'),ding=()=>{tone(1318,.9,.15);tone(1046,1.1,.12,.18)},doorS=()=>tone(90,.7,.05,0,'sawtooth');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const msg=t=>$('#msg').textContent=t;
+async function close(){if(!car.classList.contains('open'))return;car.classList.remove('open');doorS();await wait(800)}
+async function open(){car.classList.add('open');doorS();await wait(750)}
+async function move(to){if(to!==at){$('#arw').textContent=to>at?'▲':'▼';while(at!==to){await wait(330);at+=to>at?1:-1;$('#flr').textContent=label[at];tone(220,.06,.05)}$('#arw').textContent=''}ding();await wait(250)}
+const lit=el=>{document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));el&&el.classList.add('on')};
+async function run(btn,fn){if(busy)return;busy=true;click();lit(btn);try{await fn()}finally{busy=false}}
+const IDEAS=[['学食の残りを朝に安く売る','起業部'],['空き教室の予約が一目でわかる地図','匿名'],['レポートの締切を友だちと見せ合う','匿名'],['傘のシェアを校舎の入口で','起業部'],['先輩の教科書をゆずり合う棚','匿名']];
+let no=42,n=0;
+function rider(){if(Math.random()>.4)return;const k=['gear','memo','radio'][Math.random()*3|0];
+ const t={gear:'乗ります！',memo:'メモしとくね',radio:'今日も いい紙だよ'}[k];
+ inn.insertAdjacentHTML('beforeend',`<img class="rider" src="${CH[k]}" alt="AI部員"><div class="say">${t}</div>`)}
+$('#draw').onclick=e=>run(e.currentTarget,async()=>{await close();inn.innerHTML='';msg('呼んでいます…');const from=at;await move(at===6?4:6);await move(3);
+ const [t,who]=IDEAS[n++%IDEAS.length];inn.innerHTML=`<div class="paper"><small>ひらめき No.${String(++no).padStart(4,'0')}</small><p>${t}</p><span>— ${who}</span></div><button class="act" id="keep">持って帰る</button>`;rider();msg('とどきました');await open();
+ $('#keep').onclick=()=>run(null,async()=>{await close();inn.innerHTML='';msg('保管庫に入れました');await move(1);await wait(500);await move(3)})});
+$('#put').onclick=e=>run(e.currentTarget,async()=>{await close();await move(3);
+ inn.innerHTML=`<div class="paper"><small>ひらめきを1枚</small><textarea id="tx" maxlength="80" placeholder="ここに書く"></textarea></div><button class="act" id="send">のせる</button>`;msg('紙をのせてください');await open();
+ $('#send').onclick=()=>{if(!$('#tx').value.trim()){msg('何か書いてね');return}run(null,async()=>{await close();inn.innerHTML='';msg('送っています…');await move(6);msg('箱にとどきました ありがとう！');await wait(900);await move(3)})}});
+$('#floors').onclick=e=>{const b=e.target.closest('.f');if(!b)return;const f=FL.find(x=>x[2]==b.dataset.n);run(b,async()=>{await close();inn.innerHTML='';msg(f[1]+'へ');await move(f[2]);
+ inn.innerHTML=`<div class="room">${f[1]}</div><p>${f[3]}</p><p>（試作なので、ここから先は本物の部屋が開く想定）</p>`;msg(f[0]+'　'+f[1]);await open()})};
+$('#bo').onclick=()=>run(null,open);$('#bc').onclick=()=>run(null,async()=>{await close();lit(null)});
+</script></html>
