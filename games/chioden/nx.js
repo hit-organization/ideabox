@@ -105,17 +105,17 @@ function home(){
 function battle(){
  const g=m.god;
  return `<section class="nx nx-battle nx-tug" style="--gc:${GCOL[g]}">
- <div class="nx-stagebg" style="background-image:url('${GOD.stages[g]}')"></div>
- <header class="nx-bhead">
-  <img class="nx-face" id="nxFace" src="${GOD.faces[g][0]}" alt="">
-  <div class="nx-bname"><small>第${m.stage+1}の試練</small><span>${GN[g]}</span></div>
-  ${btn('やめる','nxQuit()','nx-chip')}
+ <header class="nx-hero2">
+  <div class="nx-port" style="background-image:url('${GOD.portraits[g]}')"></div>
+  <div class="nx-title2"><small>${E(String(DOMAIN[g]||'').split('・')[0])}の神</small><b>${GN[g]}</b><i class="nx-rule"></i></div>
+  ${btn('やめる','nxQuit()','nx-chip nx-quit')}
  </header>
+ <div class="nx-gauge"><i class="nx-gb"></i><i class="nx-gr"></i><i class="nx-gd" id="nxGauge"></i></div>
  <div class="nx-field" id="nxField">
-  <i class="nx-line you"></i><i class="nx-line mid"></i><i class="nx-line god"></i>
-  <span class="nx-zone you">あなた</span><span class="nx-zone god">${GN[g]}</span>
+  <div class="nx-sky" style="background-image:url('${GOD.stages[g]}')"></div>
+  <div class="nx-floor"><i class="nx-floorline"></i></div>
   <svg class="nx-rope" id="nxRope" preserveAspectRatio="none"><path id="nxRopeP"/><path id="nxRopeH"/></svg>
-  <i class="nx-flag" id="nxFlag"></i>
+  <i class="nx-flag" id="nxFlag"><svg viewBox="0 0 24 34"><path d="M12 6 L3 2 L4 11 Z M12 6 L21 2 L20 11 Z" fill="#c9241c"/><path d="M11 6 L6 32 L9 29 L12 33 L12 7 Z M13 6 L18 32 L15 29 L12 33 L12 7 Z" fill="#e0352a"/><circle cx="12" cy="6.5" r="3" fill="#a8160f"/></svg></i>
   ${['gear','memo','radio'].some(c=>TUG[c])?`<div class="nx-crew" id="nxCrew">${['gear','memo','radio'].filter(c=>TUG[c]).map(c=>`<div class="nx-mate"><div class="nx-spr" data-c="${c}"></div></div>`).join('')}</div>`:''}
   <div class="nx-god" id="nxGod">${tugHas(g,'pull')?`<div id="nxBody" class="nx-spr"></div>`:`<img id="nxBody" class="nx-body" src="${GOD.bodies[g]}" alt="">`}<i class="nx-dust" id="nxDust"></i></div>
   <div class="nx-pop" id="nxPop"></div><div class="nx-banner" id="nxBanner" hidden></div>
@@ -159,13 +159,13 @@ function turnStart(){
  card.innerHTML=`<p class="nx-genre">${E(G[q.g])}</p>
  <p class="nx-q${k==='dark'?' nx-reveal':''}">${E(q.text)}</p>
  <div class="nx-timer"><i style="animation-duration:${t}s"></i></div>
- <div class="nx-opts ${cls}" id="nxOpts">${q.options.map((o,i)=>`<button class="nx-opt" data-i="${i}" onclick="nxAns(${i})"><span>${E(o)}</span></button>`).join('')}</div>
+ <div class="nx-opts ${cls}" id="nxOpts">${q.options.map((o,i)=>`<button class="nx-opt" data-i="${i}" onclick="nxAns(${i})"><em>${'ABCD'[i]}</em><span>${E(o)}</span></button>`).join('')}</div>
  <p class="nx-exp" id="nxExp"></p>`;
  m.t0=performance.now();
  const opts=[...document.querySelectorAll('.nx-opt')];
  if(k)announce();
  if(k==='bolt'){const v=opts[Math.floor(Math.random()*4)];v.classList.add('bolted');document.querySelector('.nx-battle').classList.add('flash');later(()=>{v.classList.remove('bolted');document.querySelector('.nx-battle')?.classList.remove('flash')},3500)}
- if(k==='wave'){later(()=>{const box=document.getElementById('nxOpts');if(!box||m.phase!=='answer')return;box.classList.add('waving');const ord=shuffle([0,1,2,3]);opts.forEach((o,i)=>o.style.order=ord[i]);sfx('ui_wheel',.4)},3000)}
+ if(k==='wave'){later(()=>{const box=document.getElementById('nxOpts');if(!box||m.phase!=='answer')return;box.classList.add('waving');const ord=shuffle([0,1,2,3]);opts.forEach((o,i)=>{o.style.order=ord[i];const em=o.querySelector('em');if(em)em.textContent='ABCD'[ord[i]]});sfx('ui_wheel',.4)},3000)}
  if(k==='moon'){let n=0;const tick=()=>{if(m.phase!=='answer')return;opts.forEach((o,i)=>o.classList.toggle('lit',i===n%4));n++;later(tick,900)};tick()}
  if(k==='sun'){shuffle([0,1,2,3]).slice(0,2).forEach(i=>opts[i].classList.add('glare'))}
  if(k==='storm'){opts.forEach(o=>{o.style.setProperty('--r',(Math.random()*10-5).toFixed(1)+'deg');o.style.setProperty('--x',(Math.random()*24-12).toFixed(0)+'px')})}
@@ -234,7 +234,7 @@ function paintTug(now){
  let sx=0,sy=hand+8;
  const crew=document.getElementById('nxCrew');
  if(crew){const fr=F.getBoundingClientRect();let lead=null;
-  crew.querySelectorAll('.nx-spr').forEach((el,n)=>{const C=TUG[el.dataset.c],ch=gh*.46,cw=ch*C.w/C.h;
+  crew.querySelectorAll('.nx-spr').forEach((el,n)=>{const C=TUG[el.dataset.c],ch=gh*.6,cw=ch*C.w/C.h;
    el.parentElement.style.height=ch+'px';
    const cx=x-gap-(ropeMid(C)-C.ax)*cw-n*cw*.55;
    el.parentElement.style.transform=`translate(${cx}px,0)`;
@@ -251,9 +251,9 @@ function paintTug(now){
  const r=document.getElementById('nxRope');r.setAttribute('viewBox',`0 0 ${W} ${H}`);
  /* 旗：綱の上の、今の位置 */
  const u=Math.max(0,Math.min(1,(x-sx)/((hx-sx)||1))),v=1-u,fy=v*v*v*sy+3*v*v*u*c1y+3*v*u*u*c2y+u*u*u*hy;
+ const gd=document.getElementById('nxGauge');if(gd)gd.style.left=(50+Math.max(-1,Math.min(1,m.show))*50)+'%';
  const fl=document.getElementById('nxFlag');fl.style.transform=`translate(${x}px,${fy-2}px) rotate(${Math.sin(now/120)*6-m.vel*8}deg)`;
- document.querySelectorAll('.nx-line').forEach(l=>{const k=l.classList.contains('you')?-1:l.classList.contains('god')?1:0;l.style.left=(c+k*span)+'px'});
- document.querySelector('.nx-zone.you').style.left=(c-span-8)+'px';document.querySelector('.nx-zone.god').style.left=(c+span+8)+'px';
+ const fln=document.querySelector('.nx-floorline');if(fln)fln.style.left=c+'px';
  /* 顔：ふつう → 必死 → 勝ち誇る／苦しい */
  const face=document.getElementById('nxFace'),fi=m.yank>.3||m.show<-.6?3:m.show>.55||m.kick>.5?2:effort>1?1:0;
  if(face&&face.dataset.i!=fi){face.dataset.i=fi;face.src=GOD.faces[m.god][fi]}

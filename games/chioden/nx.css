@@ -199,3 +199,57 @@ body.nx-mode #shell{padding:0;min-height:100dvh}
 .nx-crew{position:absolute;inset:0;pointer-events:none}
 .nx-mate{position:absolute;left:0;bottom:12%;width:0}
 .nx-mate .nx-spr{position:absolute;bottom:0;height:100%;background-repeat:no-repeat;image-rendering:pixelated;filter:drop-shadow(0 4px 3px rgba(0,0,0,.5))}
+/* ===== 完成図（2026-12-22）に合わせた対戦画面 ===== */
+.nx-tug{--gold:#e8c77a;--gold2:#b8913f}
+.nx-tug .nx-hero2{position:relative;height:clamp(84px,13vh,150px);flex:none;overflow:hidden;background:#06080e;border-bottom:1px solid var(--gold2)}
+.nx-port{position:absolute;left:0;top:0;bottom:0;width:72%;background-size:cover;background-position:50% 28%;image-rendering:pixelated;
+ -webkit-mask-image:linear-gradient(90deg,#000 45%,#0000);mask-image:linear-gradient(90deg,#000 45%,#0000);filter:saturate(1.05) contrast(1.05)}
+.nx-title2{position:absolute;right:18px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;
+ font-family:'Noto Serif CJK JP','Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',serif;color:#fbf3dc;text-shadow:0 2px 0 #000,0 0 18px #000}
+.nx-title2 small{font-size:clamp(11px,1.6vh,14px);letter-spacing:.5em;color:var(--gold);margin-right:-.5em}
+.nx-title2 b{font-size:clamp(24px,4.4vh,40px);letter-spacing:.12em;font-weight:900;line-height:1.15}
+.nx-title2 .nx-rule{display:block;width:100%;height:6px;margin-top:4px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);
+ background:repeating-linear-gradient(90deg,var(--gold) 0 2px,#0000 2px 6px);opacity:.8}
+.nx-tug .nx-quit{position:absolute;top:8px;right:8px;font-size:11px;padding:4px 10px;opacity:.7;z-index:3}
+.nx-tug .nx-title2{right:22px}
+.nx-gauge{position:relative;flex:none;height:22px;margin:0;background:#0a0b10;border-top:1px solid var(--gold2);border-bottom:1px solid var(--gold2);box-shadow:inset 0 0 0 3px #0a0b10,inset 0 0 0 4px #5d4a22}
+.nx-gauge i{position:absolute;top:8px;bottom:8px}
+.nx-gb{left:14px;right:50%;background:linear-gradient(180deg,#5fb3ff,#1f5fc0)}
+.nx-gr{right:14px;left:50%;background:linear-gradient(180deg,#ff6b5e,#a8201a)}
+.nx-gd{top:2px!important;bottom:auto!important;width:16px;height:16px;margin-left:-8px;background:linear-gradient(135deg,#fff2b8,#d9a93c 55%,#8a6418);transform:rotate(45deg);box-shadow:0 0 8px #ffd77a99;left:50%}
+.nx-tug .nx-field{background:#05070c}
+.nx-sky{position:absolute;inset:0 0 18% 0;background-size:cover;background-position:center 40%;image-rendering:pixelated;filter:brightness(.62) saturate(.9)}
+.nx-sky:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 55%,#05070c 100%)}
+.nx-floor{position:absolute;left:0;right:0;bottom:0;height:30%;overflow:hidden;
+ background:linear-gradient(180deg,#9aa3ad 0,#6e7781 30%,#3c434b 100%);box-shadow:inset 0 1px 0 #e6edf3aa}
+.nx-floor:before{content:'';position:absolute;inset:0;background:
+ repeating-linear-gradient(90deg,#0000 0 76px,#00000026 76px 78px),repeating-linear-gradient(180deg,#0000 0 22px,#0000002a 22px 23px);
+ transform:perspective(220px) rotateX(38deg);transform-origin:50% 0}
+.nx-floor:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#ffffff22,#0000 40%,#0006)}
+.nx-floorline{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:linear-gradient(180deg,#ffe39a,#c9982f);box-shadow:0 0 10px #ffd77a88}
+.nx-tug .nx-god{bottom:13%;height:min(64%,330px)}
+.nx-tug .nx-mate{bottom:13%}
+.nx-tug .nx-line,.nx-tug .nx-zone{display:none}
+.nx-tug .nx-flag{width:24px;height:34px;margin-left:-12px;background:none;clip-path:none;box-shadow:none;filter:drop-shadow(0 2px 2px #0008)}
+.nx-tug .nx-flag svg{width:100%;height:100%;display:block}
+/* クイズのカード：黒地に金のふち */
+.nx-tug .nx-card{position:relative;width:100%;max-width:none;margin:0;padding:16px 16px 14px;background:linear-gradient(180deg,#0d0c0b,#070605);
+ box-shadow:none;border-top:2px solid var(--gold2);outline:1px solid #3a2f17;outline-offset:-6px}
+.nx-tug .nx-card:before,.nx-tug .nx-card:after{content:'❦';position:absolute;top:6px;color:var(--gold2);font-size:20px;line-height:1;opacity:.9}
+.nx-tug .nx-card:before{left:12px;transform:scaleX(-1)}.nx-tug .nx-card:after{right:12px}
+.nx-tug .nx-genre{text-align:center;color:var(--gold2)}
+.nx-tug .nx-q{text-align:center;font-family:'Noto Serif CJK JP','Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',serif;font-weight:900;color:#fbf0d4;text-shadow:0 2px 0 #000;margin:6px 4px 10px}
+.nx-tug .nx-timer{margin:0 18% 12px;background:#e8c77a22}
+.nx-tug .nx-opts{gap:8px}
+.nx-tug .nx-opt{background:#0b0a09;box-shadow:inset 0 0 0 1px var(--gold2),inset 0 0 0 3px #0b0a09,inset 0 0 0 4px #4a3b1c;padding:10px 14px 10px 12px;gap:10px;font-weight:700}
+.nx-tug .nx-opt em{font-style:normal;font-family:'Noto Serif CJK JP','Noto Serif JP',serif;font-weight:900;color:var(--gold);font-size:1.15em;min-width:1.1em}
+.nx-tug .nx-opt span{flex:1;text-align:center}
+.nx-tug .nx-opt.right{box-shadow:inset 0 0 0 2px var(--good)}
+.nx-tug .nx-opt.wrong{box-shadow:inset 0 0 0 2px var(--bad)}
+.nx-port{width:min(72%,calc(clamp(84px,13vh,150px)*2.4));background-position:50% 46%}
+.nx-tug .nx-card{max-width:980px;margin:0 auto;width:100%}
+@media (max-aspect-ratio:1/1),(max-width:700px){
+ .nx-tug .nx-opts{grid-template-columns:1fr 1fr!important}
+ .nx-tug .nx-opt{min-height:52px;font-size:15px;padding:8px 10px 8px 10px}
+ .nx-tug .nx-q{font-size:18px}
+}
