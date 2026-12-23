@@ -77,3 +77,61 @@ html.boxmode #toast{background:#fffdf6!important;color:#211c17!important;font-fa
 html.boxmode .racts.tray2 .tb2,html.boxmode .racts.tray2 .tb2.pri{border:0!important;border-image:none!important;-webkit-text-stroke:0!important;text-shadow:none!important;filter:none!important;letter-spacing:.06em!important;font-size:13px!important}
 html.boxmode .racts.tray2 .tb2::before,html.boxmode .racts.tray2 .tb2::after{display:none!important}
 .bxh .bside .bclose{background:none}
+
+/* ===== 中の部屋も同じ手づくりに（2026-12-23 依頼者「中を揃えたい」）。しくみは変えず、見た目だけ ===== */
+html.boxmode{--hand:"Yusei Magic","Klee One",sans-serif}
+html.boxmode .room:not(#_#_),html.boxmode .tpage,html.boxmode .pview,html.boxmode #vault,html.boxmode #club,html.boxmode #lab,html.boxmode #arcade{background:url(img/box/desk.jpg) center/620px auto!important}
+html.boxmode .room:not(#_#_)::before,html.boxmode .room:not(#_#_)::after,html.boxmode .room:not(#_#_) .rbody::before,html.boxmode .room:not(#_#_) .rbody::after{display:none!important}
+html.boxmode .room:not(#_#_) button,html.boxmode .room:not(#_#_) h2,html.boxmode .tpage h2,html.boxmode .tpage button{font-family:var(--hand)!important;font-weight:400!important}
+/* 見出し：段ボールの札、戻る：紙 */
+html.boxmode .rhead{background:none!important;box-shadow:none!important;border:0!important}
+html.boxmode .rhead h2{border:0!important;border-image:none!important;background:url(img/box/card.jpg) center/420px!important;color:#211c17!important;text-shadow:none!important;padding:8px 22px!important;border-radius:5px!important;box-shadow:0 4px 8px #0006!important;rotate:-1.5deg;font-size:21px!important;filter:none!important;animation:none!important}
+html.boxmode .rhead .backb,html.boxmode .rhead .xfb{border:0!important;border-image:none!important;background:#fffdf6!important;color:#211c17!important;text-shadow:none!important;border-radius:5px!important;box-shadow:0 3px 7px #0006!important;filter:none!important;min-height:40px;padding:0 12px!important}
+html.boxmode .rhead .backb svg,html.boxmode .rhead .xfb svg{stroke:#211c17!important}
+/* 切り替え・道具のボタン：紙のふだ（えらんでいる方は黄色いメモ） */
+html.boxmode .room:not(#_#_) .seg{background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;gap:8px!important;padding:0!important}
+html.boxmode .room:not(#_#_) .seg button,html.boxmode .room:not(#_#_) .gbtn,html.boxmode .room:not(#_#_) .tools .ib,html.boxmode #vault.room #vsw button{border:0!important;border-image:none!important;background:#fffdf6!important;color:#211c17!important;text-shadow:none!important;border-radius:5px!important;box-shadow:0 3px 6px #0005!important;filter:none!important;animation:none!important;-webkit-text-stroke:0!important}
+html.boxmode .room:not(#_#_) .seg button[aria-pressed=true],html.boxmode .room:not(#_#_) .seg button[aria-selected=true],html.boxmode .room:not(#_#_) .tools .ib[aria-pressed=true],html.boxmode #vault.room #vsw button[aria-pressed=true]{background:#fdf0a6!important;box-shadow:0 5px 9px #0007,inset 0 -4px 0 #d6342a!important}
+html.boxmode .room:not(#_#_) .seg button::before,html.boxmode .room:not(#_#_) .seg button::after,html.boxmode .room:not(#_#_) .gbtn::before,html.boxmode .room:not(#_#_) .gbtn::after{display:none!important}
+html.boxmode .room:not(#_#_) .seg button *,html.boxmode .room:not(#_#_) .gbtn *,html.boxmode .room:not(#_#_) .tools .ib *{color:#211c17!important;text-shadow:none!important}
+html.boxmode .room:not(#_#_) .tools .ib svg{stroke:#211c17!important}
+html.boxmode #vout>p,html.boxmode #vault .empty,html.boxmode .room:not(#_#_) .note,html.boxmode #club .note{display:block;background:#fffdf6;color:#211c17!important;font-family:var(--hand)!important;text-shadow:none!important;border-radius:5px;padding:14px 16px;box-shadow:0 4px 9px #0005}
+html.boxmode #vault .count{background:#fffdf6;color:#211c17}
+html.boxmode #vault .count:empty{display:none}
+/* 工房：段ボールの「がったい箱」 */
+html.boxmode #lab .mimg{content:url(img/box/lab.webp)}
+html.boxmode #lab #levimg{content:url(img/box/lev_up.webp)}
+html.boxmode #lab #levimg.dn{content:url(img/box/lev_dn.webp)}
+html.boxmode #lab #needle{content:url(img/box/needle.webp)}
+html.boxmode #lab .plasma,html.boxmode #lab .bolt,html.boxmode #lab .labfx{display:none!important}
+/* ゲーム広場：段ボールの台 */
+html.boxmode #arcade .cabimg{content:url(img/box/cab.webp)}
+html.boxmode #arcade .marq2{background:none!important;color:#211c17!important;-webkit-text-stroke:0!important;filter:none!important;font-family:var(--hand)!important;animation:none!important}
+html.boxmode #arcade .ainfo{border:0!important;border-image:none!important;background:#fffdf6!important;color:#211c17!important;border-radius:6px!important;box-shadow:0 5px 12px #0007!important;font-family:var(--hand)!important}
+html.boxmode #arcade .ainfo b,html.boxmode #arcade .ainfo span{color:#211c17!important;text-shadow:none!important;font-family:var(--hand)!important;font-weight:400!important}
+/* 部屋の背景の写真は出さず、机の上にする。部屋に入るときのシャッターは段ボールに */
+html.boxmode .room img[src$="_v.webp"],html.boxmode .room img[src$="_h.webp"]{display:none!important}
+html.boxmode #shutter{background:url(img/box/card.jpg) center/520px!important}
+html.boxmode #shutter *{display:none!important}
+/* 仕上げ：残っていた真ちゅう・ネオンの部品 */
+html.boxmode .room:not(#_#_) .rhead h2,html.boxmode .tpage:not(#_#_) .rhead h2{border:0!important;border-image:none!important;background:url(img/box/card.jpg) center/420px!important;color:#211c17!important;text-shadow:none!important;box-shadow:0 4px 8px #0006!important;padding:8px 22px!important;filter:none!important}
+html.boxmode .room:not(#_#_) .rhead h2::before,html.boxmode .room:not(#_#_) .rhead h2::after{display:none!important}
+html.boxmode .room:not(#_#_) .seg button[aria-pressed],html.boxmode .room:not(#_#_) .tools button{color:#211c17!important;text-shadow:none!important;-webkit-text-fill-color:#211c17!important}
+html.boxmode .room:not(#_#_) #ctabs{background:url(img/box/card.jpg) center/480px!important;padding:8px!important;box-shadow:0 -4px 12px #0005!important;border:0!important}
+html.boxmode .room:not(#_#_) .lguide{background:#fffdf6!important;border:0!important;box-shadow:0 5px 10px #0006!important;color:#211c17!important;font-family:var(--hand)!important}
+html.boxmode .room:not(#_#_) .lguide *{color:#211c17!important;text-shadow:none!important;font-family:var(--hand)!important;font-weight:400!important}
+html.boxmode .room:not(#_#_) .lguide .lst{background:none!important;border-color:#211c1755!important;box-shadow:none!important}
+html.boxmode .room:not(#_#_) .lguide s{color:#fff!important;background:#d6342a!important;box-shadow:none!important}
+html.boxmode #arcade:not(#_) .aplay{background:#d6342a!important;width:96px;height:56px;border-radius:6px!important;font:400 24px var(--hand)!important;color:#fff!important;box-shadow:0 5px 0 #8f1d16,0 7px 10px #0006!important;animation:none!important;filter:none!important}
+html.boxmode #arcade:not(#_) .aplay span{font-size:0}html.boxmode #arcade:not(#_) .aplay span::after{content:"あそぶ";font-size:22px;color:#fff}
+html.boxmode #arcade:not(#_) .abtn{background:#fffdf6!important;border-radius:50%!important;color:#211c17!important;font-size:18px!important;box-shadow:0 4px 8px #0006!important;filter:none!important}
+html.boxmode #arcade:not(#_) .abtn span{color:#211c17}
+html.boxmode #arcade:not(#_) .cab,html.boxmode #arcade:not(#_) .cabbox{filter:none!important}
+html.boxmode #arcade:not(#_) .aplay::after{content:"あそぶ";font:400 22px/1 var(--hand);color:#fff;-webkit-text-fill-color:#fff}
+html.boxmode #arcade:not(#_) .aplay span{display:none!important}
+html.boxmode #arcade:not(#_) .abtn::before{content:"◀";font-size:18px;color:#211c17;-webkit-text-fill-color:#211c17}
+html.boxmode #arcade:not(#_) .abtn.r::before{content:"▶"}
+html.boxmode #arcade:not(#_) .abtn span{display:none}
+html.boxmode #arcade:not(#_) .aplay{display:grid!important;place-items:center;padding:0!important}
+html.boxmode #arcade:not(#_) #anext::before{content:"▶"!important}
+html.boxmode #arcade:not(#_) #aprev::before{content:"◀"!important}
