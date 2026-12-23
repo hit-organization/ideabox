@@ -1,0 +1,66 @@
+# ポセイドン（ちびキャラ・手描きドット絵）。左半分だけを描き、右半分は左右反転して作る（mirror）。
+# 綱は右へ引く向きで描く（ゲームでは左右反転して、左の部員と引き合う）。
+# palette: 記号 = R,G,B
+0 = 26,18,16
+s = 246,204,160
+S = 214,158,110
+k = 156,100,66
+h = 150,206,246
+H = 72,134,214
+J = 34,72,146
+w = 240,246,252
+W = 178,200,228
+g = 255,226,128
+G = 218,168,56
+q = 140,98,28
+b = 98,158,236
+B = 50,102,190
+n = 26,56,118
+e = 255,255,255
+r = 60,200,230
+# mirror
+..............0...00
+.............0g0.0gg
+..........0..0gG00gG
+.........0g00gGG0gGG
+.........0gGgGGGGGGG
+........0qGqGqGGGGrr
+......00HqqqqqqqqqJJ
+.....0HhhHJJssssssss
+....0HhHHHJsssssssss
+...0HhhHJHJssJJJssss
+...0HhHJHJsssssJJJJs
+..0HhHHJHJsseeee00ss
+..0HhHJHJJsseeee00Ss
+..0HHhJHJJSssssssSsk
+.0HhHJHJJWWWwwwwwwww
+.0HhHJHJWwwwWWwwWwww
+.0HHJHJWwwwWwwW00000
+0HhHJHJWwwwwWww0eeee
+0HhJHJ0WwwWwwwW00000
+0HJHJ0sWwwwWwwwwWwww
+0HhJ0SsWWwwwWwwwWwww
+.0J0SssSWwwwwWwwwWww
+..0SsssSWWwwwwWwwwWw
+..0SsskSSWwwwWwwwwWw
+..0SskSSSSWWwwwWwwww
+..0SkSSbbbbWWwwwWwww
+..0kSSbbbBbbbWWwwwWw
+..0kSbbbBbbbBbbWWwWW
+..0kbbbBbbbBbbbbbWWW
+..0GgGGGGGGgGGGGGGGG
+..0qGqqqqqqqqqqqqGgg
+..0bbBbbbbBbbbbBbbbb
+.0bbBbbbbBbbbbBbbbbb
+.0bBbbbbBbbbbBbbbbbb
+.0BbbbbBbbbbBbbbbbbn
+0BbbbbBbbbbBbbbbbbnn
+0nnBnnnnBnnnnBnnnnnn
+# arm
+sSSk
+sSSk
+gGGq
+gGGq
+sSSk
+sSSk
+ssSk

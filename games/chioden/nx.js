@@ -106,7 +106,7 @@ function battle(){
  const g=m.god;
  return `<section class="nx nx-battle nx-tug" style="--gc:${GCOL[g]}">
  <header class="nx-hero2">
-  <div class="nx-port" style="background-image:url('${GOD.portraits[g]}')"></div>
+  ${TUG[g]&&TUG[g].face?`<div class="nx-port nx-pface" id="nxPFace" style="background-image:url('tug/face_${TUG[g].id}.webp?v=${TUG[g].face.v}')"></div>`:`<div class="nx-port" style="background-image:url('${GOD.portraits[g]}')"></div>`}
   <div class="nx-title2"><small>${E(String(DOMAIN[g]||'').split('・')[0])}の神</small><b>${GN[g]}</b><i class="nx-rule"></i></div>
   ${btn('やめる','nxQuit()','nx-chip nx-quit')}
  </header>
@@ -263,6 +263,10 @@ function paintTug(now){
  /* 顔：ふつう → 必死 → 勝ち誇る／苦しい */
  const face=document.getElementById('nxFace'),fi=m.yank>.3||m.show<-.6?3:m.show>.55||m.kick>.5?2:effort>1?1:0;
  if(face&&face.dataset.i!=fi){face.dataset.i=fi;face.src=GOD.faces[m.god][fi]}
+ /* ドット絵の顔のアップ（6表情：0余裕 1必死 2焦り 3驚き 4悔しい 5勝ち誇る） */
+ const pf=document.getElementById('nxPFace');
+ if(pf){const pi=m.phase==='over'?(m.win?4:5):m.yank>.3?3:m.show<-.55?2:m.kick>.5?5:effort>1.1?1:0;
+  if(pf.dataset.i!=pi){pf.dataset.i=pi;pf.style.backgroundPosition=`${pi*20}% 0`}}
 }
 /* 連番アニメ：今の状況から状態を選び、コマを送る */
 function act(k){if(m){m.act=k;m.actT=performance.now()}}
