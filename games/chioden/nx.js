@@ -106,7 +106,7 @@ function battle(){
  const g=m.god;
  return `<section class="nx nx-battle nx-tug" style="--gc:${GCOL[g]}">
  <header class="nx-hero2">
-  ${TUG[g]&&TUG[g].face?`<div class="nx-port nx-pface${TUG[g].face.hand?' hand':''}" id="nxPFace" style="aspect-ratio:${TUG[g].face.w}/${TUG[g].face.h};background-image:url('tug/face_${TUG[g].id}.webp?v=${TUG[g].face.v}')"></div>`:`<div class="nx-port" style="background-image:url('${GOD.portraits[g]}')"></div>`}
+  <!-- 左上の顔のアップは、依頼者の希望でなくした（2026-12-23） -->
   <div class="nx-title2"><small>${E(String(DOMAIN[g]||'').split('・')[0])}の神</small><b>${GN[g]}</b><i class="nx-rule"></i></div>
   ${btn('やめる','nxQuit()','nx-chip nx-quit')}
  </header>
