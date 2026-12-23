@@ -215,7 +215,7 @@ function loop(now){
 }
 function paintTug(now){
  const F=document.getElementById('nxField');if(!F)return;
- const W=F.clientWidth,H=F.clientHeight,narrow=W<700,c=W*(narrow?.4:.46),span=W*(narrow?.27:.28),x=c+Math.max(-1.08,Math.min(1.08,m.show))*span;
+ const W=F.clientWidth,H=F.clientHeight,narrow=W<700,c=W*(narrow?.5:.46),span=W*(narrow?.24:.28),x=c+Math.max(-1.08,Math.min(1.08,m.show))*span;
  const god=document.getElementById('nxGod'),body=document.getElementById('nxBody');
  const gh=god.clientHeight,gap=W*(narrow?.05:.04),hand=H*.52;
  const effort=.5+drift()*20+m.kick*1.2;            /* 神のふんばり具合 */
@@ -234,9 +234,9 @@ function paintTug(now){
  let sx=0,sy=hand+8;
  const crew=document.getElementById('nxCrew');
  if(crew){const fr=F.getBoundingClientRect();let lead=null;
-  crew.querySelectorAll('.nx-spr').forEach((el,n)=>{const C=TUG[el.dataset.c],ch=gh*.6,cw=ch*C.w/C.h;
+  crew.querySelectorAll('.nx-spr').forEach((el,n)=>{const C=TUG[el.dataset.c],ch=gh*(narrow?.5:.6),cw=ch*C.w/C.h;
    el.parentElement.style.height=ch+'px';
-   const cx=x-gap-(ropeMid(C)-C.ax)*cw-n*cw*.55;
+   const cx=x-gap-(ropeMid(C)-C.ax)*cw-n*cw*(narrow?.5:.55);
    el.parentElement.style.transform=`translate(${cx}px,0)`;
    const r=sprite(el,C,crewState(now),now+n*170,1,1);
    if(n===0)lead=[cx+r[0],el.parentElement.getBoundingClientRect().top-fr.top+r[1]]});
