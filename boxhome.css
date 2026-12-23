@@ -135,3 +135,7 @@ html.boxmode #arcade:not(#_) .abtn span{display:none}
 html.boxmode #arcade:not(#_) .aplay{display:grid!important;place-items:center;padding:0!important}
 html.boxmode #arcade:not(#_) #anext::before{content:"▶"!important}
 html.boxmode #arcade:not(#_) #aprev::before{content:"◀"!important}
+/* 右の矢印はボタンごと左右反転しているので、同じ記号でよい。「あそぶ」は元の光の飾りを打ち消す */
+html.boxmode #arcade:not(#_) #anext::before{content:"◀"!important}
+html.boxmode #arcade:not(#_) .aplay::after{position:static!important;animation:none!important;opacity:1!important;background:none!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important;inset:auto!important;transform:none!important}
+html.boxmode #arcade:not(#_) .aplay::before{display:none!important}
