@@ -256,3 +256,5 @@ body.nx-mode #shell{padding:0;min-height:100dvh}
 .nx-god .nx-spr{image-rendering:pixelated}
 .nx-stage{position:absolute;inset:0;background-repeat:no-repeat;image-rendering:pixelated;filter:brightness(.86) saturate(.95)}
 .nx-port.nx-pface{width:auto;aspect-ratio:96/43;background-size:600% 100%;background-position:0 0;-webkit-mask-image:linear-gradient(90deg,#000 70%,#0000);mask-image:linear-gradient(90deg,#000 70%,#0000);filter:none}
+.nx-port.nx-pface.hand{image-rendering:pixelated;-webkit-mask-image:none;mask-image:none;left:14px;top:auto;bottom:-2px;height:116%}
+@media (max-aspect-ratio:1/1),(max-width:700px){.nx-port.nx-pface.hand{height:92%;left:6px}}

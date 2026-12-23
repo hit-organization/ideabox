@@ -56,7 +56,37 @@ def load(gid):
     armA = arr(arm, False)
     armA = np.rot90(armA, -1).copy()
     limb = (pal['s'], pal['S'], pal['k'])
-    return body, back, armA, limb
+    return body, back, armA, limb, pal
+
+# 表情：顔のドットを描きかえる（左半分を書けば右へ反転してうつす。ひとみは両方とも綱の方＝右）
+#   0余裕 1必死（元の絵） 2焦り 3驚き 4悔しい 5勝ち誇る
+EXPR = {
+ 0: dict(rows={9: (12, 'JJJJJJ'), 10: (12, 'ssssss'), 16: (15, '0wwww'), 17: (15, 'w0000'), 18: (15, 'wwwww')}),
+ 1: dict(rows={}),
+ 2: dict(rows={9: (12, 'sssJJJ'), 10: (12, 'JJJsss'), 16: (15, 'wwwww'), 17: (15, 'w0w0w'), 18: (15, 'ww0w0')}, sweat=1),
+ 3: dict(rows={8: (12, 'JJJJJ'), 9: (12, 'ssssss'), 10: (12, 'seeees'), 11: (12, 'seeees'), 12: (12, 'seeees'), 13: (12, 'Sssss'),
+               16: (15, 'wwww0'), 17: (15, 'www0n'), 18: (15, 'wwww0')}, pupil=(11, 12, 15)),
+ 4: dict(rows={9: (12, 'ssJJJs'), 10: (12, 'sssJJJ'), 11: (12, 's000ss'), 12: (12, 'sss000'), 13: (12, 'Ssssss')}, nopupil=1),
+ 5: dict(rows={9: (12, 'JJJJss'), 10: (12, 'ssssss'), 11: (12, 's0000s'), 16: (15, '0wwww'), 17: (15, 'e0000'), 18: (15, 'w0eee')}),
+}
+
+def express(body, pal, k):
+    b = body[:, PADL:].copy(); E = EXPR[k]   # 左のすき間をのぞいた40ドット幅で描きかえる
+    for y, (x0, t) in E['rows'].items():
+        for i, c in enumerate(t):
+            b[y, x0 + i] = pal[c]; b[y, 39 - (x0 + i)] = pal[c]
+    if 'pupil' in E:
+        y0, y1, x = E['pupil']
+        for y in range(y0, y1 + 1):
+            for xx in (x, x + 1): b[y, xx] = pal['0']; b[y, xx + 10] = pal['0']
+    elif 'nopupil' not in E and any(y in E['rows'] for y in (11, 12)):
+        for y in (11, 12):
+            if y in E['rows'] and '0' in E['rows'][y][1]: continue
+            b[y, 16:18] = pal['0']; b[y, 26:28] = pal['0']
+    if E.get('sweat'):
+        b[6, 31] = pal['h']; b[7, 30:33] = pal['h']; b[8, 30:33] = pal['h']; b[8, 31] = pal['e']; b[9, 31] = pal['h']
+    out = body.copy(); out[:, PADL:] = b
+    return out
 
 def frame(P, body, back, arm, limb, i):
     f = np.zeros((CH, CW, 4), np.uint8)
@@ -89,15 +119,24 @@ def frame(P, body, back, arm, limb, i):
     return f[:, ::-1].copy(), (0.0, (ry + 1) / CH)        # 左右反転：綱は左へ
 
 def build(gid, sheet=False):
-    body, back, arm, limb = load(gid)
+    body0, back, arm, limb, pal = load(gid)
+    FACEOF = {'pull': 1, 'heave': 1, 'yanked': 3, 'down': 4, 'gloat': 5}
     jp = OUT / 'tug.json'; j = json.loads(jp.read_text()) if jp.exists() else {}
     k = str(int(gid)); old = j.get(k, {})
-    ent = dict(id=gid, w=CW * SC, h=CH * SC, rows=CH, ax=round(1 - (OX + PADL + 20) / CW, 4), v=int(time.time()), s={})
-    for key in ('stage', 'face'):
-        if key in old: ent[key] = old[key]
+    ent = dict(id=gid, hand=1, w=CW * SC, h=CH * SC, rows=CH, ax=round(1 - (OX + PADL + 20) / CW, 4), v=int(time.time()), s={})
+    if 'stage' in old and old['stage'].get('hand'): ent['stage'] = old['stage']   # AIの絵から作った舞台・顔は使わない
+    # 顔のアップ：頭（王冠〜ひげ）を6つの表情で横に並べる
+    cells = []
+    for ex in range(6):
+        b = express(body0, pal, ex)[:24, PADL:PADL + 40]
+        cells.append(A.outline(np.concatenate([np.zeros((1, 40, 4), np.uint8), b], 0)))
+    fs = np.concatenate(cells, 1)
+    Image.fromarray(fs).resize((fs.shape[1] * SC, fs.shape[0] * SC), Image.NEAREST).save(OUT / f'face_{gid}.webp', lossless=True)
+    ent['face'] = dict(v=int(time.time()), n=6, w=40, h=fs.shape[0], hand=1)
     rows = []
     for st, src in MAP.items():
         fr, rp = [], []
+        body = express(body0, pal, FACEOF[st])
         for i, P in enumerate(A.POSES[src]):
             a, r = frame(P, body, back, arm, limb, i); fr.append(a); rp.append([round(r[0], 4), round(r[1], 4)])
         strip = np.concatenate(fr, 1); rows.append(strip)

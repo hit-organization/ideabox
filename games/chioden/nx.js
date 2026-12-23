@@ -106,7 +106,7 @@ function battle(){
  const g=m.god;
  return `<section class="nx nx-battle nx-tug" style="--gc:${GCOL[g]}">
  <header class="nx-hero2">
-  ${TUG[g]&&TUG[g].face?`<div class="nx-port nx-pface" id="nxPFace" style="background-image:url('tug/face_${TUG[g].id}.webp?v=${TUG[g].face.v}')"></div>`:`<div class="nx-port" style="background-image:url('${GOD.portraits[g]}')"></div>`}
+  ${TUG[g]&&TUG[g].face?`<div class="nx-port nx-pface${TUG[g].face.hand?' hand':''}" id="nxPFace" style="aspect-ratio:${TUG[g].face.w}/${TUG[g].face.h};background-image:url('tug/face_${TUG[g].id}.webp?v=${TUG[g].face.v}')"></div>`:`<div class="nx-port" style="background-image:url('${GOD.portraits[g]}')"></div>`}
   <div class="nx-title2"><small>${E(String(DOMAIN[g]||'').split('・')[0])}の神</small><b>${GN[g]}</b><i class="nx-rule"></i></div>
   ${btn('やめる','nxQuit()','nx-chip nx-quit')}
  </header>
@@ -217,6 +217,8 @@ function paintTug(now){
  const F=document.getElementById('nxField');if(!F)return;
  const W=F.clientWidth,H=F.clientHeight,narrow=W<700,c=W*(narrow?.5:.46),span=W*(narrow?.24:.28),x=c+Math.max(-1.08,Math.min(1.08,m.show))*span;
  const god=document.getElementById('nxGod'),body=document.getElementById('nxBody');
+ /* 手描きのドット絵の神は、ドット1つの大きさを画面に合わせて決める（部員・舞台も同じ大きさ） */
+ {const T0=TUG[m.god];if(T0&&T0.hand&&T0.rows&&body.classList.contains('nx-spr')){const dot=Math.max(2,Math.min(W/130,H/80));god.style.height=(dot*T0.rows)+'px'}}
  const gh=god.clientHeight,gap=W*(narrow?.05:.04),hand=H*.52;
  const effort=.5+drift()*20+m.kick*1.2;            /* 神のふんばり具合 */
  const shake=Math.sin(now/38)*1.6*effort;
@@ -257,7 +259,11 @@ function paintTug(now){
  const fln=document.querySelector('.nx-floorline');if(fln)fln.style.left=c+'px';
  /* ドット絵の舞台：絵のまん中の金の線を中央線に、絵の床（stage.floor）を足もとに合わせる */
  const stg=document.getElementById('nxStage');
- if(stg){const fl=TUG[m.god].stage.floor||.8,feet=H*.87,D=Math.max(H*1.02/fl*.92,W/1.5,(H-feet)/(1-fl)+2),DW=D*1.5;
+ const SG=TUG[m.god]&&TUG[m.god].stage;
+ if(stg&&SG.rows){const T2=TUG[m.god],dot=T2.rows?gh/T2.rows:gh/54,DW=SG.cols*dot,D=SG.rows*dot,feet=H*.87;
+  const L=Math.min(0,Math.max(W-DW,c-DW*(SG.mid||.5))),Tp=feet-SG.feet*D,k=`${DW|0} ${D|0} ${L|0} ${Tp|0}`;
+  if(stg.dataset.k!==k){stg.dataset.k=k;stg.style.backgroundSize=`${DW}px ${D}px`;stg.style.backgroundPosition=`${L}px ${Tp}px`;stg.style.backgroundColor=SG.floor;stg.style.boxShadow=`inset 0 ${Math.max(0,Tp)}px 0 ${SG.sky}`}}
+ else if(stg){const fl=TUG[m.god].stage.floor||.8,feet=H*.87,D=Math.max(H*1.02/fl*.92,W/1.5,(H-feet)/(1-fl)+2),DW=D*1.5;
   const L=Math.min(0,Math.max(W-DW,c-DW/2)),T=Math.min(0,feet-fl*D),k=`${DW|0} ${D|0} ${L|0} ${T|0}`;
   if(stg.dataset.k!==k){stg.dataset.k=k;stg.style.backgroundSize=`${DW}px ${D}px`;stg.style.backgroundPosition=`${L}px ${T}px`}}
  /* 顔：ふつう → 必死 → 勝ち誇る／苦しい */
