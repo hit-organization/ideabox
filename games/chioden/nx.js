@@ -233,11 +233,15 @@ function paintTug(now){
  const strain=Math.max(0,Math.min(1,Math.max(0,-m.show)*1.4+Math.max(0,effort-1)*.9+(m.yank||0)*.5));
  const relax=Math.max(0,Math.min(1,m.show*1.6))*(1-strain);
  if(real)rope=sprite(body,T,godState(now),now,effort,(KUSE[m.god]||1)*(.55+strain*1.3+(1-relax)*.2));
+ /* 正解で引いた瞬間・外して引かれた瞬間は、画面ごと揺れる */
+ {const q=Math.max(m.yank||0,m.kick>.5?(m.kick-.5)*2:0);F.style.transform=q>.05?`translate(${((Math.random()-.5)*14*q).toFixed(1)}px,${((Math.random()-.5)*10*q).toFixed(1)}px) scale(1.03)`:''}
  /* 体の傾き：引っぱられて負けそうなほど前（綱の方）へつんのめり、押しているときは後ろへ反る。負けたら前へ倒れる */
  let godRot=0,godDy=0;
  if(real&&TUG[m.god]){const TT=TUG[m.god];
   /* がんばり：後ろへ深く反り、しゃがんで、ぶるぶる震える。余裕：まっすぐ立って、ゆったり揺れる。正解で引かれた瞬間は前へぐらっ */
-  let rot=strain*11-relax*2+Math.sin(now/650)*2*relax-(m.yank||0)*18,dy=strain*gh*.015,tx=strain>.15?Math.sin(now/26)*2.4*strain:0,sx=1+strain*.05,sy=1-strain*.06;
+  /* 大げさに（依頼者の希望）：がんばり＝最大22度反る・大きくしゃがむ・激しく震える。余裕＝ふんぞり返ってゆさゆさ揺れる。引かれた瞬間＝前へ28度つんのめる */
+  const sway=Math.sin(now/520);
+  let rot=strain*22-relax*5+sway*5*relax-(m.yank||0)*28,dy=strain*gh*.035-relax*Math.abs(sway)*gh*.025,tx=strain>.1?Math.sin(now/21)*5.5*strain:0,sx=1+strain*.09+relax*.02*Math.abs(sway),sy=1-strain*.12+relax*.03*Math.abs(sway);
   if(m.phase==='over'){const k=Math.min(1,(now-(m.overT||now))/650);rot=m.win?-82*k*k:6+Math.sin(now/110)*4;dy=m.win?k*k*gh*.04:-Math.abs(Math.sin(now/160))*gh*.03;tx=0;sx=sy=1}
   godRot=rot;godDy=dy;body.style.transformOrigin=`${TT.ax*100}% 100%`;body.style.transform=`translate(${tx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
   if(rope){const a=rot*Math.PI/180,x0=rope[0],y0=rope[1]-gh;rope=[x0*Math.cos(a)-y0*Math.sin(a)+tx,x0*Math.sin(a)+y0*Math.cos(a)+gh+dy]}}   /* 綱の端も一緒に回す */
@@ -284,7 +288,7 @@ function paintTug(now){
  const mp=document.getElementById('nxManpu'),TH=TUG[m.god];
  if(mp&&TH&&TH.head&&real){const dot=gh/(TH.rows||72),w=gh*TH.w/TH.h;
   const ic=m.phase==='over'?(m.win?4:3):m.yank>.3?2:strain>.6?[0,1,5][Math.floor(now/1100)%3]:strain>.3?5:m.kick>.5?3:relax>.4&&now%2600<800?3:-1;
-  if(ic<0)mp.style.opacity=0;else{const fr=Math.floor(now/(ic===4?220:320))%2,sz=16*dot*2;   /* 記号は2倍の大きさで、はっきり見せる */
+  if(ic<0)mp.style.opacity=0;else{const fr=Math.floor(now/(ic===4?220:320))%2,sz=16*dot*2.5;   /* 記号は2倍の大きさで、はっきり見せる */
    mp.style.opacity=1;mp.style.width=mp.style.height=sz+'px';mp.style.backgroundSize=`${12*sz}px ${sz}px`;mp.style.backgroundPosition=`${-(ic*2+fr)*sz}px 0`;
    const ra=godRot*Math.PI/180,X0=-TH.ax*w+TH.head[0]*w,Y0=TH.head[1]*gh-gh,hxp=X0*Math.cos(ra)-Y0*Math.sin(ra),hyp=X0*Math.sin(ra)+Y0*Math.cos(ra)+gh+godDy;   /* 頭の位置も体と一緒に回す */
    mp.style.left=(hxp-sz*.2)+'px';mp.style.top=(hyp-sz*.9)+'px'}
