@@ -117,7 +117,19 @@ def main(gid,grid=(2,2)):
     px,meta['w'],meta['h']=pixelize(strips,W,H);meta['rows']=GROWS
     for s,st in px.items():st.save(os.path.join(OUT,f'{gid}_{s}.webp'),lossless=True)
   jp=os.path.join(OUT,'tug.json');j=json.load(open(jp)) if os.path.exists(jp) else {}
-  j[gid if crew else str(int(gid))]=meta;json.dump(j,open(jp,'w'),ensure_ascii=False,indent=1)
+  key=gid if crew else str(int(gid));old=j.get(key,{})
+  for k in ('stage','head'):                 # 舞台・頭の位置は取りこみ直しても残す
+    if k in old:meta[k]=old[k]
+  if not crew and 'head' not in meta:        # 頭の位置（マンガの記号を出す所）を、1コマ目から目安で決める
+    f0=np.asarray(px['pull'].crop((0,0,meta['w'],meta['h'])))[...,3]>0;wid=f0.sum(1);mx=wid.max()
+    best=None                               # 上のほう（高さの12〜35%）で、いちばん幅の広いかたまり＝頭と髪（槍などの細い棒はよける）
+    for y in range(int(meta['h']*.12),int(meta['h']*.35)):
+      xs=np.where(f0[y])[0]
+      if len(xs)==0:continue
+      r=max(np.split(xs,np.where(np.diff(xs)>1)[0]+1),key=len)
+      if best is None or len(r)>best[0]:best=(len(r),y,float(r.mean()))
+    if best:meta['head']=[round(best[2]/meta['w'],3),round((best[1]-meta['h']*.06)/meta['h'],3)]
+  j[key]=meta;json.dump(j,open(jp,'w'),ensure_ascii=False,indent=1)
   print('tug.json に登録：神',gid,'状態',list(meta['s']))
 
 if __name__=='__main__':
