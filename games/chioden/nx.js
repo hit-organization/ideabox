@@ -229,13 +229,18 @@ function paintTug(now){
  god.style.transform=`translate(${gx+(real?shake*.4:shake)}px,0)`;
  /* 連番の絵がある神はコマを送る（体の動きは絵がやる）。立ち絵しかない神は、踏ん張り（上下のゆれ）と前後の動きで見せる */
  let rope=null;
- if(real)rope=sprite(body,T,godState(now),now,effort,KUSE[m.god]||1);
+ /* がんばり（strain）と余裕（relax）：0〜1。負けそう・強く引いているほどがんばり、押しているほど余裕 */
+ const strain=Math.max(0,Math.min(1,Math.max(0,-m.show)*1.4+Math.max(0,effort-1)*.9+(m.yank||0)*.5));
+ const relax=Math.max(0,Math.min(1,m.show*1.6))*(1-strain);
+ if(real)rope=sprite(body,T,godState(now),now,effort,(KUSE[m.god]||1)*(.55+strain*1.3+(1-relax)*.2));
  /* 体の傾き：引っぱられて負けそうなほど前（綱の方）へつんのめり、押しているときは後ろへ反る。負けたら前へ倒れる */
  let godRot=0,godDy=0;
- if(real&&TUG[m.god]){const TT=TUG[m.god];let rot=Math.min(0,m.show)*14+Math.max(0,m.show)*6-(m.yank||0)*12,dy=0;
-  if(m.phase==='over'){const k=Math.min(1,(now-(m.overT||now))/650);rot=m.win?-82*k*k:6+Math.sin(now/110)*4;dy=m.win?k*k*gh*.04:-Math.abs(Math.sin(now/160))*gh*.03}
-  godRot=rot;godDy=dy;body.style.transformOrigin=`${TT.ax*100}% 100%`;body.style.transform=`translate(0,${dy.toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`;
-  if(rope){const a=rot*Math.PI/180,x0=rope[0],y0=rope[1]-gh;rope=[x0*Math.cos(a)-y0*Math.sin(a),x0*Math.sin(a)+y0*Math.cos(a)+gh+dy]}}   /* 綱の端も一緒に回す */
+ if(real&&TUG[m.god]){const TT=TUG[m.god];
+  /* がんばり：後ろへ深く反り、しゃがんで、ぶるぶる震える。余裕：まっすぐ立って、ゆったり揺れる。正解で引かれた瞬間は前へぐらっ */
+  let rot=strain*11-relax*2+Math.sin(now/650)*2*relax-(m.yank||0)*18,dy=strain*gh*.015,tx=strain>.15?Math.sin(now/26)*2.4*strain:0,sx=1+strain*.05,sy=1-strain*.06;
+  if(m.phase==='over'){const k=Math.min(1,(now-(m.overT||now))/650);rot=m.win?-82*k*k:6+Math.sin(now/110)*4;dy=m.win?k*k*gh*.04:-Math.abs(Math.sin(now/160))*gh*.03;tx=0;sx=sy=1}
+  godRot=rot;godDy=dy;body.style.transformOrigin=`${TT.ax*100}% 100%`;body.style.transform=`translate(${tx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+  if(rope){const a=rot*Math.PI/180,x0=rope[0],y0=rope[1]-gh;rope=[x0*Math.cos(a)-y0*Math.sin(a)+tx,x0*Math.sin(a)+y0*Math.cos(a)+gh+dy]}}   /* 綱の端も一緒に回す */
  else body.style.transform=`translate(${(-m.yank*26).toFixed(1)}px,${(Math.abs(Math.sin(now/110))*3*effort).toFixed(1)}px) scale(${(1+m.yank*.04).toFixed(3)},${(1-Math.abs(Math.sin(now/110))*.015*effort).toFixed(3)})`;
  const dust=document.getElementById('nxDust');dust.style.opacity=Math.min(1,Math.max(m.kick,Math.abs(m.vel)*.8,.15+drift()*6));
  /* プレイヤー側：AI部員がいっしょに引く（絵が届いた部員だけ）。綱の端が旗の少し左に来るように立たせる */
@@ -278,7 +283,7 @@ function paintTug(now){
  /* 神の気持ち：頭の上のマンガの記号（0汗 1怒り 2びっくり 3キラッ 4目まわり 5湯気）と、押しているときの青い気 */
  const mp=document.getElementById('nxManpu'),TH=TUG[m.god];
  if(mp&&TH&&TH.head&&real){const dot=gh/(TH.rows||72),w=gh*TH.w/TH.h;
-  const ic=m.phase==='over'?(m.win?4:3):m.yank>.3?2:m.show<-.55?0:m.kick>.5?3:effort>1.25?1:effort>1?5:-1;
+  const ic=m.phase==='over'?(m.win?4:3):m.yank>.3?2:strain>.6?[0,1,5][Math.floor(now/1100)%3]:strain>.3?5:m.kick>.5?3:relax>.4&&now%2600<800?3:-1;
   if(ic<0)mp.style.opacity=0;else{const fr=Math.floor(now/(ic===4?220:320))%2,sz=16*dot*2;   /* 記号は2倍の大きさで、はっきり見せる */
    mp.style.opacity=1;mp.style.width=mp.style.height=sz+'px';mp.style.backgroundSize=`${12*sz}px ${sz}px`;mp.style.backgroundPosition=`${-(ic*2+fr)*sz}px 0`;
    const ra=godRot*Math.PI/180,X0=-TH.ax*w+TH.head[0]*w,Y0=TH.head[1]*gh-gh,hxp=X0*Math.cos(ra)-Y0*Math.sin(ra),hyp=X0*Math.sin(ra)+Y0*Math.cos(ra)+gh+godDy;   /* 頭の位置も体と一緒に回す */
