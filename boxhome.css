@@ -1013,3 +1013,4 @@ html.boxmode #reader.say:not(#_#_#_#_#_#_#_#_) .racts.tray2{transform:none!impor
 /* 星のランプは床に立つ形になったので、部屋の手前右に置く（看板のうしろに隠れない） */
 html.boxmode .fu-star:not(#_#_#_#_#_#_#_#_){left:86%!important;top:auto!important;bottom:3%!important;width:13%!important}
 .bxh .bside .bcr{margin-top:18px;padding:12px 2px;font:500 13px/1.3 var(--ui);color:var(--sub);min-height:20px}html.sky .bxh .bside .bcr{color:#fff6e4b8}
+.bxh .bnote b span{display:block}

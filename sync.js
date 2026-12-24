@@ -186,6 +186,27 @@ async function boot() {
     };
   }
 
+  /* ---------- 今週のお題：「困りごと」の紙から1枚 ----------
+     elec/odai_{週} に紙の番号だけを残して、その週は全員同じにする（文は残さない。紙が消されたら、問いかけにもどる）。
+     選ぶのは、掲示板の紙と、「お題に選ばれることがある」と書いた画面から箱に入った紙（od:1）だけ */
+  let odDocs = {}, odTry = 0; const odOk = {}, base = new Map();
+  const odLine = t => { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length > 32) t = (t.match(/^[^。！？!?]+[！？!?]?/) || [''])[0]; t = t.replace(/[。.]+$/, ''); return t.length >= 5 && t.length <= 32 ? t : '' };
+  const odAble = x => !!x && x.genre === 'trouble' && x.mode === 'text' && !x.parts && !x.sample && !x.theme && !!odLine(x.text);
+  const odAll = () => { const M = new Map();
+    rawIdeas.forEach(x => { if (odAble(x.idea)) M.set(x.id, { id: x.id, t: x.t, n: 0, x: x.idea, ok: !!x.idea.od, by: x.by }) });
+    base.forEach(p => { if (/^c:/.test(p.by) || !odAble(p.idea)) return; const id = String(p.idea.id || p.key || p.id); M.set(id, { id, t: p.t, n: +(p.rx || {}).same || 0, x: p.idea, ok: true, by: p.by }) });
+    return M };
+  const odPick = () => { const used = new Set(Object.values(odDocs)); return [...odAll().values()].filter(c => c.ok && !used.has(c.id) && c.t > Date.now() - 60 * 864e5).sort((a, b) => b.n - a.n || b.t - a.t || (a.id < b.id ? -1 : 1))[0] };
+  const odGot = (k, s) => { if (s.metadata && s.metadata.fromCache) return; odOk[k] = 1; if (odOk.i && odOk.b && odOk.e) setTimeout(() => { try { window.dispatchEvent(new Event('ib-odaidb')) } catch (e) { } }, 0) };
+  IBS.odai = w => {
+    if (!(odOk.i && odOk.b && odOk.e)) return undefined;
+    if (!(w in odDocs)) {
+      if (Date.now() - odTry > 20000) { odTry = Date.now(); const c = odPick(), id = c ? c.id : '';
+        runTransaction(db, async tx => { const r = doc(db, 'elec', 'odai_' + w), g = await tx.get(r); if (!g.exists()) tx.set(r, { w, id, t: Date.now() }) }).catch(() => { }) }
+      return undefined }
+    const c = odDocs[w] && odAll().get(odDocs[w]); return c ? { t: odLine(c.x.text), mine: isMe(c.by) } : null };
+  IBS.odaiNext = () => { const c = odOk.i && odOk.b && odOk.e && odPick(); return c ? odLine(c.x.text) : '' };
+
   /* ---------- 引く：みんなの投稿 ---------- */
   let pool = [], mineShared = new Set(), rawIdeas = [], ideaDocs = [];
   onSnapshot(query(collection(db, 'ideas'), orderBy('t', 'desc'), limit(300)), s => {
@@ -197,9 +218,9 @@ async function boot() {
       IBS.boxStat = { last, lastOther: lo, today: D.filter(x => (x.t || 0) >= t0.getTime()).length, n: D.length };
       if (prev && lo > prev && !(s.metadata && s.metadata.fromCache)) { try { window.dispatchEvent(new Event('ib-newpost')) } catch (e) { } }
       try { window.dispatchEvent(new Event('ib-boxstat')) } catch (e) { } }
-    rawIdeas = s.docs.map(d => ({ id: d.id, t: d.data().t || 0, idea: sdec(d.data().ij) || {} }));
+    rawIdeas = s.docs.map(d => ({ id: d.id, t: d.data().t || 0, by: d.data().by, idea: sdec(d.data().ij) || {} }));
     ideaDocs = s.docs.map(d => ({ id: d.id, x: d.data() }));
-    repool();
+    repool(); odGot('i', s);
   }, e => console.warn('[IDEA BOX] ideas', e));
   // つないだ端末の一覧が届いたら、その端末の紙も「自分の紙」として箱の数から外す
   function repool() {
@@ -242,7 +263,6 @@ async function boot() {
   IBS.wordDone = w => deleteDoc(doc(db, 'words', w.to, 'w', w.id)).catch(() => { });
 
   /* ---------- 掲示板 ---------- */
-  const base = new Map();
   const toPost = d => {
     const raw = d.data(), x = sane({ ...raw, ij: null }); x.ij = raw.ij; // ij は JSON の文字列。先に sane を通すと " が全角になって読めなくなる（中身は下の sdec が無害化する）
     const by = isMe(x.by) ? me : x.by, reps = (x.reps || []).map(r => isMe(r.by) ? { ...r, by: me } : r);
@@ -256,7 +276,7 @@ async function boot() {
     base.clear();
     const B = s.docs.map(d => { const p = toPost(d); base.set(p.id, clone(p)); p.mine = mine[p.id] || {}; return p });
     LS.set('ideabox.board', B);
-    boardReady(); refresh();
+    boardReady(); refresh(); odGot('b', s);
   }, e => { console.warn('[IDEA BOX] board', e); boardReady() });
   IBS.unpostBoard = id => deleteDoc(doc(db, 'board', id)).catch(e => console.warn('[IDEA BOX] board delete', e));
   IBS.boardSaved = B => {
@@ -310,12 +330,13 @@ async function boot() {
   watchMonth(mk());
   const ex = { hof: {}, yaru: [], task: {} };
   onSnapshot(collection(db, 'elec'), s => {
-    ex.hof = {}; ex.yaru = []; ex.task = {};
+    ex.hof = {}; ex.yaru = []; ex.task = {}; odDocs = {};
     s.docs.forEach(d => { const id = d.id, x = d.data();
       if (id.startsWith('hof_')) { try { ex.hof[x.m] = sane(JSON.parse(x.h)) } catch (e) { } }
+      else if (id.startsWith('odai_')) odDocs[id.slice(5)] = String(x.id || '');
       else if (id.startsWith('yaru_')) ex.yaru.push(sane(x));
       else if (id.startsWith('task_')) { try { ex.task[x.m] = sane(JSON.parse(x.j)) } catch (e) { } } });
-    refresh();
+    refresh(); odGot('e', s);
   }, () => { });
   IBS.hofs = () => Object.values(ex.hof);
   IBS.hofPut = (m, h) => runTransaction(db, async tx => { const r = doc(db, 'elec', 'hof_' + m), g = await tx.get(r); if (!g.exists()) tx.set(r, { m, h: JSON.stringify(h), t: Date.now() }) }).catch(() => { });

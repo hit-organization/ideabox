@@ -285,12 +285,13 @@ window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeou
 </style>
 <div class="pad" id="pad" role="dialog" aria-label="自由帳">
  <div class="stk" id="stk"></div>
- <button class="odai" id="odai" aria-pressed="false"><b>今週のお題</b><span id="odaiT"></span><i>で書く</i></button>
+ <button class="odai" id="odai" aria-pressed="false"><b>今週のお題で書く<i></i></b><span id="odaiT"></span></button>
  <div class="paper pp" id="paper">
   <div class="tabs" role="tablist"><button class="tab" role="tab" id="tabT" aria-selected="true">文字</button><button class="tab" role="tab" id="tabH" aria-selected="false">手書き</button></div>
   <textarea class="tarea" id="tarea" maxlength="400" placeholder="思いついたことを、そのまま。"></textarea>
   <canvas class="draw" id="cv"></canvas>
  </div>
+ <p class="odn" id="odN" hidden>お題に選ばれることがあります。名前は出ません</p>
  <div class="tray" id="tray"></div>
  <div class="pacts"><button class="rbtn" id="pCancel">やめる</button><button class="rbtn blu" id="pSend">投稿する</button></div>
 </div>
@@ -755,11 +756,27 @@ const $=s=>document.querySelector(s);
 const vm=$('#vm'),stage=$('#stage'),skipB=$('#skip');
 const GENRES=[{id:'news',n:'ニュース',c:'#3d3a35'},{id:'trend',n:'流行',c:'#e2367d'},{id:'trouble',n:'困りごと',c:'#d48a00'},{id:'ideal',n:'理想・アイデア',c:'#2d6ad1'},{id:'other',n:'その他',c:'#7a5a33'}];
 const G=Object.fromEntries(GENRES.map(g=>[g.id,g]));
-/* 週のお題：週の番号で決まるので、全員に同じお題が出る */
-const THEMES=['学食','雨の日','通学','テスト前','バイト','部室','スマホの通知','忘れ物','朝が弱い','お金の管理','友だちづくり','一人暮らし','運動不足','睡眠','レポート','サークル勧誘','推し活','お昼休み','満員電車','自炊','節約','旅行','ゴミ出し','天気','図書館','締め切り','やる気','集中力','買い物','服えらび','おみやげ','地元','留学','就活','授業の空きコマ','自販機','コンビニ','カフェ','家族','ペット','健康','ゲーム','音楽','写真','SNS','ひまつぶし','寒さ対策','暑さ対策','防災','ボランティア','学園祭','年末年始'];
+/* 今週のお題：部員の「困りごと」の紙から1枚（「わかる」が多い順。sync.js が週ごとに決めて固定する）。
+   紙が無い週・消された週は、下の問いかけ（ISO週 1〜53 の順。| は改行の位置） */
+const ODQ=["正月あけの眠気を|ふきとばすには？","冬の朝、布団から|出られる仕組みは？","雪の日の通学を|少し楽しくするには？","テスト前の自分を|助ける道具は？","テスト勉強を|1人でやらない方法は？","レポートの締め切りを|守れる仕組みは？","寒い教室で|あったかく過ごすには？","春休みに部室で|1日だけ開く店は？","使わなくなった教科書、|どうする？","引っこしのゴミを|宝物に変えるには？","卒業する先輩に|残してほしいものは？","一人暮らしの1日目に|ほしかったものは？","新しい友だちと|最初に話すきっかけは？","新入生が迷わない|学内マップは？","サークルを選ぶとき、|何が見たい？","部室に人が|来たくなるしかけは？","連休の予定がない人と|何をする？","連休明けのやる気を|取りもどすには？","学食で1つだけ|変えられるなら？","授業の空きコマに|行きたい場所は？","通学の30分を|得した気分にするには？","傘を忘れた日に|助かる仕組みは？","雨の日だけの|楽しみを作るなら？","洗たく物が乾かない日、|どうする？","忘れ物を|ゼロにするには？","スマホを見ない時間を|作るには？","夏までに部で|1つ作るなら？","暑い日の学内に|ほしいものは？","テスト期間の自習席、|どう分け合う？","夏休みに仲間と|やってみたいことは？","広島の夏に|足りないものは？","お金をかけずに|夏を遊びきるには？","地元のいいものを|広めるには？","ひまな1日を|100円で楽しむには？","災害の日に|学生ができることは？","夏休みの発見を|部で分け合うには？","バイト先の|「もったいない」は？","後期の自分を|助ける習慣は？","朝ごはんを食べる人を|増やすには？","図書館に|行きたくなるしかけは？","学園祭で|行列ができる店は？","学園祭に来た人が|忘れないしかけは？","ハロウィンに大学で|1日だけやるなら？","推しの話を|もっとしやすくするには？","運動不足の人が|つい動くしかけは？","自炊が続く|小さい工夫は？","自販機に1本|足せるなら？","就活で知りたいのに|聞けないことは？","寒い日の待ち時間を|楽しくするには？","来年の自分に|1つ送るなら？","クリスマスに1人でも|楽しい過ごし方は？","今年やり残したことを|1日で終えるには？","来年、部で|最初にやることは？"];
 const weekKey=(d=new Date())=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-n+3);const y=t.getUTCFullYear(),f=new Date(Date.UTC(y,0,4));const w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);return y+'-W'+w};
-const THEME=(()=>{const k=weekKey(),[y,w]=k.split('-W').map(Number);
- return THEMES[(y*53+w)%THEMES.length]})();window.THEME=THEME;window.__nextTheme=()=>{const [y,w]=weekKey().split('-W').map(Number);return THEMES[(y*53+w+1)%THEMES.length]};window.weekKey=weekKey;
+const odQ=w=>ODQ[(+w.split('-W')[1]-1)%53];
+let THEME=odQ(weekKey()).replace('|','');window.THEME=THEME; /* 決まるまでの仮。ホームの大きい字は odRaw が決まってから出す */
+/* 長い文を、言葉の切れ目で2〜3行に分ける（1行の字数がそろうように） */
+const odLines=t=>{if(t.includes('|'))return t.split('|');const n=t.length,k=n<=9?1:n<=22?2:3;if(k===1)return [t];let W;try{W=[...new Intl.Segmenter('ja',{granularity:'word'}).segment(t)].map(x=>x.segment)}catch(e){W=t.match(/[^、。]+[、。]?|[、。]/g)||[t]}
+ const U=[];W.forEach(w=>{if(U.length&&(/^[ぁ-んー、。！？!?」』）)…]+$/.test(w)&&!/、$/.test(U[U.length-1])||/[「『（(0-9０-９]$/.test(U[U.length-1])))U[U.length-1]+=w;else U.push(w)});
+ let best=null;const go=(i,L)=>{if(L.length===k){if(i<U.length)return;const m=Math.max(...L.map(x=>x.length)),c=m*3+L.reduce((a,x)=>a+Math.abs(x.length-n/k),0)-L.slice(0,-1).filter(x=>/、$/.test(x)).length*4;if(!best||c<best.c)best={c,L};return}for(let j=i+1;j<=U.length;j++)go(j,[...L,U.slice(i,j).join('')])};
+ if(U.length<k)return U;go(0,[]);return best?best.L:[t]};window.odLines=odLines;
+{const K='ideabox.odai',t0=Date.now();let sh='';const get=()=>{try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}};
+ const paint=(raw,m)=>{const k=raw+(m?1:0);if(k===sh)return;sh=k;THEME=raw.replace(/\|/g,'');window.THEME=THEME;window.odRaw=raw;window.odMine=m;try{window.dispatchEvent(new Event('ib-odai'))}catch(e){}};
+ /* r：{t}＝部員の紙　null＝問いかけの週　undefined＝まだ分からない */
+ window.odaiSync=()=>{const w=weekKey(),B=window.IBS,r=B&&B.on&&B.odai?B.odai(w):undefined,c=get();
+  if(r!==undefined){try{localStorage.setItem(K,JSON.stringify({w,t:r?r.t:''}))}catch(e){}paint(r?r.t:odQ(w),!!r);
+   if(r&&r.mine)try{if(localStorage.getItem(K+'Me')!==w){localStorage.setItem(K+'Me',w);setTimeout(()=>toast('あなたの困りごとが、今週のお題になりました'),3000)}}catch(e){}}
+  else if(c&&c.w===w)paint(c.t||odQ(w),!!c.t);
+  else if(!(window.IB_FB&&window.IB_FB.apiKey)||(B&&B.failed)||Date.now()-t0>6000)paint(odQ(w),false)};
+ odaiSync();setTimeout(odaiSync,6100);setInterval(odaiSync,60000);['ib-ready','ib-odaidb'].forEach(k=>addEventListener(k,odaiSync))}
+window.__nextTheme=()=>{const c=window.IBS&&IBS.odaiNext&&IBS.odaiNext();if(c)return 'いまの1番の候補：「'+c+'」';const d=new Date();d.setDate(d.getDate()+7);return '次のお題：「'+odQ(weekKey(d)).replace('|','')+'」'};window.weekKey=weekKey;
 const SAMPLES=[
  ['news','宮島では、島に入る人から「訪問税」をもらうようになった。観光地が入る人からお金をもらう仕組み、ほかの場所でも作れる？'],
  ['news','トラック運転手の残業規制で「物流の2024年問題」と言われた。運ぶ人が足りない時代に、学生にできる運び方ってある？'],
@@ -1106,7 +1123,7 @@ async function prelude(cat){const L=$('#ledt');if(L){L.dataset.busy='1';L.textCo
  if(cat>=2){const y=ov('','', 'yokoku c'+cat);tone('triangle',880,1760,.35,.06);if(cat===3)setTimeout(()=>tone('triangle',1320,2640,.4,.05),260);
   A(y,[{opacity:0},{opacity:1,offset:.2},{opacity:.3,offset:.45},{opacity:1,offset:.65},{opacity:0}],{duration:1000,fill:'forwards'}).then(()=>y.remove())}
  await wait(cat>=2?1050:720);P&&P.classList.remove('busy');if(L){delete L.dataset.busy;try{dispatchEvent(new Event('ib-led'))}catch(e){}}}
-$('#odai').onclick=()=>{const b=$('#odai'),v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(v));click()};
+$('#odai').onclick=()=>{const b=$('#odai'),v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(v));odNote();click()};
 function pickFx(){const h=location.hash.match(/^#fx-(\w+)$/);if(h){const f=FX.find(x=>x.id===h[1]);if(f)return f}
  if(window.__forceFx){const x=FX.find(f=>f.id===window.__forceFx);window.__forceFx=null;if(x)return x}
  if(window.__forceCat!=null){const c=window.__forceCat;window.__forceCat=null;const L=FX.filter(x=>x.cat===c);if(L.length)return L[Math.floor(Math.random()*L.length)]}
@@ -1168,7 +1185,9 @@ $('#tray').onclick=e=>{const b=e.target.closest('.tb');if(!b)return;const d=b.da
  if(d.t)tool=d.t;if(d.c){color=d.c;tool='pen'}if(d.s)size=+d.s;
  if(d.a==='undo'&&strokes.length)redo.push(strokes.pop());if(d.a==='redo'&&redo.length)strokes.push(redo.pop());if(d.a==='clear'&&strokes.length){redo=[];strokes.push({clear:true})}
  tray();repaint()};
-function setGenre(g){genre=g;$('#paper').className='paper pp g-'+g+(mode==='hand'?' hand':'');document.querySelectorAll('.st').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g))}
+/* 困りごとの紙だけ、お題に選ばれることがあると伝える（お題に答えて書く紙・手書きは選ばれない） */
+const odNote=()=>{$('#odN').hidden=!(genre==='trouble'&&mode==='text'&&$('#odai').getAttribute('aria-pressed')!=='true')};
+function setGenre(g){genre=g;odNote();$('#paper').className='paper pp g-'+g+(mode==='hand'?' hand':'');document.querySelectorAll('.st').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g))}
 $('#stk').onclick=e=>{const b=e.target.closest('.st');if(b){setGenre(b.dataset.g);click()}};
 function setMode(m){mode=m;$('#tabT').setAttribute('aria-selected',m==='text');$('#tabH').setAttribute('aria-selected',m==='hand');$('#pad').classList.toggle('hand',m==='hand');setGenre(genre);if(m==='hand')sizeCanvas()}
 $('#tabT').onclick=()=>setMode('text');$('#tabH').onclick=()=>{$('#tarea').blur();setMode('hand');setTimeout(sizeCanvas,350)};
@@ -1191,7 +1210,7 @@ const up=e=>{if(e.pointerId!==pid)return;pid=null;if(cur){cur=null;repaint()}};c
 function paintStrokes(c,idea){const r=c.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),ar=idea.ar||1.3;let w=r.width,h=w/ar;if(h>r.height){h=r.height;w=h*ar}c.width=r.width*dpr;c.height=r.height*dpr;const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,(r.width-w)/2*dpr,(r.height-h)/2*dpr);
  (idea.strokes||[]).forEach(s=>strokeOn(ctx,s,w,h))}
 window.addEventListener('resize',()=>{if(mode==='hand'&&$('#pad').classList.contains('on'))sizeCanvas()});
-function openPad(){if(running)return;press($('#postBtn'));$('#pad').classList.add('on');$('#odaiT').textContent='「'+THEME+'」';$('#odai').setAttribute('aria-pressed',String(!!window.__odai));window.__odai=false;strokes=[];redo=[];$('#tarea').value='';tray();setMode(mode);if(mode==='text')setTimeout(()=>$('#tarea').focus({preventScroll:true}),60)}
+function openPad(){if(running)return;press($('#postBtn'));$('#pad').classList.add('on');$('#odaiT').textContent='「'+THEME+'」';$('#odai').setAttribute('aria-pressed',String(!!window.__odai));odNote();window.__odai=false;strokes=[];redo=[];$('#tarea').value='';tray();setMode(mode);if(mode==='text')setTimeout(()=>$('#tarea').focus({preventScroll:true}),60)}
 $('#postBtn').onclick=openPad;$('#pCancel').onclick=()=>$('#pad').classList.remove('on');
 function slim(S){let k=0;S.forEach((s,i)=>{if(s.clear)k=i+1});return S.slice(k).map(s=>({...s,p:s.p.map(([x,y])=>[Math.round(x*1e4)/1e4,Math.round(y*1e4)/1e4]),w:Math.round(s.w*1e5)/1e5}))}
 function hasInk(){let n=0;strokes.forEach(s=>{if(s.clear)n=0;else if(!s.e)n++});return n>0}
@@ -1202,7 +1221,7 @@ function postFx(od){const W={std:34,plane:30,type:14,tube:12,steam:7,neon:3};let
  ['type','tube','steam','neon'].forEach(k=>W[k]*=boost);if(window.__forcePost)return window.__forcePost;let r=Math.random()*Object.values(W).reduce((a,b)=>a+b,0);for(const k in W){if((r-=W[k])<0)return k}return 'std'}
 async function send(){const text=$('#tarea').value.trim();if(mode==='text'?!text:!hasInk()){A($('#paper'),[{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:240,fill:'none'});return}
  const live=[];let cut=0;strokes.forEach((s,i)=>{if(s.clear)cut=i+1});strokes.slice(cut).forEach(s=>live.push({p:s.p.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4)]),c:s.c,w:s.w,e:s.e}));
- const d=new Date(),od=$('#odai').getAttribute('aria-pressed')==='true';window.__lastOdai=od;const idea={...((IB.myStyle&&IB.myStyle())||{}),id:'u'+d.getTime(),theme:od?THEME:undefined,genre,mode,text:mode==='text'?text:'',strokes:mode==='hand'?slim(live):undefined,ar:cw&&ch?cw/ch:1.3,date:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`};
+ const d=new Date(),od=$('#odai').getAttribute('aria-pressed')==='true';window.__lastOdai=od;const idea={...((IB.myStyle&&IB.myStyle())||{}),id:'u'+d.getTime(),theme:od?THEME:undefined,od:!od&&genre==='trouble'&&mode==='text'?1:undefined,genre,mode,text:mode==='text'?text:'',strokes:mode==='hand'?slim(live):undefined,ar:cw&&ch?cw/ch:1.3,date:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`};
  const list=store.get();list.unshift(idea);let L2=list;{let n=0;L2=list.filter(x=>!(x.kind==='drawn'&&!x.fav&&++n>500))}if(store.set(L2)){window.IBS&&IBS.on&&IBS.postIdea(idea)}
  begin();$('#tarea').blur();
  // 二つ折り
@@ -1701,7 +1720,7 @@ var gp=()=>document.documentElement.classList.contains('boxmode')?'img/craft/':'
 const TOOLS=[{id:'t_gift',img:'tl_gift',n:'AI部員の好物',ic:'🍬',p:25,have:()=>medalGet().gifts||0,buy:()=>{const M=medalGet();M.gifts=(M.gifts||0)+1;ls.set(MK,M);toast('好物を1つ買いました（AI部員の「あげる」から渡せる）')}},
  {id:'t_ticket',img:'tl_ticket',n:'部品ガチャ券',ic:'🎟',p:90,have:()=>medalGet().tickets||0,buy:()=>{const M=medalGet();M.tickets=(M.tickets||0)+1;ls.set(MK,M);toast('ガチャ券を1枚買いました')}},
  {id:'t_redraw',img:'tl_redraw',n:'今日の1枚 引き直し',ic:'🔁',p:40,can:()=>{const s=ls.get('ideabox.stamp',{})||{};return s.used===todayS()},why:'今日の1枚をまだ引いていません',buy:()=>{const s=ls.get('ideabox.stamp',{})||{};s.used='';ls.set('ideabox.stamp',s);try{dispatchEvent(new Event('ib-store'))}catch(e){}toast('今日の1枚がもう一度引けます')}}];
-const TOOLS2=[{id:'t_odai',img:'tl_odai',n:'次のお題を先に見る',ic:'📜',p:30,buy:()=>{toast('次のお題：「'+(window.__nextTheme?window.__nextTheme():'おたのしみ')+'」');}},
+const TOOLS2=[{id:'t_odai',img:'tl_odai',n:'次のお題の候補を見る',ic:'📜',p:30,buy:()=>{toast(window.__nextTheme());}},
  {id:'t_aff',img:'tl_aff',n:'みんなにおやつ',ic:'🍪',p:60,buy:()=>{chars().forEach(c=>affAdd(c.id,10));toast('AI部員みんなが喜んでいます')}},
  {id:'t_gold',img:'tl_gold',n:'今日だけ金のネオン',ic:'✨',p:40,buy:()=>{ls.set('ideabox.goldday',todayS());shopApply();toast('今日はホームのネオン管が金色！')}}];
 
@@ -2144,12 +2163,12 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
   $('#dkDots').innerHTML=Array.from({length:7},(_,i)=>`<i class="${i<cyc?'on':''}${i===6?' g':''}"></i>`).join('');
   $('#dkStN').textContent=o.gold?'金の1枚あり！':(cyc===7?'7日目達成！':`連続${streak(o.days)}日・あと${7-cyc}`);
   const td=$('#dkTd');td.classList.toggle('used',used);td.classList.toggle('gold',!used&&o.gold>0);$('#dkTdN').textContent=used?'また明日':(o.gold>0?'★金の演出★':'タップで引く');
-  {const e=$('#dkOdT'),t=window.THEME||'';e.textContent=t;e.style.fontSize=t.length>4?(4.4/t.length)+'em':''}};
- IB.dash=dash;dash();
+  {const e=$('#dkOdT'),t=window.THEME?snip(THEME,7):'';e.textContent=t;e.style.fontSize=t.length>4?(4.4/t.length)+'em':''}};
+ IB.dash=dash;dash();addEventListener('ib-odai',dash);
  {const b=document.createElement('button');b.className='xfh';b.id='xfh';b.setAttribute('aria-label','引き継ぎ（機種変更）');b.innerHTML='<i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="7.5" height="14" rx="1.6"/><rect x="13.5" y="5" width="7.5" height="14" rx="1.6"/><path d="M8.5 12h7M13.5 10l2 2-2 2"/></svg></i><span>端末をつなぐ</span>';b.onclick=()=>$('#xfOpen').click();document.body.appendChild(b)}setInterval(dash,60000);
  $('#dkSt').onclick=()=>{click();open(false)};
  $('#dkTd').onclick=()=>{const o=get();if(o.used===today()){click();toast('今日の1枚は引きました。また明日！');return}$('#stToday').onclick()};
- $('#dkOd').onclick=()=>{window.__odai=true;openPad();$('#odai').setAttribute('aria-pressed','true')};
+ $('#dkOd').onclick=()=>{window.__odai=true;openPad()};
  $('#stOpen').onclick=()=>{click();open(false)};$('#stClose').onclick=()=>{click();C.classList.remove('on');$('#tcLamp').classList.remove('on');$('#tcCard').classList.remove('out')};C.addEventListener('click',e=>{if(e.target===C)C.classList.remove('on')});
  $('#stToday').onclick=()=>{const o=get();if(o.used===today())return;
   if(!stockN()){C.classList.remove('on');toast('箱が空っぽ。今週のお題で書いてみよう');window.__odai=true;setTimeout(()=>{location.hash='';openPad();$('#odai').setAttribute('aria-pressed','true')},300);return}
@@ -3377,6 +3396,7 @@ html.inroom .panel *,html.inroom .panel *::before,html.inroom .panel *::after,ht
 .odai{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 auto 8px;min-height:40px;padding:6px 14px;border:2px dashed rgba(255,214,120,.6);border-radius:22px;background:rgba(30,18,8,.6);color:#ffe3a6;font:700 13px/1.2 var(--f-ui);cursor:pointer}
 .odai b{padding:2px 8px;border-radius:10px;background:#c8261c;color:#fff;font-size:11px}
 .odai i{font-style:normal;opacity:.8}
+.odn{margin:6px 0 0;text-align:center;font:600 14px/1.4 var(--f-ui);color:#fff}
 .odai[aria-pressed=true]{border-style:solid;border-color:#ffd34d;background:#ffd34d;color:#2b1d0a;box-shadow:0 0 16px rgba(255,210,80,.6)}
 .odai[aria-pressed=true] i::after{content:" ✓"}
 .odtag{position:absolute;right:12px;top:12px;z-index:2;padding:3px 8px;border:2px solid #c8261c;border-radius:4px;color:#c8261c;font:400 12px/1 var(--f-sign);transform:rotate(5deg);background:rgba(255,255,255,.55)}
@@ -4607,7 +4627,8 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  try{sky=(sky||!!window.IB_SKY)&&'CSSLayerBlockRule'in window&&CSS.supports('selector(:has(a))')}catch(e){sky=false}
  if(on&&sky){de.classList.add('sky');document.querySelector('meta[name=theme-color]').content='#04050c';document.write('<link rel="stylesheet" href="sky.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&display=swap">')}
  window.IBBox={on:()=>on,slot:()=>q('.bslot'),rattle:()=>{const b=q('.bbox');b.classList.remove('rattle');void b.offsetWidth;b.classList.add('rattle')}};
- const fill=()=>{q('#bxTheme').textContent=window.THEME||'';q('.bnote').style.setProperty('--n',Math.max(3,(window.THEME||'').length));H.querySelectorAll('[data-from]').forEach(i=>{const e=document.querySelector(i.dataset.from);i.textContent=e?(i.dataset.from==='#mdN'?e.textContent+'枚':e.textContent):''});
+ const od=()=>{const L=odLines(window.odRaw||''),b=q('#bxTheme');if(b.textContent!==L.join('')){b.replaceChildren(...L.map(x=>{const s=document.createElement('span');s.textContent=x;return s}));b.animate([{opacity:0},{opacity:1}],{duration:500})}q('.bnote').style.setProperty('--n',Math.max(3,...L.map(x=>x.length)));q('.bnote small').textContent=window.odMine?'みんなで解く困りごと':'今週のお題'};addEventListener('ib-odai',od);
+ const fill=()=>{od();H.querySelectorAll('[data-from]').forEach(i=>{const e=document.querySelector(i.dataset.from);i.textContent=e?(i.dataset.from==='#mdN'?e.textContent+'枚':e.textContent):''});
   const nw=['#mdB','#shopN'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});q('.betc').classList.toggle('new',nw)};
  const menu=v=>{if(v)fill();H.classList.toggle('open',v);q('.betc').setAttribute('aria-expanded',String(v))};
  q('.betc').onclick=()=>menu(true);q('.bclose').onclick=q('.bdim').onclick=()=>menu(false);
