@@ -20,8 +20,9 @@ async def main():
     c2,A,ea=await xfertest.mk(b,'uidA',st);await xfertest.enter(A);await A.wait_for_timeout(2000)
     await A.evaluate("location.hash='kanri'");await A.wait_for_timeout(900);await A.fill('#axW','kanri');await A.click('#axGo');await A.wait_for_timeout(800);await A.screenshot(path=xfertest.OUT+'/ra.png');print('isadmin',await A.evaluate('IBS.isAdmin()'),await A.evaluate("!!document.querySelector('#axRs')"))
     await A.evaluate("window.__rl=0;location.reload=()=>{window.__rl=1}")
-    await A.click('#axRs');await A.wait_for_timeout(700);await A.click('#askY');await A.wait_for_timeout(1200);await A.click('#askY');await A.wait_for_timeout(200)
-    print('reset result:',await A.evaluate("document.querySelector('#toast').textContent"))
+    await A.click('#axRs');await A.wait_for_timeout(700);await A.click('#askY');await A.wait_for_timeout(1200);# 押す前から待ちかまえる（重いときでも、画面が開き直る前に文字を読めるように）
+    w=asyncio.create_task(A.wait_for_function("(t=>/^リセット/.test(t)&&t)(document.querySelector('#toast')?.textContent||'')"));await A.wait_for_timeout(50);await A.click('#askY')
+    print('reset result:',await(await w).json_value())
     # ↑ 'ks mid' の行に「リセットしました（N件消去）」と出れば、管理者側の削除は成功（このあと画面が開き直り、偽Firebaseは初期状態に戻る）
     # B receives reset live
     await B.evaluate("location.reload=()=>{window.__rl=1}")
