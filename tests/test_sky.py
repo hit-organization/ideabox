@@ -20,7 +20,7 @@ async def one(b,name,vp,ng):
   await pg.screenshot(path=f'{OUT}/sky_{name}_draw.png');await pg.click('#rClose');await pg.wait_for_timeout(900);await pg.screenshot(path=f'{OUT}/sky_{name}.png')
   # とばしても、ちゃんと紙が開く
   await pg.click('.bxh .bacts [data-go="#drawBtn"]');await pg.wait_for_timeout(200);await pg.click('#skip');await pg.wait_for_selector('#reader.on',timeout=4000);await pg.wait_for_timeout(600);await pg.click('#rClose')
-  await pg.wait_for_timeout(900);assert not await pg.is_visible('.bxh .bmenu');await pg.click('.bxh .brm');await pg.wait_for_timeout(450);assert await pg.evaluate("(()=>{const a=document.querySelector('.bxh .bmenu').getBoundingClientRect(),b=document.querySelector('.bxh .brm').getBoundingClientRect();return a.bottom<=b.top+1&&getComputedStyle(document.querySelector('.bxh .bacts')).opacity==='0'})()"),'部屋えらび'
+  await pg.wait_for_timeout(900);assert not await pg.is_visible('.bxh .bmenu');await pg.click('.bxh .brm');await pg.wait_for_function("(()=>{const a=document.querySelector('.bxh .bmenu').getBoundingClientRect(),b=document.querySelector('.bxh .brm').getBoundingClientRect();return a.bottom<=b.top+1&&getComputedStyle(document.querySelector('.bxh .bacts')).opacity==='0'})()",timeout=9000)
   await pg.click('.bxh .bmenu [data-go="[data-room=vault]"]');await pg.wait_for_timeout(1500);assert await pg.evaluate('location.hash')=='#vault'
   print(name,'errors',errs);await ctx.close()
 # 部屋：保管庫＝空／部室＝客席／工房・部品屋＝丸い台／ゲーム広場＝映画。行き来を急いでも、画面が残らない
