@@ -667,3 +667,5 @@ html.boxmode .thpv:not(#_#_) .mdi{position:static!important;width:24px!important
 :is(.gar,.garpv) svg{position:absolute;left:0;top:0}:is(.gar,.garpv) img{position:absolute;display:block}
 html.boxmode .garpv:not(#_#_#_){position:relative;width:288px;max-width:100%;height:150px;margin:0 auto 18px;overflow:hidden;background:url(img/craft/room_v.webp) top center/288px auto no-repeat}
 html.boxmode .garpv:not(#_#_#_) img{margin:0!important;border-radius:0!important;box-shadow:none!important;max-width:none}
+html.boxmode .thpv:not(#_#_#_) .rfn{display:flex;align-items:center;justify-content:center;gap:8px;font:400 34px/1.2 var(--hand)!important;color:#1d1916!important;margin:6px 0 10px}
+html.boxmode .thpv:not(#_#_#_) .rfn .mdi{width:34px!important;height:34px!important}

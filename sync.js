@@ -147,7 +147,7 @@ async function boot() {
       if (changed) { L = [...byId.values()].sort((a, b) => (b.t || parseInt(String(b.id).replace(/\D/g, '')) || 0) - (a.t || parseInt(String(a.id).replace(/\D/g, '')) || 0)); apply(L); refresh(); try { window.dispatchEvent(new Event('ib-pv')) } catch (e) { } }
       if (changed2) { refresh(); try { window.dispatchEvent(new Event('ib-pv')) } catch (e) { } }
       saveH();
-      if (!ready && !(snap.metadata && snap.metadata.fromCache)) { ready = true; push() }
+      if (!ready && !(snap.metadata && snap.metadata.fromCache)) { ready = true; IBS.pvReady = true; push() }
     }, e => console.warn('[IDEA BOX] pv', e));
     async function push() {
       if (!ready) return;

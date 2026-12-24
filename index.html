@@ -1770,6 +1770,16 @@ function openShop(){if(document.querySelector('.shop2'))return;const D=document.
   if(x.k==='furn'){o.furn=o.furn||[];const i=o.furn.indexOf(x.id);if(i>=0&&o.own.includes(x.id)&&b.dataset.was==='1')o.furn.splice(i,1);else if(i<0)o.furn.push(x.id);ls.set(SHK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}paint();return}
   o.eq[x.k]=x.id;ls.set(SHK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}shopApply();paint()}}
 
+/* 棚から下げた品物のメダルを返す（2026-12-24 依頼者と決定）。返した品物の記録 rf は、残高 n と同じ保存データに一緒に書く（ほかの端末と同期しても二重に返さない）。
+   あずけ先との同期が済む前（pvReady でない間）は返さない。ガチャの当たり・無料の品は対象外 */
+{const back=()=>{const rf=medalGet().rf||[];return shopGet().own.map(id=>SHOP.find(x=>x.id===id)).filter(x=>x&&x.p>0&&!x.rare&&offSale(x)&&!rf.includes(x.id))};
+ const refund=()=>{if(!BOXM()||document.hidden||(window.IB_FB&&window.IB_FB.apiKey&&!(window.IBS&&IBS.pvReady)))return;if(location.hash.length>1||document.querySelector('.stc.on,.modal.on,.gsheet.on,#reader.on,.shop2,.thpv,.mdp')||$('#postBtn').disabled||/TEXTAREA|INPUT/.test((document.activeElement||{}).tagName||''))return;
+  const L=back();if(!L.length)return;const n=L.reduce((a,x)=>a+x.p,0),o=medalGet();o.n=(o.n||0)+n;o.rf=[...(o.rf||[]),...L.map(x=>x.id)];ls.set(MK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}medalPaint();
+  const M=document.createElement('div');M.className='thpv';M.setAttribute('role','dialog');M.setAttribute('aria-label','メダルをお返しします');
+  M.innerHTML=`<div class="thpb"><h3>メダルをお返しします</h3><p>新しいホームで見えなくなった品物の分</p><p class="rfn"><i class="mdi"></i>+${n}</p><p>${L.slice(0,3).map(x=>esc(x.n)).join('、')}${L.length>3?`　ほか${L.length-3}点`:''}</p><div class="thpr"><button class="xgo">受け取る</button></div></div>`;
+  document.body.appendChild(M);M.querySelector('.xgo').onclick=()=>{try{charin()}catch(e){}M.remove()}};
+ setInterval(refund,2000)}
+
 /* ===== AI部員の着せ替え（帽子・メガネ・首元・手・背中） ===== */
 const ANCH={"char_gear": {"e": [16.5, 13.5, 7], "t": 0, "n": 19, "h": [25, 23], "b": 31}, "char_memo": {"e": [16.5, 14.5, 9], "t": 1, "n": 20, "h": [25, 22], "b": 31}, "char_radio": {"e": [14.0, 11.5, 6], "t": 6, "n": 17, "h": [29, 19], "b": 29}, "char_p0": {"e": [16.5, 12.5, 7], "t": 1, "n": 18, "h": [25, 22], "b": 31}, "char_p1": {"e": [16.5, 14.5, 5], "t": 2, "n": 20, "h": [29, 22], "b": 29}, "char_p2": {"e": [16.5, 13.5, 7], "t": 2, "n": 19, "h": [26, 20], "b": 30}, "char_p3": {"e": [16.5, 13.5, 7], "t": 2, "n": 19, "h": [29, 21], "b": 31}, "char_p4": {"e": [17.5, 12.5, 9.0], "t": 3, "n": 18, "h": [30, 20], "b": 31}, "char_p5": {"e": [16.5, 13.5, 7], "t": 0, "n": 19, "h": [25, 23], "b": 31}, "char_p6": {"e": [16.5, 13.5, 7], "t": 2, "n": 19, "h": [26, 21], "b": 30}, "char_p7": {"e": [16.5, 16.5, 7], "t": 0, "n": 22, "h": [29, 20], "b": 29}, "char_p8": {"e": [16.5, 11.5, 11], "t": 0, "n": 17, "h": [28, 19], "b": 31}, "char_p9": {"e": [16.5, 13.5, 7], "t": 0, "n": 19, "h": [28, 21], "b": 29}, "char_p10": {"e": [16.5, 13.5, 7], "t": 0, "n": 19, "h": [25, 24], "b": 31}, "char_p11": {"e": [16.5, 13.5, 7], "t": 3, "n": 19, "h": [30, 16], "b": 30}};
 const DR={hat:[['beret','ベレー帽',60],['helmet','工事ヘルメット',60],['straw','麦わら',60],['santa','サンタ',60],['crown','王冠',0,1]],
