@@ -956,4 +956,4 @@ html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tccard .tcgrid{row-gap:1px!important}
 html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tctrack>*{padding:5px 2px!important}
 html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tcrw{display:none!important}}
 html.boxmode #pvtray:not(#_#_#_#_#_#_#_) .tb2{justify-content:center!important}
-html.boxmode #tpage:not(#_#_#_#_#_#_#_) .stkb{grid-template-columns:38px 1fr!important;gap:5px!important}html.boxmode #tpage:not(#_#_#_#_#_#_#_) .stkb .face{width:38px!important;justify-content:center!important}
+html.boxmode #tpage:not(#_#_#_#_#_#_#_) .stkb{grid-template-columns:38px 1fr!important;gap:5px!important}html.boxmode #tpage:not(#_#_#_#_#_#_#_) .stkb .face{width:38px!important;height:38px!important;min-height:0!important;grid-template-columns:38px!important;align-self:center}html.boxmode #tpage:not(#_#_#_#_#_#_#_) .stkb .face>*{width:38px!important;height:38px!important}
