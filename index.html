@@ -1412,6 +1412,7 @@ function openScrap(id,fromEl,edit){const x=all().find(y=>y.id===id);if(!x)return
   upd(id,y=>{y.deleted=true;y.delAt=now()});thud();IB.A($('#vsheet'),[{transform:'none',opacity:1},{transform:'translateY(60vh) rotate(14deg) scale(.6)',opacity:0}],{duration:380,easing:'cubic-bezier(.5,0,.9,.5)'}).then(()=>{closeScrap(true);toast('ごみ箱に入れました')})});
  on('#sRestore',()=>{upd(id,y=>{y.deleted=false});pon();closeScrap(true);toast('元に戻しました')});on('#sClose2',()=>closeScrap());
  on('#sKill',()=>{if(!delArm){delArm=1;$('#sKill').lastChild.textContent='もう一度';return}{const z=all().find(y=>y.id===id);if(z&&z.kind==='drawn'&&z.from){const gx=new Set(JSON.parse(localStorage.getItem('ideabox.gotx')||'[]'));gx.add(z.from);localStorage.setItem('ideabox.gotx',JSON.stringify([...gx].slice(-2000)))}}saveAll(all().filter(y=>y.id!==id));thud();closeScrap(true)})}
+IB.openScrap=openScrap;IB.scrapId=()=>scrapId;IB.upd=upd;IB.moreSheet=moreSheet;IB.ownOf=x=>ownOf(x);
 async function closeScrap(skipAnim){const sh=$('#vsheet');if(!skipAnim&&scrapFrom&&sh&&$('#pvTitle').textContent!=='編集'){const to=sh.getBoundingClientRect();shh(.15);await IB.A(sh,[{transform:'none'},{transform:`translate(${scrapFrom.left-to.left}px,${scrapFrom.top-to.top}px) scale(${scrapFrom.width/to.width},${scrapFrom.height/to.height})`}],{duration:260,fill:'none'})}
  $('#pview').classList.remove('on');scrapFrom=null;renderVault()}
 $('#pvBack').onclick=()=>{click();if($('#pvTitle').textContent==='編集')openScrap(scrapId);else closeScrap()};
@@ -4590,5 +4591,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  if(on){fill();setTimeout(fill,1500);setInterval(fill,20000)}}
 </script>
 <script src="boxworld.js"></script>
+<script src="word.js"></script>
 </body>
 </html>

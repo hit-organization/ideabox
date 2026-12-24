@@ -51,6 +51,17 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.by == uid() && small('ij', 300000);
       allow delete: if signedIn() && (mine(resource.data.by) || isAdmin());
     }
+    // 引いた紙への一言。読めるのは紙を書いた人だけ。1枚に1人1回、40字まで。
+    match /words/{to}/w/{id} {
+      allow read: if signedIn() && mine(to);
+      allow create: if signedIn() && !mine(to)
+                    && request.resource.data.keys().hasOnly(['k', 'x', 't'])
+                    && request.resource.data.k is string && id == request.resource.data.k + '_' + pid()
+                    && request.resource.data.x is string && request.resource.data.x.size() > 0 && request.resource.data.x.size() <= 40
+                    && request.resource.data.t is int
+                    && get(/databases/$(database)/documents/ideas/$(request.resource.data.k)).data.by == to;
+      allow delete: if signedIn() && mine(to);
+    }
     // 掲示板。ステッカー・返信・AIの既読だけは誰でも足せる。紙を消せるのは貼った本人だけ。
     match /board/{id} {
       allow read: if signedIn();

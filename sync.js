@@ -116,6 +116,7 @@ async function boot() {
       apply([]); ['ideabox.gotx', 'ideabox.board', 'ideabox.seen', 'ideabox.unpost', 'ideabox.elec'].forEach(k => { try { localStorage.removeItem(k) } catch (e) { } });
       H = { pid: PID, h: {} }; saveH(); LS.set(RK, r);
       try { const sn = await getDocs(col); await Promise.all(sn.docs.filter(d => d.id[0] !== '_').map(d => deleteDoc(d.ref).catch(() => { }))) } catch (e) { }
+      await Promise.all([...ids].map(async u => { try { const sn = await getDocs(collection(db, 'words', u, 'w')); await Promise.all(sn.docs.map(d => deleteDoc(doc(db, 'words', u, 'w', d.id)).catch(() => { }))) } catch (e) { } }));
     };
     IBS.resetCheck = async r => { if (r && r > (LS.get(RK, 0) || 0)) { await wipe(r); return true } return false };
     try { const g = await getDoc(doc(db, 'meta', 'admin')); const r = g.exists() ? (g.data() || {}).reset || 0 : 0; if (g.exists()) LS.set('ideabox.adm', g.data() || {}); await IBS.resetCheck(r) } catch (e) { }
@@ -207,7 +208,9 @@ async function boot() {
   }
   IBS.repool = () => { repool(); refresh() };
   IBS.pool = () => pool.slice();
-  IBS.postIdea = idea => setDoc(doc(db, 'ideas', idea.id), { ij: JSON.stringify(idea), genre: idea.genre || 'other', by: uid, t: Date.now() }).catch(e => console.warn(e));
+  // 箱に入れるのは紙の中身だけ。自分用のメモ・届いた一言・お気に入りは、ほかの人へ送らない
+  const pub = ({ memo, words, said, fav, u, ...x }) => x;
+  IBS.postIdea = idea => setDoc(doc(db, 'ideas', idea.id), { ij: JSON.stringify(pub(idea)), genre: idea.genre || 'other', by: uid, t: Date.now() }).catch(e => console.warn(e));
   IBS.unpostIdea = id => deleteDoc(doc(db, 'ideas', id)).catch(() => { });
   // 自分の投稿が箱に入っているか／書き直したら箱の中身も入れ替える
   IBS.isShared = id => mineShared.has(id);
@@ -220,6 +223,23 @@ async function boot() {
     LS.set('ideabox.unpost', left);
   }
   IBS.repost = async idea => { try { await deleteDoc(doc(db, 'ideas', idea.id)) } catch (e) { } return IBS.postIdea(idea) };
+
+  /* ---------- 引いた紙への一言（書いた人だけが読める） ---------- */
+  // words/{書いた人のuid}/w/{紙のid}_{返した人} に置く。開いたら自分の紙に写して、ここからは消す（word.js）
+  const wDocs = new Map(), wOn = new Set();
+  const wcol = u => collection(db, 'words', u, 'w');
+  function watchWords() {
+    ids.forEach(u => {
+      if (wOn.has(u)) return; wOn.add(u);
+      onSnapshot(wcol(u), s => { wDocs.set(u, s.docs.map(d => { const x = sane(d.data()) || {}; return { id: d.id, to: u, k: String(x.k || ''), x: String(x.x || '').slice(0, 40), t: +x.t || 0 } })); try { window.dispatchEvent(new Event('ib-words')) } catch (e) { } }, e => { wOn.delete(u); console.info('[IDEA BOX] words', e && e.code) });
+    });
+  }
+  watchWords(); window.addEventListener('ib-linked', watchWords);
+  IBS.words = () => [...wDocs.values()].flat().filter(w => w.k && w.x).sort((a, b) => a.t - b.t);
+  const author = id => { const d = ideaDocs.find(x => x.id === id); return d && !ids.has(d.x.by) ? d.x.by : null };
+  IBS.canSay = id => !!author(id);
+  IBS.say = (id, text) => { const to = author(id); return to ? setDoc(doc(db, 'words', to, 'w', id + '_' + PID), { k: id, x: String(text).slice(0, 40), t: Date.now() }) : Promise.reject(new Error('no author')) };
+  IBS.wordDone = w => deleteDoc(doc(db, 'words', w.to, 'w', w.id)).catch(() => { });
 
   /* ---------- 掲示板 ---------- */
   const base = new Map();
