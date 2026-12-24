@@ -69,8 +69,8 @@
   }
   /* 前に来たときより増えたぶん（多くて3枚）、投函口から紙が降ってくる */
   async function fall(id) {
-    if (calm) return; const L = papers(); let was = 0; try { was = +localStorage.getItem('ideabox.inbox') || 0; localStorage.setItem('ideabox.inbox', L.length) } catch (e) { }
-    const W = innerWidth, n = Math.min(3, Math.max(0, L.length - was)); await still(650);
+    if (calm || document.querySelector('#vout .empty')) return; const L = papers(); let was = 0; try { was = +localStorage.getItem('ideabox.inbox') || 0; localStorage.setItem('ideabox.inbox', L.length) } catch (e) { }
+    const W = innerWidth, n = Math.min(3, Math.max(0, L.length - was)); await still(650); if (document.querySelector('#vout .empty')) return;
     for (let i = 0; i < n; i++) {
       const e = document.createElement('i'); e.className = 'bxfall'; { const g = (L[i] || {}).genre; e.style.backgroundImage = `url(img/craft/p_${COL[g] ? g : 'ideal'}0.webp)` } document.getElementById(id).append(e);
       const x = W / 2 + (i - 1) * 46, y1 = innerHeight - 70, d = [0, 26, -22, 18, 0];

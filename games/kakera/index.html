@@ -4,75 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ことばのかけら</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Yusei+Magic&family=Mochiy+Pop+One&family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root{--f-ui:"Mochiy Pop One","Zen Kaku Gothic New",sans-serif;--f-sign:"Dela Gothic One",sans-serif;--f-paper:"Yusei Magic",cursive;--f-led:"DotGothic16",monospace}
+:root{--ui:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;--ink:#25211c;--red:#d8402f;--bg:#e8e0d3;--paper:#fffdf8;--r:12px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-html,body{margin:0;height:100%;background:#0c0907;color:#f6e6c6;font:400 14px/1.6 var(--f-ui);overflow:hidden;touch-action:none}
-.wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 50px) 0 env(safe-area-inset-bottom)}
-#cv{display:block;image-rendering:pixelated;image-rendering:crisp-edges;background:#1a1410;box-shadow:0 0 0 3px #a07a3a,0 10px 24px rgba(0,0,0,.6);border-radius:4px}
-.hud{position:absolute;left:0;right:0;top:6px;display:flex;justify-content:space-between;align-items:flex-start;padding:0 8px;pointer-events:none;font:400 13px/1 var(--f-led);color:#fff;text-shadow:0 1px 0 #000,0 0 4px #000}
-.hud .w{display:flex;gap:4px}
-.hud .w span{padding:3px 6px;border-radius:4px;background:rgba(0,0,0,.55);font-family:var(--f-ui);font-size:10px}
-.hud .w span i{font-style:normal;font-family:var(--f-led);font-size:12px;margin-left:3px}
+html,body{margin:0;height:100%;background:#1d1712;color:var(--ink);font:700 16px/1.6 var(--ui);overflow:hidden;touch-action:none}
+button{font-family:var(--ui);cursor:pointer}
+.wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 0 env(safe-area-inset-bottom)}
+#cv{display:block;image-rendering:pixelated;image-rendering:crisp-edges;background:#1a1024;border-radius:6px}
 .stage{position:relative}
-.pad{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center;padding:14px 18px 10px;gap:12px}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:8px;pointer-events:none;font-weight:900;color:#fff}
+.hud>div:first-child{padding:4px 10px;border-radius:8px;background:rgba(20,14,10,.75);font-size:16px;line-height:1.4;color:#ffd23e}
+.hud .w{display:flex;gap:4px}
+.hud .w span{padding:4px 8px;border-radius:8px;background:rgba(20,14,10,.75);font-size:14px;line-height:1.6}
+.hud .w i{font-style:normal;font-size:16px;margin-left:5px;color:#ffd23e}
+.pad{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center;padding:18px 20px 12px;gap:12px}
 .pad .lr{display:flex;gap:12px}
-.pad button{width:74px;height:74px;border-radius:50%;border:0;color:#3a2608;font:400 26px/1 var(--f-sign);background:radial-gradient(circle at 40% 30%,#ffe7a8,#c9a45e 55%,#6a4a1e);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 #3a2a10,0 8px 14px rgba(0,0,0,.6);touch-action:none}
-.pad button.on{transform:translateY(4px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),0 1px 0 #3a2a10}
-.pad .jp{width:92px;height:92px;color:#fff;font-size:18px;background:radial-gradient(circle at 40% 30%,#ff9a86,#d42a1b 55%,#6a0d08);text-shadow:0 1px 2px rgba(0,0,0,.4)}
-.ov{position:fixed;inset:0;z-index:5;display:none;overflow:auto;padding:calc(env(safe-area-inset-top) + 56px) 14px 24px;background:radial-gradient(120% 70% at 50% 0%,rgba(58,39,22,.96),rgba(12,9,7,.97) 70%)}
-.ov.on{display:block}
-.box{width:min(520px,100%);margin:0 auto;display:grid;gap:12px}
-h1{margin:0;text-align:center;font:400 28px/1.2 var(--f-sign);color:#fff;text-shadow:0 0 8px #6ad1ff,0 0 20px #2f8aff}
-h1 small{display:block;font:400 12px/1.6 var(--f-ui);color:#e8cfa0;text-shadow:none}
-.card{padding:14px;border-radius:12px;background:linear-gradient(#211913,#140f0b);box-shadow:inset 0 0 0 1.5px #a07a3a,0 8px 18px rgba(0,0,0,.5)}
-.card p{margin:0 0 6px;font-size:13px;color:#ead7b0}.card b{color:#ffcf6a;font-weight:400}
-.chars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.chars button{border:0;border-radius:12px;padding:10px 4px 8px;background:#1c1612;color:#f6e6c6;font:400 12px/1.3 var(--f-ui);box-shadow:inset 0 0 0 1.5px #4a3a28;cursor:pointer}
-.chars button img{display:block;width:64px;height:64px;object-fit:contain;margin:0 auto 4px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
-.chars button small{display:block;color:#a8987e;font-size:10px}
-.chars button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #ffcf6a,0 0 14px rgba(255,200,80,.4);background:#2a2016}
-.btn{border:0;cursor:pointer;font:400 17px/1 var(--f-ui);padding:16px 20px;border-radius:12px;color:#fff;background:linear-gradient(#e0412f,#a3170d);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 0 #5a0a05,0 8px 14px rgba(0,0,0,.5)}
-.btn.sub{background:linear-gradient(#4a3a2a,#2a2018);box-shadow:inset 0 0 0 1px #a07a3a,0 4px 0 #120c08;font-size:14px;padding:12px 16px}
-.row{display:flex;gap:8px}.row .btn{flex:1}
-.grp h3{margin:0 0 6px;font:400 12px/1.3 var(--f-ui);color:#c9a45e}
-.grp .cs{display:flex;flex-wrap:wrap;gap:6px}
-.grp .cs button{border:0;border-radius:99px;padding:7px 12px;font:400 13px/1.2 var(--f-ui);cursor:pointer;background:#2e241a;color:#ead7b0;box-shadow:inset 0 0 0 1px #5a4630}
-.grp .cs button[aria-pressed=true]{background:#ffcf6a;color:#2a1a06}
-.grp.who .cs button[aria-pressed=true]{background:#7ec4ff}.grp.where .cs button[aria-pressed=true]{background:#8fe08a}.grp.what .cs button[aria-pressed=true]{background:#ffb070}
-textarea{width:100%;min-height:84px;resize:none;padding:12px 14px;border-radius:10px;border:0;background:#fbf5e6;color:#1d160f;font:400 17px/1.6 var(--f-paper);-webkit-user-select:text;user-select:text}
-.res{text-align:center;color:#ead7b0}
-.res b{display:block;font:400 30px/1.1 var(--f-sign);color:#ffcf6a}
+.pad button{display:grid;place-items:center;width:78px;height:78px;border-radius:18px;border:0;color:var(--ink);background:var(--paper)}
+.pad svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pad .jp{width:112px;color:#fff;font-size:19px;font-weight:900;background:var(--red)}
+.pad button.on{transform:scale(.94);filter:brightness(.88)}
+@media (min-width:800px) and (hover:hover){.pad{display:none}}
+.ov{position:fixed;inset:0;z-index:5;display:none;overflow:auto;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:var(--bg);touch-action:pan-y}
+.ov.on{display:grid}
+.box{width:min(480px,100%);margin:auto;display:grid;gap:22px}
+h1{margin:0;text-align:center;font:900 36px/1.25 var(--ui)}
+h1 small{display:block;margin-top:8px;font:700 16px/1.6 var(--ui)}
+.how{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.how li,h1 small,#dtx{word-break:auto-phrase;text-wrap:balance}
+.keys{margin:-6px 0 0;text-align:center;display:none}@media (min-width:800px) and (hover:hover){.keys{display:block}}
+.how li{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;font-size:18px;font-weight:900;line-height:1.45}
+.how img{width:44px;height:44px;object-fit:contain;justify-self:center}
+.lb{margin:0 0 10px;font-size:16px;font-weight:900}
+.chars{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.chars button{border:3px solid transparent;border-radius:var(--r);padding:12px 2px 10px;background:var(--paper);color:var(--ink);font-size:16px;font-weight:900;line-height:1.4}
+.chars button img{display:block;width:68px;height:68px;object-fit:contain;margin:0 auto 6px}
+.chars button small{display:block;font-size:13px;font-weight:700}
+.chars button[aria-pressed=true]{border-color:var(--red)}
+.btn{border:0;min-height:64px;padding:12px 16px;border-radius:var(--r);font-size:22px;font-weight:900;line-height:1.3;color:#fff;background:var(--red)}
+.btn.sub{background:var(--ink)}
+.row{display:flex;gap:10px}.row .btn{flex:1}.row .btn.sub{flex:.7;font-size:18px}
+.grp h3{margin:0 0 8px;font:900 16px/1.3 var(--ui)}
+.grp .cs{display:flex;flex-wrap:wrap;gap:8px}
+.grp .cs button{border:0;border-radius:var(--r);min-height:44px;padding:8px 14px;font-size:16px;font-weight:700;line-height:1.3;background:var(--paper);color:var(--ink)}
+.grp .cs button[aria-pressed=true]{background:var(--ink);color:#fff}
+textarea{width:100%;min-height:116px;resize:none;padding:16px;border-radius:var(--r);border:0;background:#ffd23e;color:var(--ink);font:900 20px/1.55 var(--ui);-webkit-user-select:text;user-select:text}
+#dtx{margin:0;padding:22px 20px;border-radius:var(--r);background:#ffd23e;font-size:22px;font-weight:900;line-height:1.5;-webkit-user-select:text;user-select:text}
+button:focus-visible,textarea:focus-visible{outline:3px solid #2b6fd6;outline-offset:2px}
 </style>
 </head>
 <body>
 <div class="wrap">
  <div class="stage"><canvas id="cv" width="320" height="240"></canvas>
-  <div class="hud"><div id="hc">● 0</div><div class="w"><span style="background:rgba(40,110,200,.7)">だれ<i id="h1">0</i></span><span style="background:rgba(50,140,60,.7)">どこ<i id="h2">0</i></span><span style="background:rgba(200,100,30,.7)">なに<i id="h3">0</i></span></div></div></div>
- <div class="pad"><div class="lr"><button id="bl" aria-label="左">◀</button><button id="br" aria-label="右">▶</button></div><button class="jp" id="bj" aria-label="ジャンプ">JUMP</button></div>
+  <div class="hud"><div id="hc">● 0</div><div class="w"><span>だれ<i id="h1">0</i></span><span>どこ<i id="h2">0</i></span><span>なに<i id="h3">0</i></span></div></div></div>
+ <div class="pad"><div class="lr"><button id="bl" aria-label="左"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="br" aria-label="右"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><button class="jp" id="bj" aria-label="ジャンプ">ジャンプ</button></div>
 </div>
 
 <div class="ov on" id="o0"><div class="box">
- <h1>ことばのかけら<small>部員になって走り、かけらを集めて アイデアにする</small></h1>
- <div class="card"><p>◀▶で走って、<b>JUMP</b>でジャンプ。長押しで高く跳べる。</p><p>真鍮の<b>？の箱</b>を下からたたくと「だれ・どこ・なに」のことばが出る。</p><p>「めんどう」は上から踏めば消える。ゴールの<b>IDEA BOX</b>で、集めたことばを合わせて紙にしよう。</p></div>
- <div class="card"><p style="color:#ffcf6a">走る部員をえらぶ</p><div class="chars" id="chars"></div></div>
+ <h1>ことばのかけら</h1>
+ <ul class="how"><li><img src="img/box_q.png" alt="">箱を下からたたくと、ことばが出る</li><li><img src="img/chest.png" alt="">ゴールで、集めたことばがアイデアになる</li></ul>
+ <div><p class="lb">だれで走る？</p><div class="chars" id="chars"></div></div>
  <button class="btn" id="start">スタート</button>
+ <p class="keys">← → で走る　／　スペースでジャンプ</p>
 </div></div>
 
 <div class="ov" id="o1"><div class="box">
  <h1>ゴール！<small id="rs"></small></h1>
- <div class="card"><div class="grp who"><h3>だれが</h3><div class="cs" id="cW"></div></div></div>
- <div class="card"><div class="grp where"><h3>どこで</h3><div class="cs" id="cP"></div></div></div>
- <div class="card"><div class="grp what"><h3>なにを</h3><div class="cs" id="cT"></div></div></div>
- <div class="card"><p style="color:#ffcf6a">合わせたアイデア（直してOK）</p><textarea id="ta" maxlength="120"></textarea></div>
- <div class="row"><button class="btn sub" id="again">もう一回</button><button class="btn" id="paper">紙にして箱へ</button></div>
+ <textarea id="ta" maxlength="120" aria-label="できたアイデア（直せます）"></textarea>
+ <div class="grp"><h3>だれが</h3><div class="cs" id="cW"></div></div>
+ <div class="grp"><h3>どこで</h3><div class="cs" id="cP"></div></div>
+ <div class="grp"><h3>なにを</h3><div class="cs" id="cT"></div></div>
+ <div class="row"><button class="btn sub" id="again">もう一回</button><button class="btn" id="paper">箱に入れる</button></div>
 </div></div>
 
 <div class="ov" id="o2"><div class="box">
  <h1>箱に入れました<small>部員のだれかが、いつか引きます</small></h1>
- <div class="card res"><p id="dtx" style="font:400 16px/1.6 var(--f-paper);color:#fbf5e6"></p></div>
- <div class="row"><button class="btn" id="again2">もう一回走る</button></div>
+ <p id="dtx"></p>
+ <button class="btn" id="again2">もう一回走る</button>
 </div></div>
 <script>
 (()=>{
@@ -80,7 +88,7 @@ const P=(()=>{try{return parent!==window&&parent.IB?parent:null}catch(e){return 
 const $=s=>document.querySelector(s),rnd=a=>a[Math.floor(Math.random()*a.length)];
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tone=(...a)=>{try{P&&P.IB.tone(...a)}catch(e){}};
-const CH=[{id:'gear',n:'ギア先輩',p:'ジャンプ力が高い',img:'../../img/char_gear.webp',jump:6.7,spd:2.1},{id:'memo',n:'メモ子',p:'ふわっと落ちる',img:'../../img/char_memo.webp',jump:6.2,spd:2.0,float:1},{id:'radio',n:'ラジオ',p:'足が速い',img:'../../img/char_radio.webp',jump:6.2,spd:2.6}];
+const CH=[{id:'gear',n:'ギア先輩',p:'高く跳ぶ',img:'../../img/char_gear.webp',jump:6.7,spd:2.1},{id:'memo',n:'メモ子',p:'ふわっと落ちる',img:'../../img/char_memo.webp',jump:6.2,spd:2.0,float:1},{id:'radio',n:'ラジオ',p:'足が速い',img:'../../img/char_radio.webp',jump:6.2,spd:2.6}];
 const WORDS={who:['一人暮らしの1年生','留学生','先生','おばあちゃん','部活の後輩','夜勤明けの人','観光客','子育て中の人','受験生','雨にぬれた人','近所の小学生','バイトリーダー'],
  where:['学食','図書館','駅のホーム','雨の日の校門','商店街','寮','バス停','部室','文化祭','真夜中のコンビニ','講義の合間','公園のベンチ'],
  what:['ひと休みする','友だちを作る','忘れ物を取り戻す','お金をかけずに遊ぶ','好きなことを話す','誰かを手伝う','ちょっと得をする','新しいことを覚える','気持ちを伝える','すきま時間を楽しむ','ごはんを分け合う','ひとりの時間を守る']};
@@ -117,7 +125,7 @@ function reset(){build();const sx=4*T;cp={x:sx,y:(H-4)*T};pl={x:sx,y:(H-4)*T,w:1
  pops=[];parts=[];camX=0;coins=0;got={who:[],where:[],what:[]};boxI=0;shake=0;
  for(let x=0;x<N;x++)if(M[H-3][x]==='G')goalX=x*T;
  const c=CH[pick];img=new Image();img.src=c.img;hud()}
-const hud=()=>{$('#hc').textContent='● '+coins;$('#h1').textContent=got.who.length;$('#h2').textContent=got.where.length;$('#h3').textContent=got.what.length};
+const hud=()=>{$('#hc').textContent='コイン '+coins;$('#h1').textContent=got.who.length;$('#h2').textContent=got.where.length;$('#h3').textContent=got.what.length};
 /* ---------- 入力 ---------- */
 const K={l:0,r:0,j:0};let jPrev=0;
 const hold=(id,k)=>{const b=$(id);const on=e=>{e.preventDefault();K[k]=1;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}},off=e=>{K[k]=0;b.classList.remove('on')};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)};
@@ -181,8 +189,8 @@ function render(){t0=performance.now();g.setTransform(1,0,0,1,0,0);g.fillStyle='
  for(const e of ens){const X=Math.round(e.x),Y=Math.round(e.y),sp=SPR.mendo;if(ok(sp)){const fw=sp.width/4,fi=e.dead?(e.dead<14?2:3):Math.floor(t0/220+e.x)%2;g.save();g.globalAlpha=e.dead?Math.max(0,1-e.dead/30):1;g.imageSmoothingEnabled=true;g.translate(X+7,Y+13);if(e.vx>0)g.scale(-1,1);g.drawImage(sp,fi*fw,0,fw,sp.height,-11,-17,22,18);g.restore();g.imageSmoothingEnabled=false;continue}
   if(e.dead)continue;g.fillStyle='#7a8086';g.fillRect(X+1,Y+2,12,10)}
  // 出てきたことば
- for(const p of pops){const k=Math.min(1,p.t/14),y=p.y-10-k*22+(p.t>50?(p.t-50)*.4:0);g.globalAlpha=p.t>55?Math.max(0,1-(p.t-55)/15):1;g.font='10px "Mochiy Pop One",sans-serif';g.textAlign='center';const w=g.measureText(p.w).width+10;
-  g.fillStyle='rgba(20,14,10,.85)';g.fillRect(p.x-w/2,y-11,w,15);g.fillStyle=TC[p.ty];g.fillRect(p.x-w/2,y+3,w,1);g.fillText(p.w,p.x,y);g.globalAlpha=1}
+ for(const p of pops){const k=Math.min(1,p.t/14),y=p.y-10-k*22+(p.t>50?(p.t-50)*.4:0);g.globalAlpha=p.t>55?Math.max(0,1-(p.t-55)/15):1;g.font='900 12px "Zen Kaku Gothic New",sans-serif';g.textAlign='center';const w=g.measureText(p.w).width+12;
+  g.fillStyle='#fffdf8';g.fillRect(p.x-w/2,y-13,w,18);g.fillStyle='#25211c';g.fillText(p.w,p.x,y);g.globalAlpha=1}
  for(const p of parts){g.fillStyle=p.c;g.fillRect(Math.round(p.x),Math.round(p.y),2,2)}
  // 部員
  if(!(pl.inv>0&&Math.floor(pl.inv/4)%2)){const X=pl.x+pl.w/2,Y=pl.y+pl.h,sp=SPR[CH[pick].id];g.save();g.translate(Math.round(X),Math.round(Y));g.scale(pl.face*(pl.sq<1?1.1:1)/(pl.sq>1?pl.sq*.9:1),pl.sq);
@@ -198,7 +206,7 @@ function loop(ts){raf=requestAnimationFrame(loop);if(!last)last=ts;acc+=Math.min
 const run=()=>{if(!raf){last=0;raf=requestAnimationFrame(loop)}},stop=()=>{cancelAnimationFrame(raf);raf=0};
 document.addEventListener('visibilitychange',()=>{document.hidden?stop():(state!=='menu'&&run())});
 /* 画面に合わせて拡大（整数倍に近く） */
-function fit(){setVH();const pad=document.querySelector('.pad').offsetHeight+70,aw=innerWidth-8,ah=innerHeight-pad;let s=Math.min(aw/320,ah/VH);cv.style.width=Math.floor(320*s)+'px';cv.style.height=Math.floor(VH*s)+'px'}
+function fit(){setVH();const pad=document.querySelector('.pad').offsetHeight+16,aw=innerWidth-8,ah=innerHeight-pad;let s=Math.min(aw/320,ah/VH);cv.style.width=Math.floor(320*s)+'px';cv.style.height=Math.floor(VH*s)+'px'}
 addEventListener('resize',fit);fit();
 /* ---------- 流れ ---------- */
 $('#start').onclick=()=>{$('#o0').classList.remove('on');reset();state='play';run();tone('triangle',523,784,.2,.06)};
