@@ -302,6 +302,9 @@ html.sky #club .ph-vote .cand .vbtn{margin:0 60px!important;width:auto!important
 @media (min-width:480px){html.sky #club .ph-vote .cnav.l{left:calc(50% - 190px)!important}html.sky #club .ph-vote .cnav.r{right:calc(50% - 190px)!important}}
 html.sky #club .carw .vstamp{display:none!important}html.sky #club .carw .cand.voted .vbtn{background:none!important;box-shadow:inset 0 0 0 1.5px var(--glow)!important;color:var(--glow)!important}
 html.sky .picker .mini .ml{font-size:13px!important}
+html.sky #tpage .osu{align-content:center!important;gap:8px!important;min-height:72px!important;padding:0!important;border:0!important;border-radius:14px!important;box-shadow:none!important;background:linear-gradient(#fff3d2,#f3cb80)!important;color:#1c1206!important;font:700 19px/1 var(--ui)!important}html.sky #tpage .osu small{font:600 14px/1 var(--ui)!important;opacity:.85!important}html.sky #tpage .osu.on{background:none!important;box-shadow:inset 0 0 0 1.5px var(--glow)!important;color:var(--glow)!important}
+/* とても小さいスマホ */
+@media (max-width:350px){html.sky .mdpb .mdwk li span{font-size:13px!important;letter-spacing:0!important}html.sky #arcade #asub{font-size:15px!important}html.sky #pvtray .tb2{font-size:11px!important;letter-spacing:0!important}}
 /* 合言葉 */
 html.sky .gate{background:radial-gradient(80% 50% at 50% 34%,#1a2148,#04050c)!important}
 html.sky .gate .gbox::before{width:100%!important;max-width:340px!important;height:210px!important;aspect-ratio:auto!important;margin:0 auto 14px!important;background:url(img/sky/hall.webp) 50% -44px/1512px auto no-repeat!important;-webkit-mask:radial-gradient(closest-side,#000 62%,#0000)!important;mask:radial-gradient(closest-side,#000 62%,#0000)!important}
