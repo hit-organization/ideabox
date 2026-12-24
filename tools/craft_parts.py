@@ -145,8 +145,100 @@ def season(): # 季節の切り紙（部品屋の見本と、部屋の天井か�
     new().paper(P(rd(82, 26, 76, 24, 4)), BLACK, 3).paper(P(ci(120, 122, 74, 80)), RED, 5).pen(''.join(L([(50 + abs(y - 122) * .12, y), (120, y + 10), (190 - abs(y - 122) * .12, y)], 4) for y in (86, 116, 146)), np.array([130, 32, 24]), .7).paper(P(rd(82, 190, 76, 22, 4)), BLACK, 3).out('d_natsu0'); new().paper(L([(120, 150), (120, 220)], 14), WOOD, 3).paper(P(ci(120, 100, 82, 74)), (172, 211, 226), 5).paper(P(ci(120, 100, 26)), RED, 3).out('d_natsu1'); new().paper(P('M160 124L224 76L214 172Z'), OR, 4).paper(P(ci(104, 124, 74, 50)), OR, 5).cap(66, 112, 8, (52, 48, 46)).out('d_natsu2')
     new().paper(P(rd(108, 30, 24, 46, 6)), GR, 4).paper(P(ci(74, 136, 52, 66)) + P(ci(166, 136, 52, 66)), OR, 5).paper(P(ci(120, 138, 54, 72)), OR, 4).paper(P('M66 126L88 92L110 126Z') + P('M130 126L152 92L174 126Z') + P('M62 150Q120 172 178 150Q160 196 120 194Q80 196 62 150Z'), BLACK, 1).out('d_hallo0'); new().paper(P('M120 96L134 74L142 100Q184 62 226 88Q196 106 198 142Q172 126 156 150Q136 142 120 172Q104 142 84 150Q68 126 42 142Q44 106 14 88Q56 62 98 100L106 74Z'), BLACK, 5).cap(108, 116, 6, YEL).cap(132, 116, 6, YEL).out('d_hallo1'); new().paper(P('M48 208V104Q54 34 120 32Q186 34 192 104V208L156 184L120 208L84 184Z'), CREAM, 5).paper(P(ci(96, 104, 12, 18)) + P(ci(144, 104, 12, 18)), BLACK, 1).out('d_hallo2')
     new().paper(P('M150 34A92 92 0 1 0 206 170A76 76 0 0 1 150 34Z'), YEL, 5).out('d_star0'); new().paper(P(st(120, 124, 92)), CREAM, 5).out('d_star1'); new().paper(P(ci(120, 120, 70)), NV, 5).paper(L([(20, 146), (120, 132), (220, 94)], 15), YEL, 3).out('d_star2')
+def kake(): # 「ことばのかけら」の世界（games/kakera/img/c_*.webp）。1マス16 → 48ドット
+    import craft; keep = craft.OUT; craft.OUT = os.path.dirname(keep.rstrip('/')).replace('/img', '') + '/games/kakera/img/'
+    try:
+        # 空・雲・丘（横につなぎ目なし。1920×1152＝画面の640×384）
+        W, H = 1920, 1152; A = Art(W * 3, H)
+        big = lambda f: ''.join(f'<g transform="translate({W * k} 0)">{f}</g>' for k in range(3)); rep = lambda c: np.concatenate([c] * 3, 1)
+        A.c[:] = rep(paperface(W, H, (190, 216, 222)) * (1.03 - .05 * np.linspace(0, 1, H)[:, None, None])); A.a[:] = 1
+        def hills(y, amp, col, seed, t, step=6):
+            q = np.random.default_rng(seed); ph = q.uniform(0, 6.28, 3); f = lambda x: y - amp * (.6 * math.sin(x / W * math.tau * 2 + ph[0]) + .4 * math.sin(x / W * math.tau * 5 + ph[1]) + .12 * math.sin(x / W * math.tau * 13 + ph[2]))
+            A.paper(P('M0 1152' + ''.join(f'L{x} {f(x):.1f}' for x in range(0, W * 3 + 1, step * 4)) + f'L{W * 3} 1152Z'), col, t)
+        cloud = lambda x, y, s: P(ci(x, y, 62 * s, 40 * s)) + P(ci(x - 58 * s, y + 14 * s, 44 * s, 28 * s)) + P(ci(x + 60 * s, y + 12 * s, 48 * s, 30 * s))
+        for x, y, z in ((250, 590, 1), (640, 270, .8), (820, 500, .8), (1290, 640, 1.15), (1560, 330, .9), (1700, 530, .7)): A.pen(big(L([(x, 0), (x, y - 30)], 3)), np.array([120, 140, 146]), .55).paper(big(cloud(x, y, z)), CREAM, 5)
+        x, y = 1040, 540; A.pen(big(L([(x, 0), (x, y - 60)], 3)), np.array([120, 140, 146]), .55).paper(big(P(ci(x, y, 62))), YEL, 6)
+        hills(904, 62, (170, 196, 178), 3, 6); hills(984, 48, (206, 194, 160), 8, 7); hills(1060, 30, (158, 184, 136), 5, 7)
+        save('c_bg', A.c[:, W:W * 2], q=80)
+        class S(Art): # 小さい絵：影が四角く切れないように、ふちで消す
+            def out(z, n, q=88):
+                y, x = np.mgrid[0:z.h, 0:z.w]; e = np.minimum(np.minimum(x, z.w - 1 - x), np.minimum(y, z.h - 1 - y)); z.a = z.a * np.clip(e / 6, 0, 1).reshape(z.a.shape if z.a.ndim == 2 else (z.h, z.w, 1)); super().out(n, q)
+        t = lambda w, h: S(w, h)
+        t(96, 96).paper(P(box(8, 5, 80, 80, 1.5)), YEL, 6).paper(L([(35, 34), (38, 23), (50, 20), (61, 28), (57, 42), (48, 52)], 9), RED, 0).paper(P(ci(48, 67, 6)), RED, 0).out('c_boxq', 88)
+        t(96, 96).card(P(box(8, 5, 80, 80, 1.5)), 6, .86).out('c_boxe', 88)
+        # 紙の筒
+        A = t(120, 60); A.card(P('M12 10H108V60H12Z'), 0, 1.0); X = np.linspace(-1, 1, 120)[None, :, None]; A.c *= 1.12 - .42 * np.abs(X + .25) ** 2; save('c_tube', A.c, A.a, 86)
+        A = t(120, 60); A.card(P('M4 8H116V46H4Z'), 6, 1.12); A.c *= 1.10 - .34 * np.abs(X + .25) ** 2; save('c_tubetop', A.c, A.a, 86)
+        A = t(100, 100); A.paper(P(ci(50, 47, 40)), YEL, 6).paper(P(ci(50, 46, 27)), (250, 218, 120), 0).pen(L([(50, 33), (50, 60)], 9)); A.out('c_coin', 88)
+        for n, k in (('c_flag0', CREAM), ('c_flag1', RED)): t(108, 192).paper(L([(26, 186), (26, 16)], 9), WOOD, 4).paper(P('M30 18L98 44L30 74Z'), k, 4).out(n, 88)
+        # ゴール：本物のアイデアBOX
+        i = Image.new('RGB', (300, 330)); B = R + '/img/box/'; a = Image.open(B + 'top.jpg').convert('RGB').resize((300, 116), 1); b = Image.open(B + 'front.jpg').convert('RGB').resize((300, 214), 1); i.paste(a, (0, 0)); i.paste(b, (0, 116))
+        A = Art(330, 352); m = np.zeros((352, 330), np.float32); m[8:338, 15:315] = 1; mm = shape(330, 352, [(30, 8), (300, 8), (315, 124), (315, 338), (15, 338), (15, 124)]); f = np.zeros((352, 330, 3), np.float32); f[8:338, 15:315] = arr(i) * 1.06; f[338:] = f[336]; A.lay(m * mm, f, 6); A.out('c_goal', 86)
+        # 地面の面と、段ボールの切り口
+        save('c_card', card(512, 512, .9, KRAFT * 1.0), q=80)
+        # 走る部員：1コマずつ白いふちをつけて、印刷して切り抜いた紙に
+        G_ = R + '/games/kakera/img/'
+        for n, k in (('gear', 8), ('memo', 8), ('radio', 8), ('mendo', 4)):
+            src = Image.open(G_ + f'spr_{n}.webp').convert('RGBA'); fw = src.width / k; cw, chh = int(fw) + 14, src.height + 12; o = Image.new('RGBA', (cw * k, chh))
+            for j in range(k):
+                fr = src.crop((round(j * fw), 0, round((j + 1) * fw), src.height)); c = Image.new('RGBA', (cw, chh)); c.paste(fr, ((cw - fr.width) // 2, 6)); al = np.asarray(c)[..., 3] > 90; d = al.copy()
+                for dx in range(-4, 5):
+                    for dy in range(-4, 5):
+                        if dx * dx + dy * dy <= 18: d |= np.roll(np.roll(al, dx, 1), dy, 0)
+                rim = np.zeros((chh, cw, 4), np.uint8); rim[..., :3] = 253, 250, 243; rim[..., 3] = d * 255; q = Image.fromarray(rim); q.alpha_composite(c); o.paste(q, (j * cw, 0))
+            o.save(G_ + f'c_{n}.webp', quality=88, method=6); print(n, o.size)
+    finally: craft.OUT = keep
+def tc(): # 出勤カードの打刻機（時計の中心 335,212 は line_art.py と同じ。針は画面側で動く）
+    A = Art(700, 1064); A.card(P('M590 372L640 344V976L590 1006Z'), 6, .80).card(P(box(136, 34, 398, 340, 5)), 12, 1.1).card(P(box(58, 362, 544, 640, 5)), 16)
+    A.paper(P(ci(335, 212, 138)), CREAM, 6).pen(ticks(335, 212, 128, 12, 3))
+    A.paper(P(box(132, 520, 398, 180, 4)), RED, 6).hole(P(rd(176, 586, 310, 40, 6))).paper(P('M222 432L440 428L438 610H226Z'), CREAM, 4).pen(L([(254, 476), (330, 470), (406, 474)], 7) + L([(254, 520), (360, 516)], 7))
+    A.tape(28, 800, 210, 72, -3).cap(430, 846, 34, YEL).cap(516, 846, 34, BLUE)
+    for x in (104, 482): A.card(P(box(x, 1002, 76, 34, 2)), 7, .72)
+    A.out('tc_rec')
+def goods(): # 部品屋の道具・家具・封ろう（季節の飾りと同じ切り紙）
+    GR = (92, 146, 84); GD = (70, 118, 72); PK = (244, 176, 192); OR = (232, 126, 48); BR = (150, 108, 70); SKY = (172, 211, 226)
+    new = lambda: Art(240, 240); c = lambda pts: P(curve(pts, True))
+    pol = lambda x, y, r, k, n: 'M' + 'L'.join(f'{x + (r if i % 2 == 0 else r * k) * math.sin(i * math.pi / n):.1f} {y - (r if i % 2 == 0 else r * k) * math.cos(i * math.pi / n):.1f}' for i in range(n * 2)) + 'Z'
+    # 家具
+    A = new().card(P(box(48, 164, 128, 54, 3)), 8, 1.02).paper(P(ci(112, 158, 66, 15)), BLACK, 3).paper(P(ci(112, 156, 17, 5)), RED, 1).paper(L([(166, 152), (182, 128), (160, 110)], 11), BLACK, 3)
+    A.paper(P(curve([(168, 118), (150, 124), (112, 112), (52, 108), (38, 62), (66, 20), (110, 44), (150, 88)], True)), YEL, 5).paper(P(curve([(48, 104), (38, 62), (62, 22), (76, 60), (70, 98)], True)), (206, 150, 40), 2).paper(P(ci(112, 194, 9)), CREAM, 2).out('fu_gramo')
+    A = new().card(P(box(66, 200, 108, 22, 2)), 6).paper(P('M78 40H162L170 62A84 80 0 1 1 70 62Z'), (222, 238, 243), 4).paper(P('M41 118H199A80 78 0 0 1 41 118Z'), (116, 178, 208), 1).paper(L([(76, 188), (70, 160), (80, 140)], 8), GR, 1)
+    A.paper(P(curve([(88, 146), (112, 128), (138, 132), (150, 146), (138, 160), (112, 164)], True)), OR, 3).paper(P('M146 146L176 126L172 146L176 168Z'), OR, 3).paper(P(ci(106, 143, 4)), BLACK, 1).paper(P(box(72, 36, 96, 14, 2)), CREAM, 3).out('fu_fish')
+    g = 'M' + 'L'.join(f'{120 + r * math.cos(a):.1f} {112 + r * math.sin(a):.1f}' for i in range(8) for d, r in ((-.27, 48), (-.17, 68), (.17, 68), (.27, 48)) for a in [i * math.tau / 8 + d]) + 'Z'
+    new().card(P(box(64, 178, 20, 42, 2)), 6, .9).card(P(box(156, 178, 20, 42, 2)), 6, .9).card(P(box(26, 26, 188, 164, 4)), 10, 1.05).paper(P(box(38, 38, 164, 140, 3)), BLACK, 3).paper(P(g), YEL, 4).paper(P(ci(120, 112, 21)), BLACK, 1).out('fu_neon')
+    A = new().card(P(box(40, 136, 22, 84, 2)), 6, .86).card(P(box(178, 136, 22, 84, 2)), 6, .86).card(P(box(22, 118, 196, 24, 3)), 9, 1.1)
+    for x, y, w, h, k in ((40, 96, 84, 22, RED), (48, 74, 74, 22, BLUE), (42, 52, 78, 22, YEL)): A.paper(P(box(x, y, w, h, 2)), k, 3).paper(P(box(x + w - 14, y + 5, 12, h - 9, 1)), CREAM, 1)
+    A.paper(L([(176, 114), (184, 84), (166, 62)], 9), BLACK, 3).paper(P(ci(178, 116, 22, 7)), BLACK, 3).paper(P('M134 78L150 38L186 52L178 92Z'), GR, 4).out('fu_desk')
+    A = new()
+    for d, k in (((120, 150, 58, 60), GD), ((120, 150, 186, 58), GD), ((120, 150, 120, 26), GR), ((120, 150, 30, 112), GR), ((120, 150, 212, 110), GR)):
+        x0, y0, x1, y1 = d; n = math.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / n, (y1 - y0) / n; f = lambda t, s: (x0 + (x1 - x0) * t - uy * s, y0 + (y1 - y0) * t + ux * s)
+        A.paper(P(curve([f(0, 4), f(.35, 20), f(.7, 22), f(1, 0), f(.7, -22), f(.35, -20), f(0, -4)], True)), k, 4).pen(L([f(.15, 0), f(.8, 0)], 3), np.array([44, 84, 48], np.float32), .6)
+    A.paper(P('M76 156H164L152 222H88Z'), RED, 6).paper(P(box(68, 144, 104, 22, 2)), (222, 92, 74), 4).out('fu_plant')
+    A = new().card(P('M58 40L172 40L178 128L196 146V220H48V146L62 128Z'), 9, 1.04).paper(P(box(62, 24, 112, 28, 3)), RED, 4).paper(P(box(72, 62, 92, 66, 3)), BLACK, 3).paper(P(ci(100, 95, 11)), YEL, 1).paper(P(box(124, 88, 24, 10, 1)), CREAM, 1)
+    A.paper(L([(84, 164), (80, 146)], 6), WOOD, 2).cap(79, 142, 9, RED).cap(124, 158, 8, YEL).cap(146, 158, 8, BLUE).cap(168, 158, 8, RED).hole(P(box(104, 184, 34, 10, 1))).out('fu_arcade')
+    A = new().paper(L([(30, 218), (30, 46)], 15), BR, 5).paper(L([(210, 218), (210, 46)], 15), BR, 5)
+    for y in (108, 122, 136): A.pen(L([(30, 74), (66, y)], 3.5) + L([(210, 74), (174, y)], 3.5), CREAM)
+    A.paper(P(curve([(70, 118), (92, 108), (112, 118), (108, 142), (82, 146), (66, 136)], True)), YEL, 5).paper(P('M60 104C74 176 166 176 180 104L186 112C176 202 64 202 54 112Z'), BLUE, 6).out('fu_hammock')
+    new().paper(P(ci(150, 214, 50, 11)), BLACK, 4).paper(L([(150, 210), (154, 70), (120, 28), (84, 46)], 10), BLACK, 4).pen(L([(84, 46), (84, 74)], 4)).paper(P(pol(84, 116, 52, .48, 5)), YEL, 5).out('fu_star')
+    # 道具
+    A = new()
+    for x, y, k in ((74, 84, YEL), (164, 98, BLUE), (112, 168, RED)): A.paper(P(f'M{x - 26} {y}L{x - 60} {y - 24}L{x - 56} {y + 26}Z') + P(f'M{x + 26} {y}L{x + 60} {y - 24}L{x + 56} {y + 26}Z'), CREAM, 3).paper(P(ci(x, y, 33)), k, 5).paper(L([(x - 14, y - 12), (x - 3, y - 18)], 6), CREAM, 0)
+    A.out('tl_gift')
+    tk = lambda x, y, w, h: f'M{x} {y}H{x + w}V{y + h * .34:.0f}A{h * .16:.0f} {h * .16:.0f} 0 0 0 {x + w} {y + h * .66:.0f}V{y + h}H{x}V{y + h * .66:.0f}A{h * .16:.0f} {h * .16:.0f} 0 0 0 {x} {y + h * .34:.0f}Z'
+    new().paper(f'<g transform="rotate(-14 120 100)">{P(tk(30, 50, 176, 92))}</g>', YEL, 5).paper(f'<g transform="rotate(6 120 140)">{P(tk(32, 94, 180, 94))}</g>', RED, 6).paper(f'<g transform="rotate(6 120 140)">{P(pol(108, 141, 28, .46, 5))}{"".join(P(box(170, y, 6, 11, 0)) for y in (104, 124, 144, 164))}</g>', CREAM, 2).out('tl_ticket')
+    a0 = 'M162 76A62 62 0 1 0 182 128'; new().paper(P(box(44, 22, 152, 194, 3)), CREAM, 5).paper(f'<path d="{a0}" transform="translate(12 24) scale(.9)" fill="none" stroke="#fff" stroke-width="20"/>' + P('M182 60L186 120L132 104Z'), RED, 3).out('tl_redraw')
+    new().paper(P(box(52, 44, 136, 156, 2)), CREAM, 4).paper(P(rd(36, 26, 168, 28, 13)), WOOD, 5).paper(P(rd(36, 186, 168, 28, 13)), WOOD, 5).paper(L([(98, 98), (104, 78), (128, 76), (142, 94), (126, 114), (120, 134)], 15), RED, 2).paper(P(ci(120, 160, 10)), RED, 2).out('tl_odai')
+    A = new()
+    for x, y in ((86, 96), (152, 88), (120, 136)):
+        A.paper(P(ci(x, y, 44)), (214, 160, 92), 6)
+        for dx, dy in ((-16, -12), (12, -18), (18, 10), (-8, 14)): A.paper(P(ci(x + dx, y + dy, 6)), (92, 58, 38), 1)
+    A.paper(P(ci(120, 186, 98, 24)), CREAM, 7).paper(P(ci(120, 183, 70, 13)), (232, 226, 212), 1).out('tl_aff')
+    # 封ろう（本物と同じ、まるくて縁がゆがんだ形）
+    for n, k in dict(red=RED, blue=BLUE, green=GD, black=BLACK, gold=(214, 162, 48)).items():
+        import craft; craft.rng = globals()['rng'] = np.random.default_rng(5); A = Art(128, 128); e = curve([(64 + r * math.cos(i * math.tau / 12), 60 + r * math.sin(i * math.tau / 12)) for i, r in enumerate((54, 51, 54, 50, 53, 55, 51, 54, 50, 54, 52, 50))], True)
+        A.paper(P(e), k, 5).paper(P(ci(64, 61, 37)), tuple(v * .82 for v in k), 0).paper(P(pol(64, 62, 25, .48, 5)), tuple(min(255, v * 1.12 + 22) for v in k), 2).out('seal_' + n, 88)
 if __name__ == '__main__':
     with sync_playwright() as p:
-        b = p.chromium.launch(); PG = b.new_page(); which = sys.argv[1:] or ['lab', 'cab', 'birth', 'mroom', 'stickers', 'meter', 'shop', 'season']
+        b = p.chromium.launch(); PG = b.new_page(); which = sys.argv[1:] or ['lab', 'cab', 'birth', 'mroom', 'stickers', 'meter', 'shop', 'season', 'goods', 'tc', 'kake']
         for w in which: globals()[w]()
         b.close()

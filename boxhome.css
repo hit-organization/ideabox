@@ -978,3 +978,37 @@ html.boxmode #lgm:not(#_#_#_#_#_#_#_#_) small{display:block;font:700 13px/1.6 va
 html.boxmode .shop2:not(#_#_#_#_#_#_#_#_) .shtag small{word-break:keep-all!important;overflow-wrap:normal!important;text-wrap:balance}
 html.boxmode :is(.shnote,.msnote,.memnote,.pxb,.mbub,.mw p):not(#_#_#_#_#_#_#_#_){text-wrap:balance;word-break:auto-phrase}
 html.boxmode .msgive button:not(#_#_#_#_#_#_#_#_){font-size:15px!important;padding:8px 2px!important;white-space:nowrap}
+/* 道具・家具・封ろうも切り紙（tools/craft_parts.py の goods） */
+html.boxmode .shop2:not(#_#_#_#_#_#_#_#_) .si .sic:is([src*="craft/fu_"],[src*="craft/tl_"]){filter:none!important}
+html.boxmode .seal-red,html.boxmode .sw-seal.v-red{--si:url(img/craft/seal_red.webp)}html.boxmode .seal-blue,html.boxmode .sw-seal.v-blue{--si:url(img/craft/seal_blue.webp)}html.boxmode .seal-green,html.boxmode .sw-seal.v-green{--si:url(img/craft/seal_green.webp)}html.boxmode .seal-black,html.boxmode .sw-seal.v-black{--si:url(img/craft/seal_black.webp)}html.boxmode .seal-gold,html.boxmode .sw-seal.v-gold{--si:url(img/craft/seal_gold.webp)}
+/* 引いた紙：画面の主役の大きさに。字は紙のまん中 */
+html.boxmode #reader.say:not(#_#_#_#_#_#_#_#_) .sheet:not(.fsh):not(:has(>canvas)){display:flex!important;flex-direction:column;min-height:min(56vh,100%)!important;padding:22px 24px 26px!important}
+html.boxmode #reader.say:not(#_#_#_#_#_#_#_#_) .sheet:not(.fsh) .gl{position:static!important;align-self:flex-start;flex:none}
+html.boxmode #reader.say:not(#_#_#_#_#_#_#_#_) .sheet:not(.fsh)>.tx{position:static!important;margin:auto 0!important;padding:16px 0!important;height:auto!important;flex:none;word-break:auto-phrase}
+html.boxmode #reader.say:not(#_#_#_#_#_#_#_#_) .rwrap{align-items:center!important}
+html.boxmode #reader:not(#_#_#_#_#_#_#_#_) .bxbits{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}html.boxmode #reader:not(#_#_#_#_#_#_#_#_) .bxbits i{position:absolute;left:0;top:0;border-radius:1px}
+html.boxmode #reader:not(#_#_#_#_#_#_#_#_) .rwrap{position:relative;z-index:1}
+/* 総選挙：小さい画面でも、紙と投票ボタンが一目で入る */
+@media (max-width:899px),(max-height:820px){
+html.boxmode #club:not(#_#_#_#_#_#_#_#_) .stsub{display:none!important}
+html.boxmode #club:not(#_#_#_#_#_#_#_#_) .marq{padding:0!important;margin:0!important;min-height:0!important}
+html.boxmode #club:not(#_#_#_#_#_#_#_#_) .ecount{display:flex!important;align-items:baseline;justify-content:center;gap:12px;padding:0!important;margin:4px 0 10px!important}
+html.boxmode #club:not(#_#_#_#_#_#_#_#_) .ecount .dg i{font-size:22px!important}
+html.boxmode #club:not(#_#_#_#_#_#_#_#_) .cand .mini{min-height:170px!important}
+}
+@media (max-height:700px) and (max-width:899px),(max-height:820px) and (min-width:900px){html.boxmode #club:not(#_#_#_#_#_#_#_#_) .cand .cheer{display:none!important}html.boxmode #club:not(#_#_#_#_#_#_#_#_) .cand{gap:10px!important}html.boxmode #club:not(#_#_#_#_#_#_#_#_) .cand .mini{min-height:122px!important;padding:16px 20px!important}html.boxmode #club:not(#_#_#_#_#_#_#_#_) .cand .mini .mt{font-size:23px!important;-webkit-line-clamp:4!important}}
+/* メダル帳 */
+html.boxmode .mdpb:not(#_#_#_#_#_#_#_#_) .mdhow{margin:20px 0 4px;border-top:1px solid var(--line)}
+html.boxmode .mdpb:not(#_#_#_#_#_#_#_#_) .mdhow summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;font:900 17px/1.4 var(--ui);cursor:pointer;list-style:none}
+html.boxmode .mdpb:not(#_#_#_#_#_#_#_#_) .mdhow summary::-webkit-details-marker{display:none}
+html.boxmode .mdpb:not(#_#_#_#_#_#_#_#_) .mdhow summary::after{content:"";width:9px;height:9px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;rotate:45deg;margin:-6px 6px 0 0}html.boxmode .mdpb:not(#_#_#_#_#_#_#_#_) .mdhow[open] summary::after{rotate:225deg;margin-top:6px}
+html.boxmode .mdpb:not(#_#_#_#_#_#_#_#_) .mdshop{width:100%;min-height:58px!important;margin:12px 0 10px;background:var(--red)!important;color:#fff!important;box-shadow:none!important;font:900 19px/1.2 var(--ui)!important}
+html.boxmode .mdpb:not(#_#_#_#_#_#_#_#_) .mdbig b{font-size:64px!important}
+/* 出勤カードの機械も段ボールで */
+html.boxmode .tcm:not(#_#_#_#_#_#_#_#_)>img:first-child{content:url(img/craft/tc_rec.webp)}
+/* 広い画面のホーム：お題と箱を、左右の真ん中にそろえる */
+@media (min-width:900px){.bxh:not(#_#_#_#_#_#_#_#_){padding-left:38vw;padding-right:4vw;box-sizing:border-box}.bxh:not(#_#_#_#_#_#_#_#_) .bnote{left:6vw!important;width:34vw!important}.bxh:not(#_#_#_#_#_#_#_#_) .bnote b{font-size:min(150px,calc(33vw / var(--n,3)))!important}.bxh:not(#_#_#_#_#_#_#_#_) .bnote small{font-size:20px!important}}
+/* 引いた直後に、とじる✕が一瞬ずれて出ないように */
+html.boxmode #reader.say:not(#_#_#_#_#_#_#_#_) .racts.tray2{transform:none!important}
+/* 星のランプは床に立つ形になったので、部屋の手前右に置く（看板のうしろに隠れない） */
+html.boxmode .fu-star:not(#_#_#_#_#_#_#_#_){left:86%!important;top:auto!important;bottom:3%!important;width:13%!important}

@@ -92,7 +92,21 @@
     e.firstChild.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(34%)', offset: .3, easing: 'ease-out' }, { transform: 'translateY(38%)', offset: .75 }, { transform: 'translateY(100%)' }], { duration: 1500, fill: 'both' }).finished.then(() => e.remove()).catch(() => e.remove());
   };
 
+  /* 紙が開いた瞬間：同じ色の紙きれが、紙のうしろからはじける */
+  B.burst = (g, cat) => {
+    const R = document.getElementById('reader'), P = document.getElementById('sheet'); if (calm || !R || !P) return;
+    P.animate([{ scale: '.93' }, { scale: '1.03', offset: .55 }, { scale: '1' }], { duration: 380, easing: 'ease-out' });
+    const b = P.getBoundingClientRect(), c = { trouble: '#ffd23e', trend: '#ff9fb8', news: '#b9d6ec', other: '#e3bd8b', ideal: '#fff' }[g] || '#fff', C = cat >= 3 ? ['#ffd23e', '#ffe48a', '#fff'] : [c, c, '#fff', '#d8402f'], D = document.createElement('div');
+    D.className = 'bxbits'; D.setAttribute('aria-hidden', 'true'); R.prepend(D); let last;
+    for (let i = 0, n = cat >= 2 ? 44 : 28; i < n; i++) {
+      const e = document.createElement('i'), a = Math.random() * 6.283, w = 9 + Math.random() * 13, x = b.left + b.width / 2 + Math.cos(a) * b.width * .38, y = b.top + b.height / 2 + Math.sin(a) * b.height * .38, d = 90 + Math.random() * 150, t = Math.random() * 720 - 360;
+      e.style.cssText = `width:${w}px;height:${w * (.5 + Math.random() * .5)}px;background:${C[i % C.length]}`; D.append(e);
+      last = e.animate([{ transform: `translate(${x}px,${y}px) rotate(0)`, opacity: 1, easing: 'cubic-bezier(.1,.8,.4,1)' }, { transform: `translate(${x + Math.cos(a) * d}px,${y + Math.sin(a) * d - 30}px) rotate(${t * .7}deg)`, opacity: 1, offset: .4, easing: 'ease-in' }, { transform: `translate(${x + Math.cos(a) * d * 1.25}px,${y + Math.sin(a) * d + innerHeight * .4}px) rotate(${t}deg)`, opacity: 0 }], { duration: 1100 + Math.random() * 500, fill: 'both' });
+    }
+    setTimeout(() => D.remove(), 1700);
+  };
+
   /* 部屋の大きい絵は、ホームにいるあいだに先に読んでおく（開いた瞬間に絵が無い、を防ぐ） */
-  const early = () => ['cab', 'lab', 'lev_up', 'needle', 'capsule', 'lab_btn', 'pap_s', 'ui_shelf', 'mroom_' + ((h => h >= 23 || h < 6)(new Date().getHours()) ? 'night' : 'day'), 'merchant', 'bell', 'shop_shelf', 'shop_tag', 'disc', 'ai_gear', 'ai_memo', 'ai_radio'].forEach(n => { new Image().src = `img/craft/${n}.webp` });
+  const early = () => ['cab', 'lab', 'lev_up', 'needle', 'capsule', 'lab_btn', 'pap_s', 'ui_shelf', 'mroom_' + ((h => h >= 23 || h < 6)(new Date().getHours()) ? 'night' : 'day'), 'merchant', 'bell', 'shop_shelf', 'shop_tag', 'disc', 'ai_gear', 'ai_memo', 'ai_radio', 'tc_rec'].forEach(n => { new Image().src = `img/craft/${n}.webp` });
   const soon = () => setTimeout(early, 1500); document.readyState === 'complete' ? soon() : addEventListener('load', soon);
 })();
