@@ -492,3 +492,6 @@ html.boxmode #arcade.inside .inheap{bottom:108px}
 html.boxmode #tpage,html.boxmode #pview{background:#dcc5a2!important}
 html.boxmode #club.inside:not(#_#_#_) .wrap{padding-top:8px!important}
 @media (max-height:700px) and (max-width:700px){html.boxmode #lab:not(#_#_) .hopin2 .ph2{font-size:9px!important;letter-spacing:0!important;padding-left:0!important;padding-right:0!important}}
+/* ディグで見るときは枚数の字があるので、AI部員は左のほうだけ歩く */
+html.boxmode #vault:has(.dig) .inheap .bxmem{animation-name:bxwalkL,bxstep;animation-duration:14s,.6s}
+@keyframes bxwalkL{0%{transform:translateX(1vw)}46%{transform:translateX(25vw)}50%{transform:translateX(25vw) scaleX(-1)}96%{transform:translateX(1vw) scaleX(-1)}100%{transform:translateX(1vw)}}
