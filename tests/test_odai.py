@@ -16,6 +16,9 @@ async def main():
     b=await p.chromium.launch()
     ctx,pg,errs=await go(b,B+[OLD,NEW]);r=await pg.evaluate(Q);print(r)
     assert r[0]=='傘を忘れた日に、いつも困る' and r[1] and r[2]==r[0] and r[3]==['kb2']
+    # 左上のボタンは、お題にじゃまされず全部押せる。お題の文は、ボタンの列より下
+    await pg.evaluate("document.querySelectorAll('.stc.on').forEach(e=>e.classList.remove('on'))")
+    ng=await pg.evaluate("(()=>{const m=document.querySelector('.betc').getBoundingClientRect(),t=document.querySelector('#bxTheme span').getBoundingClientRect();let n=t.top<m.bottom-1?100:0;for(let x=m.left+2;x<m.right;x+=6)for(let y=m.top+2;y<m.bottom;y+=6)if(!document.elementFromPoint(x,y).closest('.betc'))n++;return n})()");print('menu ng',ng);assert ng==0
     await pg.evaluate("document.querySelectorAll('.stc.on').forEach(e=>e.classList.remove('on'));document.querySelector('.bnote').click()");await pg.wait_for_timeout(900)
     v="!document.querySelector('#odN').hidden"
     assert r[0] in await pg.evaluate("document.querySelector('#odai').innerText")
