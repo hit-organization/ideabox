@@ -38,6 +38,8 @@ async def rooms(b,name,vp):
     assert await pg.evaluate("""([r,q])=>{const s=document.querySelector('#'+r+' .sstage'),a=s.getBoundingClientRect(),b=document.querySelector('#'+r+' '+q).getBoundingClientRect();return !s.hidden&&b.bottom>a.top+a.height*.55&&b.bottom<a.top+a.height*.85}""",[r,q]),r
     await pg.screenshot(path=f'{OUT}/sky_{name}_{r}.png')
   miss=await pg.evaluate('''async()=>{const t=await(await fetch('sky.css')).text(),u=[...new Set([...t.matchAll(/url\\((img\\/[^)]+)\\)/g)].map(m=>m[1]))];const r=await Promise.all(u.map(x=>new Promise(z=>{const i=new Image();i.onload=()=>z(0);i.onerror=()=>z(x);i.src=x})));return u.length<15?['少ない']:r.filter(Boolean)}''');assert not miss,miss
+  import glob,re
+  css=open('sky.css').read();no=[n for n in(re.sub(r'.*/|\.webp','',f) for f in glob.glob('img/craft/*.webp')) if re.match('fu_|tl_|d_|mroom_',n) and f'img/sky/i/{n}.webp' not in css];assert not no,no
   for h in('vault','','lab','club',''):
     await go(h);await pg.wait_for_timeout(120)
   await pg.wait_for_timeout(1500);await at('');await pg.wait_for_function("IBBox.sky.view===0&&getComputedStyle(document.querySelector('.bxh .bacts')).opacity==='1'&&getComputedStyle(document.querySelector('.bxveil')).opacity==='0'",timeout=20000)
