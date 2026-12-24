@@ -1749,7 +1749,7 @@ function openShop(){if(document.querySelector('.shop2'))return;const D=document.
   const t=e.target.closest('[data-tab]');if(t){click();tab=t.dataset.tab;paint();return}
   if(e.target.closest('.shgacha')){const M=medalGet();if(!(M.tickets>0))return;const o=shopGet(),pool=SHOP.filter(x=>!offSale(x)&&!o.own.includes(x.id)&&(x.rare||x.p));if(!pool.length){toast('もう全部そろっています！');return}
    M.tickets--;ls.set(MK,M);const rare=pool.filter(x=>x.rare),pick=rare.length&&Math.random()<.35?rnd(rare):rnd(pool.filter(x=>!x.rare).length?pool.filter(x=>!x.rare):pool);o.own.push(pick.id);ls.set(SHK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}
-   thud();setTimeout(()=>{try{fanfare()}catch(e){}toast((pick.rare?'レア！ ':'')+pick.n+' をゲット！')},300);say(pick.rare?'……ほう。そいつを引くとはな':'まあまあの当たりだ');paint();return}
+   thud();setTimeout(()=>{try{fanfare()}catch(e){}if(dispatchEvent(new CustomEvent('ib-gacha',{cancelable:true,detail:{n:pick.n,rare:!!pick.rare,ic:icon(pick)}})))toast((pick.rare?'レア！ ':'')+pick.n+' をゲット！')},300);say(pick.rare?'……ほう。そいつを引くとはな':'まあまあの当たりだ');paint();return}
   const tb=e.target.closest('[data-tool]');if(tb){const t=[...TOOLS,...TOOLS2].find(x=>x.id===tb.dataset.tool);if(!t)return;if(t.can&&!t.can()){toast(t.why||'いまは買えません');return}if(!medalSpend(t.p)){toast('メダルが足りません（'+t.p+'枚）');say('メダルが足りねえな……出直してきな');return}t.buy();charin();say(['毎度……ヒヒ','使いどころを間違えるなよ','いい目利きだ'][Math.floor(Math.random()*3)]);tb.animate([{transform:'none'},{transform:'translateY(-12%) scale(1.08)'},{transform:'none'}],{duration:420});paint();return}
   const mb=e.target.closest('[data-masc]');if(mb){const o=shopGet();o.eq.masc=mb.dataset.masc||'';ls.set(SHK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}click();paint();toast('次に開いたときから看板に座ります');return}
   const b=e.target.closest('[data-id]');if(!b)return;const x=SHOP.find(y=>y.id===b.dataset.id),o=shopGet();b.dataset.was=o.own.includes(x.id)?'1':'0';
@@ -1864,7 +1864,7 @@ const TASK0=['部員以外の5人に「これ、あったら使う？」と聞�
 function yaruBox(){const h=hofList()[0];if(!h)return '';const m=h.m,n=yaruN(m),me=yaruMe(m),T=taskOf(m),mm=m.split('-')[1];
  return `<div class="yaru"><div class="yhd"><span class="ycr"><svg class="ici" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l5 4 4-7 4 7 5-4-2 12H5z" fill="#ffd23e" stroke="#25211c" stroke-width="1.6" stroke-linejoin="round"/></svg></span><div><small>${mm}月の1位</small><b>${esc(snip(h.idea.title||h.idea.text,40))}</b></div></div>
  <div class="yhands">${'<i></i>'.repeat(Math.min(n,8))}${n>8?`<em>+${n-8}</em>`:''}<span>${n?`${n}人が「やってみる」と宣言中`:'まだ誰も宣言していません'}</span></div>
- <button class="ybtn${me?' on':''}" id="yaruB"${me?' disabled':''}>${me?'✋ あなたも宣言しています':'✋ これ、やってみる！'}</button>
+ <button class="ybtn${me?' on':''}" id="yaruB"${me?' disabled':''}>${me?'✋ あなたも宣言しています':'<i class="yem" style="font-style:normal">✋ </i>これ、やってみる！'}</button>
  <div class="ytask"><h5>最初の3つのタスク</h5>${T?`<ol>${T.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:`<button class="ytbtn" id="yTask">AIに作ってもらう</button>`}</div>
  <p class="ynote">宣言した人は、来月の総選挙で進み具合を報告しよう。</p></div>`}
 function renderElec(){const e=elec(),ph=ePhase(),open=ph==='open',hof=hofSave(e),B=boardE(),C=e.c.map(id=>B.find(p=>p.id===id)).filter(Boolean),M=new Date().getMonth()+1,el=$('#elec');
@@ -3616,7 +3616,7 @@ html.inroom .pxm img{animation-play-state:running}
 @keyframes mdbB{50%{transform:scale(1.2)}}
 .mcoin{position:fixed;left:0;top:0;z-index:95;width:18px;height:18px;margin:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c8,#f2c040 40%,#a06a08);box-shadow:0 0 6px rgba(255,200,60,.9);pointer-events:none}
 .mplus{position:fixed;z-index:96;font:400 18px/1 var(--f-led);color:#ffe27a;text-shadow:0 0 6px #ff9a00,0 1px 2px #000;pointer-events:none}
-.mdp{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:rgba(4,3,2,.72)}
+.mdp{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(4,3,2,.72)}
 .mdpb{width:min(380px,100%);max-height:100%;overflow:auto;padding:18px 18px 14px;border:14px solid transparent;border-image:url(img/ui_plate_brass.webp) 50 64/14px 18px stretch;background:linear-gradient(#2a221c,#15110d);background-clip:padding-box;color:#f2e6c8;font:400 14px/1.6 var(--f-ui)}
 .mdpb h3{display:flex;align-items:center;gap:8px;justify-content:center;margin:0 0 6px;font:400 20px/1 var(--f-sign);color:#ffe9b0}
 .mdpb h3 .mdi{font-size:22px}

@@ -146,6 +146,12 @@ B.born = async (idea, wait) => {
   held.delete(idea.id); mine = [s, ...mine.filter(x => x.id !== s.id)].slice(0, 40); put(); flash(s, 70);
 };
 /* 紙をとじると、小さくなって星に戻る */
+addEventListener('ib-gacha', e => {
+  e.preventDefault(); const M = document.createElement('div'), d = e.detail; M.className = 'thpv gcp'; M.setAttribute('role', 'dialog');
+  M.innerHTML = `<div class="thpb"><p>${d.rare ? 'めずらしい品' : '当たり'}</p><div class="gci">${d.ic}</div><h3>${d.n}</h3><div class="thpr"><button class="xgo">受け取る</button></div></div>`;
+  document.body.appendChild(M); M.onclick = v => { if (v.target === M || v.target.closest('.xgo')) M.remove() };
+  M.querySelector('.gci').animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.2,.8,.3,1)' })
+});
 document.getElementById('rClose').addEventListener('click', e => {
   const a = document.getElementById('sheet'); if (!e.isTrusted || still || !cur || !rd.classList.contains('on')) return;
   const b = a.getBoundingClientRect(), c = a.cloneNode(true), p = pos(cur), s = cur; c.removeAttribute('id'); c.classList.add('sback'); Object.assign(c.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' }); X$.append(c);

@@ -50,6 +50,8 @@ async def plain(b):
   ctx,pg,errs=await mk(b,'u1',docs=D,box=True);await enter(pg)
   assert not await pg.evaluate("document.documentElement.classList.contains('sky')||!!document.querySelector('.sgl,link[href=\"sky.css\"]')")
   await enter(pg,U+'?sky=1');assert await pg.evaluate("document.documentElement.classList.contains('sky')");await enter(pg);assert await pg.evaluate("document.documentElement.classList.contains('sky')")
+  await pg.evaluate("dispatchEvent(new CustomEvent('ib-gacha',{cancelable:true,detail:{n:'品',rare:false,ic:''}}))");assert await pg.locator('.gcp').count()==1;await pg.click('.gcp .xgo');assert await pg.locator('.gcp').count()==0
+  assert await pg.evaluate("(()=>{const z=c=>{const e=document.createElement('div');e.className=c;document.body.appendChild(e);const v=+getComputedStyle(e).zIndex;e.remove();return v};return z('mdp')>z('msheet')})()")
   await enter(pg,U+'?sky=0');assert not await pg.evaluate("document.documentElement.classList.contains('sky')")
   print('plain errors',errs);await ctx.close()
 async def main():
