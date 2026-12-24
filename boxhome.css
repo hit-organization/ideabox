@@ -753,3 +753,4 @@ html.boxmode .mwb:not(#_#_#_#_)::after{border-top-color:#fff!important;transform
 html.boxmode .sheet.fsh:not(#_#_#_#_) .ftl{font:900 30px/1.35 var(--ui)!important;color:#1d1916!important}
 html.boxmode .sheet.fsh:not(#_#_#_#_) .fq{font:700 19px/1.6 var(--ui)!important;color:#1d1916!important}
 html.boxmode .sheet.fsh:not(#_#_#_#_) .fk b{font:900 30px/1 var(--ui)!important}
+html.boxmode #tpage:not(#_#_#_#_) .cmt b,html.boxmode #tpage:not(#_#_#_#_) .cmt b small{color:#fff!important;opacity:1!important}
