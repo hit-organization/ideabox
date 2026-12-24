@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="1.2.0">
+<meta name="ib-version" content="2.0.0">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -2504,7 +2504,7 @@ function openGame(g){let gv=$('#gview');if(!gv){gv=document.createElement('div')
 const SCRI={ant:new Image(),beat:new Image()};
 const drawScr=(x,im,W,H,T,k)=>{if(!(im.complete&&im.naturalWidth)){x.fillStyle='#0a0c12';x.fillRect(0,0,W,H);return}const z=1.04+.03*Math.sin(T*.5+k),ox=Math.sin(T*.3+k)*W*.012;x.drawImage(im,W*(1-z)/2+ox,H*(1-z)/2,W*z,H*z);
  if(Math.floor(T*1.6+k)%2){x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,H*.86,W,H*.11);x.font=`400 ${H*.075}px "DotGothic16",monospace`;x.fillStyle='#ffd064';x.textAlign='center';x.fillText('あそぶ を押してね',W/2,H*.945)}};
-let atk=0,atl=0;function attract(now){if(cur==='arcade')araf=requestAnimationFrame(attract);else return;if(document.hidden||document.documentElement.classList.contains('idle')||(now||0)-atl<33)return;atl=now||0;atk++;const T=performance.now()/1000;$$('#arow .cab').forEach(cab=>{if(!cab.classList.contains('focus')&&atk%4)return;const c=cab.querySelector('canvas'),r=c.getBoundingClientRect();if(!r.width)return;if(c.width!==Math.round(r.width*1.5)){c.width=r.width*1.5;c.height=r.height*1.5}
+let atk=0,atl=0;function attract(now){if(cur==='arcade'&&!document.documentElement.classList.contains('sky'))araf=requestAnimationFrame(attract);else return;if(document.hidden||document.documentElement.classList.contains('idle')||(now||0)-atl<33)return;atl=now||0;atk++;const T=performance.now()/1000;$$('#arow .cab').forEach(cab=>{if(!cab.classList.contains('focus')&&atk%4)return;const c=cab.querySelector('canvas'),r=c.getBoundingClientRect();if(!r.width)return;if(c.width!==Math.round(r.width*1.5)){c.width=r.width*1.5;c.height=r.height*1.5}
  const x=c.getContext('2d'),W=c.width,H=c.height,id=cab.dataset.g;x.save();
 if(id==='kake'||id==='saka'){const im=SCRN[id];if(im.complete&&im.naturalWidth){const z=1.04+.03*Math.sin(T*.5),ox=Math.sin(T*.3)*W*.015;x.drawImage(im,W*(1-z)/2+ox,H*(1-z)/2,W*z,H*z)}else{x.fillStyle='#14182a';x.fillRect(0,0,W,H)}
   if(Math.floor(T*1.6)%2){x.fillStyle='rgba(8,8,16,.75)';x.fillRect(0,H*.84,W,H*.12);x.font=`400 ${H*.075}px "DotGothic16",monospace`;x.fillStyle='#ffd064';x.textAlign='center';x.fillText('あそぶ を押してね',W/2,H*.925)}}
@@ -4588,6 +4588,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   <button data-go="#mdc">メダル・お知らせ<i data-from="#mdN"></i></button>
   <button data-go="#shopB">部品屋</button>
   <button data-go="#xfh">端末をつなぐ</button>
+  <a class="bcr" href="credits.html">素材クレジット</a>
  </nav>
 </div>
 <script>
@@ -4595,9 +4596,10 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  /* 昔の機械の画面を見たいとき：アドレスの末尾に ?machine=1（テストは ideabox.machine を使う） */
  let on=!/[?&]machine=1/.test(location.search);try{if(localStorage.getItem('ideabox.machine')==='1')on=false}catch(e){}
  de.classList.toggle('boxmode',on);
- /* 星空の会場（sky.js・試作）：?sky=1 を開いた端末だけ。?sky=0 でもとに戻る */
- let sky=!!window.IB_SKY;try{const m=location.search.match(/[?&]sky=([01])/);if(m)m[1]==='1'?localStorage.setItem('ideabox.sky','1'):localStorage.removeItem('ideabox.sky');sky=sky||localStorage.getItem('ideabox.sky')==='1'}catch(e){}
- if(on&&sky){de.classList.add('sky');document.write('<link rel="stylesheet" href="sky.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&display=swap">')}
+ /* 星空の会場（sky.js）：全員に出す。?sky=0 を開いた端末だけ前の見た目（?sky=1 でもどる）。古いブラウザ（@layer と :has が無い）は、くずれないように前の見た目のまま */
+ let sky=true;try{const m=location.search.match(/[?&]sky=([01])/);if(m)localStorage.setItem('ideabox.sky',m[1]);sky=localStorage.getItem('ideabox.sky')!=='0'}catch(e){}
+ try{sky=(sky||!!window.IB_SKY)&&'CSSLayerBlockRule'in window&&CSS.supports('selector(:has(a))')}catch(e){sky=false}
+ if(on&&sky){de.classList.add('sky');document.querySelector('meta[name=theme-color]').content='#04050c';document.write('<link rel="stylesheet" href="sky.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&display=swap">')}
  window.IBBox={on:()=>on,slot:()=>q('.bslot'),rattle:()=>{const b=q('.bbox');b.classList.remove('rattle');void b.offsetWidth;b.classList.add('rattle')}};
  const fill=()=>{q('#bxTheme').textContent=window.THEME||'';q('.bnote').style.setProperty('--n',Math.max(3,(window.THEME||'').length));H.querySelectorAll('[data-from]').forEach(i=>{const e=document.querySelector(i.dataset.from);i.textContent=e?(i.dataset.from==='#mdN'?e.textContent+'枚':e.textContent):''});
   const nw=['#mdB','#shopN'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});q('.betc').classList.toggle('new',nw)};

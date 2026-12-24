@@ -1,4 +1,4 @@
-/* 星空の会場（2026-12-24 依頼者と作っている試作。?sky=1 を開いた端末だけで動く）
+/* 星空の会場（2026-12-24 依頼者と決めた見た目。?sky=0 を開いた端末だけ前の見た目）
    ホーム＝プラネタリウム。箱が投影機で、ドームに広島の今夜8時半の本当の星空が映る。
    ・みんなの紙は、空の星になっている（星の色＝ジャンル）。引くと星が箱に降りて紙になり、入れると星が1つ増える
    ・部屋を開いているあいだと、書いているあいだは空を止める（電池のため）。重い端末では、自動で細かさを下げる
@@ -171,34 +171,28 @@ B.travel = async (to, from, swap) => {
   if (to) el(to).animate([{ opacity: 0 }, { opacity: 1 }], { duration: up(to) ? 420 : 620, easing: 'ease-out' }); else { if (up(from)) await nap(420); if (n === seq) X$.classList.remove('away') }
 };
 
-/* 工房・ゲーム広場・部品屋：会場のまん中の丸い台に、機械や店の人が立つ。絵の台を、物の足もとに合わせる */
-const STAND = [['lab', '#mach,.capwrap'], ['arcade', '.cab2.focus .cabbox,.cab2 .cabbox']];
+/* ゲーム広場：会場のドームに映画のように映す。写真は、本当に遊んでいるところ（img/sky/g/。撮り方は CLAUDE.md） */
+{ const R = document.getElementById('arcade'), row = document.getElementById('arow'), e = document.createElement('i'); e.className = 'cine'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = '<u></u><b></b>'; R.querySelector('.rbody').append(e);
+  const L = [...row.querySelectorAll('.cab2')].map(c => { const n = c.dataset.g, m = document.createElement('img'); m.className = 'film'; m.alt = ''; m.draggable = false; m.decoding = 'async'; c.querySelector('.crt2').prepend(m); c.querySelector('.cabbox').style.setProperty('--gl', `url(${new URL(`img/sky/g/${n}_g.webp`, location.href)})`); return { c, m, n, set: '' } });
+  /* 光の通り道：客席のまん中の映写機から、絵の下の角まで */
+  const fit = () => { const q = row.querySelector('.cab2.focus .crt2') || L[0].m.parentNode, a = e.getBoundingClientRect(), b = q.getBoundingClientRect(); if (!b.width || !a.width) return; e.parentNode.style.setProperty('--pb', b.bottom - a.top + 'px'); e.parentNode.style.setProperty('--pw', b.width + 'px'); const u = e.firstChild.getBoundingClientRect(); e.parentNode.style.setProperty('--ba', Math.atan2(b.width * .485, Math.max(20, u.bottom - b.bottom)) * 180 / Math.PI + 'deg') };
+  /* 映っている1本だけ動かす。となり・ゲーム中・部屋の外では止める */
+  const roll = () => { const on = R.classList.contains('on'), gv = document.getElementById('gview'), play = on && !still && !(gv && gv.classList.contains('on')) && !document.hidden; for (const o of L) { const f = o.c.classList.contains('focus'), w = !on && !o.set ? '' : play && f ? `img/sky/g/${o.n}.webp` : `img/sky/g/${o.n}0.webp`; if (w !== o.set) { o.set = w; if (w) o.m.src = w } } fit() };
+  new MutationObserver(roll).observe(R, { attributes: true, attributeFilter: ['class'], subtree: true }); addEventListener('resize', () => setTimeout(fit, 60)); document.addEventListener('visibilitychange', roll);
+  new MutationObserver(v => { for (const x of v) for (const n of x.addedNodes) if (n.id === 'gview') new MutationObserver(roll).observe(n, { attributes: true, attributeFilter: ['class'] }) }).observe(document.body, { childList: true }) }
+
+/* 工房・部品屋：会場のまん中の丸い台に、機械や店の人が立つ。絵の台を、物の足もとに合わせる */
+const STAND = [['lab', '#mach,.capwrap']];
 const stand = (R, sel) => {
   const o = [...R.querySelectorAll(sel)].find(e => e.offsetParent && e.getBoundingClientRect().width); let e = R.querySelector('.sstage'); if (!o) { if (e) e.hidden = true; return }
   if (!e) { e = document.createElement('i'); e.className = 'sstage'; e.setAttribute('aria-hidden', 'true'); (R.querySelector('.inbox') || R).prepend(e) }
-  let b = o.getBoundingClientRect(); const a = R.getBoundingClientRect(), all = R.id === 'arcade' ? [...R.querySelectorAll('.cabbox')].map(x => x.getBoundingClientRect()) : []; if (all.length > 1 && all.every(q => q.left >= a.left && q.right <= a.right)) { const l = Math.min(...all.map(q => q.left)), z = Math.max(...all.map(q => q.right)); b = { left: l, width: z - l, bottom: Math.max(...all.map(q => q.bottom)) } }
-  const w = Math.max(b.width * (R.id === 'arcade' && all.length > 1 && b.width > 400 ? 3.1 : 3.7), 900), k = b.left + b.width / 2 - a.left; e.hidden = false; e.style.cssText = `width:${w}px;height:${w * .4429}px;left:${k - w / 2}px;top:${b.bottom - a.top - w * .4429 * (R.id === 'lab' && o.id === 'mach' ? .725 : .685)}px`;
+  const b = o.getBoundingClientRect(), a = R.getBoundingClientRect();
+  const w = Math.max(b.width * 3.7, 900), k = b.left + b.width / 2 - a.left; e.hidden = false; e.style.cssText = `width:${w}px;height:${w * .4429}px;left:${k - w / 2}px;top:${b.bottom - a.top - w * .4429 * (R.id === 'lab' && o.id === 'mach' ? .725 : .685)}px`;
 };
 const stands = () => { for (const [i, q] of STAND) { const R = document.getElementById(i); if (R.classList.contains('on') && R.querySelector('.inbox')) stand(R, q) } const s = document.querySelector('.shop2'); if (s && s.querySelector('.shmc')) stand(s, '.shmc') };
 for (const [i] of STAND) { const R = document.getElementById(i); R.querySelector('.rbody').addEventListener('scroll', stands, { passive: true, capture: true }); new MutationObserver(() => { stands(); setTimeout(stands, 260) }).observe(R, { attributes: true, attributeFilter: ['class', 'hidden'], subtree: true }) }
 new MutationObserver(() => { if (document.querySelector('.shop2')) requestAnimationFrame(stands) }).observe(document.body, { childList: true }); addEventListener('resize', () => setTimeout(stands, 60));
 
-/* 保管庫：ならんでいる紙が、自分だけの星座になる（左が古い、右が新しい。多くて14こ）。星を押すと、その紙へ */
-const vout = document.getElementById('vout'), con = document.createElement('canvas'); con.className = 'scon'; con.setAttribute('aria-hidden', 'true'); document.getElementById('vtabs').before(con);
-let pts = [], ckey = '', cgo = 0;
-const line = () => {
-  const L = [...vout.querySelectorAll('.vgrid .mini[data-id]')].slice(0, 14).reverse(), w = con.parentNode.clientWidth - 28, key = L.map(m => m.dataset.id).join() + w; con.hidden = !L.length; if (!L.length || w < 50) { ckey = ''; return } if (key === ckey) return; ckey = key;
-  const h = con.offsetHeight || 190, cw = con.offsetWidth || w, d = Math.min(3, devicePixelRatio || 1), n = L.length, span = Math.min(cw - 60, 110 + n * 44); con.width = cw * d; con.height = h * d;
-  pts = L.map((m, i) => { const q = hash(m.dataset.id), a = (q & 255) / 255, b = (q >>> 8 & 255) / 255, gn = (m.className.match(/\bg-(\w+)/) || [])[1]; return { m, x: cw / 2 + (n > 1 ? (i / (n - 1) - .5) * span + (a - .5) * span / n * .5 : 0), y: h * (n > 1 ? .2 + .6 * (.45 * b + .55 * (i % 2 ? .1 + .3 * a : .6 + .3 * a)) : .5), s: { c: COL[gn] || COL.other, len: 26 + 16 * b, n: 4, t: PI / 2, k: .6, q: 1.9 } } });
-  const c = con.getContext('2d'), run = ++cgo, t0 = performance.now(), D1 = still ? 1 : 260 + n * 90;
-  const step = now => {
-    if (run !== cgo) return; const u = Math.min(1, (now - t0) / D1) * n; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, cw, h); c.strokeStyle = '#cfdcff66'; c.lineWidth = 1;
-    for (let i = 1; i < n; i++) { const p = pts[i - 1], q = pts[i], v = Math.max(0, Math.min(1, u - i + .2)); if (!v) break; const l = Math.hypot(q.x - p.x, q.y - p.y), g0 = 9 / l; if (g0 > .45) continue; const f = g0 + (1 - 2 * g0) * v; c.beginPath(); c.moveTo(p.x + (q.x - p.x) * g0, p.y + (q.y - p.y) * g0); c.lineTo(p.x + (q.x - p.x) * f, p.y + (q.y - p.y) * f); c.stroke() }
-    const keep = g; g = c; pts.forEach((p, i) => { const v = Math.max(0, Math.min(1, u - i)); if (v) glint(p.x, p.y, p.s, .85 * v) }); g = keep; if (u < n) requestAnimationFrame(step);
-  }; requestAnimationFrame(step);
-};
-new MutationObserver(line).observe(vout, { childList: true }); addEventListener('hashchange', () => { ckey = ''; if (location.hash === '#vault') setTimeout(line, 480) }); addEventListener('resize', () => setTimeout(line, 200)); setTimeout(line, 600);
-con.onclick = e => { const b = con.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, p = pts.map(p => [Math.hypot(p.x - x, p.y - y), p]).sort((a, b) => a[0] - b[0])[0]; if (p && p[0] < 34) { p[1].m.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); p[1].m.animate([{ boxShadow: '0 0 0 #ffd89a00' }, { boxShadow: '0 0 60px #ffd89acc' }, { boxShadow: '0 0 0 #ffd89a00' }], { duration: 1500, delay: 250 }) } };
 /* 部室：みんなで見上げる客席 */
 { const e = document.createElement('i'); e.className = 'sseats'; e.setAttribute('aria-hidden', 'true'); document.querySelector('#club .cbar2').before(e) }
 B.push = () => { };

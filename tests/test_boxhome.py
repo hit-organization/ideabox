@@ -1,9 +1,9 @@
-# 箱のホーム：入れる・引く・部屋・メニューが、もとの仕組みにつながっているか
+# 前の見た目（段ボールの箱。?sky=0 の端末）のホーム：入れる・引く・部屋・メニューが、もとの仕組みにつながっているか
 import asyncio
 from ibtest import *
 from playwright.async_api import async_playwright
 async def one(b,name,vp):
-  ctx,pg,errs=await mk(b,'u1',vp=vp,box=True);await enter(pg);await pg.wait_for_timeout(1500)
+  ctx,pg,errs=await mk(b,'u1',vp=vp,box=True);await ctx.add_init_script("localStorage.setItem('ideabox.sky','0')");await enter(pg);await pg.wait_for_timeout(1500)
   # はじめに開く出勤カードなどは閉じる
   await pg.evaluate("document.querySelectorAll('.stc.on').forEach(e=>e.classList.remove('on'))")
   await pg.screenshot(path=f'{OUT}/box_{name}.png')

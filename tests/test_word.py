@@ -36,7 +36,7 @@ async def writer(b,n,vp):
   ck('2つ' in await pg.inner_text('#wdSlip'),'届いた数');await pg.screenshot(path=f'{OUT}/word_{n}_4.png')
   await pg.evaluate("document.querySelector('.betc').click()");await pg.wait_for_timeout(600);await pg.screenshot(path=f'{OUT}/word_{n}_menu.png')
   ck(await pg.evaluate("getComputedStyle(document.querySelector('#wdSlip')).opacity")=='0','メニューの上に一言の紙が重ならない')
-  await pg.click('.bclose');await pg.wait_for_timeout(600);ck(await pg.evaluate("getComputedStyle(document.querySelector('#wdSlip')).opacity")=='1','閉じたら一言の紙が戻る')
+  await pg.click('.bclose');await pg.wait_for_function("getComputedStyle(document.querySelector('#wdSlip')).opacity==='1'",timeout=9000)   # 閉じたら一言の紙が戻る
   await pg.click('#wdSlip');await pg.wait_for_timeout(700);await pg.screenshot(path=f'{OUT}/word_{n}_5.png')
   ck('正門' in await pg.inner_text('.wdw') and not await pg.evaluate('window.PWN') and await pg.locator('.wdw img').count()==0,'一言')
   await pg.click('#wdNext');await pg.wait_for_timeout(300);ck(await pg.inner_text('.wdw')=='わたしも困ってる','次');ck(await pg.locator('#wdNext').count()==0,'次はない')
