@@ -769,7 +769,7 @@ const G=Object.fromEntries(GENRES.map(g=>[g.id,g]));
    紙が無い週・消された週は、下の問いかけ（ISO週 1〜53 の順。| は改行の位置） */
 const ODQ=["正月あけの眠気を|ふきとばすには？","冬の朝、布団から|出られる仕組みは？","雪の日の通学を|少し楽しくするには？","テスト前の自分を|助ける道具は？","テスト勉強を|1人でやらない方法は？","レポートの締め切りを|守れる仕組みは？","寒い教室で|あったかく過ごすには？","春休みに部室で|1日だけ開く店は？","使わなくなった教科書、|どうする？","引っこしのゴミを|宝物に変えるには？","卒業する先輩に|残してほしいものは？","一人暮らしの1日目に|ほしかったものは？","新しい友だちと|最初に話すきっかけは？","新入生が迷わない|学内マップは？","サークルを選ぶとき、|何が見たい？","部室に人が|来たくなるしかけは？","連休の予定がない人と|何をする？","連休明けのやる気を|取りもどすには？","学食で1つだけ|変えられるなら？","授業の空きコマに|行きたい場所は？","通学の30分を|得した気分にするには？","傘を忘れた日に|助かる仕組みは？","雨の日だけの|楽しみを作るなら？","洗たく物が乾かない日、|どうする？","忘れ物を|ゼロにするには？","スマホを見ない時間を|作るには？","夏までに部で|1つ作るなら？","暑い日の学内に|ほしいものは？","テスト期間の自習席、|どう分け合う？","夏休みに仲間と|やってみたいことは？","広島の夏に|足りないものは？","お金をかけずに|夏を遊びきるには？","地元のいいものを|広めるには？","ひまな1日を|100円で楽しむには？","災害の日に|学生ができることは？","夏休みの発見を|部で分け合うには？","バイト先の|「もったいない」は？","後期の自分を|助ける習慣は？","朝ごはんを食べる人を|増やすには？","図書館に|行きたくなるしかけは？","学園祭で|行列ができる店は？","学園祭に来た人が|忘れないしかけは？","ハロウィンに大学で|1日だけやるなら？","推しの話を|もっとしやすくするには？","運動不足の人が|つい動くしかけは？","自炊が続く|小さい工夫は？","自販機に1本|足せるなら？","就活で知りたいのに|聞けないことは？","寒い日の待ち時間を|楽しくするには？","来年の自分に|1つ送るなら？","クリスマスに1人でも|楽しい過ごし方は？","今年やり残したことを|1日で終えるには？","来年、部で|最初にやることは？"];
 const weekKey=(d=new Date())=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-n+3);const y=t.getUTCFullYear(),f=new Date(Date.UTC(y,0,4));const w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);return y+'-W'+w};
-const odQ=w=>ODQ[(+w.split('-W')[1]-1)%53];
+const odQ=w=>ODQ[(+w.split('-W')[1]-1)%53];window.odQ=odQ;window.weekKey=weekKey;
 let THEME=odQ(weekKey()).replace('|','');window.THEME=THEME; /* 決まるまでの仮。ホームの大きい字は odRaw が決まってから出す */
 /* 長い文を、言葉の切れ目で2〜3行に分ける（1行の字数がそろうように） */
 const odLines=t=>{if(t.includes('|'))return t.split('|');const n=t.length,k=n<=9?1:n<=22?2:3;if(k===1)return [t];let W;try{W=[...new Intl.Segmenter('ja',{granularity:'word'}).segment(t)].map(x=>x.segment)}catch(e){W=t.match(/[^、。]+[、。]?|[、。]/g)||[t]}
@@ -2185,7 +2185,7 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
  {const b=document.createElement('button');b.className='xfh';b.id='xfh';b.setAttribute('aria-label','引き継ぎ（機種変更）');b.innerHTML='<i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="7.5" height="14" rx="1.6"/><rect x="13.5" y="5" width="7.5" height="14" rx="1.6"/><path d="M8.5 12h7M13.5 10l2 2-2 2"/></svg></i><span>端末をつなぐ</span>';b.onclick=()=>$('#xfOpen').click();document.body.appendChild(b)}setInterval(dash,60000);
  $('#dkSt').onclick=()=>{click();open(false)};
  $('#dkTd').onclick=()=>{const o=get();if(o.used===today()){click();toast('今日の1枚は引きました。また明日！');return}$('#stToday').onclick()};
- $('#dkOd').onclick=()=>{window.__odai=true;openPad()};
+ IB.openOd=()=>{window.__odai=true;openPad()};$('#dkOd').onclick=()=>{if(!(IB.answers&&IB.answers()))IB.openOd()};
  $('#stOpen').onclick=()=>{click();open(false)};$('#stClose').onclick=()=>{click();C.classList.remove('on');$('#tcLamp').classList.remove('on');$('#tcCard').classList.remove('out')};C.addEventListener('click',e=>{if(e.target===C)C.classList.remove('on')});
  $('#stToday').onclick=()=>{const o=get();if(o.used===today())return;
   if(!stockN()){C.classList.remove('on');toast('箱が空っぽ。今週のお題で書いてみよう');window.__odai=true;setTimeout(()=>{location.hash='';openPad();$('#odai').setAttribute('aria-pressed','true')},300);return}
@@ -4653,6 +4653,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 </script>
 <script src="boxworld.js"></script>
 <script src="word.js"></script>
+<script src="answers.js"></script>
 <script>if(document.documentElement.classList.contains('sky'))document.write('<script src="sky.js"><\/script>')</script>
 </body>
 </html>

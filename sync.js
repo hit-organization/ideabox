@@ -189,7 +189,7 @@ async function boot() {
   /* ---------- 今週のお題：「困りごと」の紙から1枚 ----------
      elec/odai_{週} に紙の番号だけを残して、その週は全員同じにする（文は残さない。紙が消されたら、問いかけにもどる）。
      選ぶのは、掲示板の紙と、「お題に選ばれることがある」と書いた画面から箱に入った紙（od:1）だけ */
-  let odDocs = {}, odTry = 0; const odOk = {}, base = new Map();
+  let odDocs = {}, odPicks = {}, odTry = 0; const odOk = {}, base = new Map();
   const odLine = t => { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length > 32) t = (t.match(/^[^。！？!?]+[！？!?]?/) || [''])[0]; t = t.replace(/[。.]+$/, ''); return t.length >= 5 && t.length <= 32 ? t : '' };
   const odAble = x => !!x && x.genre === 'trouble' && x.mode === 'text' && !x.parts && !x.sample && !x.theme && !!odLine(x.text);
   const odAll = () => { const M = new Map();
@@ -205,6 +205,12 @@ async function boot() {
         runTransaction(db, async tx => { const r = doc(db, 'elec', 'odai_' + w), g = await tx.get(r); if (!g.exists()) tx.set(r, { w, id, t: Date.now() }) }).catch(() => { }) }
       return undefined }
     const c = odDocs[w] && odAll().get(odDocs[w]); return c ? { t: odLine(c.x.text), mine: isMe(c.by) } : null };
+  // みんなの答え：その週のお題で書かれた紙（theme がお題と同じ）と、困りごとの人が選んだ1枚（elec/odpick_{週}）。q は問いかけの週の文
+  IBS.answers = (w, q) => {
+    if (!(odOk.i && odOk.b && odOk.e) || !(w in odDocs)) return null;
+    const c = odDocs[w] && odAll().get(odDocs[w]), t = c ? odLine(c.x.text) : '', th = t || q, lo = Date.now() - 30 * 864e5;
+    return { t, mine: !!c && isMe(c.by), pick: odPicks[w] || '', list: rawIdeas.filter(x => x.idea.theme === th && x.t > lo).map(x => ({ id: x.id, t: x.t, me: ids.has(x.by), x: x.idea })) } };
+  IBS.odaiPick = (w, id) => runTransaction(db, async tx => { const r = doc(db, 'elec', 'odpick_' + w), g = await tx.get(r); if (!g.exists()) tx.set(r, { w, id, by: uid, t: Date.now() }) });
   IBS.odaiNext = () => { const c = odOk.i && odOk.b && odOk.e && odPick(); return c ? odLine(c.x.text) : '' };
 
   /* ---------- 引く：みんなの投稿 ---------- */
@@ -330,10 +336,11 @@ async function boot() {
   watchMonth(mk());
   const ex = { hof: {}, yaru: [], task: {} };
   onSnapshot(collection(db, 'elec'), s => {
-    ex.hof = {}; ex.yaru = []; ex.task = {}; odDocs = {};
+    ex.hof = {}; ex.yaru = []; ex.task = {}; odDocs = {}; odPicks = {};
     s.docs.forEach(d => { const id = d.id, x = d.data();
       if (id.startsWith('hof_')) { try { ex.hof[x.m] = sane(JSON.parse(x.h)) } catch (e) { } }
       else if (id.startsWith('odai_')) odDocs[id.slice(5)] = String(x.id || '');
+      else if (id.startsWith('odpick_')) odPicks[id.slice(7)] = String(x.id || '');
       else if (id.startsWith('yaru_')) ex.yaru.push(sane(x));
       else if (id.startsWith('task_')) { try { ex.task[x.m] = sane(JSON.parse(x.j)) } catch (e) { } } });
     refresh(); odGot('e', s);

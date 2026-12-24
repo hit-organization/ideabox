@@ -792,6 +792,16 @@ html.boxmode .wdp .sheet:not(#_#_#_#_#_) canvas{position:static!important;width:
 .wdm.go i.l{font-size:.72em}.wdm u{text-decoration:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .wdm.dn,.bxh.open #wdSlip,html:has(.stage .fly) #wdSlip,html:has(.bbox.dive) #wdSlip{opacity:0;pointer-events:none}
 .wdm[hidden]{display:none}
+/* みんなの答え（answers.js） */
+.anp .anl{margin:0;text-align:center;font-size:16px;letter-spacing:.2em}.anp .anq{margin:12px 0 26px;text-align:center;font:900 min(30px,calc((100vw - 40px)/var(--n,3)))/1.4 var(--ui)}.anp .anq span{display:block;white-space:nowrap}
+.anc{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1*max(20px,50vw - 280px));padding:0 max(38px,calc(50vw - 240px)) 6px;scrollbar-width:none;outline:0}.anc::-webkit-scrollbar{display:none}
+.ani{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid}
+html.boxmode .anc .ani .sheet:not(#_#_#_#_#_){min-height:min(250px,34vh)!important;padding:22px 24px!important;display:flex!important;flex-direction:column}
+html.boxmode .anc .ani .sheet:not(#_#_#_#_#_) .tx{font-size:26px!important;-webkit-line-clamp:none}html.boxmode .anc .ani .sheet[data-s="3"]:not(#_#_#_#_#_) .tx{font-size:20px!important}
+.anm{margin:auto 0 0;padding-top:14px;font:700 15px/1.4 var(--ui);color:#8a5a10}
+.ann{margin:14px 0 0;min-height:1.5em;text-align:center;font-size:16px;letter-spacing:.1em}.anr[hidden]{display:none}
+.anh{display:block;font:700 15px/1.4 var(--ui);font-style:normal}.anh[hidden]{display:none!important}
+@media (max-height:700px){.anp .anq{margin:8px 0 18px;font-size:min(26px,calc((100vw - 40px)/var(--n,3)))}html.boxmode .anc .ani .sheet:not(#_#_#_#_#_){min-height:28vh!important}.ann{margin-top:8px}}
 .wdlist{display:grid;gap:10px;width:100%;margin:18px auto 0}
 .wdi{border:0;border-radius:3px;background:#fff;color:#1d1916;font:900 19px/1.5 var(--ui);text-align:left;padding:16px 18px;cursor:pointer;overflow-wrap:anywhere}
 .wdn{margin:0 0 16px;padding:14px 18px;background:#fff;color:#1d1916;border-radius:3px;font:700 14px/1.5 var(--ui)}.wdn small{font-size:14px;display:block}.wdn b{font-weight:900;font-size:21px;overflow-wrap:anywhere}

@@ -57,7 +57,7 @@ html.sky #reader .racts .tb2:is(.pri,#rNext):not(#rClose){background:none!import
 html.sky #reader #rFav[aria-pressed=true]{color:var(--glow)!important}
 html.sky .skip{background:none!important;color:var(--cream)!important;box-shadow:none!important;border:0!important;font:600 15px/1 var(--ui)!important;letter-spacing:.08em!important}
 html.sky #toast{background:#080a18e6!important;color:var(--cream)!important;font:600 15px/1.6 var(--ui)!important;box-shadow:inset 0 0 0 1px #fff6e433!important;border-radius:99px!important;padding:10px 20px!important;text-align:center!important}
-html.sky:not(:has(:is(.room,#reader,#pad,.wdpg:not([hidden]),.shop2,#pview,.modal,.gsheet).on)) #toast{top:47.5%!important;bottom:auto!important;box-shadow:none!important;background:#04050cb8!important}
+html.sky:not(:has(:is(.room,#reader,#pad,.shop2,#pview,.modal,.gsheet).on)):not(:has(.wdpg:not([hidden]))) #toast{top:47.5%!important;bottom:auto!important;box-shadow:none!important;background:#04050cb8!important}
 /* 書く */
 html.sky #pad{background:linear-gradient(#04050ca6,#04050ce0 60%)!important}
 html.sky #pad .stk .st{background:none!important;color:#fff6e4cc!important;box-shadow:none!important;border:0!important;border-radius:0!important;transform:none!important;rotate:0deg!important;opacity:1!important;font:600 15px/1 var(--ui)!important;letter-spacing:0!important;clip-path:none!important}
@@ -302,6 +302,8 @@ html.sky #club .ph-vote .cand .vbtn{margin:0 60px!important;width:auto!important
 @media (min-width:480px){html.sky #club .ph-vote .cnav.l{left:calc(50% - 190px)!important}html.sky #club .ph-vote .cnav.r{right:calc(50% - 190px)!important}}
 html.sky #club .carw .vstamp{display:none!important}html.sky #club .carw .cand.voted .vbtn{background:none!important;box-shadow:inset 0 0 0 1.5px var(--glow)!important;color:var(--glow)!important}
 html.sky .picker .mini .ml{font-size:13px!important}
+html.sky .anc .sheet .tx{word-break:auto-phrase!important;text-wrap:pretty!important}html.sky .anc .sheet:not([data-s="3"]) .tx{text-wrap:balance!important}html.sky .anp .anl{font:600 15px/1.5 var(--ui)!important;letter-spacing:.42em!important;text-indent:.42em!important;opacity:.85!important}html.sky .anp .anq{font-weight:700!important;letter-spacing:.05em!important}
+html.sky .bxh .bnote .anh{width:fit-content!important;margin:14px auto 0!important;padding:8px 14px!important;pointer-events:auto!important;color:var(--cream)!important;font:600 16px/1.4 var(--ui)!important;letter-spacing:.08em!important;opacity:.92!important}html.sky .bxh .bnote .anh.new::before{content:""!important;display:inline-block!important;width:8px!important;height:8px!important;margin-right:9px!important;border-radius:50%!important;background:var(--glow)!important;vertical-align:.12em!important}
 html.sky #tpage .osu{align-content:center!important;gap:8px!important;min-height:72px!important;padding:0!important;border:0!important;border-radius:14px!important;box-shadow:none!important;background:linear-gradient(#fff3d2,#f3cb80)!important;color:#1c1206!important;font:700 19px/1 var(--ui)!important}html.sky #tpage .osu small{font:600 14px/1 var(--ui)!important;opacity:.85!important}html.sky #tpage .osu.on{background:none!important;box-shadow:inset 0 0 0 1.5px var(--glow)!important;color:var(--glow)!important}
 /* とても小さいスマホ */
 @media (max-width:350px){html.sky .mdpb .mdwk li span{font-size:13px!important;letter-spacing:0!important}html.sky #arcade #asub{font-size:15px!important}html.sky #pvtray .tb2{font-size:11px!important;letter-spacing:0!important}}
