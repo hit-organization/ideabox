@@ -1,5 +1,5 @@
 /* 星空の会場（2026-12-24 依頼者と決めた見た目。?sky=0 を開いた端末だけ前の見た目）
-   ホーム＝プラネタリウム。箱が投影機で、ドームに広島の今夜8時半の本当の星空が映る。
+   ホーム＝プラネタリウム。箱が投影機で、ドームに広島の初夏の夜（6月の夜9時半ごろ・七夕の少し前）の本当の星空が映る。夏の大三角（ベガ・アルタイル・デネブ）が題字の下に来る。
    ・みんなの紙は、空の星になっている（星の色＝ジャンル）。引くと星が箱に降りて紙になり、入れると星が1つ増える
    ・部屋を開いているあいだと、書いているあいだは空を止める（電池のため）。重い端末では、自動で細かさを下げる
    星：HYG Database（astronexus, CC BY-SA 4.0）→ img/sky/stars.json［赤経°, 赤緯°, 等級, 色］
@@ -14,9 +14,9 @@ B.slot = () => $('.smouth');
 
 let g = cv.getContext('2d'), W, H, D, S = [], BR = [], gl = [], tr = [], mine = [], last = 0, next = .8, T = [-9, -9, -8, -8], HZ, CY, K, ang = 0, M = [], HZ0 = 0, view = 0, q0 = window.__skyQ || 2.5, open = 0;
 let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, { sin, cos, PI } = Math;
-/* 広島（北緯34.4度・東経132.5度）の、今日の夜8時半の空。東の少し南を見上げる */
-const LAT = 34.4 * PI / 180, ALT = 60 * PI / 180, FACE = -64 * PI / 180;
-const day = (() => { const n = new Date(Date.now() + 324e5); return Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 11, 30) / 864e5 + 2440587.5 - 2451545 })(), LST = ((280.46062 + 360.98564737 * day + 132.45) % 360) * PI / 180;
+/* 広島（北緯34.4度・東経132.5度）の、初夏の夜（6月7日 午後9時半ごろ）の空。東の空を見上げる */
+const LAT = 34.4 * PI / 180, WIDE = [30 * PI / 180, -66 * PI / 180], TALL = [60 * PI / 180, -110 * PI / 180]; let [ALT, FACE] = TALL;
+const day = Date.UTC(2026, 5, 7, 12, 38) / 864e5 + 2440587.5 - 2451545, LST = ((280.46062 + 360.98564737 * day + 132.45) % 360) * PI / 180;
 const cam = () => {
   const L = LST + ang, cl = cos(LAT), sl = sin(LAT), cL = cos(L), sL = sin(L), ca = cos(FACE), sa = sin(FACE), cA = cos(ALT), sA = sin(ALT);
   const x = [cL, sL, 0], w = [sL, -cL, 0], So = x.map((v, i) => v * sl - (i == 2 ? cl : 0)), U = x.map((v, i) => v * cl + (i == 2 ? sl : 0)), f = So.map((v, i) => v * ca + w[i] * sa), R = So.map((v, i) => -v * sa + w[i] * ca);
@@ -31,7 +31,7 @@ const size = () => {
   W = X$.clientWidth; H = X$.clientHeight; if (!W || !H) return; D = Math.min(q0, devicePixelRatio || 1);
   X$.style.setProperty('--u', Math.min(W / 100, H * .004623) + 'px');
   for (const c of [cv, cv2]) { c.width = W * D; c.height = H * D }
-  HZ0 = HZ = hall.offsetTop + hall.offsetHeight * .052; K = Math.max(HZ * .7 / 2 / Math.tan(ALT / 2), W / 2.31); CY = HZ - 2 * K * Math.tan(ALT / 2); tilt();
+  HZ0 = HZ = hall.offsetTop + hall.offsetHeight * .052; [ALT, FACE] = W > H ? WIDE : TALL; K = W > H ? Math.max(HZ, W / 3.8) : Math.max(HZ * .7 / 2 / Math.tan(ALT / 2), W / 2.31); CY = HZ - 2 * K * Math.tan(ALT / 2); tilt();
   const R = document.createRange(); R.selectNodeContents(title); const b = R.getBoundingClientRect(), f = parseFloat(getComputedStyle(title).fontSize);
   T = b.width ? [b.left - f * .15, b.top - f * .42, b.right + f * .15, b.bottom - f * .02] : [-9, -9, -8, -8];
 };
@@ -41,9 +41,9 @@ let G = null, P1, P2, buf, quad, N = 0, img;
 const FS=`precision highp float;uniform vec2 R;uniform float K,CY,D,X;uniform mat3 M,Q;uniform sampler2D m;uniform float cA,sA;
 float h1(float n){return fract(sin(n*127.1)*43758.5);}
 void main(){vec2 P=vec2(gl_FragCoord.x/D-R.x*.5,CY-(R.y-gl_FragCoord.y/D))/(2.*K);float q=dot(P,P);vec3 v=vec3(2.*P,1.-q)/(1.+q);float al=asin(clamp(v.y*cA+v.z*sA,-1.,1.)),az=atan(v.x,v.z*cA-v.y*sA);
- vec3 e=v*M,g=Q*e;vec3 w=texture2D(m,vec2(.5-atan(g.y,g.x)/6.283185,.5+asin(clamp(g.z,-1.,1.))/3.141593)).rgb;float l=dot(w,vec3(.35,.45,.2));
+ vec3 e=M*v,g=Q*e;vec3 w=texture2D(m,vec2(.5-atan(g.y,g.x)/6.283185,.5+asin(clamp(g.z,-1.,1.))/3.141593)).rgb;float l=dot(w,vec3(.35,.45,.2));
  float a=max(al,0.),ext=1.-exp(-a*5.);
- vec3 c=mix(vec3(.030,.040,.092),vec3(.006,.008,.022),smoothstep(0.,1.1,a));c+=vec3(.62,.72,1.)*pow(l,1.3)*.30*ext*X;c+=mix(vec3(l),w,.6)*.05*ext*X;
+ vec3 c=mix(vec3(.030,.040,.092),vec3(.006,.008,.022),smoothstep(0.,1.1,a));c+=vec3(.62,.72,1.)*pow(l,1.3)*.46*ext*X;c+=mix(vec3(l),w,.6)*.05*ext*X;
  c+=vec3(.09,.12,.26)*exp(-a*5.)*.9+vec3(.60,.33,.16)*exp(-a*15.)*.42*(.75+.25*sin(az*2.+1.));
  // ドームの板のつぎ目
  float px=1./(2.*K*D);float s1=abs(fract(az/.19635+.5)-.5)*.19635*cos(al),s2=abs(fract(al/.2618+.5)-.5)*.2618;float sm=max(1.-smoothstep(0.,px*2.2,s1),1.-smoothstep(0.,px*2.2,s2));c*=1.-.13*sm*(1.-smoothstep(1.2,1.5,al));
@@ -51,9 +51,9 @@ void main(){vec2 P=vec2(gl_FragCoord.x/D-R.x*.5,CY-(R.y-gl_FragCoord.y/D))/(2.*K
  float hh=.030+.020*sin(az*3.1+.6)+.011*sin(az*7.7+2.)+.004*sin(az*23.);float id=floor(az*62.),u=h1(id),b=step(.52,u)*(.026+.022*h1(id+9.))*step(-.7,sin(az*2.3+4.));float id2=floor(az*105.+.4);b=max(b,step(.6,h1(id2+50.))*(.018+.024*h1(id2+77.)));float ct=step(hh,b);hh=max(hh,b);
  float k=smoothstep(-px*1.2,px*1.2,al-hh);c=mix(vec3(.004,.005,.011),c,k);
  vec2 wc=vec2(az*620.,al*620.),wi=floor(wc),wf=fract(wc);if(ct>.5&&al>.012&&al<b-.004&&h1(wi.x*3.7+wi.y*91.3)>.93&&wf.x>.3&&wf.x<.75&&wf.y>.35&&wf.y<.75)c+=vec3(.55,.36,.16)*.6;
- c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/200.;gl_FragColor=vec4(c,1.);}`;
+ c+=(fract(sin(dot(mod(gl_FragCoord.xy,61.),vec2(12.9898,78.233)))*43758.5453)-.5)/200.;gl_FragColor=vec4(c,1.);}`;
 const VS=`precision highp float;attribute vec3 e;attribute vec4 c;attribute vec4 k;uniform mat3 M;uniform vec2 R;uniform float K,CY,D,t,cA,sA,tw,X;uniform vec4 T;varying vec4 vc;varying float vb;
-void main(){vec3 v=e*M;v=vec3(dot(e,M[0]),dot(e,M[1]),dot(e,M[2]));vec2 p=vec2(R.x*.5,CY)+vec2(2.*K,-2.*K)*v.xy/(1.+v.z);float al=v.y*cA+v.z*sA;float a=c.a*smoothstep(.05,.34,al)*(1.-tw*k.y*(.5+.5*sin(t*k.z+k.w)))*X;
+void main(){vec3 v=e*M;v=vec3(dot(e,M[0]),dot(e,M[1]),dot(e,M[2]));vec2 p=vec2(R.x*.5,CY)+vec2(2.*K,-2.*K)*v.xy/(1.+v.z);float al=v.y*cA+v.z*sA;float a=c.a*smoothstep(.04,.24,al)*(1.-tw*k.y*(.5+.5*sin(t*k.z+k.w)))*X;
  vec2 b=smoothstep(T.xy-7.,T.xy+5.,p)*(1.-smoothstep(T.zw-5.,T.zw+7.,p));a*=1.-b.x*b.y;if(v.z<-.7)a=0.;gl_Position=vec4(p.x/R.x*2.-1.,1.-p.y/R.y*2.,0.,1.);gl_PointSize=k.x*D;vb=step(6.,k.x);vc=vec4(c.rgb,a);}`;
 const PS=`precision mediump float;varying vec4 vc;varying float vb;void main(){float d=length(gl_PointCoord-.5)*2.;float a=vb>.5?exp(-d*d*42.)*1.3+exp(-d*7.)*.34*(1.-d):exp(-d*d*3.4)*(1.-d*d);a=max(a,0.)*vc.a;gl_FragColor=vec4(mix(vc.rgb,vec3(1.),vb*exp(-d*d*50.)*.7)*a,1.);}`;
 const Q = [-.0548756, -.8734371, -.4838350, .4941094, -.4448296, .7469823, -.8676661, -.1980764, .4559838], ROOM = 80;
@@ -67,7 +67,7 @@ function start() {
     G = cv2.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' }); if (!G || G.isContextLost()) { G = null; return }
     P1 = prog('attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}', FS); P1.a = G.getAttribLocation(P1.p, 'a');
     P2 = prog(VS, PS); P2.a = [['e', 3, 0], ['c', 4, 12], ['k', 4, 28]].map(([n, c, o]) => [G.getAttribLocation(P2.p, n), c, o]);
-    quad = G.createBuffer(); G.bindBuffer(G.ARRAY_BUFFER, quad); G.bufferData(G.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), G.STATIC_DRAW);
+    quad = G.createBuffer(); G.bindBuffer(G.ARRAY_BUFFER, quad); G.bufferData(G.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), G.STATIC_DRAW);
     G.bindTexture(G.TEXTURE_2D, G.createTexture()); G.pixelStorei(G.UNPACK_FLIP_Y_WEBGL, true); G.texImage2D(G.TEXTURE_2D, 0, G.RGB, G.RGB, G.UNSIGNED_BYTE, img);
     for (const [a, v] of [[G.TEXTURE_MIN_FILTER, G.LINEAR], [G.TEXTURE_MAG_FILTER, G.LINEAR], [G.TEXTURE_WRAP_S, G.REPEAT], [G.TEXTURE_WRAP_T, G.CLAMP_TO_EDGE]]) G.texParameteri(G.TEXTURE_2D, a, v);
     const f = new Float32Array((S.length + ROOM) * 11); S.forEach((s, i) => f.set(row(s), i * 11));
@@ -82,7 +82,7 @@ const sky = t => {
   if (!G) { BR.concat(mine).forEach(s => { const p = pos(s); if (p[1] > 0 && p[1] < HZ - 14 && !off(p)) { g.fillStyle = `rgba(${s.c},${Math.min(1, s.al)})`; g.beginPath(); g.arc(p[0], p[1], Math.min(1.8, s.sz * .3), 0, 7); g.fill() } }); return }
   G.viewport(0, 0, cv2.width, cv2.height);
   const set = q => { G.useProgram(q.p); const u = q.u; G.uniform2f(u.R, W, H); G.uniform1f(u.K, K); G.uniform1f(u.CY, CY); G.uniform1f(u.D, D); G.uniform1f(u.X, X * X); G.uniform1f(u.cA, cos(ALT)); G.uniform1f(u.sA, sin(ALT)); G.uniformMatrix3fv(u.M, false, M.flat()) };
-  set(P1); G.uniformMatrix3fv(P1.u.Q, false, [Q[0], Q[3], Q[6], Q[1], Q[4], Q[7], Q[2], Q[5], Q[8]]); G.disable(G.BLEND); G.bindBuffer(G.ARRAY_BUFFER, quad); [0, 1, 2].forEach(i => G.disableVertexAttribArray(i)); G.enableVertexAttribArray(P1.a); G.vertexAttribPointer(P1.a, 2, G.FLOAT, false, 0, 0); G.drawArrays(G.TRIANGLES, 0, 3);
+  set(P1); G.uniformMatrix3fv(P1.u.Q, false, [Q[0], Q[3], Q[6], Q[1], Q[4], Q[7], Q[2], Q[5], Q[8]]); G.disable(G.BLEND); G.bindBuffer(G.ARRAY_BUFFER, quad); [0, 1, 2].forEach(i => G.disableVertexAttribArray(i)); G.enableVertexAttribArray(P1.a); G.vertexAttribPointer(P1.a, 2, G.FLOAT, false, 0, 0); G.drawArrays(G.TRIANGLE_STRIP, 0, 4);
   set(P2); G.uniform1f(P2.u.t, t); G.uniform1f(P2.u.tw, still ? 0 : 1); G.uniform4f(P2.u.T, ...(open || view > .2 ? [-9, -9, -8, -8] : T)); G.enable(G.BLEND); G.blendFunc(G.ONE, G.ONE); G.bindBuffer(G.ARRAY_BUFFER, buf); P2.a.forEach(([l, n, o]) => { G.enableVertexAttribArray(l); G.vertexAttribPointer(l, n, G.FLOAT, false, 44, o) }); G.drawArrays(G.POINTS, 0, N);
 };
 
@@ -102,7 +102,7 @@ function draw(ms) {
   if (busy()) { last = (ms - zero) / 1000; return }
   if (view !== goal) { view = still ? goal : goal ? Math.min(1, view + Math.min(260, gap) / 760) : Math.max(0, view - Math.min(260, gap) / 760); tilt() }
   if (gap < 400 && !goal && !window.__skyQ) { slow += gap; if (++cnt === 45) { if (slow / cnt > 46 && q0 > .8) { q0 = Math.max(.75, Math.min(q0, devicePixelRatio || 1) * .66); size() } slow = cnt = 0 } }
-  const t = (ms - zero) / 1000, dt = Math.min(.05, t - last); last = t; open = rd.classList.contains('on'); if (!still) ang += dt * .0012; cam(); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); sky(t);
+  const t = (ms - zero) / 1000, dt = Math.min(.05, t - last); last = t; open = rd.classList.contains('on'); if (!still) ang = .045 * sin(t * .024) - .01; cam(); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); sky(t);
   if (t > next) { next = t + .55 + r() * 1.1; for (let i = 0; i < 30; i++) { const s = BR[r() * BR.length | 0], p = s && pos(s); if (p && p[0] > 14 && p[0] < W - 14 && p[1] > 14 && edge(p[1]) > .6 && !off(p) && !gl.some(q => q.s === s)) { gl.push({ s, t, d: .7 + r() * .7, m: still ? 0 : .55 + r() * .45 }); break } } }
   gl = gl.filter(q => { const u = (t - q.t) / q.d; if (u >= 1) return 0; const p = pos(q.s); glint(p[0], p[1], q.s, q.m * Math.pow(sin(PI * Math.pow(u, .55)), 2)); return 1 });
   tr = tr.filter(q => {
@@ -120,7 +120,7 @@ const tint = c => c < -.05 ? [176, 200, 255] : c < .2 ? [208, 222, 255] : c < .6
 const mk = (ra, de, m, c) => {
   const F = Math.pow(10, -.4 * (m - 2)), k = tint(c + (r() - .5) * .25); ra *= PI / 180; de *= PI / 180;
   return { e: [cos(de) * cos(ra), cos(de) * sin(ra), sin(de)], c: k, m, q: Math.min(1.5, .5 + F * .4), p: r() * 7, F, n: [4, 4, 4, 6, 8, 2][r() * 6 | 0], t: r() < .6 ? PI / 2 : r() * 3, k: .35 + r() * .55, len: 12 + r() * 14 + Math.min(12, F * 3),
-    sz: m < 2.6 ? Math.min(26, 11 + F * 4.5) : Math.max(1.5, Math.min(3.4, 1.45 + Math.pow(F, .42) * 2.1)) * (.9 + r() * .2), al: Math.min(1, m < 2.6 ? .62 + F * .25 : .09 + Math.pow(F, .52) * 1.05) * (.85 + r() * .3), w: .1 + r() * .28, f: .6 + r() * 2.6 };
+    sz: m < 2.6 ? Math.min(34, 10 + F * 4.8) : Math.max(1.5, Math.min(3.4, 1.45 + Math.pow(F, .42) * 2.1)) * (.9 + r() * .2), al: Math.min(1, m < 2.6 ? .62 + F * .25 : .09 + Math.pow(F, .52) * 1.05) * (.85 + r() * .3), w: .1 + r() * .28, f: .6 + r() * 2.6 };
 };
 
 /* ---- みんなの紙の星（新しい順に多くて40こ）。場所は紙ごとに決まっている ---- */
@@ -128,7 +128,7 @@ const COL = { trouble: [255, 205, 96], trend: [255, 158, 184], news: [150, 196, 
 const papers = () => { try { const own = IB.store.get().filter(x => (x.kind || 'mine') !== 'drawn' && !x.deleted), P = window.IBS && IBS.on ? IBS.pool() : []; const k = new Set(); return own.concat(P).filter(x => x && x.id && !k.has(x.id) && k.add(x.id)) } catch (e) { return [] } };
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return (h ^ h >>> 13) >>> 0 };
 const place = id => { const h = hash(id), a = (h & 1023) / 1023, b = (h >>> 10 & 1023) / 1023, w = Math.min(W * .88, 900), y0 = Math.max(T[3], H * .1) + 18; return [W / 2 + (a - .5) * w, y0 + b * Math.max(20, HZ - H * .10 - y0)] };
-const star = (i, at) => ({ ...mk(0, 0, 1.6, .9), id: i.id, e: toSky(...(at || place(i.id))), c: COL[i.genre] || COL.other, al: .72, sz: 12, w: .25, k: .6, len: 26, n: 4, t: PI / 2 });
+const star = (i, at) => ({ ...mk(0, 0, 1.6, .9), id: i.id, e: toSky(...(at || place(i.id))), c: COL[i.genre] || COL.other, al: .55, sz: 8, w: .25, k: .6, len: 26, n: 4, t: PI / 2 });
 let held = new Set();
 const crowd = () => { if (!S.length || tr.length || !W || view) return; const L = papers().filter(i => !held.has(i.id)).slice(0, 40), old = new Map(mine.map(s => [s.id, s])); mine = L.map(i => { const s = old.get(i.id), p = s && pos(s); return s && p[0] > 8 && p[0] < W - 8 && p[1] < HZ - H * .04 ? s : star(i) }); put() };
 
