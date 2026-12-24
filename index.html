@@ -1370,7 +1370,7 @@ function renderVault(){segSet($('#vtabs'),'k',vt);gbtn($('#vg'),vg,'');
  $('#vview').innerHTML=`<svg viewBox="0 0 24 24">${vView==='dig'?IC.grid:IC.stack}</svg>`;$('#vview').setAttribute('aria-label',vView==='dig'?'一覧で見る':'ディグで見る');
  const L=vitems(),out=$('#vout'),hand=vq&&all().some(x=>x.mode==='hand'&&!x.deleted);
  $('#vcount').innerHTML=L.length?`${L.length}枚 <button class="sortt" id="sortt">${vNew?'新しい順':'古い順'} ⇅</button>${hand?' ・ 手書きの紙はことば検索に出ません':''}`:'';if($('#sortt'))$('#sortt').onclick=()=>{vNew=!vNew;digI=0;click();renderVault()};segSet($('#vsw'),'v',vView);
- if(!L.length){vbarUpd();out.innerHTML=`<div class="empty">${vq?'見つかりませんでした。':{mine:'まだ投稿がありません。<br>ホームの青いボタンから書いてみてください。',drawn:'まだ引いていません。<br>ホームの赤いボタンで一枚どうぞ。',fav:'お気に入りはまだありません。<br>紙を開いて「お気に入り」を押すと入ります。',trash:'ごみ箱は空です。'}[vt]}</div>`;return}
+ if(!L.length){vbarUpd();out.innerHTML=`<div class="empty">${vq?'見つかりませんでした。':{mine:'まだ投稿がありません。<br>ホームの「入れる」から書いてみてください。',drawn:'まだ引いていません。<br>ホームの「引く」で一枚どうぞ。',fav:'お気に入りはまだありません。<br>紙を開いて「お気に入り」を押すと入ります。',trash:'ごみ箱は空です。'}[vt]}</div>`;return}
  if(vView==='list'||vSelMode){out.innerHTML=`<div class="vgrid">${L.map(x=>mini(x)).join('')}</div>`;hydrate(out,findAny);if(vSelMode)out.querySelectorAll('.vgrid .mini').forEach(m=>{m.classList.toggle('sel',vSel.has(m.dataset.id));m.insertAdjacentHTML('beforeend','<i class="ck"></i>')});vbarUpd();return}
  digI=Math.max(0,Math.min(digI,L.length-1));const x=L[digI],backs=L.slice(digI+1,digI+5);
  out.innerHTML=`<div class="dig"><div class="lift" id="lift">${mini(x,'',`<span class="meta">${esc(x.date||'')}</span>`)}</div>
