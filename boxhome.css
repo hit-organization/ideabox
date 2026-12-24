@@ -31,7 +31,7 @@ html.boxmode .bxh{display:flex}
 html.boxmode .bgmb{top:max(10px,env(safe-area-inset-top))!important;bottom:auto!important;right:max(10px,env(safe-area-inset-right))!important}
 
 /* ===== 手づくりの部室ふう（2026-12-23「UIと文字がダサい」を受けて）。文字は箱のマジック書きに合わせて手書き体 ===== */
-.bxh{background:var(--bg);--hand:"Yusei Magic","Klee One",sans-serif;--ink:#25211c}
+.bxh{background:var(--bg);--hand:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;--ink:#25211c}
 .bxh::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,#0000 55%,#3a240f55);pointer-events:none}
 .bxh button{font-family:var(--hand);color:var(--ink)}
 .bxh .bwrap,.bxh .bacts,.bxh .bmenu{position:relative}
@@ -79,7 +79,7 @@ html.boxmode .racts.tray2 .tb2::before,html.boxmode .racts.tray2 .tb2::after{dis
 .bxh .bside .bclose{background:none}
 
 /* ===== 中の部屋も同じ手づくりに（2026-12-23 依頼者「中を揃えたい」）。しくみは変えず、見た目だけ ===== */
-html.boxmode{--hand:"Yusei Magic","Klee One",sans-serif}
+html.boxmode{--hand:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif}
 html.boxmode .room:not(#_#_),html.boxmode .tpage,html.boxmode .pview,html.boxmode #vault,html.boxmode #club,html.boxmode #lab,html.boxmode #arcade{background:var(--bg)!important}
 html.boxmode .room:not(#_#_)::before,html.boxmode .room:not(#_#_)::after,html.boxmode .room:not(#_#_) .rbody::before,html.boxmode .room:not(#_#_) .rbody::after{display:none!important}
 html.boxmode .room:not(#_#_) button,html.boxmode .room:not(#_#_) h2,html.boxmode .tpage h2,html.boxmode .tpage button{font-family:var(--ui)!important;font-weight:400!important}
@@ -90,8 +90,8 @@ html.boxmode .rhead .backb,html.boxmode .rhead .xfb{border:0!important;border-im
 html.boxmode .rhead .backb svg,html.boxmode .rhead .xfb svg{stroke:#25211c!important}
 /* 切り替え・道具のボタン：紙のふだ（えらんでいる方は黄色いメモ） */
 html.boxmode .room:not(#_#_) .seg{background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;gap:8px!important;padding:0!important}
-html.boxmode .room:not(#_#_) .seg button,html.boxmode .room:not(#_#_) .gbtn,html.boxmode .room:not(#_#_) .tools .ib,html.boxmode #vault.room #vsw button{border:0!important;border-image:none!important;background:#fffdf8!important;color:#25211c!important;text-shadow:none!important;border-radius:5px!important;box-shadow:var(--sh)!important;filter:none!important;animation:none!important;-webkit-text-stroke:0!important}
-html.boxmode .room:not(#_#_) .seg button[aria-pressed=true],html.boxmode .room:not(#_#_) .seg button[aria-selected=true],html.boxmode .room:not(#_#_) .tools .ib[aria-pressed=true],html.boxmode #vault.room #vsw button[aria-pressed=true]{background:#fdf0a6!important;box-shadow:var(--sh),inset 0 -4px 0 #d8402f!important}
+html.boxmode .room:not(#_#_) .seg button,html.boxmode .room:not(#_#_) .gbtn,html.boxmode .room:not(#_#_) .tools .ib{border:0!important;border-image:none!important;background:#fffdf8!important;color:#25211c!important;text-shadow:none!important;border-radius:5px!important;box-shadow:var(--sh)!important;filter:none!important;animation:none!important;-webkit-text-stroke:0!important}
+html.boxmode .room:not(#_#_) .seg button[aria-pressed=true],html.boxmode .room:not(#_#_) .seg button[aria-selected=true],html.boxmode .room:not(#_#_) .tools .ib[aria-pressed=true]{background:#fdf0a6!important;box-shadow:var(--sh),inset 0 -4px 0 #d8402f!important}
 html.boxmode .room:not(#_#_) .seg button::before,html.boxmode .room:not(#_#_) .seg button::after,html.boxmode .room:not(#_#_) .gbtn::before,html.boxmode .room:not(#_#_) .gbtn::after{display:none!important}
 html.boxmode .room:not(#_#_) .seg button *,html.boxmode .room:not(#_#_) .gbtn *,html.boxmode .room:not(#_#_) .tools .ib *{color:#25211c!important;text-shadow:none!important}
 html.boxmode .room:not(#_#_) .tools .ib svg{stroke:#25211c!important}
@@ -252,7 +252,7 @@ html.boxmode .tpage:not(#_) .tdelrow button{background:var(--paper)!important;co
    ・手書きの字は見出しと大事なボタンだけ。説明や小さい字は読みやすいゴシック
    ・絵は tools/line_art.py の線画だけ（黒ペン1本＋白＋差し色）。角の丸み・線・影は下の変数だけを使う */
 html.boxmode{--bg:#e9e2d4;--panel:#f6f1e6;--paper:#fffdf8;--ink:#25211c;--sub:#756c5f;--line:#25211c26;--sel:#25211c;--red:#d8402f;
- --sh:0 1px 2px #25211c1f;--r:10px;--ui:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;--hand:"Yusei Magic","Klee One",sans-serif}
+ --sh:0 1px 2px #25211c1f;--r:10px;--ui:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;--hand:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif}
 /* ホーム */
 .bxh::before{display:none}
 .bxh .bbox{filter:drop-shadow(0 18px 16px #4a392238)}
@@ -262,7 +262,7 @@ html.boxmode{--bg:#e9e2d4;--panel:#f6f1e6;--paper:#fffdf8;--ink:#25211c;--sub:#7
 .bxh .bnote small{font-family:var(--ui);font-weight:700;color:var(--sub);font-size:12px;letter-spacing:.1em}
 .bxh .bnote b{font-family:var(--hand);font-size:28px;line-height:1.25;border-bottom:3px solid var(--red);padding:0 6px 1px}
 .bxh .bacts{gap:12px;width:calc(100% - 32px);max-width:420px;margin:2.4vh 0 1.6vh}
-.bxh .bacts button,.bxh .bacts button+button{flex:1;width:auto;transform:none;border:0;border-image:none;border-radius:12px;background:var(--ink);color:var(--paper);filter:none;box-shadow:none;font:400 27px/1 var(--hand);letter-spacing:.1em;padding:21px 0 20px;text-indent:.1em}
+.bxh .bacts button,.bxh .bacts button+button{flex:1;width:auto;transform:none;border:0;border-image:none;border-radius:12px;background:var(--ink);color:var(--paper);filter:none;box-shadow:none;font:900 27px/1 var(--hand);letter-spacing:.1em;padding:21px 0 20px;text-indent:.1em}
 .bxh .bacts button+button{background:var(--red)}
 .bxh .bacts button::after{display:none}
 .bxh .bacts button:active{translate:0 2px;filter:brightness(1.15)}
@@ -278,12 +278,12 @@ html.boxmode:has(.modal.on,.mdp,.shop2,.stc.on,.xf.on,.msheet:not([hidden])) .bg
 .bxh .bside button i{font:500 13px/1.3 var(--ui);color:var(--sub)}
 .bxh .bside .bclose{border:0}
 /* 見出しと戻る */
-html.boxmode .rhead:not(#_#_#_) h2,html.boxmode :is(.room,.tpage,.pview):not(#_#_#_) .rhead h2{background:none!important;box-shadow:none!important;border:0!important;font:400 25px/1.2 var(--hand)!important;padding:0 6px!important;letter-spacing:.06em!important}
+html.boxmode .rhead:not(#_#_#_) h2,html.boxmode :is(.room,.tpage,.pview):not(#_#_#_) .rhead h2{background:none!important;box-shadow:none!important;border:0!important;font:900 25px/1.2 var(--hand)!important;padding:0 6px!important;letter-spacing:.06em!important}
 html.boxmode #pview:not(#_#_#_) .rhead h2::before,html.boxmode #pview:not(#_#_#_) .rhead h2::after{display:none!important}
 html.boxmode .rhead:not(#_#_#_) :is(.backb,.xfb){background:none!important;box-shadow:none!important;font:700 14px/1 var(--ui)!important;padding:0 8px 0 2px!important}
 /* 切り替え：えらんだ方は黒く塗る。ボタンは細い線の紙 */
-html.boxmode .room:not(#_#_#_) :is(.seg button,.gbtn,.tools .ib,.tools button),html.boxmode #vault:not(#_#_#_) #vsw button{background:var(--paper)!important;box-shadow:inset 0 0 0 1.5px var(--line)!important;border-radius:var(--r)!important;font:700 14px/1.2 var(--ui)!important}
-html.boxmode .room:not(#_#_#_) :is(.seg button,.tools .ib):is([aria-pressed=true],[aria-selected=true]),html.boxmode #vault:not(#_#_#_) #vsw button[aria-pressed=true]{background:var(--sel)!important;box-shadow:none!important}
+html.boxmode .room:not(#_#_#_) :is(.seg button,.gbtn,.tools .ib,.tools button){background:var(--paper)!important;box-shadow:inset 0 0 0 1.5px var(--line)!important;border-radius:var(--r)!important;font:700 14px/1.2 var(--ui)!important}
+html.boxmode .room:not(#_#_#_) :is(.seg button,.tools .ib):is([aria-pressed=true],[aria-selected=true]){background:var(--sel)!important;box-shadow:none!important}
 html.boxmode .room:not(#_#_#_) :is(.seg button,.tools .ib):is([aria-pressed=true],[aria-selected=true]),html.boxmode .room:not(#_#_#_) :is(.seg button,.tools .ib):is([aria-pressed=true],[aria-selected=true]) *{color:var(--paper)!important;-webkit-text-fill-color:var(--paper)!important}
 html.boxmode .room:not(#_#_#_) .seg svg,html.boxmode .room:not(#_#_#_) .tools svg{filter:none!important;stroke:currentColor!important}
 html.boxmode .room:not(#_#_#_) .note,html.boxmode #vout:not(#_#_#_)>p{background:none!important;box-shadow:none!important;color:var(--sub)!important;font:500 14px/1.8 var(--ui)!important;text-align:center}
@@ -308,15 +308,15 @@ html.boxmode #lab:not(#_#_) .bpanel .hop h4 span{background:none!important;font-
 html.boxmode #arcade:not(#_#_) .ainfo{box-shadow:inset 0 0 0 1.5px var(--line)!important;border-radius:14px!important}
 html.boxmode #arcade:not(#_#_) .ainfo b{font-weight:700!important}
 html.boxmode #arcade:not(#_#_) .aplay{background:var(--red)!important;box-shadow:none!important;border-radius:var(--r)!important}
-html.boxmode #arcade:not(#_#_) .aplay::after{font:400 21px/1 var(--hand)}
+html.boxmode #arcade:not(#_#_) .aplay::after{font:900 21px/1 var(--hand)}
 html.boxmode #arcade:not(#_#_) .abtn{box-shadow:inset 0 0 0 1.5px var(--ink)!important}
-html.boxmode #arcade:not(#_#_) .marq2{font:400 clamp(17px,5vw,22px)/1 var(--hand)!important}
+html.boxmode #arcade:not(#_#_) .marq2{font:900 clamp(17px,5vw,22px)/1 var(--hand)!important}
 html.boxmode #arcade:not(#_#_) .crt2{left:18.6%!important;width:62.8%!important;top:19.8%!important;height:29.1%!important;border-radius:6px!important;overflow:hidden}
 /* 開いて出る板 */
 html.boxmode :is(.tcbox,.xbox,.mdpb,.askb,.picker,.gs):not(#_){background:var(--paper)!important;border:0!important;border-radius:16px!important;box-shadow:0 10px 40px #25211c33!important}
 html.boxmode .gs:not(#_){border-radius:16px 16px 0 0!important}
 html.boxmode :is(#stc,#xf,.mdp,#ask,#gsheet,#lmodal):not(#_){background:#25211c80!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html.boxmode :is(.tch,.xbox h3,.mdpb h3,.askb>b):not(#_){background:none!important;box-shadow:none!important;font:400 24px/1.3 var(--hand)!important;padding:0!important}
+html.boxmode :is(.tch,.xbox h3,.mdpb h3,.askb>b):not(#_){background:none!important;box-shadow:none!important;font:900 24px/1.3 var(--hand)!important;padding:0!important}
 html.boxmode :is(.tcbox,.xbox,.mdpb,.askb,.picker,.gs):not(#_) button{background:var(--paper)!important;box-shadow:inset 0 0 0 1.5px var(--line)!important;border-radius:var(--r)!important;font-weight:700!important}
 html.boxmode :is(.tcbox,.xbox,.askb):not(#_) :is(#stToday,#lkMake,#askY,.xgo){background:var(--red)!important;color:#fff!important;box-shadow:none!important}
 html.boxmode .xbox:not(#_) .xgo.blue{background:var(--ink)!important}
@@ -328,7 +328,7 @@ html.boxmode #lkState:not(#_){background:var(--panel)!important}
 html.boxmode .tcm:not(#_)>img.hh{content:url(img/box/tc_h.webp)}html.boxmode .tcm:not(#_)>img.mm{content:url(img/box/tc_m.webp)}
 html.boxmode .tcm{filter:none!important}html.boxmode .tclamp{display:none!important}
 html.boxmode #tcCard:not(#_){background:var(--panel)!important;border-radius:var(--r)!important;filter:none!important;box-shadow:none!important}
-html.boxmode #tcCard:not(#_)>b{top:6%!important;font:400 20px/1 var(--hand)!important;letter-spacing:.04em}
+html.boxmode #tcCard:not(#_)>b{top:6%!important;font:900 20px/1 var(--hand)!important;letter-spacing:.04em}
 html.boxmode #tcCard:not(#_) .tcgrid{top:19%!important;left:6%;right:6%;row-gap:4px}
 html.boxmode #tcCard:not(#_) .tcgrid i{font:500 11px/1 var(--ui)!important;color:var(--ink)}
 html.boxmode #tcCard:not(#_) .tcgrid i.wd{color:var(--sub);font-size:10px!important}
@@ -339,12 +339,12 @@ html.boxmode .tcd:not(#_) :is(small,em){font:500 10px/1.25 var(--ui)!important;c
 html.boxmode .tcbox:not(#_) p{background:none!important}
 html.boxmode #stToday:not(#_){font-size:0!important;min-height:54px;display:grid;place-content:center;gap:4px}
 html.boxmode #stToday:not(#_):disabled{font-size:14px!important;background:var(--panel)!important;color:var(--sub)!important}
-html.boxmode #stToday:not(#_) b::after{content:"を引く"}html.boxmode #stToday:not(#_) b{font:400 20px/1 var(--hand)!important;color:#fff!important}
+html.boxmode #stToday:not(#_) b::after{content:"を引く"}html.boxmode #stToday:not(#_) b{font:900 20px/1 var(--hand)!important;color:#fff!important}
 html.boxmode #stToday:not(#_) small{font:500 11px/1 var(--ui)!important;color:#fff!important}
 /* メダル帳 */
 html.boxmode .mdi{background-image:url(img/box/coin.webp)!important;filter:none!important}
 html.boxmode .mdpb:not(#_) li{background:none!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
-html.boxmode .mdpb:not(#_) .mdbig b{font:400 46px/1 var(--hand)!important}
+html.boxmode .mdpb:not(#_) .mdbig b{font:900 46px/1 var(--hand)!important}
 /* 紙の画面・返信画面 */
 html.boxmode .tray2:not(#_#_) .tb2,html.boxmode .racts.tray2:not(#_#_) .tb2{box-shadow:inset 0 0 0 1.5px var(--line)!important;border-radius:var(--r)!important;font:700 13px/1.2 var(--ui)!important;letter-spacing:0!important}
 html.boxmode .tray2:not(#_#_) .tb2.pri{box-shadow:none!important;background:var(--red)!important}
@@ -362,9 +362,9 @@ html.boxmode #toast:not(#_){background:var(--ink)!important;color:var(--paper)!i
 html.boxmode .stg2:not(#_#_){background:none!important;border:0!important;box-shadow:none!important;padding-top:0!important}
 html.boxmode .stg2:not(#_#_) :is(.curt,.beam,.flr,.bulbs){display:none!important}
 html.boxmode .stg2:not(#_#_) .marq{background:none!important;box-shadow:none!important}
-html.boxmode .stg2:not(#_#_) .marq b{font:400 27px/1.3 var(--hand)!important}
+html.boxmode .stg2:not(#_#_) .marq b{font:900 27px/1.3 var(--hand)!important}
 html.boxmode .stg2:not(#_#_) .cand{box-shadow:inset 0 0 0 1.5px var(--line)!important;border:0!important;border-radius:14px!important}
-html.boxmode .stg2:not(#_#_) .vbtn{background:var(--red)!important;box-shadow:none!important;border-radius:var(--r)!important;font:400 20px/1 var(--hand)!important}
+html.boxmode .stg2:not(#_#_) .vbtn{background:var(--red)!important;box-shadow:none!important;border-radius:var(--r)!important;font:900 20px/1 var(--hand)!important}
 /* AI部員 */
 html.boxmode :is(.pxreq,.mrow):not(#_#_){border:0!important;outline:0!important;box-shadow:inset 0 0 0 1.5px var(--line)!important;border-radius:var(--r)!important}
 html.boxmode #mroom:not(#_){border:0!important;box-shadow:none!important;outline:0!important;border-radius:var(--r)}
@@ -452,10 +452,10 @@ html.boxmode #lab:not(#_#_#_) .bpanel :is(.hops,.hop,.hopin,.mush,.shelf){box-sh
 html.boxmode .gate{background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.boxmode .gate .gbox{background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important}
 html.boxmode .gate .gbox::before{content:"";display:block;width:220px;aspect-ratio:1100/690;margin:0 auto 20px;background:url(img/box/front.jpg) center/cover}
-html.boxmode .gate .gbox h2{font:400 27px/1.3 var(--hand)!important;color:var(--ink)!important;text-shadow:none!important}
+html.boxmode .gate .gbox h2{font:900 27px/1.3 var(--hand)!important;color:var(--ink)!important;text-shadow:none!important}
 html.boxmode .gate .gbox p{font:500 14px/1.8 var(--ui)!important;color:var(--sub)!important;text-shadow:none!important;word-break:auto-phrase;text-wrap:balance}
 html.boxmode .gate .gbox input{background:var(--paper)!important;border:0!important;box-shadow:inset 0 0 0 1.5px var(--line)!important;border-radius:var(--r)!important;color:var(--ink)!important}
-html.boxmode .gate .gbox button{background:var(--red)!important;border:0!important;box-shadow:none!important;border-radius:var(--r)!important;color:#fff!important;font:400 21px/1 var(--hand)!important;text-shadow:none!important}
+html.boxmode .gate .gbox button{background:var(--red)!important;border:0!important;box-shadow:none!important;border-radius:var(--r)!important;color:#fff!important;font:900 21px/1 var(--hand)!important;text-shadow:none!important}
 html.boxmode .gate .ng{color:#b3231a!important}
 html.boxmode:has(#pad.on,#reader.on,.gate) .bgmb{visibility:hidden}
 html.boxmode .rvl .rays{display:none!important}
@@ -508,7 +508,7 @@ html.boxmode #vault:has(.dig) .inheap .bxmem{animation-name:bxwalkL,bxstep;anima
 html.boxmode .craft:not(#_#_#_){background:#b89f7c!important}
 html.boxmode .craft:not(#_#_#_) .rhead h2{font-size:29px!important;color:#1d1916!important}
 /* ボタン＝切った段ボール、えらんでいる所＝白い紙＋赤ペン */
-html.boxmode .craft:not(#_#_#_#_) :is(.seg button,.gbtn,.tools .ib,#vsw button){background:url(img/craft/btn_sa.webp) center/100% 100% no-repeat!important;box-shadow:none!important;border-radius:0!important;height:50px!important;min-height:50px!important;padding:0 6px 6px!important;font:400 14.5px/1.1 var(--hand)!important;color:#1d1916!important;letter-spacing:0!important}
+html.boxmode .craft:not(#_#_#_#_) :is(.seg button,.gbtn,.tools .ib){background:url(img/craft/btn_sa.webp) center/100% 100% no-repeat!important;box-shadow:none!important;border-radius:0!important;height:50px!important;min-height:50px!important;padding:0 6px 6px!important;font:900 14.5px/1.1 var(--hand)!important;color:#1d1916!important;letter-spacing:0!important}
 html.boxmode .craft:not(#_#_#_#_) :is(.seg button:nth-child(even),.tools .ib:nth-child(even)){background-image:url(img/craft/btn_sb.webp)!important}
 html.boxmode .craft:not(#_#_#_#_#_) :is(.seg button,.tools .ib):is([aria-pressed=true],[aria-selected=true]){background-image:url(img/craft/pap_s.webp)!important}
 html.boxmode .craft:not(#_#_#_#_) :is(.seg button,.tools .ib):is([aria-pressed=true],[aria-selected=true]),html.boxmode .craft:not(#_#_#_#_) :is(.seg button,.tools .ib):is([aria-pressed=true],[aria-selected=true]) *{color:#1d1916!important;-webkit-text-fill-color:#1d1916!important}
@@ -516,39 +516,18 @@ html.boxmode .craft:not(#_#_#_#_) .seg button[aria-pressed=true]{text-decoration
 html.boxmode .craft:not(#_#_#_#_) :is(.seg button,.tools .ib):active{transform:translateY(2px)!important}
 /* 2段だった道具を1段に */
 html.boxmode .craft:not(#_#_#_#_) .tools{display:flex!important;flex-wrap:nowrap!important;gap:5px!important;margin-top:2px!important}
-html.boxmode .craft:not(#_#_#_#_) #vsw{flex:0 0 auto!important;gap:0!important;margin-right:4px}
-html.boxmode .craft:not(#_#_#_#_) #vsw button{width:62px!important;flex:none!important;font-size:13px!important;gap:0!important;padding:0 2px 6px!important}
-html.boxmode .craft:not(#_#_#_#_) #vsw button svg{display:none!important}
 html.boxmode .craft:not(#_#_#_#_) .tools .gbtn{flex:1 1 0!important;min-width:0!important;padding:0 10px 6px!important;font-size:14px!important;white-space:nowrap}
 html.boxmode .craft:not(#_#_#_#_) .tools .ib{flex:0 0 auto!important;width:62px!important;font-size:13px!important;gap:3px!important}
 html.boxmode .craft:not(#_#_#_#_) .tools .ib b{font:inherit!important}
 html.boxmode .craft:not(#_#_#_#_) .tools .ib svg{display:none!important}
 html.boxmode .craft:not(#_#_#_#_) #vtabs{gap:4px!important}
 /* 紙はガムテープで留める。箱は本物の段ボール */
-html.boxmode .craft:not(#_#_#_#_) .lift{rotate:-1.1deg;filter:drop-shadow(0 1px 1px #3a260f55) drop-shadow(0 9px 9px #3a260f4d)}
-html.boxmode .craft:not(#_#_#_#_) .lift .mini{border-radius:1px!important;box-shadow:none!important;border:0!important}
-html.boxmode .craft:not(#_#_#_#_) .lift::after{content:"";position:absolute;left:50%;top:-15px;width:104px;height:41px;translate:-50% 0;rotate:2deg;background:url(img/craft/tape.webp) center/100% 100%;pointer-events:none;z-index:5}
-html.boxmode .craft:not(#_#_#_#_) .crate{background-image:url(img/craft/crate_back.webp)!important}
-html.boxmode .craft:not(#_#_#_#_) .crate .front{background-image:url(img/craft/crate_front.webp)!important}
-html.boxmode .craft:not(#_#_#_#_) .crate .front span{bottom:31%;translate:-50% 50%;padding:0!important;font:400 20px/1 var(--hand)!important;color:#1d1916!important}
-html.boxmode .craft:not(#_#_#_#_) button.navb{background:url(img/craft/disc.webp) center/100% 100% no-repeat!important;box-shadow:none!important;width:64px!important;height:64px!important;padding-bottom:7px;font-family:var(--hand)!important}
-html.boxmode .craft:not(#_#_#_#_) button.navb:disabled{opacity:0;pointer-events:none}
 html.boxmode .craft:not(#_#_#_#_) .vgrid .mini{border-radius:1px!important;border:0!important;box-shadow:0 1px 1px #3a260f55,0 6px 9px #3a260f4d!important}
 html.boxmode .craft:not(#_#_#_#_) .vgrid .mini:nth-child(3n+1){rotate:-1deg}html.boxmode .craft:not(#_#_#_#_) .vgrid .mini:nth-child(3n){rotate:.9deg}
-html.boxmode .craft:not(#_#_#_#_) .empty{font:400 17px/1.9 var(--hand)!important;color:#2b231b!important}
+html.boxmode .craft:not(#_#_#_#_) .empty{font:900 17px/1.9 var(--hand)!important;color:#2b231b!important}
 html.boxmode .craft:not(#_#_#_#_) .sortt{background:none!important;text-decoration:underline;text-underline-offset:4px}
 /* 字のある所にAI部員を重ねない：一覧では紙の山にもぐる／ディグでは紙の後ろから顔を出す */
-.inheap .bxai{transition:opacity .2s}.craft:has(.vgrid) .inheap .bxai,.craft:has(.dig) .inheap .bxai{opacity:0}
-html.boxmode .craft:not(#_#_#_#_) .lift{--mh2:clamp(168px,100dvh - 482px,400px)}
-html.boxmode .craft:not(#_#_#_#_) .lift .mini{--mh:var(--mh2)!important}
-html.boxmode .craft:not(#_#_#_#_) .lift::before{content:"";display:block!important;position:absolute;right:20px;top:-52px;width:92px;height:92px;background:var(--ai) center/contain no-repeat;z-index:-1;pointer-events:none;transform-origin:50% 100%;animation:bxpeek 5s ease-in-out infinite}
-@keyframes bxpeek{0%,100%{transform:translateY(6px) rotate(-3deg)}45%{transform:translateY(0) rotate(3deg)}55%{transform:translateY(0) rotate(3deg)}80%{transform:translateY(26px)}}
-/* 前・次は箱の左右に置く（紙の字にかからない） */
-html.boxmode .craft:not(#_#_#_#_) .dig{--cw:min(400px,94vw)}
-html.boxmode .craft:not(#_#_#_#_) .crate{width:var(--cw)!important;margin-top:calc(var(--cw) / 1.857 * -.36)!important}
-html.boxmode .craft:not(#_#_#_#_) button.navb{top:auto!important;bottom:calc(var(--cw) / 1.857 * .31 - 30px)!important}
-html.boxmode .craft:not(#_#_#_#_) button.navb.l{left:calc(50% - var(--cw) / 2 + 20px)!important}
-html.boxmode .craft:not(#_#_#_#_) button.navb.r{right:calc(50% - var(--cw) / 2 + 20px)!important}
+.inheap .bxai{transition:opacity .2s}.craft:has(.vgrid) .inheap .bxai{opacity:0}
 html.boxmode .craft:not(#_#_#_#_) :is(#vtabs,.tools,.srch){max-width:600px!important;margin-left:auto!important;margin-right:auto!important}
 html.boxmode .craft:not(#_#_#_#_) .inp{background:url(img/craft/pap_l.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;height:56px!important;padding:0 20px 8px!important;font-family:var(--ui)!important;color:#1d1916!important;outline-offset:-4px}
 html.boxmode .craft:not(#_#_#_#_) .vbar{background:#fffdf8!important;color:#1d1916!important;border-radius:2px!important;border:0!important;box-shadow:0 1px 1px #3a260f55,0 8px 14px #3a260f66!important}
@@ -557,7 +536,6 @@ html.boxmode .craft:not(#_#_#_#_) .vbar .vb.red{background:var(--red)!important;
 @media (max-width:700px){html.boxmode .craft:not(#_#_#_#_) .vgrid{padding:0 6px;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 12px!important}}
 html.boxmode .craft:not(#_#_#_#_) .tools .ib:not([hidden]){display:flex!important;align-items:center!important;justify-content:center!important;text-align:center}
 html.boxmode .craft:not(#_#_#_#_) .tools .ib b{margin:0!important;padding:0!important;position:static!important}
-html.boxmode .craft:not(#_#_#_#_) .lift{width:min(385px,88vw)!important}
 html.boxmode .craft:not(#_#_#_#_) .vgrid .mini .ck{top:auto!important;bottom:10px!important}
 
 /* ===== 段ボール工作：部室・工房・ゲーム広場（2026-12-24）。部品は tools/craft_parts.py ===== */
@@ -574,14 +552,14 @@ html.boxmode img[src*="stk_same"]:not(#_){content:url(img/craft/stk_same.webp)}h
 html.boxmode #lab.craft .mimg{content:url(img/craft/lab.webp)}html.boxmode #lab.craft #levimg{content:url(img/craft/lev_up.webp)}html.boxmode #lab.craft #levimg.dn{content:url(img/craft/lev_dn.webp)}html.boxmode #lab.craft #needle{content:url(img/craft/needle.webp)}
 html.boxmode .craft:not(#_#_#_#_) .capwrap{background-image:url(img/craft/capsule.webp)!important}html.boxmode .craft:not(#_#_#_#_) .mush{background-image:url(img/craft/lab_btn.webp)!important}html.boxmode .craft:not(#_#_#_#_) .shelf{background-image:url(img/craft/ui_shelf.webp)!important}
 html.boxmode .craft:not(#_#_#_#_) .ph2{font-weight:900!important}
-html.boxmode .craft:not(#_#_#_#_) .lguide :is(.lst,p,b){font-family:var(--hand)!important;font-weight:400!important;color:#1d1916!important}
+html.boxmode .craft:not(#_#_#_#_) .lguide :is(.lst,p,b){font-family:var(--hand)!important;font-weight:900!important;color:#1d1916!important}
 html.boxmode .craft:not(#_#_#_#_) .bpanel .hopin{border:0!important;background:url(img/craft/pap_s.webp) center/100% 100% no-repeat!important}
-html.boxmode .craft:not(#_#_#_#_) .bpanel .hop h4 span,html.boxmode .craft:not(#_#_#_#_) .bhint,html.boxmode .craft:not(#_#_#_#_) .shelfh{font-family:var(--hand)!important;font-weight:400!important}
+html.boxmode .craft:not(#_#_#_#_) .bpanel .hop h4 span,html.boxmode .craft:not(#_#_#_#_) .bhint,html.boxmode .craft:not(#_#_#_#_) .shelfh{font-family:var(--hand)!important;font-weight:900!important}
 /* ゲーム広場 */
 html.boxmode #arcade.craft .cabimg{content:url(img/craft/cab.webp)}
 html.boxmode .craft:not(#_#_#_#_) .ainfo{background:#fffdf8!important;border-radius:2px!important;box-shadow:0 1px 1px #3a260f66,0 8px 12px #3a260f66!important;overflow:visible!important}
 html.boxmode .craft:not(#_#_#_#_) .ainfo::after{content:"";position:absolute;left:50%;top:-17px;width:88px;height:35px;translate:-50% 0;rotate:-2deg;background:url(img/craft/tape.webp) center/100% 100%;pointer-events:none}
-html.boxmode .craft:not(#_#_#_#_) .ainfo b{font:400 20px/1.1 var(--hand)!important}
+html.boxmode .craft:not(#_#_#_#_) .ainfo b{font:900 20px/1.1 var(--hand)!important}
 html.boxmode .craft:not(#_#_#_#_) .aplay{border-radius:3px!important;background:var(--red)!important;box-shadow:0 4px 0 #9c2a1c,0 8px 9px #3a260f66!important}
 html.boxmode .craft:not(#_#_#_#_) .aplay:active{transform:translateY(3px)!important}
 html.boxmode .craft:not(#_#_#_#_) .abtn{background:url(img/craft/disc.webp) center/100% 100% no-repeat!important;box-shadow:none!important;padding-bottom:6px!important;opacity:1!important}
@@ -596,7 +574,7 @@ html.boxmode .craft:not(#_#_#_#_) .note{color:#2b231b!important}
 /* 部室：総選挙 */
 html.boxmode .craft:not(#_#_#_#_) .esteps li{border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;background:url(img/craft/btn_sa.webp) center/100% 100% no-repeat!important;padding-bottom:8px!important}
 html.boxmode .craft:not(#_#_#_#_) .esteps li.on{background-image:url(img/craft/pap_s.webp)!important}
-html.boxmode .craft:not(#_#_#_#_) .esteps li,html.boxmode .craft:not(#_#_#_#_) .esteps li *{color:#1d1916!important;opacity:1}html.boxmode .craft:not(#_#_#_#_) .esteps li b{font-family:var(--hand)!important;font-weight:400!important}
+html.boxmode .craft:not(#_#_#_#_) .esteps li,html.boxmode .craft:not(#_#_#_#_) .esteps li *{color:#1d1916!important;opacity:1}html.boxmode .craft:not(#_#_#_#_) .esteps li b{font-family:var(--hand)!important;font-weight:900!important}
 html.boxmode .craft:not(#_#_#_#_) .posters2>*{border:0!important;border-radius:2px!important;box-shadow:0 1px 1px #3a260f55,0 7px 10px #3a260f47!important}
 html.boxmode .craft:not(#_#_#_#_) .hof{background:none!important;border:0!important;box-shadow:none!important}
 /* 部室：AI部員 */
@@ -604,7 +582,7 @@ html.boxmode .craft:not(#_#_#_#_) :is(.pxreq,.mrow){background:#fffdf8!important
 html.boxmode .craft:not(#_#_#_#_) .mrow:nth-child(odd){rotate:-.35deg}html.boxmode .craft:not(#_#_#_#_) .mrow:nth-child(even){rotate:.3deg}
 html.boxmode .craft:not(#_#_#_#_) #mroom{background-image:url(img/craft/mroom_day.webp)!important;border-radius:2px!important;box-shadow:0 1px 1px #3a260f77,0 8px 12px #3a260f55!important;image-rendering:auto}
 html.boxmode .craft:not(#_#_#_#_) #mroom.night{background-image:url(img/craft/mroom_night.webp)!important}
-html.boxmode .craft:not(#_#_#_#_) #mroom :is(.msign,.mclock,.mw>span){background:#fffdf8!important;color:#1d1916!important;border:0!important;box-shadow:0 1px 2px #3a260f88!important;font:400 13px/1 var(--hand)!important;text-shadow:none!important;padding:4px 8px!important;border-radius:1px!important}
+html.boxmode .craft:not(#_#_#_#_) #mroom :is(.msign,.mclock,.mw>span){background:#fffdf8!important;color:#1d1916!important;border:0!important;box-shadow:0 1px 2px #3a260f88!important;font:900 13px/1 var(--hand)!important;text-shadow:none!important;padding:4px 8px!important;border-radius:1px!important}
 html.boxmode .craft:not(#_#_#_#_) #mroom .mw>span{font-size:12px!important;padding:3px 6px!important}
 html.boxmode .craft:not(#_#_#_#_) :is(.msl,.msp2,.mrf .dch,.pxreq>img){filter:drop-shadow(1.6px 0 #fffdf8) drop-shadow(-1.6px 0 #fffdf8) drop-shadow(0 1.6px #fffdf8) drop-shadow(0 -1.6px #fffdf8) drop-shadow(0 3px 2px #3a260f77)!important}
 html.boxmode .craft:not(#_#_#_#_) .mrl i{background:#e5dccb!important;border:0!important;box-shadow:none!important;border-radius:9px;overflow:hidden}html.boxmode .craft:not(#_#_#_#_) .mrl u{background:var(--red)!important}
@@ -628,16 +606,16 @@ html.boxmode .shop2:not(#_#_#_#_)::before{content:"";position:absolute;inset:0;b
 html.boxmode .shop2:not(#_#_#_#_) .shm{content:url(img/craft/merchant.webp)}html.boxmode .shop2:not(#_#_#_#_) .shm.shc{content:url(img/craft/merchant_c.webp)}html.boxmode .shop2:not(#_#_#_#_) .shm.shg{content:url(img/craft/merchant_g.webp)}
 html.boxmode .shop2:not(#_#_#_#_) .shmc{left:16%!important;width:70%!important;top:15%!important}
 html.boxmode .shop2:not(#_#_#_#_) .shbell{right:17%!important;top:59.4%!important;width:17%!important}html.boxmode .shop2:not(#_#_#_#_) .shbell img{content:url(img/craft/bell.webp)}
-html.boxmode .shop2:not(#_#_#_#_) .shsay{border:0!important;border-image:none!important;border-radius:2px!important;background:#fffdf8!important;box-shadow:0 1px 1px #3a260f66,0 8px 12px #3a260f55!important;font:400 17px/1.6 var(--hand)!important;color:#1d1916!important;padding:16px 18px!important;top:77.5%!important}
+html.boxmode .shop2:not(#_#_#_#_) .shsay{border:0!important;border-image:none!important;border-radius:2px!important;background:#fffdf8!important;box-shadow:0 1px 1px #3a260f66,0 8px 12px #3a260f55!important;font:900 17px/1.6 var(--hand)!important;color:#1d1916!important;padding:16px 18px!important;top:77.5%!important}
 html.boxmode .shop2:not(#_#_#_#_) .shsay::after{content:"";position:absolute;left:50%;top:-15px;width:80px;height:31px;translate:-50% 0;rotate:-2deg;background:url(img/craft/tape.webp) center/100% 100%}
 html.boxmode .shop2:not(#_#_#_#_) .mdi{background:url(img/craft/coin.webp) center/contain no-repeat!important;border:0!important;box-shadow:none!important}html.boxmode .shop2:not(#_#_#_#_) .mdi>*,html.boxmode .shop2:not(#_#_#_#_) .mdi::before,html.boxmode .shop2:not(#_#_#_#_) .mdi::after{display:none!important}
-html.boxmode .shop2:not(#_#_#_#_) .shbal2 b{font:400 24px/1 var(--hand)!important;color:#1d1916!important}html.boxmode .shop2:not(#_#_#_#_) .shout{font:400 16px/1 var(--hand)!important;color:#1d1916!important}
+html.boxmode .shop2:not(#_#_#_#_) .shbal2 b{font:900 24px/1 var(--hand)!important;color:#1d1916!important}html.boxmode .shop2:not(#_#_#_#_) .shout{font:900 16px/1 var(--hand)!important;color:#1d1916!important}
 /* 棚の画面：後ろの箱は動かず、品物だけ流れる */
 html.boxmode .shop2:not(#_#_#_#_):has(.shcat:not([hidden])) .shsc{visibility:hidden}
 html.boxmode .shop2:not(#_#_#_#_) .shcat{background:none!important;top:104px!important;overflow-x:hidden!important}
 html.boxmode .shop2:not(#_#_#_#_) .shcin{padding-top:14px!important}
 html.boxmode .shop2:not(#_#_#_#_) .shtabs{gap:8px!important;padding:2px 4px 12px!important}
-html.boxmode .shop2:not(#_#_#_#_) .shtab,html.boxmode .shop2:not(#_#_#_#_) .shclose{border-radius:0!important;box-shadow:none!important;color:#1d1916!important;background:url(img/craft/btn_la.webp) center/100% 100% no-repeat!important;font:400 15px/1 var(--hand)!important;padding:0 16px 5px!important;height:46px!important;min-width:0!important}
+html.boxmode .shop2:not(#_#_#_#_) .shtab,html.boxmode .shop2:not(#_#_#_#_) .shclose{border-radius:0!important;box-shadow:none!important;color:#1d1916!important;background:url(img/craft/btn_la.webp) center/100% 100% no-repeat!important;font:900 15px/1 var(--hand)!important;padding:0 16px 5px!important;height:46px!important;min-width:0!important}
 html.boxmode .shop2:not(#_#_#_#_) .shtab.on{background-image:url(img/craft/pap_l.webp)!important;color:#1d1916!important;text-decoration:underline 3px var(--red);text-underline-offset:6px}
 html.boxmode .shop2:not(#_#_#_#_) .shclose{min-width:200px!important;margin-top:8px!important}
 html.boxmode .shop2:not(#_#_#_#_) .shnote{color:#2b231b!important}
@@ -648,18 +626,18 @@ html.boxmode .shop2:not(#_#_#_#_) .si .sic:not(.none){filter:var(--sf,brightness
 html.boxmode .shop2:not(#_#_#_#_) .si .sic[src*="craft/d_"]{filter:none!important}
 html.boxmode .shop2:not(#_#_#_#_) .si .sic.sw{filter:drop-shadow(0 4px 3px #3a260f77)!important}
 html.boxmode .shop2:not(#_#_#_#_) .si.rare:not(.own) .sic{opacity:.55}
-html.boxmode .shop2:not(#_#_#_#_) .sic.none{color:#4a3c2c!important;text-shadow:none!important;font:400 15px/1 var(--hand)!important}
+html.boxmode .shop2:not(#_#_#_#_) .sic.none{color:#4a3c2c!important;text-shadow:none!important;font:900 15px/1 var(--hand)!important}
 /* ガチャ */
 html.boxmode .shop2:not(#_#_#_#_) .shga{border:0!important;border-image:none!important;grid-template-columns:minmax(0,1fr)!important;background:#fffdf8!important;color:#1d1916!important;box-shadow:0 1px 1px #3a260f66,0 8px 12px #3a260f55!important;border-radius:2px;padding:24px 18px!important;margin:10px 6px 22px!important;text-align:center}
-html.boxmode .shop2:not(#_#_#_#_) .shga *{text-shadow:none!important}html.boxmode .shop2:not(#_#_#_#_) .shga b{color:#1d1916!important;font:400 28px/1 var(--hand)!important}html.boxmode .shop2:not(#_#_#_#_) .shga .shnote{width:auto!important;max-width:100%!important}
-html.boxmode .shop2:not(#_#_#_#_) .shga .shgacha{border:0!important;border-radius:3px!important;background:var(--red)!important;color:#fff!important;font:400 17px/1 var(--hand)!important;box-shadow:0 4px 0 #9c2a1c!important}
+html.boxmode .shop2:not(#_#_#_#_) .shga *{text-shadow:none!important}html.boxmode .shop2:not(#_#_#_#_) .shga b{color:#1d1916!important;font:900 28px/1 var(--hand)!important}html.boxmode .shop2:not(#_#_#_#_) .shga .shnote{width:auto!important;max-width:100%!important}
+html.boxmode .shop2:not(#_#_#_#_) .shga .shgacha{border:0!important;border-radius:3px!important;background:var(--red)!important;color:#fff!important;font:900 17px/1 var(--hand)!important;box-shadow:0 4px 0 #9c2a1c!important}
 html.boxmode .shop2:not(#_#_#_#_) .shga .shgacha:disabled{background:#cfc4b2!important;color:#5d5142!important;box-shadow:none!important;filter:none!important}
 /* 買う前の確認 */
 html.boxmode .thpv:not(#_#_){background:#25211c80!important}
 html.boxmode .thpv:not(#_#_) .thpb{background:#fffdf8!important;color:#1d1916!important;border-radius:2px!important;box-shadow:0 1px 1px #3a260f66,0 12px 22px #3a260f77!important;padding:20px 18px!important}
-html.boxmode .thpv:not(#_#_) h3{font:400 19px/1.4 var(--hand)!important;color:#1d1916!important}html.boxmode .thpv:not(#_#_) p{font:500 13px/1.6 var(--ui)!important;color:#4a3c2c!important}
+html.boxmode .thpv:not(#_#_) h3{font:900 19px/1.4 var(--hand)!important;color:#1d1916!important}html.boxmode .thpv:not(#_#_) p{font:500 13px/1.6 var(--ui)!important;color:#4a3c2c!important}
 html.boxmode .thpv:not(#_#_) .thpb>img{box-shadow:none!important;border-radius:2px!important;max-height:52vh;width:auto!important;max-width:100%}
-html.boxmode .thpv:not(#_#_) .xgo{display:flex;align-items:center;justify-content:center;gap:6px;margin:0!important;border-radius:3px!important;background:var(--red)!important;color:#fff!important;font:400 17px/1 var(--hand)!important;box-shadow:0 4px 0 #9c2a1c!important}
+html.boxmode .thpv:not(#_#_) .xgo{display:flex;align-items:center;justify-content:center;gap:6px;margin:0!important;border-radius:3px!important;background:var(--red)!important;color:#fff!important;font:900 17px/1 var(--hand)!important;box-shadow:0 4px 0 #9c2a1c!important}
 html.boxmode .thpv:not(#_#_) .xgo.gray{background:#e9dcc4!important;color:#1d1916!important;box-shadow:0 4px 0 #b79c74!important}
 html.boxmode .thpv:not(#_#_) .mdi{position:static!important;width:24px!important;height:24px!important;background:url(img/craft/coin.webp) center/contain no-repeat!important;border:0!important;box-shadow:none!important}
 /* 季節の飾り：天井につるす切り紙 */
@@ -667,5 +645,68 @@ html.boxmode .thpv:not(#_#_) .mdi{position:static!important;width:24px!important
 :is(.gar,.garpv) svg{position:absolute;left:0;top:0}:is(.gar,.garpv) img{position:absolute;display:block}
 html.boxmode .garpv:not(#_#_#_){position:relative;width:288px;max-width:100%;height:150px;margin:0 auto 18px;overflow:hidden;background:url(img/craft/room_v.webp) top center/288px auto no-repeat}
 html.boxmode .garpv:not(#_#_#_) img{margin:0!important;border-radius:0!important;box-shadow:none!important;max-width:none}
-html.boxmode .thpv:not(#_#_#_) .rfn{display:flex;align-items:center;justify-content:center;gap:8px;font:400 34px/1.2 var(--hand)!important;color:#1d1916!important;margin:6px 0 10px}
+html.boxmode .thpv:not(#_#_#_) .rfn{display:flex;align-items:center;justify-content:center;gap:8px;font:900 34px/1.2 var(--hand)!important;color:#1d1916!important;margin:6px 0 10px}
 html.boxmode .thpv:not(#_#_#_) .rfn .mdi{width:34px!important;height:34px!important}
+
+/* ===== 1つを大きく（2026-12-24 依頼者「UI・フォントが雑で安っぽい／文字が見にくい／情報量を削って一つを大きく」）=====
+   字は太いゴシック1種類。手書きは本物の箱の字だけ。背景は無地。まず保管庫とホーム */
+html.boxmode{--f-paper:var(--ui);--f-ui:var(--ui);--f-sign:var(--ui)}
+html.boxmode :is(.mini .mt,.sheet .tx,.post .mini .mt,.fq,.fs p,.voice p,.cmt p,.tarea,.memo,.rrow .rt,.epaper,.mcard q):not(#_#_){font-weight:700!important}
+/* ホーム */
+.bxh .bnote{top:max(66px,calc(env(safe-area-inset-top) + 62px));width:calc(100% - 32px)}
+.bxh .bnote small{font-size:14px;letter-spacing:0;color:var(--ink)}
+.bxh .bnote b{font-size:min(84px,calc((100vw - 40px) / var(--n,3)),calc((100dvh - 640px) * .5));font-weight:900;line-height:1.2;letter-spacing:-.02em;border:0;padding:0;margin:0}
+.bxh .bacts button,.bxh .bacts button+button{letter-spacing:.04em;text-indent:.04em;font-size:28px;padding:24px 0 23px}
+.bxh .bmenu{border-top:0;padding-top:4px}
+.bxh .bmenu button{font:700 15px/1.3 var(--ui);padding:12px 0;white-space:nowrap}.bxh .bmenu svg{display:none}
+/* 保管庫：暗い箱の中に、投函口の光と大きい紙だけ */
+html.boxmode #vault:not(#_#_#_#_#_){background:#2a221b!important;color:#fff!important}
+#vault.craft .inbox,#vault.craft .inbox.wide{border:0;border-image:none;background:radial-gradient(90% 460px at 50% 74px,#8a6d47 0,#4d3c2a 46%,#2a221b 100%)}
+#vault.craft .inbox::after{content:"";position:absolute;left:50%;top:76px;width:min(38vw,200px);height:8px;translate:-50% 0;background:#fffdf4;box-shadow:0 0 34px 6px #ffe9bd99}
+#vault.craft .inheap{display:none}
+html.boxmode #vault:not(#_#_#_#_#_) .rhead :is(h2,.backb){color:#fff!important}
+html.boxmode #vault:not(#_#_#_#_#_) .tools{display:none!important}
+html.boxmode .vmore{display:flex;gap:5px;align-items:center;justify-content:center;width:48px;height:48px;border:0;background:none;margin-left:auto;margin-right:46px;cursor:pointer}
+.vmore i{width:6px;height:6px;border-radius:50%;background:#fff}
+html.boxmode:has(#vault.on) .bgmb svg{stroke:#fff!important}html.boxmode:has(#vault.on) .bgmb svg path:first-child{fill:#fff!important}
+html.boxmode #vault:not(#_#_#_#_#_) #vtabs{max-width:560px!important;margin:0 auto!important;gap:0!important}
+html.boxmode #vault:not(#_#_#_#_#_#_) #vtabs button{background:none!important;color:#fffa!important;-webkit-text-fill-color:currentColor!important;font:700 17px/1 var(--ui)!important;height:52px!important;padding:0!important;text-decoration:none!important;border-radius:0!important}
+html.boxmode #vault:not(#_#_#_#_#_#_) #vtabs button[aria-pressed=true]{color:#fff!important;font-weight:900!important;box-shadow:inset 0 -4px 0 #fff!important}
+html.boxmode #vault:not(#_#_#_#_#_) #vtabs button[data-k=trash]{display:none!important}
+html.boxmode #vault:not(#_#_#_#_#_) .count{color:#fff!important;font:700 16px/1.4 var(--ui)!important;max-width:560px;margin:18px auto 0!important;padding:0!important}
+html.boxmode #vault:not(#_#_#_#_#_) .count:empty{display:none!important}
+html.boxmode #vault:not(#_#_#_#_#_) .sortt{color:#fff!important;font:inherit!important;margin-left:10px;padding:8px 4px!important}
+html.boxmode #vault:not(#_#_#_#_#_) .vgrid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:18px!important;max-width:560px;margin:22px auto 40px!important;padding:0!important}
+html.boxmode #vault:not(#_#_#_#_#_) .vgrid .mini{rotate:0deg!important;height:auto!important;min-height:190px!important;aspect-ratio:auto!important;padding:20px 22px 24px!important;border-radius:3px!important;box-shadow:0 10px 24px #0005!important;display:flex!important;flex-direction:column}
+html.boxmode #vault:not(#_#_#_#_#_) .vgrid .mt{font:900 27px/1.5 var(--ui)!important;color:#1d1916;margin:14px 0 0!important;text-shadow:none!important;letter-spacing:0!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:6!important;overflow:hidden;max-height:none!important;line-break:strict}
+html.boxmode #vault:not(#_#_#_#_#_) .vgrid .mini[data-s="1"] .mt{font-size:36px!important;line-height:1.4!important}
+html.boxmode #vault:not(#_#_#_#_#_) .vgrid .mini[data-s="3"] .mt{font-size:22px!important}
+html.boxmode #vault:not(#_#_#_#_#_) .vgrid .ml{font:700 14px/1 var(--ui)!important;color:#1d1916!important;opacity:1!important}
+html.boxmode #vault:not(#_#_#_#_#_) .vgrid .ml i{display:none!important}
+html.boxmode #vault:not(#_#_#_#_#_) .empty{color:#fff!important;font:700 19px/1.9 var(--ui)!important}
+html.boxmode .pp.g-trouble:not(#_#_#_#_#_):not([class*=pps-]){background:#ffd23e!important}
+html.boxmode .pp.g-ideal:not(#_#_#_#_#_):not([class*=pps-]){background:#fff!important}
+html.boxmode .pp.g-news:not(#_#_#_#_#_):not([class*=pps-]){background:#b9d6ea!important}
+html.boxmode .pp.g-trend:not(#_#_#_#_#_):not([class*=pps-]){background:#ff9fb6!important}
+html.boxmode .pp.g-other:not(#_#_#_#_#_):not([class*=pps-]){background:#e6c08c!important}
+@media (min-width:900px){html.boxmode #vault:not(#_#_#_#_#_) .vgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:1000px;gap:24px!important}html.boxmode #vault:not(#_#_#_#_#_) .vgrid .mini{min-height:230px!important}}
+/* お題は箱と重ねない：低い画面は箱を小さく、横長の画面は箱の左に大きく */
+@media (max-height:760px) and (max-width:899px){.bxh .bbox{width:min(96%,calc((100dvh - 390px)*.86))}.bxh .bnote{display:block;top:max(50px,calc(env(safe-area-inset-top) + 46px))}.bxh .bnote b{font-size:min(56px,calc((100vw - 40px) / var(--n,3)))}}
+@media (max-height:560px) and (max-width:899px){.bxh .bnote{display:none}.bxh .bbox{width:min(96%,calc((100dvh - 230px)*.84))}}
+@media (min-width:900px){.bxh .bnote{display:block;top:50%;left:4vw;translate:0 -60%;width:calc(50vw - 270px - 4vw);text-align:center}.bxh .bnote small{font-size:18px}.bxh .bnote b{font-size:min(120px,calc((46vw - 270px) / var(--n,3)))}}
+/* 紙を開いた画面・引いた紙：字を紙いっぱいに */
+html.boxmode #pview:not(#_#_#_#_){background:#2a221b!important}
+html.boxmode #pview:not(#_#_#_#_) .rhead :is(h2,.backb){color:#fff!important}
+html.boxmode:has(#pview.on) .bgmb svg{stroke:#fff!important}html.boxmode:has(#pview.on) .bgmb svg path:first-child{fill:#fff!important}
+html.boxmode .sheet:not(#_#_#_#_){border-radius:3px!important;border:0!important;box-shadow:0 14px 34px #0006!important}
+html.boxmode .sheet:not(#_#_#_#_) .tx{font:900 32px/1.5 var(--ui)!important;letter-spacing:0!important;line-break:strict}
+html.boxmode .sheet[data-s="1"]:not(#_#_#_#_) .tx{font-size:46px!important;line-height:1.35!important}
+html.boxmode .sheet[data-s="3"]:not(#_#_#_#_) .tx{font-size:25px!important}
+html.boxmode .sheet:not(#_#_#_#_) .gl{background:none!important;color:#1d1916!important;box-shadow:none!important;transform:none!important;rotate:0deg!important;padding:0!important;font:700 15px/1 var(--ui)!important}
+html.boxmode #reader:not(#_#_#_#_){background:#1d1712f2!important}
+html.boxmode #pview:not(#_#_#_#_) .seg{background:none!important;box-shadow:none!important;border:0!important;border-image:none!important;padding:0!important;gap:0!important}
+html.boxmode #pview:not(#_#_#_#_#_) .seg button{background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;border-radius:0!important;text-shadow:none!important;color:#fffa!important;-webkit-text-fill-color:currentColor!important;font:700 15px/1 var(--ui)!important;height:46px!important;padding:0!important;white-space:nowrap}
+html.boxmode #pview:not(#_#_#_#_#_#_) .seg button[aria-pressed=true]{color:#fff!important;font-weight:900!important;box-shadow:inset 0 -4px 0 #fff!important}
+html.boxmode #pview:not(#_#_#_#_) .note{color:#fffc!important}
+html.boxmode #pview:not(#_#_#_#_) .epaper{font:900 26px/1.5 var(--ui)!important;border-radius:3px!important}
+html.boxmode .mini:not(#_#_#_#_) :is(.mt,.mtt){text-shadow:none!important;filter:none!important}
