@@ -559,3 +559,64 @@ html.boxmode .craft:not(#_#_#_#_) .tools .ib:not([hidden]){display:flex!importan
 html.boxmode .craft:not(#_#_#_#_) .tools .ib b{margin:0!important;padding:0!important;position:static!important}
 html.boxmode .craft:not(#_#_#_#_) .lift{width:min(385px,88vw)!important}
 html.boxmode .craft:not(#_#_#_#_) .vgrid .mini .ck{top:auto!important;bottom:10px!important}
+
+/* ===== 段ボール工作：部室・工房・ゲーム広場（2026-12-24）。部品は tools/craft_parts.py ===== */
+#arcade.craft .inbox::after{content:"";position:absolute;inset:-118px 0 -120px;background:linear-gradient(#2d190500 96px,#2d190526 240px,#2d190560)}#arcade.craft .inbox{overflow:visible} /* 箱の奥なので少し暗い。投函口の光はそのまま */
+/* 床の線が字を横切らない高さ */
+@media (max-width:700px){#club.craft .inbox{border-width:118px 0 70px;border-image-width:118px 0 70px}#lab.craft .inbox{border-width:118px 0 56px;border-image-width:118px 0 56px}}
+html.boxmode #arcade.craft:not(#_#_#_#_){background:#93805f!important}
+html.boxmode .craft:not(#_#_#_#_) #ltabs button,html.boxmode .craft:not(#_#_#_#_) #ctabs button{background-image:url(img/craft/btn_la.webp)!important;font-size:16px!important}
+html.boxmode .craft:not(#_#_#_#_#_) :is(#ltabs,#ctabs) button:is([aria-pressed=true],[aria-selected=true]){background-image:url(img/craft/pap_l.webp)!important}
+html.boxmode .craft:not(#_#_#_#_) .rxi{width:24px!important;height:24px!important}
+html.boxmode img[src*="stk_like"]:not(#_){content:url(img/craft/stk_like.webp)}html.boxmode img[src*="stk_spark"]:not(#_){content:url(img/craft/stk_spark.webp)}html.boxmode img[src*="stk_genius"]:not(#_){content:url(img/craft/stk_genius.webp)}
+html.boxmode img[src*="stk_same"]:not(#_){content:url(img/craft/stk_same.webp)}html.boxmode img[src*="stk_want"]:not(#_){content:url(img/craft/stk_want.webp)}html.boxmode img[src*="stk_lol"]:not(#_){content:url(img/craft/stk_lol.webp)}
+/* 工房 */
+html.boxmode #lab.craft .mimg{content:url(img/craft/lab.webp)}html.boxmode #lab.craft #levimg{content:url(img/craft/lev_up.webp)}html.boxmode #lab.craft #levimg.dn{content:url(img/craft/lev_dn.webp)}html.boxmode #lab.craft #needle{content:url(img/craft/needle.webp)}
+html.boxmode .craft:not(#_#_#_#_) .capwrap{background-image:url(img/craft/capsule.webp)!important}html.boxmode .craft:not(#_#_#_#_) .mush{background-image:url(img/craft/lab_btn.webp)!important}html.boxmode .craft:not(#_#_#_#_) .shelf{background-image:url(img/craft/ui_shelf.webp)!important}
+html.boxmode .craft:not(#_#_#_#_) .ph2{font-weight:900!important}
+html.boxmode .craft:not(#_#_#_#_) .lguide :is(.lst,p,b){font-family:var(--hand)!important;font-weight:400!important;color:#1d1916!important}
+html.boxmode .craft:not(#_#_#_#_) .bpanel .hopin{border:0!important;background:url(img/craft/pap_s.webp) center/100% 100% no-repeat!important}
+html.boxmode .craft:not(#_#_#_#_) .bpanel .hop h4 span,html.boxmode .craft:not(#_#_#_#_) .bhint,html.boxmode .craft:not(#_#_#_#_) .shelfh{font-family:var(--hand)!important;font-weight:400!important}
+/* ゲーム広場 */
+html.boxmode #arcade.craft .cabimg{content:url(img/craft/cab.webp)}
+html.boxmode .craft:not(#_#_#_#_) .ainfo{background:#fffdf8!important;border-radius:2px!important;box-shadow:0 1px 1px #3a260f66,0 8px 12px #3a260f66!important;overflow:visible!important}
+html.boxmode .craft:not(#_#_#_#_) .ainfo::after{content:"";position:absolute;left:50%;top:-17px;width:88px;height:35px;translate:-50% 0;rotate:-2deg;background:url(img/craft/tape.webp) center/100% 100%;pointer-events:none}
+html.boxmode .craft:not(#_#_#_#_) .ainfo b{font:400 20px/1.1 var(--hand)!important}
+html.boxmode .craft:not(#_#_#_#_) .aplay{border-radius:3px!important;background:var(--red)!important;box-shadow:0 4px 0 #9c2a1c,0 8px 9px #3a260f66!important}
+html.boxmode .craft:not(#_#_#_#_) .aplay:active{transform:translateY(3px)!important}
+html.boxmode .craft:not(#_#_#_#_) .abtn{background:url(img/craft/disc.webp) center/100% 100% no-repeat!important;box-shadow:none!important;padding-bottom:6px!important;opacity:1!important}
+html.boxmode .craft:not(#_#_#_#_) .abtn:disabled{opacity:0!important}
+/* 部室：掲示板 */
+html.boxmode .craft:not(#_#_#_#_) .post .mini{border:0!important;border-radius:1px!important;box-shadow:0 1px 1px #3a260f55,0 7px 9px #3a260f47!important}
+html.boxmode .craft:not(#_#_#_#_) .post .voice{border:0!important;border-radius:2px!important;box-shadow:0 1px 1px #3a260f55,0 5px 7px #3a260f3d!important}
+html.boxmode .craft:not(#_#_#_#_) .qbar{background:url(img/craft/btn_la.webp) center/100% 100% no-repeat!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:5px 10px 9px!important}
+html.boxmode .craft:not(#_#_#_#_) .qbar .qs{background:none!important;box-shadow:none!important}
+html.boxmode .craft:not(#_#_#_#_) .cbar2{background:#c2aa87 url(img/craft/kraft.webp) 0 0/340px!important;box-shadow:0 -1px 0 #f3e2c4,0 -2px 0 #7d6443,0 -9px 12px #3a260f33!important}
+html.boxmode .craft:not(#_#_#_#_) .note{color:#2b231b!important}
+/* 部室：総選挙 */
+html.boxmode .craft:not(#_#_#_#_) .esteps li{border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;background:url(img/craft/btn_sa.webp) center/100% 100% no-repeat!important;padding-bottom:8px!important}
+html.boxmode .craft:not(#_#_#_#_) .esteps li.on{background-image:url(img/craft/pap_s.webp)!important}
+html.boxmode .craft:not(#_#_#_#_) .esteps li,html.boxmode .craft:not(#_#_#_#_) .esteps li *{color:#1d1916!important;opacity:1}html.boxmode .craft:not(#_#_#_#_) .esteps li b{font-family:var(--hand)!important;font-weight:400!important}
+html.boxmode .craft:not(#_#_#_#_) .posters2>*{border:0!important;border-radius:2px!important;box-shadow:0 1px 1px #3a260f55,0 7px 10px #3a260f47!important}
+html.boxmode .craft:not(#_#_#_#_) .hof{background:none!important;border:0!important;box-shadow:none!important}
+/* 部室：AI部員 */
+html.boxmode .craft:not(#_#_#_#_) :is(.pxreq,.mrow){background:#fffdf8!important;border:0!important;border-radius:2px!important;box-shadow:0 1px 1px #3a260f55,0 6px 8px #3a260f3d!important}
+html.boxmode .craft:not(#_#_#_#_) .mrow:nth-child(odd){rotate:-.35deg}html.boxmode .craft:not(#_#_#_#_) .mrow:nth-child(even){rotate:.3deg}
+html.boxmode .craft:not(#_#_#_#_) #mroom{background-image:url(img/craft/mroom_day.webp)!important;border-radius:2px!important;box-shadow:0 1px 1px #3a260f77,0 8px 12px #3a260f55!important;image-rendering:auto}
+html.boxmode .craft:not(#_#_#_#_) #mroom.night{background-image:url(img/craft/mroom_night.webp)!important}
+html.boxmode .craft:not(#_#_#_#_) #mroom :is(.msign,.mclock,.mw>span){background:#fffdf8!important;color:#1d1916!important;border:0!important;box-shadow:0 1px 2px #3a260f88!important;font:400 13px/1 var(--hand)!important;text-shadow:none!important;padding:4px 8px!important;border-radius:1px!important}
+html.boxmode .craft:not(#_#_#_#_) #mroom .mw>span{font-size:12px!important;padding:3px 6px!important}
+html.boxmode .craft:not(#_#_#_#_) :is(.msl,.msp2,.mrf .dch,.pxreq>img){filter:drop-shadow(1.6px 0 #fffdf8) drop-shadow(-1.6px 0 #fffdf8) drop-shadow(0 1.6px #fffdf8) drop-shadow(0 -1.6px #fffdf8) drop-shadow(0 3px 2px #3a260f77)!important}
+html.boxmode .craft:not(#_#_#_#_) .mrl i{background:#e5dccb!important;border:0!important;box-shadow:none!important;border-radius:9px;overflow:hidden}html.boxmode .craft:not(#_#_#_#_) .mrl u{background:var(--red)!important}
+html.boxmode .craft:not(#_#_#_#_#_) .lguide p,html.boxmode .craft:not(#_#_#_#_#_) .lguide p b{font:700 12px/1.3 var(--ui)!important}
+html.boxmode .craft:not(#_#_#_#_) #ctools{margin-left:0!important;margin-right:0!important;gap:8px!important}
+html.boxmode .craft:not(#_#_#_#_) #ctools .gbtn{flex:0 1 176px!important;padding:0 14px 6px!important;background-image:url(img/craft/btn_la.webp)!important;overflow:hidden}
+html.boxmode .craft:not(#_#_#_#_) #csort button{width:58px!important}
+html.boxmode .craft:not(#_#_#_#_) :is(#ltabs,#ctabs){max-width:620px!important;margin-left:auto!important;margin-right:auto!important}
+html.boxmode .craft:not(#_#_#_#_) #mem{max-width:720px;margin-left:auto!important;margin-right:auto!important}
+html.boxmode .craft:not(#_#_#_#_) .posters2 button{border-radius:3px!important}
+@media (max-width:700px) and (max-height:700px){#lab.craft .inbox{border-width:118px 0 30px;border-image-width:118px 0 30px}}
+/* 合成の結果：枠はいらない。紙とボタンだけ */
+html.boxmode .mbox .rwrap:not(#_#_){border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+html.boxmode .mbox .racts:not(#_#_){background:none!important;box-shadow:none!important;border:0!important;box-sizing:border-box;width:100%;max-width:100%}
+html.boxmode .fkm:not(#_){background-image:url(img/craft/meter.webp)!important;filter:none!important}

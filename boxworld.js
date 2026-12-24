@@ -74,8 +74,8 @@
     at.slice(0, L.length).forEach(([x, y], i) => { o += `<g transform="translate(${x} ${y}) rotate(${((r() - .5) * 50).toFixed(1)}) skewX(-14)"><rect x="-19" y="-11" width="38" height="22" rx="2" fill="${COL[(L[(i * 7 + 3) % L.length] || {}).genre] || '#fffdf8'}" stroke="${INK}" stroke-width="1.5"/><path d="M-13 -3H12M-13 4H4" stroke="${INK}" stroke-width="1.2" opacity=".45"/></g>` });
     return { h: 64, svg: `<svg width="${W}" height="64" viewBox="0 0 ${W} 64">${o}</svg>` };
   }
-  /* 段ボール工作の部屋（img/craft。本物の箱の写真から tools/craft.py で作る）。いまは保管庫で試作中 */
-  const CRAFT = ['vault'], IMG = {}, load = n => IMG[n] || (IMG[n] = new Promise(z => { const i = new Image(); i.onload = () => z(i); i.onerror = () => z(null); i.src = `img/craft/${n}.webp` }));
+  /* 段ボール工作の部屋（img/craft。本物の箱の写真から tools/craft.py で作る）。4部屋とも */
+  const CRAFT = INSIDE, IMG = {}, load = n => IMG[n] || (IMG[n] = new Promise(z => { const i = new Image(); i.onload = () => z(i); i.onerror = () => z(null); i.src = `img/craft/${n}.webp` }));
   function heapCraft(W, L, el) {
     const n = Math.min(140, L.length), r = rnd(77), pc = W > 700, cap = Math.max(5, Math.min(Math.floor(W / 40), Math.ceil(n / 2.4))), rows = Math.ceil(n / cap), step = Math.min(15, 78 / Math.max(1, rows)), h = 62 + rows * step, D = Math.min(3, devicePixelRatio || 1), P = [];
     for (let i = n - 1; i >= 0; i--) {
@@ -86,13 +86,19 @@
     Promise.all(P.map(p => load(p[0]))).then(I => { const x = c.getContext('2d'); P.forEach((p, i) => { if (!I[i]) return; const w = p[3] * 176 / 140, q = w * 132 / 176; x.setTransform(D, 0, 0, D, p[1] * D, p[2] * D); x.rotate(p[4]); x.drawImage(I[i], -w / 2, -q / 2, w, q) }) });
     return h;
   }
+  function fewCraft(W, L, el) { /* 床のすみの数枚 */
+    const r = rnd(31), at = W > 700 ? [[6, 26], [44, 50], [W - 48, 48], [W - 8, 24]] : [[-2, 26], [10, 52], [W + 1, 34]];
+    at.slice(0, L.length).forEach(([x, y], i) => { const g = (L[(i * 7 + 3) % L.length] || {}).genre; el.insertAdjacentHTML('beforeend', `<img src="img/craft/p_${COL[g] ? g : 'ideal'}${i % 2}.webp" alt="" style="position:absolute;width:66px;left:${x - 33}px;top:${y - 25}px;transform:rotate(${((r() - .5) * 50).toFixed(1)}deg)">`) });
+    el.style.height = '70px'; return 70;
+  }
   function build(id) {
     const R = document.getElementById(id); if (!R) return; const W = R.clientWidth, Hh = R.clientHeight; if (!W || !Hh) return;
     let s = R.querySelector('.inbox'), f = R.querySelector('.inheap');
     if (!s) { s = document.createElement('div'); s.className = 'inbox'; s.setAttribute('aria-hidden', 'true'); R.prepend(s); f = document.createElement('div'); f.className = 'inheap'; f.setAttribute('aria-hidden', 'true'); R.append(f); R.classList.add('inside') }
     const L = papers(), key = [W, Hh, L.length].join(); if (s.dataset.k === key) return; s.dataset.k = key;
     if (CRAFT.includes(id)) {
-      R.classList.add('craft'); s.classList.toggle('wide', W > 700); s.innerHTML = ''; f.innerHTML = `<i class="bxai"><img src="img/craft/ai_${who()}.webp" alt=""></i>`;
+      R.classList.add('craft'); s.classList.toggle('wide', W > 700); s.innerHTML = ''; if (id !== 'vault') { f.innerHTML = ''; R.style.setProperty('--heap', fewCraft(W, L, f) + 'px'); return }
+      f.innerHTML = `<i class="bxai"><img src="img/craft/ai_${who()}.webp" alt=""></i>`;
       const q = heapCraft(W, L, f); f.firstChild.style.bottom = Math.round(q - 40) + 'px'; R.style.setProperty('--heap', q + 'px'); R.style.setProperty('--ai', `url(${new URL(`img/craft/ai_${who()}.webp`, location.href)})`); return;
     }
     s.innerHTML = room(W, Hh, id); const h = id === 'vault' ? heap(W, L) : few(W, L); f.innerHTML = (id === 'vault' ? `<i class="bxmem" style="background-image:url(img/spr_${who()}.webp);bottom:${Math.round(h.h - 34)}px"></i>` : '') + h.svg; R.style.setProperty('--heap', h.h + 'px');

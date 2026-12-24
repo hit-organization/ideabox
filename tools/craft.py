@@ -41,7 +41,8 @@ def cut(x0, y0, x1, y1, j=1.6, step=26): # はさみで切った、少しだけ�
     c = [(x0 + rng.uniform(-j, j) * 1.6, y0 + rng.uniform(-j, j) * 1.6), (x1 + rng.uniform(-j, j) * 1.6, y0 + rng.uniform(-j, j) * 1.6), (x1 + rng.uniform(-j, j) * 1.6, y1 + rng.uniform(-j, j) * 1.6), (x0 + rng.uniform(-j, j) * 1.6, y1 + rng.uniform(-j, j) * 1.6)]
     for i in range(4): side(c[i], c[(i + 1) % 4])
     return P
-def shift(m, dx, dy): return np.roll(np.roll(m, dy, 0), dx, 1)
+def shift(m, dx, dy): # ずらす（はみ出した所は空）
+    o = np.zeros_like(m); H, W = m.shape; o[max(0, dy):H + min(0, dy), max(0, dx):W + min(0, dx)] = m[max(0, -dy):H - max(0, dy), max(0, -dx):W - max(0, dx)]; return o
 def over(rgb, a, crgb, ca): # 上に重ねる
     o = ca + a * (1 - ca); c = (crgb * ca[..., None] + rgb * (a * (1 - ca))[..., None]) / np.maximum(o, 1e-4)[..., None]; return c, o
 
@@ -90,6 +91,7 @@ def room(n, W, H, k, slotw, x0): # k＝1cssピクセルが何ドットか
     save(n, rgb, q=80)
 if __name__ == '__main__':
     room('room_v', 900, 1500, 900 / 390, 132, 13); room('room_h', 1600, 900, 1600 / 1280, 210, 38)
+    save('kraft', card(1024, 1024, .8, KRAFT * .98)[:512, :512], q=78)
     # ---- ボタン：切った段ボール／えらんでいる所は白い紙 ----
     for n, w, h in (('btn_s', 220, 116), ('btn_l', 420, 116)):
         for v in 'ab':
