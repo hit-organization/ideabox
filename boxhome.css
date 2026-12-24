@@ -480,3 +480,15 @@ html.boxmode .room.inside:not(#_#_#_) .rbody{padding-top:36px!important;padding-
 html.boxmode .room.inside:not(#_#_#_) :is(.empty,.count,.count *){color:var(--ink)!important}
 html.boxmode #vault.selm .inheap{display:none}
 html.boxmode #vault .vbar{z-index:6}
+/* 部屋ごと：部室＝奥の壁がそのまま掲示板／工房＝機械は床の上／ゲーム広場＝少し暗い奥の遊び場 */
+html.boxmode .room.inside:not(#vault) .inheap{z-index:1}
+html.boxmode .room.inside:not(#vault):not(#_#_#_) .rbody{padding-bottom:var(--cbh,8px)!important;z-index:2}
+html.boxmode #club.inside:not(#_#_#_) .cork{background:none!important;box-shadow:none!important}
+html.boxmode #club.inside:not(#_#_#_) .cbar2{background:#d3b78e!important;box-shadow:0 -1.6px 0 var(--ink)!important}
+html.boxmode #club.inside .inheap{bottom:calc(var(--cbh,72px) - 4px)}
+html.boxmode .room.inside:not(#_#_#_) .note{color:#4d4335!important}
+html.boxmode .room.inside:not(#_#_#_) :is(.stg2,.stg2 .esteps>li:not(.on)){color:#4d4335!important}
+html.boxmode #arcade.inside .inheap{bottom:108px}
+html.boxmode #tpage,html.boxmode #pview{background:#dcc5a2!important}
+html.boxmode #club.inside:not(#_#_#_) .wrap{padding-top:8px!important}
+@media (max-height:700px) and (max-width:700px){html.boxmode #lab:not(#_#_) .hopin2 .ph2{font-size:9px!important;letter-spacing:0!important;padding-left:0!important;padding-right:0!important}}

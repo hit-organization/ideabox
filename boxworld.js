@@ -1,9 +1,9 @@
 /* 「箱の中には、小さな世界がある」（2026-12-24 依頼者と決めたテーマ）。
-   足すのは3つだけ：投函口から出入りする動き／箱の中の光／みんなの紙が積もる山。いまは保管庫だけ（試作）。
+   足すのは3つだけ：投函口から出入りする動き／箱の中の光／みんなの紙が積もる山。紙の山は保管庫だけ。ほかの部屋は床に数枚（詰め込みすぎない）。
    boxhome.css の箱ホームのときだけ動く。部屋の中身やしくみは index.html のまま。 */
 (() => {
   const B = window.IBBox; if (!B || !B.on()) return;
-  const H = document.getElementById('bxh'), box = H.querySelector('.bbox'), INSIDE = ['vault'];
+  const H = document.getElementById('bxh'), box = H.querySelector('.bbox'), INSIDE = ['vault', 'club', 'lab', 'arcade'];
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const veil = document.createElement('div'); veil.className = 'bxveil'; document.body.appendChild(veil);
   const still = m => new Promise(z => setTimeout(z, m));
@@ -48,14 +48,16 @@
   const papers = () => { try { const S = IB.SAMPLES || [], P = window.IBS && IBS.on ? IBS.pool() : IB.store.get().filter(x => x.kind !== 'drawn' && !x.deleted); return P.concat(S) } catch (e) { return [] } };
   const P = (...a) => a.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
 
-  function room(W, Hh) { /* 壁・床・天井・投函口・光（色の面と細い線だけ） */
-    const pc = W > 700, x0 = Math.min(34, W * .03), x1 = W - x0, top = 104, bot = Hh - Math.min(120, Hh * .15), c = W / 2, sw = pc ? 130 : 78, line = `stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"`;
+  /* 部屋ごとの色：奥の壁・天井・横の壁・床・光の強さ。ゲーム広場は箱の奥なので少し暗い */
+  const TONE = { std: ['#dcc5a2', '#bd9f76', '#cdb087', '#d3b78e', .42], arcade: ['#bfa27a', '#9d8059', '#ac8e66', '#b3966d', .2] };
+  function room(W, Hh, id) { const [wall, ceil, side, floor, lit] = TONE[id] || TONE.std; /* 壁・床・天井・投函口・光（色の面と細い線だけ） */
+    const pc = W > 700, x0 = Math.min(34, W * .03), x1 = W - x0, top = 104, bot = Hh - (!pc && id === 'club' ? 72 : !pc && id === 'lab' ? 34 : Math.min(120, Hh * .15)) /* 床の線が文字を横切らない高さ */, c = W / 2, sw = pc ? 130 : 78, line = `stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"`;
     return `<svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}">
-     <rect width="${W}" height="${Hh}" fill="#dcc5a2"/>
-     <polygon points="${P([0, 0], [W, 0], [x1, top], [x0, top])}" fill="#bd9f76"/>
-     <polygon points="${P([0, 0], [x0, top], [x0, bot], [0, Hh])}" fill="#cdb087"/><polygon points="${P([W, 0], [x1, top], [x1, bot], [W, Hh])}" fill="#cdb087"/>
-     <polygon points="${P([0, Hh], [x0, bot], [x1, bot], [W, Hh])}" fill="#d3b78e"/>
-     <polygon points="${P([c - sw * .92, 88], [c + sw * .92, 88], [Math.min(x1, c + W * .4), bot + 34], [Math.max(x0, c - W * .4), bot + 34])}" fill="#fff8e6" opacity=".42"/>
+     <rect width="${W}" height="${Hh}" fill="${wall}"/>
+     <polygon points="${P([0, 0], [W, 0], [x1, top], [x0, top])}" fill="${ceil}"/>
+     <polygon points="${P([0, 0], [x0, top], [x0, bot], [0, Hh])}" fill="${side}"/><polygon points="${P([W, 0], [x1, top], [x1, bot], [W, Hh])}" fill="${side}"/>
+     <polygon points="${P([0, Hh], [x0, bot], [x1, bot], [W, Hh])}" fill="${floor}"/>
+     <polygon points="${P([c - sw * .92, 88], [c + sw * .92, 88], [Math.min(x1, c + W * .4), bot + 34], [Math.max(x0, c - W * .4), bot + 34])}" fill="#fff8e6" opacity="${lit}"/>
      <path d="M0 0L${x0} ${top}V${bot}L0 ${Hh}M${W} 0L${x1} ${top}V${bot}L${W} ${Hh}M${x0} ${top}H${x1}M${x0} ${bot}H${x1}" fill="none" ${line}/>
      <polygon points="${P([c - sw, 66], [c + sw, 66], [c + sw * .92, 88], [c - sw * .92, 88])}" fill="#fffdf4" ${line}/></svg>`;
   }
@@ -67,12 +69,17 @@
     }
     return { h, svg: `<svg width="${W}" height="${h}" viewBox="0 0 ${W} ${h}">${o}</svg>` };
   }
+  function few(W, L) { /* 床のすみに落ちている数枚（まん中は文字があるので置かない） */
+    const r = rnd(31), at = W > 700 ? [[4, 34], [34, 48], [W - 40, 46], [W - 5, 30]] : [[0, 30], [9, 50], [W - 2, 36]]; let o = '';
+    at.slice(0, L.length).forEach(([x, y], i) => { o += `<g transform="translate(${x} ${y}) rotate(${((r() - .5) * 50).toFixed(1)}) skewX(-14)"><rect x="-19" y="-11" width="38" height="22" rx="2" fill="${COL[(L[(i * 7 + 3) % L.length] || {}).genre] || '#fffdf8'}" stroke="${INK}" stroke-width="1.5"/><path d="M-13 -3H12M-13 4H4" stroke="${INK}" stroke-width="1.2" opacity=".45"/></g>` });
+    return { h: 64, svg: `<svg width="${W}" height="64" viewBox="0 0 ${W} 64">${o}</svg>` };
+  }
   function build(id) {
     const R = document.getElementById(id); if (!R) return; const W = R.clientWidth, Hh = R.clientHeight; if (!W || !Hh) return;
     let s = R.querySelector('.inbox'), f = R.querySelector('.inheap');
     if (!s) { s = document.createElement('div'); s.className = 'inbox'; s.setAttribute('aria-hidden', 'true'); R.prepend(s); f = document.createElement('div'); f.className = 'inheap'; f.setAttribute('aria-hidden', 'true'); R.append(f); R.classList.add('inside') }
     const L = papers(), key = [W, Hh, L.length].join(); if (s.dataset.k === key) return; s.dataset.k = key;
-    s.innerHTML = room(W, Hh); const h = heap(W, L); f.innerHTML = `<i class="bxmem" style="background-image:url(img/spr_${who()}.webp);bottom:${Math.round(h.h - 34)}px"></i>${h.svg}`; R.style.setProperty('--heap', h.h + 'px');
+    s.innerHTML = room(W, Hh, id); const h = id === 'vault' ? heap(W, L) : few(W, L); f.innerHTML = (id === 'vault' ? `<i class="bxmem" style="background-image:url(img/spr_${who()}.webp);bottom:${Math.round(h.h - 34)}px"></i>` : '') + h.svg; R.style.setProperty('--heap', h.h + 'px');
   }
   /* 前に来たときより増えたぶん（多くて3枚）、投函口から紙が降ってくる */
   async function fall(id) {
@@ -86,7 +93,7 @@
     }
   }
   const inside = () => { const id = location.hash.slice(1); return INSIDE.includes(id) ? id : null };
-  B.enter = r => { if (INSIDE.includes(r)) { build(r); fall(r) } };
+  B.enter = r => { if (INSIDE.includes(r)) { build(r); if (r === 'vault') fall(r) } };
   let t; const again = () => { clearTimeout(t); t = setTimeout(() => { const r = inside(); if (r) build(r) }, 200) };
   addEventListener('resize', again); addEventListener('ib-store', again); setInterval(again, 15000);
   if (inside()) setTimeout(() => B.enter(inside()), 300);
