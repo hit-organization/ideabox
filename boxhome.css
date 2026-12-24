@@ -790,7 +790,7 @@ html.boxmode .wdp .sheet:not(#_#_#_#_#_) canvas{position:static!important;width:
 .wdm.go{overflow:visible;clip-path:inset(-100vh -100vw 0 -100vw);pointer-events:none}
 .wdm i{display:grid;place-items:center;place-content:center;box-sizing:border-box;height:100%;padding:8px;background:#fff;color:#1d1916;border-radius:3px 3px 0 0;font:900 1em/1.3 var(--ui);text-align:center;overflow:hidden}
 .wdm.go i.l{font-size:.72em}.wdm u{text-decoration:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.wdm.dn,html:has(.stage .fly) #wdSlip,html:has(.bbox.dive) #wdSlip{opacity:0;pointer-events:none}
+.wdm.dn,.bxh.open #wdSlip,html:has(.stage .fly) #wdSlip,html:has(.bbox.dive) #wdSlip{opacity:0;pointer-events:none}
 .wdm[hidden]{display:none}
 .wdlist{display:grid;gap:10px;width:100%;margin:18px auto 0}
 .wdi{border:0;border-radius:3px;background:#fff;color:#1d1916;font:900 19px/1.5 var(--ui);text-align:left;padding:16px 18px;cursor:pointer;overflow-wrap:anywhere}
@@ -957,3 +957,4 @@ html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tctrack>*{padding:5px 2px!important}
 html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tcrw{display:none!important}}
 html.boxmode #pvtray:not(#_#_#_#_#_#_#_) .tb2{justify-content:center!important}
 html.boxmode #tpage:not(#_#_#_#_#_#_#_) .stkb{grid-template-columns:38px 1fr!important;gap:5px!important}html.boxmode #tpage:not(#_#_#_#_#_#_#_) .stkb .face{width:38px!important;height:38px!important;min-height:0!important;grid-template-columns:38px!important;align-self:center}html.boxmode #tpage:not(#_#_#_#_#_#_#_) .stkb .face>*{width:38px!important;height:38px!important}
+html.boxmode .shop2:not(#_#_#_#_#_#_#_) .sic.none{color:#fff!important;background:none!important;box-shadow:none!important;border:0!important;opacity:.85!important;font:700 15px/1 var(--ui)!important}

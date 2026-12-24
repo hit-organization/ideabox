@@ -91,4 +91,8 @@
     e.innerHTML = `<i class="bxai"><img src="img/craft/ai_${who()}.webp" alt=""></i>`; H.append(e);
     e.firstChild.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(34%)', offset: .3, easing: 'ease-out' }, { transform: 'translateY(38%)', offset: .75 }, { transform: 'translateY(100%)' }], { duration: 1500, fill: 'both' }).finished.then(() => e.remove()).catch(() => e.remove());
   };
+
+  /* 部屋の大きい絵は、ホームにいるあいだに先に読んでおく（開いた瞬間に絵が無い、を防ぐ） */
+  const early = () => ['cab', 'lab', 'lev_up', 'needle', 'capsule', 'lab_btn', 'pap_s', 'ui_shelf', 'mroom_' + ((h => h >= 23 || h < 6)(new Date().getHours()) ? 'night' : 'day'), 'merchant', 'bell', 'shop_shelf', 'shop_tag', 'disc', 'ai_gear', 'ai_memo', 'ai_radio'].forEach(n => { new Image().src = `img/craft/${n}.webp` });
+  const soon = () => setTimeout(early, 1500); document.readyState === 'complete' ? soon() : addEventListener('load', soon);
 })();
