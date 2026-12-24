@@ -878,7 +878,7 @@ function press(btn){btn.classList.add('dn');click();setTimeout(()=>btn.classList
 
 /* ---------- 引く ---------- */
 /* ホームが箱のとき：箱がガサゴソ揺れて、投函口から紙が1枚出てくる */
-async function boxDraw(idea){IBBox.rattle();for(let i=0;i<5;i++)setTimeout(()=>shh(.12),i*130);await wait(700);
+async function boxDraw(idea){IBBox.rattle();for(let i=0;i<5;i++)setTimeout(()=>shh(.12),i*130);await wait(700);IBBox.push&&IBBox.push();await wait(180);
  const sr=R(IBBox.slot()),w=Math.min(sr.width*.8,190),h=w*.62,x=sr.left+sr.width/2-w/2,y=sr.top+sr.height/2;
  const q=ov('',`left:${x}px;top:${y-h/2}px;width:${w}px;height:${h}px;z-index:2`,'fly pp g-'+idea.genre+(curCat>=2?' foil'+curCat:''));q.classList.remove('fxo');
  await A(q,[{transform:'scale(.6,0)'},{transform:`translateY(${-h*.3}px) scale(.8,.45)`,offset:.35},{transform:`translateY(${-h*1.1}px) rotate(-5deg) scale(1)`}],{duration:620,easing:'cubic-bezier(.2,.8,.3,1)'});click();return q}
@@ -1336,6 +1336,7 @@ function segSet(el,attr,val){el.querySelectorAll('button').forEach(b=>b.setAttri
 /* ---- 施設の移動（シャッター） ---- */
 const ROOMS=['vault','club','lab','arcade'],OPEN={};let cur=null;
 async function go(r,anim){const sh=$('#shutter');
+ if(window.IBBox&&IBBox.on()&&IBBox.travel){const swap=()=>{$$('.room').forEach(x=>x.classList.toggle('on',x.id===r));window.__sp&&window.__sp();$$('.modal,.gsheet,.tpage').forEach(m=>m.classList.remove('on'));cur=r;if(r&&OPEN[r])OPEN[r]();r&&IBBox.enter(r)};if(!anim)return swap();shh(.3);return IBBox.travel(r,cur,swap)}
  if(anim){whir(.28);await IB.A(sh,[{transform:'translateY(-101%)'},{transform:'translateY(0)'}],{duration:240,easing:'cubic-bezier(.6,0,.9,.5)'});thud()}
  $$('.room').forEach(x=>x.classList.toggle('on',x.id===r));window.__sp&&window.__sp();$$('.modal,.gsheet,.tpage').forEach(m=>m.classList.remove('on'));cur=r;if(r&&OPEN[r])OPEN[r]();
  if(anim){await new Promise(z=>setTimeout(z,110));await IB.A(sh,[{transform:'translateY(0)'},{transform:'translateY(-101%)'}],{duration:300,easing:'cubic-bezier(.2,.6,.3,1)'})}}
@@ -4595,5 +4596,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   else if(b.dataset.put){window.IB&&IB.openPost&&IB.openPost(b.dataset.put)}else document.getElementById('postBtn').click()});
  if(on){fill();setTimeout(fill,1500);setInterval(fill,20000)}}
 </script>
+<script src="boxworld.js"></script>
 </body>
 </html>

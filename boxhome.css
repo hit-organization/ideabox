@@ -460,3 +460,23 @@ html.boxmode .gate .ng{color:#b3231a!important}
 html.boxmode:has(#pad.on,#reader.on,.gate) .bgmb{visibility:hidden}
 html.boxmode .rvl .rays{display:none!important}
 html.boxmode #toast{word-break:auto-phrase;text-wrap:balance}
+
+/* ===== 箱の中の世界（boxworld.js） ===== */
+.bxveil{position:fixed;inset:0;z-index:49;background:#14100c;opacity:0;pointer-events:none}
+.bxh .bbox.dive{filter:none;will-change:transform;z-index:6}
+.bxmem{display:block;width:56px;height:92px;background-size:449px 96px;background-position:0 100%;background-repeat:no-repeat;image-rendering:pixelated;animation:bxblink 3.4s steps(1) infinite}
+@keyframes bxblink{0%,100%{background-position-x:0}92%{background-position-x:-56px}}
+.bxpush{position:absolute;width:56px;overflow:hidden;z-index:5;pointer-events:none}
+.inbox,.inheap{position:absolute;left:0;pointer-events:none}
+.inbox{inset:0;z-index:0;overflow:hidden}.inbox svg,.inheap svg{display:block}
+.inheap{bottom:0;width:100%;z-index:3}.inheap svg{position:relative}
+.inheap .bxmem{position:absolute;left:0;animation:bxwalk 26s linear infinite,bxstep .6s steps(1) infinite}
+@keyframes bxwalk{0%{transform:translateX(12vw)}46%{transform:translateX(74vw)}50%{transform:translateX(74vw) scaleX(-1)}96%{transform:translateX(12vw) scaleX(-1)}100%{transform:translateX(12vw)}}
+@keyframes bxstep{0%{background-position-x:-112px}25%{background-position-x:-168px}50%{background-position-x:-224px}75%{background-position-x:-280px}}
+.bxfall{position:absolute;left:0;top:0;width:48px;height:34px;border:1.6px solid #25211c;border-radius:2px;z-index:2;pointer-events:none;box-sizing:border-box}
+html.boxmode .room.inside:not(#_#_#_){background:#dcc5a2!important;overflow:hidden}
+html.boxmode .room.inside .rhead{position:relative;z-index:4}
+html.boxmode .room.inside:not(#_#_#_) .rbody{padding-top:36px!important;padding-bottom:calc(var(--heap,90px) + 16px)!important}
+html.boxmode .room.inside:not(#_#_#_) :is(.empty,.count,.count *){color:var(--ink)!important}
+html.boxmode #vault.selm .inheap{display:none}
+html.boxmode #vault .vbar{z-index:6}
