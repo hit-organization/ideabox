@@ -2223,7 +2223,7 @@ function drawLabGears(){const gp=IB.gearPath,g=(cx,cy,r,n,rev,c)=>`<g class="gea
  $('#ticks').innerHTML=Array.from({length:11},(_,i)=>{const a=(-70+i*14)*Math.PI/180,o=i%5?84:76;return `<line x1="${(110+Math.sin(a)*94).toFixed(1)}" y1="${(120-Math.cos(a)*94).toFixed(1)}" x2="${(110+Math.sin(a)*o).toFixed(1)}" y2="${(120-Math.cos(a)*o).toFixed(1)}" stroke="#3b2a12" stroke-width="${i%5?2:4}"/>`}).join('')}
 const isRand=s=>s==='L'?lMode==='rand':lMode!=='free';
 const ICS={plus:'<path d="M12 5v14M5 12h14"/>',shuffle:'<path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 4l2 3-2 3M18 14l2 3-2 3"/>'};
-const hopHTML=(x,s)=>isRand(s)?`<div class="ph2">おまかせ</div>`:x?mini(x):`<div class="ph2">＋ 紙を入れる</div>`;
+const hopHTML=(x,s)=>isRand(s)?`<div class="ph2">おまかせ</div>`:x?mini(x):`<div class="ph2"><b class="hpl">＋</b> 紙を入れる</div>`;
 const DISP={free:'左右に1枚ずつ入れて、レバーを引く',half:'左を選ぶと、右は機械が引く',rand:'左右とも機械が引く'};
 let justIns=null;function modeTag(m){const t=$('#mtags');if(!t)return;t.querySelectorAll('span').forEach((x,i)=>{const on=m?['free','half','rand'][i]===m:true;if(on)IB.A(x,[{transform:'translate(-50%,8px) scale(.6)',opacity:0},{transform:'translate(-50%,0)',opacity:1,offset:.2},{transform:'translate(-50%,0)',opacity:1,offset:.85},{transform:'translate(-50%,-4px)',opacity:0}],{duration:m?1500:2600,delay:m?0:i*180,fill:'none'})})}
 function renderLab(){drawLabGears();segSet($('#ltabs'),'t',ltab);$('#lF').hidden=ltab!=='f';$('#lB').hidden=ltab!=='b';
