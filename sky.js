@@ -193,6 +193,11 @@ const stands = () => { for (const [i, q] of STAND) { const R = document.getEleme
 for (const [i] of STAND) { const R = document.getElementById(i); R.querySelector('.rbody').addEventListener('scroll', stands, { passive: true, capture: true }); new MutationObserver(() => { stands(); setTimeout(stands, 260) }).observe(R, { attributes: true, attributeFilter: ['class', 'hidden'], subtree: true }) }
 new MutationObserver(() => { if (document.querySelector('.shop2')) requestAnimationFrame(stands) }).observe(document.body, { childList: true }); addEventListener('resize', () => setTimeout(stands, 60));
 
+/* ホームの下：ふだんは「入れる」「引く」と「ほかの部屋へ」だけ。押すと、同じ場所が4つの部屋に入れかわる */
+{ const b = document.createElement('button'), set = v => { X$.classList.toggle('rooms', v); b.textContent = v ? 'もどる' : 'ほかの部屋へ'; b.setAttribute('aria-expanded', String(v)) }; b.className = 'brm'; $('.bmenu').after(b); set(false);
+  b.onclick = e => { e.stopPropagation(); window.IB && IB.click && IB.click(); set(!X$.classList.contains('rooms')) };
+  X$.addEventListener('click', e => { if (e.target !== b) setTimeout(() => set(false), e.target.closest('.bmenu') ? 700 : 0) }); addEventListener('keydown', e => { if (e.key === 'Escape') set(false) }) }
+
 /* 部室：みんなで見上げる客席 */
 { const e = document.createElement('i'); e.className = 'sseats'; e.setAttribute('aria-hidden', 'true'); document.querySelector('#club .cbar2').before(e) }
 B.push = () => { };

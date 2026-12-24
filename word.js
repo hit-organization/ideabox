@@ -64,12 +64,12 @@
   }
 
   /* ---- 4 書いた人のホーム：投函口から紙が出ている ---- */
-  const slip = el('button', 'wdm', '<i></i>'); slip.id = 'wdSlip'; slip.hidden = true; H.append(slip);
+  const slip = el('button', 'wdm', '<i></i><b></b>'); slip.id = 'wdSlip'; slip.hidden = true; H.append(slip);
   const wait = () => on() ? IBS.words().filter(w => own(w.k)) : [];
   const lay = () => { if (!slip.hidden) fit(slip, mouth()) };
   function home() {
     const n = wait().length, first = slip.hidden && n; slip.hidden = !n; if (!n) return;
-    slip.firstChild.innerHTML = n > 1 ? `一言<br>${n}つ届いた` : '一言<br>届いた'; lay();
+    const sky = document.documentElement.classList.contains('sky'); slip.firstChild.innerHTML = sky ? '' : n > 1 ? `一言<br>${n}つ届いた` : '一言<br>届いた'; slip.lastChild.textContent = sky ? n > 1 ? `一言が${n}つ届いた` : '一言が届いた' : ''; lay();
     if (first && !calm) slip.firstChild.animate([{ transform: 'translateY(102%)' }, { transform: 'translateY(-4%)', offset: .75, easing: 'ease-out' }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)' });
   }
   slip.onclick = () => { const w = wait()[0]; if (w) read(w) };
