@@ -770,8 +770,8 @@ html.boxmode #reader.say.nosay:not(#_#_#_#_#_) .racts.tray2{grid-template-column
 html.boxmode #reader.say:not(#_#_#_#_#_) #rAgain{order:1}html.boxmode #reader.say:not(#_#_#_#_#_) #rFav{order:2}html.boxmode #reader.say:not(#_#_#_#_#_) #rMore{order:3;font:900 24px/1 var(--ui)!important}
 html.boxmode .wdgo:not(#_#_#_#_){grid-column:1/-1;width:100%;flex:none;border:0;border-radius:12px;background:var(--red);color:#fff;font:900 22px/1 var(--ui);padding:24px 0;cursor:pointer}
 html.boxmode .wdgo:not(#_#_#_#_):disabled{background:#fff2;color:#fff9;cursor:default}
-.wd{position:fixed;inset:0;z-index:62;overflow:auto;background:#1d1712;color:#fff;font:700 17px/1.5 var(--ui);display:flex;flex-direction:column;box-sizing:border-box;padding:max(66px,calc(env(safe-area-inset-top) + 56px)) max(20px,calc(50vw - 280px)) max(20px,env(safe-area-inset-bottom))}
-.wd[hidden]{display:none}.wd>*{flex:none}.wd button{font-family:var(--ui);cursor:pointer}
+.wdpg{position:fixed;inset:0;z-index:62;overflow:auto;background:#1d1712;color:#fff;font:700 17px/1.5 var(--ui);display:flex;flex-direction:column;box-sizing:border-box;padding:max(66px,calc(env(safe-area-inset-top) + 56px)) max(20px,calc(50vw - 280px)) max(20px,env(safe-area-inset-bottom))}
+.wdpg[hidden]{display:none}.wdpg>*{flex:none}.wdpg button{font-family:var(--ui);cursor:pointer}
 .wdx{position:absolute;right:8px;top:max(8px,env(safe-area-inset-top));width:52px;height:52px;border:0;background:none;color:#fff;font:900 24px/1 sans-serif!important}
 .wdsp{flex:1 0 24px!important}.wdl{margin:0 0 10px;font-size:16px}.wdp+.wdl{margin-top:26px}
 html.boxmode .wdp .sheet:not(#_#_#_#_#_){position:relative!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;padding:18px 20px 20px!important;margin:0!important;transform:none!important;box-sizing:border-box;overflow:hidden!important;display:block!important}
@@ -799,13 +799,161 @@ html.boxmode #reader.say:not(#_#_#_#_#_) .rwrap{justify-items:stretch;align-item
 html.boxmode #reader.say:not(#_#_#_#_#_) .sheet{width:100%!important;max-width:none!important;height:auto!important;min-height:min(240px,100%)!important;max-height:100%!important;aspect-ratio:auto!important;overflow:auto!important;box-sizing:border-box}
 html.boxmode #reader.say:not(#_#_#_#_#_) .sheet .ft{display:none!important}
 html.boxmode #reader.say:not(#_#_#_#_#_) .sheet:has(>canvas){height:min(420px,100%)!important}
-html.boxmode:has(:is(#reader.say.on,.wd:not([hidden]))) #toast:not(#_#_){top:max(14px,env(safe-area-inset-top))!important;bottom:auto!important;max-width:calc(100vw - 130px)!important}
+html.boxmode:has(:is(#reader.say.on,.wdpg:not([hidden]))) #toast:not(#_#_){top:max(14px,env(safe-area-inset-top))!important;bottom:auto!important;max-width:calc(100vw - 130px)!important}
 html.boxmode #pview:not(#_#_#_#_) .pvwrap:is(:has(.wdn),:has(.wdlist)){align-self:start!important;margin-block:0!important}
 html.boxmode #pview:not(#_#_#_#_) .pvwrap:has(.wdlist) .sheet{height:auto!important;min-height:200px!important;aspect-ratio:auto!important}
 html.boxmode #pview:not(#_#_#_#_) .pvwrap:has(.wdlist) .sheet .ft{display:none!important}
 html.boxmode #pview:not(#_#_#_#_) .pvwrap:has(.wdn) .epaper{height:auto!important;min-height:220px!important;aspect-ratio:auto!important}
 html.boxmode #reader.say:not(#_#_#_#_#_) #rClose{display:grid!important;place-items:center!important;gap:0!important}
 html.boxmode #pview:not(#_#_#_#_) .pvwrap:has(.wdlist) .memo{position:static!important;rotate:0deg!important;transform:none!important;margin:18px 0 0!important}
-@media (max-height:700px){.wd{padding-top:56px}.wdk{gap:8px;margin:16px 0 12px}.wdk button{padding:17px 0}.wdt{height:78px;padding:14px 18px}.wdsp{flex-basis:14px!important}html.boxmode .wd .wdgo:not(#_#_#_#_){padding:20px 0}}
+@media (max-height:700px){.wdpg{padding-top:56px}.wdk{gap:8px;margin:16px 0 12px}.wdk button{padding:17px 0}.wdt{height:78px;padding:14px 18px}.wdsp{flex-basis:14px!important}html.boxmode .wdpg .wdgo:not(#_#_#_#_){padding:20px 0}}
 html.boxmode #reader.say:not(#_#_#_#_#_){background:#1d1712!important}
-html.boxmode:has(:is(#reader.say.on,.wd:not([hidden]))) #toast:not(#_#_){font-size:13px!important;padding:8px 12px!important}
+html.boxmode:has(:is(#reader.say.on,.wdpg:not([hidden]))) #toast:not(#_#_){font-size:13px!important;padding:8px 12px!important}
+
+/* ===== 仕上げ（2026-12-24 依頼者「表示や見た目の不具合」「正規のアプリみたいに」）=====
+   全画面を写真で点検して直した分。字は13px以上、重なりなし、押す所は44px以上、色は 黒・白・赤・黄 と紙の色だけ */
+/* 頭の列：どの部屋も同じ高さ。戻るは矢印 */
+html.boxmode .rhead:not(#_#_#_#_#_#_#_){min-height:64px;box-sizing:border-box;padding-block:max(8px,env(safe-area-inset-top)) 8px!important;padding-left:max(6px,env(safe-area-inset-left))!important;align-items:center!important;gap:2px!important}
+html.boxmode .rhead:not(#_#_#_#_#_#_#_) .backb{width:48px;height:48px;padding:0!important;font-size:0!important;display:grid!important;place-items:center;flex:none}
+html.boxmode .rhead:not(#_#_#_#_#_#_#_) .backb svg{display:block!important;width:30px!important;height:30px!important;stroke:#fff!important;stroke-width:2.6!important;fill:none!important;margin:0!important}
+html.boxmode .rhead:not(#_#_#_#_#_#_#_) h2{font:900 27px/48px var(--ui)!important;margin:0!important;padding:0!important;letter-spacing:.02em!important;height:48px!important;min-height:0!important}
+html.boxmode .rhead:not(#_#_#_#_#_#_#_) .vmore{margin-block:0;height:48px}
+/* 流れてきた紙は、光のすきまの下から出てくる（光と字が重ならない） */
+html.boxmode .craft:not(#_#_#_#_#_#_#_) .rbody{-webkit-mask-image:linear-gradient(#0000 22px,#000 46px);mask-image:linear-gradient(#0000 22px,#000 46px)}
+/* 下から出るメニュー */
+html.boxmode .gs:not(#_#_#_#_#_#_#_){padding:10px 0 max(14px,env(safe-area-inset-bottom))!important;border-radius:16px 16px 0 0!important}
+html.boxmode .gs:not(#_#_#_#_#_#_#_) .gso{margin:0!important;min-height:58px!important;padding:0 24px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;color:var(--ink)!important;font:700 17px/1.3 var(--ui)!important}
+html.boxmode .gs:not(#_#_#_#_#_#_#_) .gso+.gso{border-top:1px solid #e6dfd3!important}
+html.boxmode .gs:not(#_#_#_#_#_#_#_) .gso[aria-pressed=true]{font-weight:900!important}
+/* えらんで片づける */
+html.boxmode #vault:not(#_#_#_#_#_#_#_).selm .vgrid .mini.sel{outline:4px solid var(--red)!important;outline-offset:3px;transform:none!important}
+html.boxmode .mini.sel .ck:not(#_#_#_#_#_#_#_){background:var(--red)!important}
+html.boxmode .craft:not(#_#_#_#_#_#_#_) .vbar{left:0!important;right:0;bottom:0!important;transform:none!important;width:100%!important;box-sizing:border-box;border-radius:0!important;padding:12px 16px max(12px,env(safe-area-inset-bottom))!important;font-size:16px!important}
+html.boxmode .craft:not(#_#_#_#_#_#_#_) .vbar :is(button,span,b){font:700 16px/1.2 var(--ui)!important}
+html.boxmode .craft:not(#_#_#_#_#_#_#_) .vbar button{min-height:48px!important;min-width:48px}
+html.boxmode .craft:not(#_#_#_#_#_#_#_) .vbar .vb.red{border-radius:10px!important;padding:0 20px!important;width:auto!important}
+/* 紙を開いた画面：紙→メモ→道具の列 */
+html.boxmode #pview:not(#_#_#_#_#_#_#_) .pvbody{padding:8px 20px 24px!important;place-items:start center!important}
+html.boxmode #pview:not(#_#_#_#_#_#_#_) .pvwrap{align-self:start!important;margin:0!important}
+html.boxmode #pview:not(#_#_#_#_#_#_#_) .pvwrap .sheet{height:auto!important;min-height:260px!important;aspect-ratio:auto!important}
+html.boxmode #pview:not(#_#_#_#_#_#_#_) .pvwrap .sheet:has(>canvas){height:min(56vh,480px)!important}
+html.boxmode #pview:not(#_#_#_#_#_#_#_) .sheet .ft{font:700 13px/1 var(--ui)!important;color:#1d1916!important;opacity:.75}
+html.boxmode #pview:not(#_#_#_#_#_#_#_) .pvwrap .memo{position:static!important;rotate:0deg!important;transform:none!important;width:100%!important;max-width:none!important;box-sizing:border-box;min-height:56px!important;margin:14px 0 0!important;padding:16px 20px!important;border-radius:3px!important;background:#fbe58f!important;color:#1d1916!important;text-align:left;font:700 16px/1.5 var(--ui)!important;box-shadow:none!important;opacity:1!important}
+html.boxmode #pview:not(#_#_#_#_#_#_#_) .pvwrap .memo::before,html.boxmode #pview:not(#_#_#_#_#_#_#_) .pvwrap .memo::after{display:none!important}
+html.boxmode #pview:not(#_#_#_#_#_#_#_) .pvwrap .memo.empty{background:none!important;color:#fff!important;text-align:center;box-shadow:inset 0 0 0 2px #fff4!important}
+html.boxmode #pview:not(#_#_#_#_#_#_#_) .pvwrap .memo textarea{font:inherit!important;width:100%;color:inherit!important}
+html.boxmode #pvtray:not(#_#_#_#_#_#_#_){display:flex!important;gap:0!important;padding:6px max(8px,calc(50vw - 280px)) max(8px,env(safe-area-inset-bottom))!important;width:100%!important;max-width:none!important;box-sizing:border-box;background:#2a221b!important;box-shadow:0 -1px 0 #fff3!important}
+html.boxmode #pvtray:not(#_#_#_#_#_#_#_) .tb2{flex:1 1 0;min-width:0!important;display:grid!important;grid-template-rows:28px auto;justify-items:center;align-content:center;gap:6px;min-height:64px!important;padding:0!important;background:none!important;box-shadow:none!important;color:#fff!important;font:700 13px/1.2 var(--ui)!important;white-space:nowrap}
+html.boxmode #pvtray:not(#_#_#_#_#_#_#_) .tb2 svg{stroke:#fff!important;width:26px!important;height:26px!important}
+html.boxmode #pvtray:not(#_#_#_#_#_#_#_) .tb2[aria-pressed=true] svg{fill:#ffd23e!important;stroke:#ffd23e!important}
+html.boxmode #pvtray:not(#_#_#_#_#_#_#_) .tb2.danger{color:#ff9a8c!important}html.boxmode #pvtray:not(#_#_#_#_#_#_#_) .tb2.danger svg{stroke:#ff9a8c!important}
+html.boxmode #pvtray:not(#_#_#_#_#_#_#_):has(.pri){gap:12px!important;padding-inline:max(20px,calc(50vw - 250px))!important;padding-top:12px!important}
+html.boxmode #pvtray:not(#_#_#_#_#_#_#_):has(.pri) .tb2{display:flex!important;align-items:center;justify-content:center;font:900 19px/1 var(--ui)!important;min-height:60px!important}
+html.boxmode #pvtray:not(#_#_#_#_#_#_#_):has(.pri) .tb2 :is(svg,i){display:none!important}
+html.boxmode #pvtray:not(#_#_#_#_#_#_#_) .tb2.pri{background:var(--red)!important;border-radius:12px!important;flex-grow:2}
+/* 引いた紙：ボタンの列をまん中に */
+html.boxmode #reader.say.nosay:not(#_#_#_#_#_#_#_) .racts.tray2{justify-items:center}html.boxmode #reader.say:not(#_#_#_#_#_#_#_) .racts .tb2:not(#rClose){justify-content:center!important;text-align:center;width:100%!important}
+html.boxmode #reader:not(#_#_#_#_#_#_#_) .tdy{position:static!important;display:block;width:max-content;margin:14px 0 0;font:900 15px/1 var(--ui)!important;background:var(--red)!important;color:#fff!important;clip-path:none!important;padding:8px 12px!important;rotate:0deg!important}
+/* 書く画面 */
+html.boxmode #pad:not(#_#_#_#_#_#_#_){padding:max(14px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))!important;gap:14px!important}
+html.boxmode #pad:not(#_#_#_#_#_#_#_) .stk{display:grid!important;grid-template-columns:1.25fr .9fr 1.1fr .9fr 1.05fr;gap:6px!important;width:100%;max-width:560px;flex-wrap:nowrap!important}
+html.boxmode #pad:not(#_#_#_#_#_#_#_) .stk .st{min-width:0;min-height:46px!important;padding:0!important;font:700 14px/1 var(--ui)!important;white-space:nowrap}
+html.boxmode #pad:not(#_#_#_#_#_#_#_) #odai{min-height:44px;font-size:15px!important}html.boxmode #pad:not(#_#_#_#_#_#_#_) #odai b{font-size:14px!important;color:#b92a1b!important}
+html.boxmode #pad:not(#_#_#_#_#_#_#_) .paper{max-width:560px;border-radius:3px!important;box-shadow:0 10px 24px #0002!important}
+html.boxmode #pad:not(#_#_#_#_#_#_#_) .tarea{font:700 21px/2.1em var(--ui)!important}html.boxmode #pad:not(#_#_#_#_#_#_#_) .tarea::placeholder{color:#7d756a!important}
+html.boxmode #pad:not(#_#_#_#_#_#_#_) .tab{font:700 15px/1 var(--ui)!important;min-height:44px}
+html.boxmode #pad:not(#_#_#_#_#_#_#_) .tray{background:#fffdf8!important;box-shadow:none!important;border-radius:12px!important;width:100%;max-width:560px;box-sizing:border-box}
+html.boxmode #pad:not(#_#_#_#_#_#_#_) .tray .tb{color:var(--ink)!important;background:none!important;box-shadow:none!important}
+html.boxmode #pad:not(#_#_#_#_#_#_#_) .tray .tb[aria-pressed=true]{background:#e8e0d3!important}
+html.boxmode #pad:not(#_#_#_#_#_#_#_) .tray .sz{background:var(--ink)!important}html.boxmode #pad:not(#_#_#_#_#_#_#_) .tray .sep{display:none!important}
+html.boxmode #pad:not(#_#_#_#_#_#_#_) .pacts{display:grid!important;grid-template-columns:1fr 2fr;gap:12px;width:100%;max-width:560px}
+html.boxmode #pad:not(#_#_#_#_#_#_#_) .pacts .rbtn{width:100%!important;min-height:64px!important;border-radius:12px!important;font:900 21px/1 var(--ui)!important;box-shadow:none!important}
+/* 総選挙：1枚を大きく、箱の中の箱をやめる */
+html.boxmode #club:not(#_#_#_#_#_#_#_) .posters2{padding:6px max(0px,calc(50% - 190px)) 10px!important;gap:18px!important}
+html.boxmode #club:not(#_#_#_#_#_#_#_) .cand{width:min(100%,380px)!important;box-sizing:border-box;background:none!important;box-shadow:none!important;padding:0!important;gap:14px!important}
+html.boxmode #club:not(#_#_#_#_#_#_#_) .cand .cbadge b{color:#fff!important;font:900 18px/1 var(--ui)!important}
+html.boxmode #club:not(#_#_#_#_#_#_#_) .cand .mini{height:auto!important;min-height:200px!important;padding:20px 22px!important;border:0!important;border-radius:3px!important;box-shadow:0 10px 24px #0005!important;box-sizing:border-box}
+html.boxmode #club:not(#_#_#_#_#_#_#_) .cand .mini .mt{font:900 27px/1.5 var(--ui)!important;margin:14px 0 0!important;-webkit-line-clamp:5!important;max-height:none!important}
+html.boxmode #club:not(#_#_#_#_#_#_#_) .cand .ml{font:700 14px/1 var(--ui)!important;color:#1d1916!important}html.boxmode #club:not(#_#_#_#_#_#_#_) .cand .ml i{display:none!important}
+html.boxmode #club:not(#_#_#_#_#_#_#_) .cand .cheer{background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+html.boxmode #club:not(#_#_#_#_#_#_#_) .cand .cheer :is(span,b){color:#fff!important;font:700 15px/1.4 var(--ui)!important}html.boxmode #club:not(#_#_#_#_#_#_#_) .cand .cheer b{font-size:13px!important}
+html.boxmode #club:not(#_#_#_#_#_#_#_) .cand .vbtn{min-height:60px!important;border-radius:12px!important;font:900 21px/1 var(--ui)!important}
+html.boxmode #club:not(#_#_#_#_#_#_#_) .ecount small{font:700 14px/1.2 var(--ui)!important}html.boxmode #club:not(#_#_#_#_#_#_#_) .stsub{font:700 15px/1.6 var(--ui)!important}
+html.boxmode #club:not(#_#_#_#_#_#_#_) .hof h4{text-shadow:none!important;font:900 20px/1.4 var(--ui)!important}html.boxmode #club:not(#_#_#_#_#_#_#_) .hofe{font:700 14px/1.7 var(--ui)!important}
+@media (min-width:900px){html.boxmode #club:not(#_#_#_#_#_#_#_) .posters2{-webkit-mask-image:linear-gradient(90deg,#0000,#000 14% 86%,#0000);mask-image:linear-gradient(90deg,#0000,#000 14% 86%,#0000)}}
+/* AI部員 */
+html.boxmode #club:not(#_#_#_#_#_#_#_) .mrow small,html.boxmode #club:not(#_#_#_#_#_#_#_) .mreq :is(b,em,p,span,small){font-size:14px!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) .msb{padding:22px 20px max(20px,env(safe-area-inset-bottom))!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) .msface,html.boxmode .msheet:not(#_#_#_#_#_#_#_) .msface *{background-color:transparent!important;box-shadow:none!important;border-color:transparent!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) .msface{background:#e8e0d3!important;border-radius:12px}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) .mshead h3{font:900 23px/1.3 var(--ui)!important;color:var(--ink)!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) .msx{width:44px!important;height:44px!important;box-shadow:none!important;background:none!important;font:700 28px/1 var(--ui)!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) :is(.msp,.mslv small,.msnote,.msul,.msq b){font:500 14px/1.6 var(--ui)!important;color:#5a5147!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) .mslv b{font:900 15px/1 var(--ui)!important}
+html.boxmode :is(.mslv,.mrl):not(#_#_#_#_#_#_#_) i{background:#e0d8ca!important;box-shadow:none!important;border-radius:4px;overflow:hidden}html.boxmode :is(.mslv,.mrl):not(#_#_#_#_#_#_#_) u{background:var(--red)!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) .mssay{font:700 17px/1.6 var(--ui)!important;background:#f3eee4!important;border-radius:12px!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) .mstabs{gap:0!important;border-bottom:1px solid #ddd5c7;margin:14px 0 16px!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) .mstabs button{background:none!important;box-shadow:none!important;border-radius:0!important;min-height:48px;color:#6b6257!important;font:700 16px/1 var(--ui)!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) .mstabs button[aria-pressed=true]{color:var(--ink)!important;font-weight:900!important;box-shadow:inset 0 -4px 0 var(--ink)!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) .msq{font:700 18px/1.6 var(--ui)!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) :is(.msch,.msgive) button{min-height:54px;font:700 16px/1.3 var(--ui)!important;border-radius:12px!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) .mst{background:#f3eee4!important;border-radius:12px;font:700 17px/1.6 var(--ui)!important;color:var(--ink)!important;resize:none;min-height:96px;padding:14px 16px}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) .msrow .key{width:100%;min-height:58px;background:var(--red)!important;color:#fff!important;border-radius:12px!important;box-shadow:none!important;font:900 19px/1 var(--ui)!important}html.boxmode .msheet:not(#_#_#_#_#_#_#_) .msrow .key *{color:#fff!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) .msperk{gap:0}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) .msperk div{background:none!important;color:#6b6257!important;padding:13px 2px!important;border-bottom:1px solid #e6dfd3;font:700 15px/1.5 var(--ui)!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) .msperk div :is(span,b,i){color:inherit!important;font:inherit!important}html.boxmode .msheet:not(#_#_#_#_#_#_#_) .msperk div.on{color:var(--ink)!important}html.boxmode .msheet:not(#_#_#_#_#_#_#_) .msperk div.on i{color:var(--red)!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) :is(.mssec,.mstane){background:none!important;box-shadow:none!important;padding:0!important;margin-top:22px!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) :is(.mssec,.mstane) b{font:900 16px/1.5 var(--ui)!important;color:var(--ink)!important}html.boxmode .msheet:not(#_#_#_#_#_#_#_) :is(.mssec,.mstane) p{font:500 15px/1.6 var(--ui)!important;color:var(--ink)!important}
+html.boxmode .msheet:not(#_#_#_#_#_#_#_) .mssec p small{font-size:13px!important;color:#6b6257!important}
+/* 名札を、部屋の下で切らない */
+html.boxmode .mroom:not(#_#_#_#_#_#_#_) .mw{bottom:10%!important}html.boxmode .mroom:not(#_#_#_#_#_#_#_) .mw:nth-child(2n){bottom:34%!important}html.boxmode .mroom:not(#_#_#_#_#_#_#_) .mw:nth-child(3n){bottom:20%!important}
+/* メダル帳・端末をつなぐ・出勤カード */
+html.boxmode .mdpb:not(#_#_#_#_#_#_#_) .mdwk li{grid-template-columns:1fr 64px 46px 40px!important;padding:12px 0!important;font:700 14px/1.4 var(--ui)!important}
+html.boxmode .mdpb:not(#_#_#_#_#_#_#_) .mdwk li>i{background:#e0d8ca!important;box-shadow:none!important;height:8px!important}html.boxmode .mdpb:not(#_#_#_#_#_#_#_) .mdwk li>i b{background:var(--red)!important}html.boxmode .mdpb:not(#_#_#_#_#_#_#_) .mdwk li:last-child>i{visibility:hidden}
+html.boxmode .mdpb:not(#_#_#_#_#_#_#_) .mdwk :is(span,em){font:700 14px/1.4 var(--ui)!important}html.boxmode .mdpb:not(#_#_#_#_#_#_#_) .mdwk li>b{font:900 15px/1.4 var(--ui)!important}
+html.boxmode .mdpb:not(#_#_#_#_#_#_#_) .mdways li{font:700 15px/1.5 var(--ui)!important;padding-inline:0!important}html.boxmode .mdpb:not(#_#_#_#_#_#_#_) .mdways em{font:500 13px/1.4 var(--ui)!important}
+html.boxmode .mdpb:not(#_#_#_#_#_#_#_) h4{font:900 18px/1.4 var(--ui)!important;margin:22px 0 6px!important}html.boxmode .mdpb:not(#_#_#_#_#_#_#_) .mdbig small{font:700 14px/1.4 var(--ui)!important}
+html.boxmode .mdpb:not(#_#_#_#_#_#_#_) .mdnews i{background:var(--red)!important;color:#fff!important}html.boxmode .mdpb:not(#_#_#_#_#_#_#_) .mdnews button{font:700 15px/1.4 var(--ui)!important}
+html.boxmode .xbox:not(#_#_#_#_#_#_#_) .xseg button{font:900 15px/1.2 var(--ui)!important;min-height:56px}html.boxmode .xbox:not(#_#_#_#_#_#_#_) .xseg small{font:700 13px/1.3 var(--ui)!important}
+html.boxmode .xbox:not(#_#_#_#_#_#_#_) p{font:500 15px/1.7 var(--ui)!important;text-wrap:pretty}html.boxmode .xbox:not(#_#_#_#_#_#_#_) p br{display:inline!important}html.boxmode .xbox:not(#_#_#_#_#_#_#_) .xor{font:700 14px/1 var(--ui)!important}
+html.boxmode #tcCard:not(#_#_#_#_#_#_#_) .tcgrid i{font-size:13px!important}html.boxmode #tcCard:not(#_#_#_#_#_#_#_) .tcgrid i.wd{font:700 13px/1 var(--ui)!important;border:0!important}
+/* ホームのメニュー・ゲーム広場・工房・部品屋の細かい字 */
+.bxh .bside .bclose{width:48px;height:48px;padding:0}
+html.boxmode #arcade:not(#_#_#_#_#_#_#_) .ainfo i{background:#c9c0b2!important;box-shadow:none!important}html.boxmode #arcade:not(#_#_#_#_#_#_#_) .ainfo i.on{background:var(--ink)!important}
+html.boxmode #lab:not(#_#_#_#_#_#_#_) #lgm,html.boxmode #lab:not(#_#_#_#_#_#_#_) #lgm b{font:700 14px/1.5 var(--ui)!important}
+html.boxmode #lab:not(#_#_#_#_#_#_#_) :is(.ph,.ph2,.hop em,.bhint,.shelfh small,.ftag){font-size:13px!important}
+html.boxmode .shop2:not(#_#_#_#_#_#_#_) .shtag small{font-size:13px!important}html.boxmode .shop2:not(#_#_#_#_#_#_#_) .shtag s{font-size:13px!important}
+html.boxmode #tpage:not(#_#_#_#_#_#_#_) .cmt b{font:700 14px/1.4 var(--ui)!important}html.boxmode #tpage:not(#_#_#_#_#_#_#_) .cmt b small{font-size:13px!important}
+html.boxmode #tpage:not(#_#_#_#_#_#_#_) .stkb{padding-inline:8px 4px!important;gap:6px!important}
+html.boxmode .rhead:not(#_#_#_#_#_#_#_) .backb{margin:0!important;border:0!important;transform:none!important;line-height:0!important}html.boxmode .rhead:not(#_#_#_#_#_#_#_) .backb::before{display:none!important}
+html.boxmode #pad:not(#_#_#_#_#_#_#_) .pacts .rbtn{white-space:nowrap!important;padding:0!important}html.boxmode #pad:not(#_#_#_#_#_#_#_) .pacts #pCancel{font-size:18px!important}
+html.boxmode #pvtray:not(#_#_#_#_#_#_#_) .tb2{flex:1 1 0!important;width:0!important;justify-items:center!important;text-align:center!important}html.boxmode #pvtray:not(#_#_#_#_#_#_#_) .tb2>*{margin:0!important}
+html.boxmode #pvtray:not(#_#_#_#_#_#_#_) .tb2.pri{flex:2 1 0!important}
+/* 7日の列は2段にして、字を大きく */
+html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tctrack{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important}
+html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tctrack>*{min-width:0!important;width:auto!important;padding:9px 2px!important}
+html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tctrack :is(small,em){font:700 13px/1.35 var(--ui)!important;white-space:normal}
+html.boxmode .tcbox:not(#_#_#_#_#_#_#_) :is(.tcinfo,.tcrw){font:700 14px/1.6 var(--ui)!important}html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .stgo small{font:700 13px/1.4 var(--ui)!important}
+/* 知らせは、紙にかぶらない下のほうへ */
+html.boxmode:has(#reader.on:not(.say)) #toast:not(#_#_#_#_#_#_#_){top:auto!important;bottom:150px!important}
+html.boxmode #reader.say:not(#_#_#_#_#_#_#_){padding-top:max(76px,calc(env(safe-area-inset-top) + 66px))!important}
+html.boxmode #club:not(#_#_#_#_#_#_#_) .mroom .mw span{font:700 13px/1.2 var(--ui)!important}
+html.boxmode #club .pxreq:not(#_#_#_#_#_#_#_) :is(b,em){font:700 13px/1.4 var(--ui)!important}html.boxmode #club .pxreq:not(#_#_#_#_#_#_#_) p{font:900 16px/1.5 var(--ui)!important}
+html.boxmode .rhead:not(#_#_#_#_#_#_#_) .backb{display:flex!important;justify-content:center!important;align-items:center!important;gap:0!important}
+html.boxmode #pvtray:not(#_#_#_#_#_#_#_){display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important}
+html.boxmode #pvtray:not(#_#_#_#_#_#_#_) .tb2,html.boxmode #pvtray:not(#_#_#_#_#_#_#_) .tb2.pri{width:100%!important}html.boxmode #pvtray:not(#_#_#_#_#_#_#_):has(.pri){grid-template-columns:1fr 2fr!important}
+/* 書く道具：7つずつ2段（広い画面は1列） */
+html.boxmode #pad.hand:not(#_#_#_#_#_#_#_) .tray{display:grid!important;grid-template-columns:repeat(7,1fr);justify-items:center;gap:4px!important}
+@media (min-width:640px){html.boxmode #pad.hand:not(#_#_#_#_#_#_#_) .tray{grid-template-columns:repeat(13,1fr)}html.boxmode #pad:not(#_#_#_#_#_#_#_) .tray .tb{width:40px}}
+/* 小さい画面でも、出勤カードの大事なボタンはいつも見える */
+html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .stgo{position:sticky;bottom:0;z-index:3;min-height:62px!important;height:auto!important;padding:10px!important;flex:none}
+@media (max-height:760px){html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tcm{display:none!important}html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tcrec{display:block!important}html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tccard{height:auto!important;aspect-ratio:auto!important;position:relative!important;width:100%!important;padding:14px 12px!important;box-sizing:border-box}html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tccard>b,html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tccard .tcgrid{position:static!important;transform:none!important;display:block;text-align:center}html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tccard .tcgrid{display:grid!important;margin-top:10px}}
+html.boxmode #tpage:not(#_#_#_#_#_#_#_) .stkb .sn{letter-spacing:-.04em!important}
+html.boxmode .mroom:not(#_#_#_#_#_#_#_) .mw{margin-left:clamp(0px,1vw,8px)}
+@media (max-height:760px){
+html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tccard .tcgrid i{aspect-ratio:auto!important;height:25px!important;width:25px!important;margin:0 auto!important;line-height:25px!important;padding:0!important}
+html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tccard .tcgrid{row-gap:1px!important}
+html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tctrack>*{padding:5px 2px!important}
+html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tcrw{display:none!important}}
+html.boxmode #pvtray:not(#_#_#_#_#_#_#_) .tb2{justify-content:center!important}
+html.boxmode #tpage:not(#_#_#_#_#_#_#_) .stkb{grid-template-columns:38px 1fr!important;gap:5px!important}html.boxmode #tpage:not(#_#_#_#_#_#_#_) .stkb .face{width:38px!important;justify-content:center!important}

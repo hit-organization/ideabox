@@ -1,14 +1,14 @@
 {
   "name": "IDEA BOX",
   "short_name": "IDEA BOX",
-  "description": "部員だけのアイデア自販機",
+  "description": "部員だけの匿名アイデアBOX",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#1a0d08",
-  "theme_color": "#1a0d08",
+  "background_color": "#e8e0d3",
+  "theme_color": "#e8e0d3",
   "lang": "ja",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

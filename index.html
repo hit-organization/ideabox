@@ -5,7 +5,7 @@
 <meta name="ib-build" content="20261224061057">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1a0d08">
+<meta name="theme-color" content="#e8e0d3">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
@@ -31,7 +31,7 @@ document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&
 </script>
 <style>
 html.gating body>*:not(.gate):not(script):not(style){visibility:hidden!important}
-html.gating body::before{content:"よみこみ中…";position:fixed;inset:0;display:grid;place-items:center;z-index:199;background:#0b0806;color:#c9a45e;font:400 16px/1 sans-serif;letter-spacing:.2em}
+html.gating body::before{content:"よみこみ中…";position:fixed;inset:0;display:grid;place-items:center;z-index:199;background:#e8e0d3;color:#25211c;font:700 16px/1 sans-serif;letter-spacing:.1em}
 </style>
 <title>IDEA BOX</title>
 <meta name="claude:search" content="IDEA BOX。画面全体が金属製の自動販売機で、赤い「引く」でアイデアの紙が出てきて、青い「投稿」で自由帳に書いた紙を投入できる。筐体の入口から、紙をめくって探す保管庫、コルク掲示板とステッカーとAIキャラのいる部室と月例総選挙、2枚の紙を合成してキャラを誕生させる昭和の発明装置風の工房、アーケード筐体が並ぶゲーム広場へ入れる。">
@@ -1156,7 +1156,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 /* ---------- 自由帳 ---------- */
 let genre='ideal',mode='text',tool='pen',color='#1f1b17',size=5,strokes=[],redo=[];
-$('#stk').innerHTML=GENRES.map((g,i)=>`<button class="st" data-g="${g.id}" style="background:${g.c};--t:${[-3,2,-1,3,-2][i]}deg" aria-pressed="false">${g.n}</button>`).join('');
+$('#stk').innerHTML=GENRES.map((g,i)=>`<button class="st" data-g="${g.id}" style="background:${g.c};--t:${[-3,2,-1,3,-2][i]}deg" aria-pressed="false">${g.id==='ideal'?'理想':g.n}</button>`).join('');
 const COLORS=['#1f1b17','#c8261c','#1d5bd2','#2f8a3a','#e07a12'],SIZES=[2.5,5,10];
 const ic={pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',eraser:'<path d="M8 20h12M4 15l8-8 6 6-6 6H9z"/>',undo:'<path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 12"/>',redo:'<path d="M15 7l5 5-5 5"/><path d="M20 12H10a6 6 0 000 12"/>',clear:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'};
 function tray(){$('#tray').innerHTML=
@@ -1876,7 +1876,7 @@ function renderElec(){const e=elec(),ph=ePhase(),open=ph==='open',hof=hofSave(e)
  <div class="carw"><button class="cnav l" id="eL" aria-label="前の案"></button><div class="posters2" id="eCar">${C.map((p,i)=>`<div class="cand${e.v===p.id?' voted':''}"><div class="cbadge"><b>No.${i+1}</b>${p.extra?'<small>運営の推薦</small>':''}</div>${mini(p.idea)}${cheer(p,i)}${ph==='vote'?`<button class="vbtn" data-v="${esc(p.id)}">${e.v===p.id?'投票済み':'この案に1票'}</button>`:''}${e.v===p.id?'<span class="vstamp">投票済</span>':''}</div>`).join('')}</div><button class="cnav r" id="eR" aria-label="次の案"></button></div>
  <div class="cdots">${C.map((_,i)=>`<i data-i="${i}"></i>`).join('')}</div>
  <div class="stfoot"><button class="goopen${open?' ready':''}" id="eOpen"${open&&C.length?'':' disabled'} aria-label="開票スタート">${open?'<b>開票</b><small>スタート</small>':'<b class="lock">🔒</b><small>25日 12:00 に開票</small>'}</button></div><i class="flr"></i></div>
- ${yaruBox()}<div class="hof"><h4>殿堂入り</h4>${hofList().length?`<div class="hofrow">${hofList().map(h=>`<div class="hofi"><span class="hofm">${esc(h.m.replace('-','年'))}月 1位</span>${mini(h.idea)}<em>${h.votes}票</em></div>`).join('')}</div>`:'<p class="hofe">まだいません。今月の1位が最初の殿堂入りです。1位はホームの機械（右下）にも飾られます。</p>'}</div>`;
+ ${yaruBox()}<div class="hof"><h4>殿堂入り</h4>${hofList().length?`<div class="hofrow">${hofList().map(h=>`<div class="hofi"><span class="hofm">${esc(h.m.replace('-','年'))}月 1位</span>${mini(h.idea)}<em>${h.votes}票</em></div>`).join('')}</div>`:'<p class="hofe">まだいません。今月の1位が、最初の殿堂入りです。</p>'}</div>`;
  hydrate(el,findAny);
  clearInterval(window.__eLT);if(!open)window.__eLT=setInterval(()=>{const l=$('#eLeft');if(!l||!l.isConnected)return clearInterval(window.__eLT);if(!document.hidden&&$('#cE')&&!$('#cE').hidden)renderElec()},60000);
  {const car=$('#eCar'),dots=[...el.querySelectorAll('.cdots i')];const upd=()=>{const w=car.firstElementChild?car.firstElementChild.getBoundingClientRect().width+14:1,i=Math.round(car.scrollLeft/w);dots.forEach((d,k)=>d.classList.toggle('on',k===i));const L=$('#eL'),R=$('#eR');if(L){L.disabled=i<=0;R.disabled=i>=dots.length-1}};car.addEventListener('scroll',upd,{passive:true});upd();{const go=d=>{const w=car.firstElementChild?car.firstElementChild.getBoundingClientRect().width+14:300;click();car.scrollBy({left:w*d,behavior:'smooth'})};const L=$('#eL'),R=$('#eR');if(L){L.onclick=()=>go(-1);R.onclick=()=>go(1)}}dots.forEach(d=>d.onclick=()=>{const w=car.firstElementChild.getBoundingClientRect().width+14;car.scrollTo({left:w*+d.dataset.i,behavior:'smooth'})})}
