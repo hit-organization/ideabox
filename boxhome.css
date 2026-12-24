@@ -792,6 +792,9 @@ html.boxmode .wdp .sheet:not(#_#_#_#_#_) canvas{position:static!important;width:
 .wdm.go i.l{font-size:.72em}.wdm u{text-decoration:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .wdm.dn,.bxh.open #wdSlip,html:has(.stage .fly) #wdSlip,html:has(.bbox.dive) #wdSlip{opacity:0;pointer-events:none}
 .wdm[hidden]{display:none}
+/* 角度カード（angles.js） */
+.agb{position:absolute;left:8px;top:0;z-index:6;height:44px;padding:0 12px;border:0;background:none;color:#8a5a10;font:700 15px/1 var(--ui);cursor:pointer}
+.agq{position:absolute;left:0;right:0;top:44px;z-index:5;margin:0;padding:16px 20px 2px;box-sizing:border-box;color:#8a5a10;font:900 min(25px,6vw)/1.4 var(--ui);word-break:auto-phrase;text-wrap:balance;pointer-events:none}.agq[hidden],.paper.hand :is(.agb,.agq){display:none}
 /* みんなの答え（answers.js） */
 .anp .anl{margin:0;text-align:center;font-size:16px;letter-spacing:.2em}.anp .anq{margin:12px 0 26px;text-align:center;font:900 min(30px,calc((100vw - 40px)/var(--n,3)))/1.4 var(--ui)}.anp .anq span{display:block;white-space:nowrap}
 .anc{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1*max(20px,50vw - 280px));padding:0 max(38px,calc(50vw - 240px)) 6px;scrollbar-width:none;outline:0}.anc::-webkit-scrollbar{display:none}
