@@ -28,8 +28,13 @@ async def main():
       await pg.click('#vout .mini >> nth=0');await pg.wait_for_timeout(700);ok(await pg.locator('#pview.on').count()==1,'紙が開く')
       ok(await pg.evaluate("document.querySelector('#vault .rbody').scrollWidth<=document.querySelector('#vault .rbody').clientWidth"),'横にはみ出さない')
       # 部室に貼った紙は、サーバーから読み直しても字が消えない
-      await pg.click('#sShare');await pg.wait_for_timeout(1500);await pg.evaluate("location.hash='club'");await pg.wait_for_timeout(2200)
+      await pg.click('#sShare');await pg.wait_for_timeout(1500);await pg.click('#pvBack');await pg.wait_for_timeout(400);await pg.evaluate("location.hash='club'");await pg.wait_for_timeout(2200)
       ok((await pg.locator('.post .mini .mt').first.inner_text()).strip() in [x[1] for x in T],'部室の紙の字')
+      # 掲示板：並び順とジャンルは「…」。反応ボタンは一覧に出さず、開いた先で押せる。ステッカーは字に重ねない
+      ok(await pg.locator('#club .qbar').first.is_hidden(),'一覧に反応ボタンを出さない')
+      await pg.click('#cmore');await pg.wait_for_timeout(300);await pg.click('[data-m=o]');await pg.wait_for_timeout(300);ok('人気順' in await pg.locator('#ccount').inner_text(),'人気順');await pg.click('#cclr')
+      await pg.click('#club .post .mini >> nth=0');await pg.wait_for_timeout(500);await pg.click('#stks .stkb >> nth=0');await pg.wait_for_timeout(1500)
+      ok(await pg.evaluate("[...document.querySelectorAll('#csheet .slap')].every(s=>s.getBoundingClientRect().top>=(()=>{const r=document.createRange();r.selectNodeContents(document.querySelector('#csheet .tx'));return r.getBoundingClientRect().bottom})()-2)&&document.querySelectorAll('#csheet .slap').length>0"),'ステッカーが字に重ならない')
       bad+=errs;await ctx.close()
     await b.close()
   print('errors',bad)

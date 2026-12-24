@@ -597,11 +597,12 @@ window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeou
 .conf{position:absolute;top:-12px;width:8px;height:12px;pointer-events:none}
 </style>
 <section class="room" id="club" aria-label="部室">
- <header class="rhead"><button class="backb" data-back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button><h2>部室</h2></header>
+ <header class="rhead"><button class="backb" data-back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button><h2>部室</h2><button class="vmore" id="cmore" aria-label="掲示板のメニュー"><i></i><i></i><i></i></button></header>
  <div class="rbody"><div class="wrap">
   <div class="seg" id="ctabs"><button data-t="b" aria-pressed="true">掲示板</button><button data-t="e" aria-pressed="false">総選挙</button><button data-t="m" aria-pressed="false">AI部員</button></div>
   <div id="cB">
    <div class="tools"><div class="seg" id="csort" style="flex:1"><button data-s="new" aria-pressed="true">新着</button><button data-s="pop" aria-pressed="false">人気</button></div><button class="gbtn" id="cg" style="flex:1"></button></div>
+   <p class="count" id="ccount"></p>
    <div class="cork"><div class="posts" id="posts"></div></div>
    <p class="note" id="cnote" style="margin-top:14px"></p>
   </div>
@@ -1368,9 +1369,10 @@ function renderVault(){segSet($('#vtabs'),'k',vt);gbtn($('#vg'),vg,'');
  if(!L.length){vbarUpd();out.innerHTML=`<div class="empty">${{mine:'まだ投稿がありません。<br>ホームの「入れる」から書いてみてください。',drawn:'まだ引いていません。<br>ホームの「引く」で一枚どうぞ。',fav:'お気に入りはまだありません。<br>紙を開いて「お気に入り」を押すと入ります。',trash:'ごみ箱は空です。'}[vt]}</div>`;return}
  out.innerHTML=`<div class="vgrid">${L.map(x=>mini(x)).join('')}</div>`;hydrate(out,findAny);if(vSelMode)out.querySelectorAll('.vgrid .mini').forEach(m=>{m.classList.toggle('sel',vSel.has(m.dataset.id));m.insertAdjacentHTML('beforeend','<i class="ck"></i>')});vbarUpd()}
 /* 箱のホームのとき：しぼりこみ・並び順・片づけは、右上の「…」1つにまとめる（2026-12-24 依頼者「詰め込みすぎない」） */
-$('#vmore').onclick=()=>{const m=$('#gsheet'),it=[['g','ジャンルでしぼる'],['o',vNew?'古い順にする':'新しい順にする'],['s',vSelMode?'えらぶのを終わる':'えらんで片づける'],['t',vt==='trash'?'ごみ箱を閉じる':'ごみ箱を見る']];click();
- m.innerHTML=`<div class="gs" role="dialog" aria-label="保管庫のメニュー">${it.map(([k,n])=>`<button class="gso" data-m="${k}">${n}</button>`).join('')}</div>`;m.classList.add('on');IB.A(m.firstChild,[{transform:'translateY(100%)'},{transform:'none'}],{duration:220,fill:'none'});
- m.onclick=e=>{const b=e.target.closest('[data-m]');if(!b){if(e.target===m)m.classList.remove('on');return}m.classList.remove('on');click();const k=b.dataset.m;if(k==='g')return genreSheet(vg,g=>{vg=g;renderVault()});if(k==='o')vNew=!vNew;if(k==='s'){vSelMode=!vSelMode;vSel.clear()}if(k==='t'){vt=vt==='trash'?'mine':'trash';vSel.clear()}renderVault()}};
+function moreSheet(name,it,pick){const m=$('#gsheet');click();
+ m.innerHTML=`<div class="gs" role="dialog" aria-label="${name}">${it.map(([k,n])=>`<button class="gso" data-m="${k}">${n}</button>`).join('')}</div>`;m.classList.add('on');IB.A(m.firstChild,[{transform:'translateY(100%)'},{transform:'none'}],{duration:220,fill:'none'});
+ m.onclick=e=>{const b=e.target.closest('[data-m]');if(!b){if(e.target===m)m.classList.remove('on');return}m.classList.remove('on');click();pick(b.dataset.m)}}
+$('#vmore').onclick=()=>moreSheet('保管庫のメニュー',[['g','ジャンルでしぼる'],['o',vNew?'古い順にする':'新しい順にする'],['s',vSelMode?'えらぶのを終わる':'えらんで片づける'],['t',vt==='trash'?'ごみ箱を閉じる':'ごみ箱を見る']],k=>{if(k==='g')return genreSheet(vg,g=>{vg=g;renderVault()});if(k==='o')vNew=!vNew;if(k==='s'){vSelMode=!vSelMode;vSel.clear()}if(k==='t'){vt=vt==='trash'?'mine':'trash';vSel.clear()}renderVault()});
 $('#vtabs').onclick=e=>{const b=e.target.closest('[data-k]');if(b){vt=b.dataset.k;vSel.clear();click();renderVault()}};
 $('#vsel').onclick=()=>{vSelMode=!vSelMode;vSel.clear();click();renderVault()};
 $('#vbEnd').onclick=()=>{vSelMode=false;vSel.clear();click();renderVault()};
@@ -1502,6 +1504,7 @@ const isAI=b=>String(b).startsWith('c:');
 function renderClub(){segSet($('#ctabs'),'t',ctab);$('#club').classList.toggle('te',ctab!=='b');$('#cB').hidden=ctab!=='b';$('#cE').hidden=ctab!=='e';$('#cM').hidden=ctab!=='m';
  if(ctab==='e')return renderElec();if(ctab==='m')return renderMembers();
  segSet($('#csort'),'s',cSort);gbtn($('#cg'),cg,'ジャンル');
+ {const n=[cSort==='pop'?'人気順':'',cg==='all'?'':gname(cg)].filter(Boolean),c=$('#ccount');c.innerHTML=n.length?`${n.join('・')} <button class="sortt" id="cclr">戻す</button>`:'';if(n.length)$('#cclr').onclick=()=>{cSort='new';cg='all';click();renderClub()}}
  const B=board().filter(p=>gmatch(p.idea,cg));B.sort(cSort==='new'?(a,b)=>b.t-a.t:(a,b)=>score(b)-score(a));
  $('#posts').innerHTML=B.length?B.map((p,i)=>{const top=Object.entries(p.rx).filter(e=>e[1]&&STK.some(x=>x.id===e[0])).sort((a,b)=>b[1]-a[1]).slice(0,3),last=p.reps[p.reps.length-1],w=last&&whoOf(last.by);
   const foot=`<div class="pfoot">${top.map(([k,v])=>`<span class="rxs">${SKI(k)}${v}</span>`).join('')}${p.reps.length?`<span class="rcount">返信 ${p.reps.length}</span>`:''}</div>`;
@@ -1512,6 +1515,7 @@ function renderClub(){segSet($('#ctabs'),'t',ctab);$('#club').classList.toggle('
 $('#ctabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){ctab=b.dataset.t;click();renderClub();$('#club .rbody').scrollTop=0}};
 $('#csort').onclick=e=>{const b=e.target.closest('[data-s]');if(b){cSort=b.dataset.s;click();renderClub()}};
 $('#cg').onclick=()=>genreSheet(cg,g=>{cg=g;renderClub()});
+$('#cmore').onclick=()=>moreSheet('掲示板のメニュー',[['o',cSort==='new'?'人気順にする':'新着順にする'],['g','ジャンルでしぼる']],k=>{if(k==='g')return genreSheet(cg,g=>{cg=g;renderClub()});cSort=cSort==='new'?'pop':'new';renderClub()});
 $('#posts').onclick=e=>{const post=e.target.closest('.post');if(!post)return;const pid=post.dataset.p;
  if(e.target.closest('[data-pdel]')){unpostAsk(pid);return}
  const qs=e.target.closest('[data-qs]');if(qs){quickStk(pid,qs.dataset.qs,post,qs);return}
@@ -1585,8 +1589,8 @@ function renderMembers(){const B=board(),T=now(),L=chars(),M=$('#mem');M.classNa
  <div class="mroom${night?' night':''}" id="mroom">${(shopGet().furn||[]).map(id=>{const x=SHOP.find(y=>y.id===id);return x?`<i class="fu fu-${x.v}"><img src="img/fu_${x.v}.webp" alt=""></i>`:''}).join('')}<span class="msign">AI部員の部屋　${L.length}人</span><div class="mwall"></div><i class="mclock">${String(hr).padStart(2,'0')}:${String(new Date().getMinutes()).padStart(2,'0')}</i><div class="mfloor">${info.map((o,i)=>`<button class="mw lv${o.lv}" data-i="${i}" style="left:${8+((i*37)%80)}%;--d:${(i*.37%1.2).toFixed(2)}s"><i class="mwb" hidden></i>${SPRC[o.c.id]?(night?`<img class="msl" src="img/sleep_${o.c.id}.webp" alt="">`:`<i class="msp2" style="--sp:url(img/spr_${o.c.id}.webp);--fw:${SPRC[o.c.id]}"></i>`):dchHTML(o.c)}<span>${esc(o.c.name)}</span>${night&&!SPRC[o.c.id]?'<b class="zz">Z<small>z</small></b>':''}</button>`).join('')}</div></div>
  <div class="mlist">${info.map((o,i)=>`<button class="mrow" data-i="${i}"><span class="mrf">${dchHTML(o.c)}</span><span class="mri"><b>${esc(o.c.name)}${o.c.fixed?'':'<em>工房生まれ</em>'}</b><small>${esc(o.said[0]?o.said[0].text:rnd(MLINE[o.c.tone]||['……']))}</small></span><span class="mrl"><b>Lv${o.lv}</b><i><u style="width:${bar(o.xp)}%"></u></i></span></button>`).join('')}</div>`;
  const R=$('#mroom'),W=[...R.querySelectorAll('.mw')];
- const walk=()=>{if(cur!=='club'||ctab!=='m'||document.hidden)return;W.forEach((w,i)=>{if(night||Math.random()<.45)return;const x=6+Math.random()*78,old=parseFloat(w.style.left)||0;w.classList.toggle('flip',x<old);w.classList.add('walk');w.style.left=x+'%';setTimeout(()=>w.classList.remove('walk'),2400)});
-  if(!night&&Math.random()<.5){const i=Math.floor(Math.random()*W.length),o=info[i],bb=W[i].querySelector('.mwb');bb.textContent=rnd(MLINE[o.c.tone]||['……']);bb.hidden=false;setTimeout(()=>bb.hidden=true,2600)}};
+ const walk=()=>{if(cur!=='club'||ctab!=='m'||document.hidden)return;W.forEach((w,i)=>{if(night||Math.random()<.45)return;let x=0,k=0;do x=10+Math.random()*78;while(++k<20&&W.some(v=>v!==w&&Math.abs((parseFloat(v.style.left)||0)-x)<Math.min(24,90/W.length)));if(k>=20)return;/* 名札が重ならない所へ */const old=parseFloat(w.style.left)||0;w.classList.toggle('flip',x<old);w.classList.add('walk');w.style.left=x+'%';setTimeout(()=>w.classList.remove('walk'),2400)});
+  if(!night&&Math.random()<.5){const i=Math.floor(Math.random()*W.length),o=info[i],bb=W[i].querySelector('.mwb');bb.textContent=rnd(MLINE[o.c.tone]||['……']);bb.hidden=false;{const pw=bb.closest('.mfloor').clientWidth,cx=(parseFloat(W[i].style.left)||0)/100*pw+(getComputedStyle(W[i]).translate.startsWith('-')||getComputedStyle(W[i]).transform!=='none'?0:W[i].offsetWidth/2),h=bb.offsetWidth/2+6,dx=Math.max(h,Math.min(pw-h,cx))-cx;bb.style.marginLeft=dx+'px';bb.style.setProperty('--tx',-dx+'px')}setTimeout(()=>bb.hidden=true,2600)}}; /* ふきだしは部屋からはみ出さない */
  setTimeout(walk,600);mWalk=setInterval(walk,4200);
  const openI=i=>openMember(info[i],i,night);
  R.onclick=e=>{const b=e.target.closest('.mw');if(b)openI(+b.dataset.i)};
