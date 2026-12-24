@@ -100,7 +100,7 @@ function draw(ms) {
   /* 流れる光があるとき以外は、1秒に30コマで足りる */
   const goal = UP.includes(location.hash.slice(1)) ? 1 : 0; if (!tr.length && gap < (goal && view === 1 ? 95 : view !== goal ? 14 : 28)) return; was = ms;
   if (busy()) { last = (ms - zero) / 1000; return }
-  if (view !== goal) { view = still ? goal : goal ? Math.min(1, view + Math.min(60, gap) / 760) : Math.max(0, view - Math.min(60, gap) / 760); tilt() }
+  if (view !== goal) { view = still ? goal : goal ? Math.min(1, view + Math.min(260, gap) / 760) : Math.max(0, view - Math.min(260, gap) / 760); tilt() }
   if (gap < 400 && !goal && !window.__skyQ) { slow += gap; if (++cnt === 45) { if (slow / cnt > 46 && q0 > .8) { q0 = Math.max(.75, Math.min(q0, devicePixelRatio || 1) * .66); size() } slow = cnt = 0 } }
   const t = (ms - zero) / 1000, dt = Math.min(.05, t - last); last = t; open = rd.classList.contains('on'); if (!still) ang += dt * .0012; cam(); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); sky(t);
   if (t > next) { next = t + .55 + r() * 1.1; for (let i = 0; i < 30; i++) { const s = BR[r() * BR.length | 0], p = s && pos(s); if (p && p[0] > 14 && p[0] < W - 14 && p[1] > 14 && edge(p[1]) > .6 && !off(p) && !gl.some(q => q.s === s)) { gl.push({ s, t, d: .7 + r() * .7, m: still ? 0 : .55 + r() * .45 }); break } } }

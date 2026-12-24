@@ -98,7 +98,8 @@ html.sky :is(#vtabs,#ltabs,#ctabs) button{color:#fff6e4b0!important;font:600 17p
 html.sky :is(#vtabs,#ltabs,#ctabs) button[aria-pressed=true]{color:var(--cream)!important;font-weight:800!important;box-shadow:inset 0 -3px 0 var(--glow)!important}
 html.sky :is(#vault,#club) :is(.empty,.note,#vtabs,#ctabs,.count,.rhead h2){text-shadow:0 0 6px #04050c,0 0 12px #04050c,0 0 20px #04050c!important}
 html.sky :is(#vault,#club) .empty{font:600 19px/2 var(--ui)!important;color:var(--cream)!important}
-html.sky :is(#vault,#club,#lab,#pview,#tpage) .pp:not([class*=pps-]){background:var(--card)!important}
+html.sky :is(#vault,#club,#lab,#lmodal,#pview,#tpage) .pp:not([class*=pps-]){background:var(--card)!important}
+html.sky #lmodal .mini .mt{font-family:var(--ui)!important;font-weight:700!important;color:var(--sumi)!important}html.sky #lmodal .mini .ml::before{background:var(--sc)!important}
 html.sky :is(#vault .vgrid,#club .posts) .mini{box-shadow:0 0 34px #ffd89a26!important}
 html.sky :is(#vault .vgrid,#club .posts) .mini .mt{font-family:var(--ui)!important;font-weight:700!important;color:var(--sumi)!important;word-break:auto-phrase!important}
 html.sky :is(#vault .vgrid,#club .posts) .mini .ml::before{content:""!important;width:11px!important;height:11px!important;flex:none!important;border-radius:50%!important;background:var(--sc)!important;box-shadow:0 0 9px var(--sc)!important}
@@ -115,7 +116,16 @@ html.sky .bxfall{display:none!important}html.sky .shop2 .shbell span{color:var(-
 /* 丸い台 */
 html.sky .sstage{position:absolute!important;pointer-events:none!important;background:url(img/sky/stage.webp) 0 0/100% 100%!important;-webkit-mask:linear-gradient(#0000,#000 14%,#000 84%,#0000)!important;mask:linear-gradient(#0000,#000 14%,#000 84%,#0000)!important}html.sky .sstage[hidden]{display:none!important}html.sky .sstage::after{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(90deg,#04050c,#0000 18%,#0000 82%,#04050c)!important}
 html.sky #lab .hopin2:not(:has(.mini)){overflow:visible!important}html.sky #lab .hopin2.nx::before{display:none!important}html.sky #lab .lever2.nx::before{box-shadow:0 0 0 3px var(--glow),0 0 22px #ffc664aa!important}html.sky #lab .hopin2 .ph2{flex:none!important;width:max-content!important;padding-left:0!important;padding-right:0!important;letter-spacing:-.03em!important;font-size:13px!important}@media (max-width:700px) and (max-height:700px){html.sky #lab .hopin2 .ph2{font-size:11px!important}html.sky #lab #hopL .ph2{margin-left:9px!important}}
-html.sky :is(#lab :is(.mimg,.levimg,.capwrap),#arcade .cabimg,.shop2 .shm){filter:brightness(.88) sepia(.12)!important}
+/* 機械と店の人：紺のほうろう・真ちゅう・ガラスの展示物（3Dで作った絵） */
+html.sky #lab .mimg{content:url(img/sky/m/lab.webp)!important}html.sky #lab #levimg{content:url(img/sky/m/lev_up.webp)!important}html.sky #lab #levimg.dn{content:url(img/sky/m/lev_dn.webp)!important}html.sky #lab #needle{content:url(img/sky/m/needle.webp)!important}
+html.sky .capwrap{background-image:url(img/sky/m/capsule.webp)!important}html.sky .mush{background-image:url(img/sky/m/lab_btn.webp)!important}html.sky #lab .shelf{background-image:url(img/sky/m/ui_shelf.webp)!important}
+html.sky #arcade .cabimg{content:url(img/sky/m/cab.webp)!important}html.sky #arcade .marq2{color:#2a1a08!important;font-family:var(--ui)!important;text-shadow:0 0 12px #fff6!important}
+html.sky #arcade .abtn{background:#0e1630!important;border-radius:50%!important;box-shadow:inset 0 0 0 2px #c9a873,0 0 18px #0008!important;color:var(--glow)!important}html.sky #arcade .abtn::before{color:var(--glow)!important;-webkit-text-fill-color:var(--glow)!important}
+html.sky .fkm{background-image:url(img/sky/m/meter.webp)!important}
+html.sky .shop2 .shm{content:url(img/sky/m/merchant.webp)!important}html.sky .shop2 .shm.shc{content:url(img/sky/m/merchant_c.webp)!important}html.sky .shop2 .shm.shg{content:url(img/sky/m/merchant_g.webp)!important}
+html.sky .shop2 .shbell img{content:url(img/sky/m/bell.webp)!important}html.sky .shop2 .shboard{content:url(img/sky/m/shop_shelf.webp)!important}html.sky .shop2 .cush{content:url(img/sky/m/shop_cushion.webp)!important}html.sky .shop2 .shtag{background-image:url(img/sky/m/shop_tag.webp)!important}
+html.sky .tcm>img:first-child{content:url(img/sky/m/tc_rec.webp)!important}
+html.sky #lab .hopin2.nx{position:absolute!important}html.sky #lab .hopin2 .ph2{color:var(--cream)!important}
 html.sky #lab .lguide{margin-top:22px!important}html.sky #lab .lguide .lst{font:600 16px/1.45 var(--ui)!important;color:var(--cream)!important}html.sky #lab .lguide .lst s{background:none!important;color:var(--glow)!important;box-shadow:inset 0 0 0 1.5px var(--glow)!important}
 html.sky #lab #lgm,html.sky #lab #lgm b{font:600 15px/1.6 var(--ui)!important;color:var(--cream)!important}
 html.sky #arcade .ainfo{background:#080a18d9!important;color:var(--cream)!important;box-shadow:inset 0 0 0 1px #fff6e433!important;border-radius:14px!important}
@@ -125,6 +135,7 @@ html.sky #arcade .aplay:not(.off){background:linear-gradient(#fff3d2,#f3cb80)!im
 /* 大事なボタンは、どの画面でも金色 */
 html.sky :is(.tcbox,.xbox,.askb) :is(#stToday,#lkMake,#askY,.xgo),html.sky .stg2 .vbtn,html.sky #tpage #rgo,html.sky .shop2 .shga .shgacha:not(:disabled),html.sky .thpv .xgo,html.sky .msheet .msrow .key,html.sky .mdpb .mdshop,html.sky #pvtray .tb2.pri{background:linear-gradient(#f9dfa4,#eebf6c)!important;color:#1c1206!important;text-shadow:none!important;border-radius:99px!important;box-shadow:none!important;font-family:var(--ui)!important;font-weight:700!important}
 html.sky :is(.tcbox,.xbox,.askb) :is(#stToday,#lkMake,#askY,.xgo) *{color:#1c1206!important;text-shadow:none!important}
+html.sky .tray2 .tb2.pri,html.sky #lab .lever2.nx::after{background:linear-gradient(#f9dfa4,#eebf6c)!important;color:#1c1206!important;box-shadow:none!important}html.sky .tray2 .tb2.pri *{color:#1c1206!important;text-shadow:none!important}html.sky .tray2 .tb2.pri svg{stroke:#1c1206!important}html.sky #lab .lever2.nx::after{font:700 14px/1 var(--ui)!important}
 html.sky .stg2 .vbtn{background:linear-gradient(#fff3d2,#f3cb80)!important;box-shadow:0 0 28px #ffc66433!important}html.sky .stg2 .cdots i{background:#fff6e455!important}html.sky .stg2 .cdots i.on{background:var(--glow)!important}
 html.sky #tpage .tbar,html.sky #tpage>:last-child{background:#080a18!important}
 html.sky .shop2 .shsay{background:var(--card)!important;color:var(--sumi)!important;font:600 18px/1.7 var(--ui)!important;box-shadow:0 0 50px #ffd89a33!important}
