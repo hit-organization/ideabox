@@ -224,9 +224,9 @@ async function boot() {
   /* ---------- 掲示板 ---------- */
   const base = new Map();
   const toPost = d => {
-    const x = sane(d.data());
+    const raw = d.data(), x = sane({ ...raw, ij: null }); x.ij = raw.ij; // ij は JSON の文字列。先に sane を通すと " が全角になって読めなくなる（中身は下の sdec が無害化する）
     const by = isMe(x.by) ? me : x.by, reps = (x.reps || []).map(r => isMe(r.by) ? { ...r, by: me } : r);
-    return { id: d.id, key: x.key, idea: sdec(x.ij) || {}, by, t: x.t || 0, rx: x.rx || {}, reps, aiSeen: x.aiSeen || {} };
+    return { id: d.id, key: x.key, idea: sdec(String(x.ij || '')) || {}, by, t: x.t || 0, rx: x.rx || {}, reps, aiSeen: x.aiSeen || {} };
   };
   let boardReady;
   const boardFirst = new Promise(r => boardReady = r);
