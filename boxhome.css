@@ -662,3 +662,8 @@ html.boxmode .thpv:not(#_#_) .thpb>img{box-shadow:none!important;border-radius:2
 html.boxmode .thpv:not(#_#_) .xgo{display:flex;align-items:center;justify-content:center;gap:6px;margin:0!important;border-radius:3px!important;background:var(--red)!important;color:#fff!important;font:400 17px/1 var(--hand)!important;box-shadow:0 4px 0 #9c2a1c!important}
 html.boxmode .thpv:not(#_#_) .xgo.gray{background:#e9dcc4!important;color:#1d1916!important;box-shadow:0 4px 0 #b79c74!important}
 html.boxmode .thpv:not(#_#_) .mdi{position:static!important;width:24px!important;height:24px!important;background:url(img/craft/coin.webp) center/contain no-repeat!important;border:0!important;box-shadow:none!important}
+/* 季節の飾り：天井につるす切り紙 */
+.gar{position:absolute;left:0;top:0;width:100%;height:112px;overflow:hidden;pointer-events:none;z-index:0}
+:is(.gar,.garpv) svg{position:absolute;left:0;top:0}:is(.gar,.garpv) img{position:absolute;display:block}
+html.boxmode .garpv:not(#_#_#_){position:relative;width:288px;max-width:100%;height:150px;margin:0 auto 18px;overflow:hidden;background:url(img/craft/room_v.webp) top center/288px auto no-repeat}
+html.boxmode .garpv:not(#_#_#_) img{margin:0!important;border-radius:0!important;box-shadow:none!important;max-width:none}

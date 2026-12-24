@@ -91,10 +91,27 @@
     at.slice(0, L.length).forEach(([x, y], i) => { const g = (L[(i * 7 + 3) % L.length] || {}).genre; el.insertAdjacentHTML('beforeend', `<img src="img/craft/p_${COL[g] ? g : 'ideal'}${i % 2}.webp" alt="" style="position:absolute;width:66px;left:${x - 33}px;top:${y - 25}px;transform:rotate(${((r() - .5) * 50).toFixed(1)}deg)">`) });
     el.style.height = '70px'; return 70;
   }
+  /* 季節の飾り（部品屋で買ってつけた人だけ）：天井の、投函口の左右に切り紙をつるす。字とボタンのある所には出さない */
+  const season = () => { try { return window.decoNow ? decoNow() : '' } catch (e) { return '' } };
+  B.garland = (v, W) => {
+    const pc = W > 700, sw = pc ? 112 : W * .18, c = W / 2, n = pc ? 4 : 2, z = pc ? 44 : 34; let l = '', o = '';
+    for (const s of [-1, 1]) {
+      const a = c + s * (sw + 10), b = pc ? c + s * (sw + 330) : c + s * (W / 2 - 4), y = pc ? 60 : 56;
+      l += `<path d="M${a} ${y}Q${(a + b) / 2} ${y + 20} ${b} ${y - 2}"/>`;
+      for (let i = 0; i < n; i++) { const t = (i + .5) / n; o += `<img src="img/craft/d_${v}${(i + (s > 0 ? 1 : 0)) % 3}.webp" alt="" style="width:${z}px;left:${(a + (b - a) * t - z / 2).toFixed(1)}px;top:${(y + 40 * t * (1 - t) - 3).toFixed(1)}px;rotate:${(i % 2 ? 6 : -7) * s}deg">` }
+    }
+    return `<svg width="${W}" height="110" fill="none" stroke="#fffdf8" stroke-width="2">${l}</svg>${o}`;
+  };
+  function hang(R, s, W) {
+    const v = season(), k = v + W; let g = R.querySelector(':scope>.gar'); if ((g ? g.dataset.k : '' + W) === k) return;
+    if (g) g.remove(); if (!v) return; g = document.createElement('div'); g.className = 'gar'; g.setAttribute('aria-hidden', 'true'); g.dataset.k = k; g.innerHTML = B.garland(v, W); g.style.opacity = 0; s.after(g);
+    Promise.all([...g.querySelectorAll('img')].map(i => i.decode().catch(() => { }))).then(() => { g.style.opacity = 1 }); /* ひもだけ先に見えないように */
+  }
   function build(id) {
     const R = document.getElementById(id); if (!R) return; const W = R.clientWidth, Hh = R.clientHeight; if (!W || !Hh) return;
     let s = R.querySelector('.inbox'), f = R.querySelector('.inheap');
     if (!s) { s = document.createElement('div'); s.className = 'inbox'; s.setAttribute('aria-hidden', 'true'); R.prepend(s); f = document.createElement('div'); f.className = 'inheap'; f.setAttribute('aria-hidden', 'true'); R.append(f); R.classList.add('inside') }
+    hang(R, s, W);
     const L = papers(), key = [W, Hh, L.length].join(); if (s.dataset.k === key) return; s.dataset.k = key;
     if (CRAFT.includes(id)) {
       R.classList.add('craft'); s.classList.toggle('wide', W > 700); s.innerHTML = ''; if (id !== 'vault') { f.innerHTML = ''; R.style.setProperty('--heap', fewCraft(W, L, f) + 'px'); return }
