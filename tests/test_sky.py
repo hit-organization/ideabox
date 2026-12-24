@@ -22,6 +22,26 @@ async def one(b,name,vp,ng):
   await pg.click('.bxh .bacts [data-go="#drawBtn"]');await pg.wait_for_timeout(200);await pg.click('#skip');await pg.wait_for_selector('#reader.on',timeout=4000);await pg.wait_for_timeout(600);await pg.click('#rClose')
   await pg.wait_for_timeout(900);await pg.click('.bxh .bmenu [data-go="[data-room=vault]"]');await pg.wait_for_timeout(1500);assert await pg.evaluate('location.hash')=='#vault'
   print(name,'errors',errs);await ctx.close()
+# 部屋：保管庫＝自分の星座／部室＝客席／工房・ゲーム広場・部品屋＝丸い台。行き来を急いでも、画面が残らない
+async def rooms(b,name,vp):
+  ctx,pg,errs=await mk(b,'u1',docs=D,vp=vp,box=True);L=[{'id':f'm{i}','genre':G[i%5],'mode':'text','text':f'自分の紙{i}','date':'2026.12.24','src':'mine'} for i in range(6)]
+  await ctx.add_init_script(f"if(!localStorage.getItem('ideabox.v1'))localStorage.setItem('ideabox.v1',{json.dumps(json.dumps(L))})")
+  await enter(pg,U+'?sky=1');await pg.wait_for_function('window.IBBox&&IBBox.sky',timeout=20000);await pg.evaluate("document.querySelectorAll('.stc.on').forEach(e=>e.classList.remove('on'))")
+  go=lambda h:pg.evaluate(f"location.hash='{h}'");at=lambda r:pg.wait_for_function(f"[...document.querySelectorAll('.room.on')].map(e=>e.id).join()==='{r}'",timeout=20000)
+  await go('vault');await pg.wait_for_function("document.querySelector('#vault.on .scon')&&IBBox.sky.view===1",timeout=15000);await pg.wait_for_timeout(1500)
+  assert await pg.evaluate("(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v=>v>200))(document.querySelector('.scon'))"),'星座が出ない'
+  assert await pg.evaluate("document.querySelector('.scon').getBoundingClientRect().bottom<=document.querySelector('#vtabs').getBoundingClientRect().top")
+  await pg.click('#vtabs [data-k=fav]');await pg.wait_for_timeout(200);assert await pg.evaluate("document.querySelector('.scon').hidden")
+  await go('club');await at('club');assert await pg.evaluate("document.querySelector('.sseats').getBoundingClientRect().height>40&&!!document.querySelector('#cnote').textContent.trim()")
+  for r,q in(('lab','#mach'),('arcade','.cab2.focus .cabbox')):
+    await go(r);await at(r);await pg.wait_for_timeout(700)
+    assert await pg.evaluate("""([r,q])=>{const s=document.querySelector('#'+r+' .sstage'),a=s.getBoundingClientRect(),b=document.querySelector('#'+r+' '+q).getBoundingClientRect();return !s.hidden&&b.bottom>a.top+a.height*.55&&b.bottom<a.top+a.height*.85}""",[r,q]),r
+    await pg.screenshot(path=f'{OUT}/sky_{name}_{r}.png')
+  for h in('vault','','lab','club',''):
+    await go(h);await pg.wait_for_timeout(120)
+  await pg.wait_for_timeout(1500);await at('');await pg.wait_for_function("IBBox.sky.view===0&&getComputedStyle(document.querySelector('.bxh .bacts')).opacity==='1'&&getComputedStyle(document.querySelector('.bxveil')).opacity==='0'",timeout=20000)
+  await pg.click('.bxh .bacts [data-go="#postBtn"]');await pg.wait_for_selector('#tarea',state='visible',timeout=5000)
+  print(name,'errors',errs);await ctx.close()
 async def plain(b):
   ctx,pg,errs=await mk(b,'u1',docs=D,box=True);await enter(pg)
   assert not await pg.evaluate("document.documentElement.classList.contains('sky')||!!document.querySelector('.sgl,link[href=\"sky.css\"]')")
@@ -31,5 +51,5 @@ async def plain(b):
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
-    await asyncio.gather(one(b,'sp',(390,844),0),one(b,'small',(375,620),0),one(b,'pc',(1280,720),1),plain(b));await b.close()
+    await asyncio.gather(one(b,'sp',(390,844),0),one(b,'small',(375,620),0),one(b,'pc',(1280,720),1),plain(b),rooms(b,'rooms_sp',(390,844)),rooms(b,'rooms_pc',(1280,720)));await b.close()
 asyncio.run(main())

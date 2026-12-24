@@ -9,10 +9,10 @@ const B = window.IBBox; if (!B || !B.on() || !document.documentElement.classList
 const X$ = document.getElementById('bxh'), $ = s => X$.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const box = $('.bbox'), title = $('#bxTheme'), rd = document.getElementById('reader'), pad = document.getElementById('pad');
 box.insertAdjacentHTML('afterbegin', '<canvas class="sgl"></canvas><div class="shall"></div><canvas class="sfx"></canvas><i class="slamp"></i><button class="hot sslot" data-put="" aria-label="投函口（入れる）"></button><i class="smouth"></i>');
-const cv2 = $('.sgl'), cv = $('.sfx'), g = cv.getContext('2d'), lt = $('.slamp'), hall = $('.shall');
+const cv2 = $('.sgl'), cv = $('.sfx'), lt = $('.slamp'), hall = $('.shall');
 B.slot = () => $('.smouth');
 
-let W, H, D, S = [], BR = [], gl = [], tr = [], mine = [], last = 0, next = .8, T = [-9, -9, -8, -8], HZ, CY, K, ang = 0, M = [], q0 = window.__skyQ || 2.5, open = 0;
+let g = cv.getContext('2d'), W, H, D, S = [], BR = [], gl = [], tr = [], mine = [], last = 0, next = .8, T = [-9, -9, -8, -8], HZ, CY, K, ang = 0, M = [], HZ0 = 0, view = 0, q0 = window.__skyQ || 2.5, open = 0;
 let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, { sin, cos, PI } = Math;
 /* 広島（北緯34.4度・東経132.5度）の、今日の夜8時半の空。東の少し南を見上げる */
 const LAT = 34.4 * PI / 180, ALT = 60 * PI / 180, FACE = -64 * PI / 180;
@@ -25,11 +25,13 @@ const cam = () => {
 const pos = s => { const e = s.e, d = m => m[0] * e[0] + m[1] * e[1] + m[2] * e[2], z = 1 + d(M[2]); return z < .15 ? [-99, -99] : [W / 2 + 2 * K * d(M[0]) / z, CY - 2 * K * d(M[1]) / z] };
 /* 画面の場所 → 空の場所 */
 const toSky = (x, y) => { const px = (x - W / 2) / 2 / K, py = (CY - y) / 2 / K, q = px * px + py * py, v = [2 * px, 2 * py, 1 - q].map(a => a / (1 + q)); return [0, 1, 2].map(i => M[0][i] * v[0] + M[1][i] * v[1] + M[2][i] * v[2]) };
+/* 部屋（保管庫・部室）に入ると、顔を上げて空だけを見る。view 0＝会場、1＝空 */
+const UP = ['vault', 'club'], tilt = () => { const e = view * view * (3 - 2 * view); HZ = HZ0 + (H * 1.14 - HZ0) * e; CY = HZ - 2 * K * Math.tan(ALT / 2); box.style.setProperty('--tilt', (HZ - HZ0).toFixed(1) + 'px') };
 const size = () => {
   W = X$.clientWidth; H = X$.clientHeight; if (!W || !H) return; D = Math.min(q0, devicePixelRatio || 1);
   X$.style.setProperty('--u', Math.min(W / 100, H * .004623) + 'px');
   for (const c of [cv, cv2]) { c.width = W * D; c.height = H * D }
-  HZ = hall.offsetTop + hall.offsetHeight * .052; K = Math.max(HZ * .7 / 2 / Math.tan(ALT / 2), W / 2.31); CY = HZ - 2 * K * Math.tan(ALT / 2);
+  HZ0 = HZ = hall.offsetTop + hall.offsetHeight * .052; K = Math.max(HZ * .7 / 2 / Math.tan(ALT / 2), W / 2.31); CY = HZ - 2 * K * Math.tan(ALT / 2); tilt();
   const R = document.createRange(); R.selectNodeContents(title); const b = R.getBoundingClientRect(), f = parseFloat(getComputedStyle(title).fontSize);
   T = b.width ? [b.left - f * .15, b.top - f * .42, b.right + f * .15, b.bottom - f * .02] : [-9, -9, -8, -8];
 };
@@ -81,24 +83,25 @@ const sky = t => {
   G.viewport(0, 0, cv2.width, cv2.height);
   const set = q => { G.useProgram(q.p); const u = q.u; G.uniform2f(u.R, W, H); G.uniform1f(u.K, K); G.uniform1f(u.CY, CY); G.uniform1f(u.D, D); G.uniform1f(u.X, X * X); G.uniform1f(u.cA, cos(ALT)); G.uniform1f(u.sA, sin(ALT)); G.uniformMatrix3fv(u.M, false, M.flat()) };
   set(P1); G.uniformMatrix3fv(P1.u.Q, false, [Q[0], Q[3], Q[6], Q[1], Q[4], Q[7], Q[2], Q[5], Q[8]]); G.disable(G.BLEND); G.bindBuffer(G.ARRAY_BUFFER, quad); [0, 1, 2].forEach(i => G.disableVertexAttribArray(i)); G.enableVertexAttribArray(P1.a); G.vertexAttribPointer(P1.a, 2, G.FLOAT, false, 0, 0); G.drawArrays(G.TRIANGLES, 0, 3);
-  set(P2); G.uniform1f(P2.u.t, t); G.uniform1f(P2.u.tw, still ? 0 : 1); G.uniform4f(P2.u.T, ...(open ? [-9, -9, -8, -8] : T)); G.enable(G.BLEND); G.blendFunc(G.ONE, G.ONE); G.bindBuffer(G.ARRAY_BUFFER, buf); P2.a.forEach(([l, n, o]) => { G.enableVertexAttribArray(l); G.vertexAttribPointer(l, n, G.FLOAT, false, 44, o) }); G.drawArrays(G.POINTS, 0, N);
+  set(P2); G.uniform1f(P2.u.t, t); G.uniform1f(P2.u.tw, still ? 0 : 1); G.uniform4f(P2.u.T, ...(open || view > .2 ? [-9, -9, -8, -8] : T)); G.enable(G.BLEND); G.blendFunc(G.ONE, G.ONE); G.bindBuffer(G.ARRAY_BUFFER, buf); P2.a.forEach(([l, n, o]) => { G.enableVertexAttribArray(l); G.vertexAttribPointer(l, n, G.FLOAT, false, 44, o) }); G.drawArrays(G.POINTS, 0, N);
 };
 
 /* ---- キラッ・流れる光 ---- */
-const off = p => !open && p[0] > T[0] - 12 && p[0] < T[2] + 12 && p[1] > T[1] - 34 && p[1] < T[3] + 12;
+const off = p => !open && view < .2 && p[0] > T[0] - 12 && p[0] < T[2] + 12 && p[1] > T[1] - 34 && p[1] < T[3] + 12;
 const edge = y => Math.max(0, Math.min(1, (HZ - H * .02 - y) / (H * .07)));
 const glint=(x,y,s,e)=>{const c=s.c.join(),L=s.len*(.35+.65*e)*(W<600?1:1.25);g.globalCompositeOperation='lighter';const h=g.createRadialGradient(x,y,0,x,y,L*.5);h.addColorStop(0,`rgba(${c},${.55*e})`);h.addColorStop(.3,`rgba(${c},${.13*e})`);h.addColorStop(1,`rgba(${c},0)`);g.fillStyle=h;g.beginPath();g.arc(x,y,L*.5,0,7);g.fill();
  for(let i=0;i<s.n;i++){const a=s.t+i*Math.PI*2/s.n,l=L*(i%2?s.k:1),X=Math.cos(a),Y=Math.sin(a),q=g.createLinearGradient(x,y,x+X*l,y+Y*l);q.addColorStop(0,`rgba(255,255,255,${e})`);q.addColorStop(.25,`rgba(${c},${.5*e})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;const w=.5+s.q*.55;g.beginPath();g.moveTo(x-Y*w,y+X*w);g.lineTo(x+X*l,y+Y*l);g.lineTo(x+Y*w,y-X*w);g.fill()}
  g.fillStyle=`rgba(255,255,255,${e})`;g.beginPath();g.arc(x,y,s.q*(1+.5*e),0,7);g.fill();g.globalCompositeOperation='source-over'};
 
 let raf = 0, was = 0, slow = 0, cnt = 0, zero = 0;
-const busy = () => document.hidden || document.querySelector('.room.on,.gate,.wdpg:not([hidden]),.shop2,.tpage.on') || pad.classList.contains('on');
+const busy = () => document.hidden || document.querySelector('#lab.on,#arcade.on,#pview.on,.gate,.wdpg:not([hidden]),.shop2,.tpage.on') || pad.classList.contains('on');
 function draw(ms) {
   raf = requestAnimationFrame(draw); if (!zero) zero = ms; const gap = ms - was;
   /* 流れる光があるとき以外は、1秒に30コマで足りる */
-  if (!tr.length && gap < 28) return; was = ms;
+  const goal = UP.includes(location.hash.slice(1)) ? 1 : 0; if (!tr.length && gap < (goal && view === 1 ? 95 : view !== goal ? 14 : 28)) return; was = ms;
   if (busy()) { last = (ms - zero) / 1000; return }
-  if (gap < 400 && !window.__skyQ) { slow += gap; if (++cnt === 45) { if (slow / cnt > 46 && q0 > .8) { q0 = Math.max(.75, Math.min(q0, devicePixelRatio || 1) * .66); size() } slow = cnt = 0 } }
+  if (view !== goal) { view = still ? goal : goal ? Math.min(1, view + Math.min(60, gap) / 760) : Math.max(0, view - Math.min(60, gap) / 760); tilt() }
+  if (gap < 400 && !goal && !window.__skyQ) { slow += gap; if (++cnt === 45) { if (slow / cnt > 46 && q0 > .8) { q0 = Math.max(.75, Math.min(q0, devicePixelRatio || 1) * .66); size() } slow = cnt = 0 } }
   const t = (ms - zero) / 1000, dt = Math.min(.05, t - last); last = t; open = rd.classList.contains('on'); if (!still) ang += dt * .0012; cam(); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); sky(t);
   if (t > next) { next = t + .55 + r() * 1.1; for (let i = 0; i < 30; i++) { const s = BR[r() * BR.length | 0], p = s && pos(s); if (p && p[0] > 14 && p[0] < W - 14 && p[1] > 14 && edge(p[1]) > .6 && !off(p) && !gl.some(q => q.s === s)) { gl.push({ s, t, d: .7 + r() * .7, m: still ? 0 : .55 + r() * .45 }); break } } }
   gl = gl.filter(q => { const u = (t - q.t) / q.d; if (u >= 1) return 0; const p = pos(q.s); glint(p[0], p[1], q.s, q.m * Math.pow(sin(PI * Math.pow(u, .55)), 2)); return 1 });
@@ -127,7 +130,7 @@ const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul
 const place = id => { const h = hash(id), a = (h & 1023) / 1023, b = (h >>> 10 & 1023) / 1023, w = Math.min(W * .88, 900), y0 = Math.max(T[3], H * .1) + 18; return [W / 2 + (a - .5) * w, y0 + b * Math.max(20, HZ - H * .10 - y0)] };
 const star = (i, at) => ({ ...mk(0, 0, 1.6, .9), id: i.id, e: toSky(...(at || place(i.id))), c: COL[i.genre] || COL.other, al: .72, sz: 12, w: .25, k: .6, len: 26, n: 4, t: PI / 2 });
 let held = new Set();
-const crowd = () => { if (!S.length || tr.length || !W) return; const L = papers().filter(i => !held.has(i.id)).slice(0, 40), old = new Map(mine.map(s => [s.id, s])); mine = L.map(i => { const s = old.get(i.id), p = s && pos(s); return s && p[0] > 8 && p[0] < W - 8 && p[1] < HZ - H * .04 ? s : star(i) }); put() };
+const crowd = () => { if (!S.length || tr.length || !W || view) return; const L = papers().filter(i => !held.has(i.id)).slice(0, 40), old = new Map(mine.map(s => [s.id, s])); mine = L.map(i => { const s = old.get(i.id), p = s && pos(s); return s && p[0] > 8 && p[0] < W - 8 && p[1] < HZ - H * .04 ? s : star(i) }); put() };
 
 /* 引く：その紙の星が、箱に降りる（はじまりの紙は、空の明るい星を1つ借りる） */
 let cur = null;
@@ -148,6 +151,50 @@ document.getElementById('rClose').addEventListener('click', e => {
   const b = a.getBoundingClientRect(), c = a.cloneNode(true), p = pos(cur), s = cur; c.removeAttribute('id'); c.classList.add('sback'); Object.assign(c.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' }); X$.append(c);
   c.animate([{ transform: 'none' }, { transform: `translate(${p[0] - b.left - b.width / 2}px,${p[1] - b.top - b.height / 2}px) scale(.01)` }], { duration: 620, easing: 'cubic-bezier(.6,0,.8,.5)', fill: 'both' }).finished.then(() => { c.remove(); flash(s, 50) }).catch(() => c.remove());
 }, true);
+/* ---- 部屋の出入り：顔を上げて空を見る（保管庫・部室）／灯りが移る（工房・ゲーム広場） ---- */
+let seq = 0; const nap = m => new Promise(z => setTimeout(z, m)), veil = document.querySelector('.bxveil');
+B.travel = async (to, from, swap) => {
+  const n = ++seq, el = i => document.getElementById(i), up = i => UP.includes(i); if (still) { swap(); return }
+  X$.classList.add('away');
+  if (from) await el(from).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).finished.catch(() => { });
+  if (from && el(from)) el(from).getAnimations().forEach(a => a.cancel());
+  if (n !== seq) return;
+  if (to && !from) { if (up(to)) await nap(300); else await veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'forwards' }).finished.catch(() => { }) }
+  if (n !== seq) { veil.getAnimations().forEach(a => a.cancel()); return }
+  swap(); veil.getAnimations().forEach(a => a.cancel());
+  if (to) el(to).animate([{ opacity: 0 }, { opacity: 1 }], { duration: up(to) ? 420 : 620, easing: 'ease-out' }); else { if (up(from)) await nap(420); if (n === seq) X$.classList.remove('away') }
+};
+
+/* 工房・ゲーム広場・部品屋：会場のまん中の丸い台に、機械や店の人が立つ。絵の台を、物の足もとに合わせる */
+const STAND = [['lab', '#mach,.capwrap'], ['arcade', '.cab2.focus .cabbox,.cab2 .cabbox']];
+const stand = (R, sel) => {
+  const o = [...R.querySelectorAll(sel)].find(e => e.offsetParent && e.getBoundingClientRect().width); let e = R.querySelector('.sstage'); if (!o) { if (e) e.hidden = true; return }
+  if (!e) { e = document.createElement('i'); e.className = 'sstage'; e.setAttribute('aria-hidden', 'true'); (R.querySelector('.inbox') || R).prepend(e) }
+  let b = o.getBoundingClientRect(); const a = R.getBoundingClientRect(), all = R.id === 'arcade' ? [...R.querySelectorAll('.cabbox')].map(x => x.getBoundingClientRect()) : []; if (all.length > 1 && all.every(q => q.left >= a.left && q.right <= a.right)) { const l = Math.min(...all.map(q => q.left)), z = Math.max(...all.map(q => q.right)); b = { left: l, width: z - l, bottom: Math.max(...all.map(q => q.bottom)) } }
+  const w = Math.max(b.width * (R.id === 'arcade' && all.length > 1 && b.width > 400 ? 3.1 : 3.7), 900), k = b.left + b.width / 2 - a.left; e.hidden = false; e.style.cssText = `width:${w}px;height:${w * .4429}px;left:${k - w / 2}px;top:${b.bottom - a.top - w * .4429 * (R.id === 'lab' && o.id === 'mach' ? .725 : .685)}px`;
+};
+const stands = () => { for (const [i, q] of STAND) { const R = document.getElementById(i); if (R.classList.contains('on') && R.querySelector('.inbox')) stand(R, q) } const s = document.querySelector('.shop2'); if (s && s.querySelector('.shmc')) stand(s, '.shmc') };
+for (const [i] of STAND) { const R = document.getElementById(i); R.querySelector('.rbody').addEventListener('scroll', stands, { passive: true, capture: true }); new MutationObserver(() => { stands(); setTimeout(stands, 260) }).observe(R, { attributes: true, attributeFilter: ['class', 'hidden'], subtree: true }) }
+new MutationObserver(() => { if (document.querySelector('.shop2')) requestAnimationFrame(stands) }).observe(document.body, { childList: true }); addEventListener('resize', () => setTimeout(stands, 60));
+
+/* 保管庫：ならんでいる紙が、自分だけの星座になる（左が古い、右が新しい。多くて14こ）。星を押すと、その紙へ */
+const vout = document.getElementById('vout'), con = document.createElement('canvas'); con.className = 'scon'; con.setAttribute('aria-hidden', 'true'); document.getElementById('vtabs').before(con);
+let pts = [], ckey = '', cgo = 0;
+const line = () => {
+  const L = [...vout.querySelectorAll('.vgrid .mini[data-id]')].slice(0, 14).reverse(), w = con.parentNode.clientWidth - 28, key = L.map(m => m.dataset.id).join() + w; con.hidden = !L.length; if (!L.length || w < 50) { ckey = ''; return } if (key === ckey) return; ckey = key;
+  const h = con.offsetHeight || 190, cw = con.offsetWidth || w, d = Math.min(3, devicePixelRatio || 1), n = L.length, span = Math.min(cw - 60, 110 + n * 44); con.width = cw * d; con.height = h * d;
+  pts = L.map((m, i) => { const q = hash(m.dataset.id), a = (q & 255) / 255, b = (q >>> 8 & 255) / 255, gn = (m.className.match(/\bg-(\w+)/) || [])[1]; return { m, x: cw / 2 + (n > 1 ? (i / (n - 1) - .5) * span + (a - .5) * span / n * .5 : 0), y: h * (n > 1 ? .2 + .6 * (.45 * b + .55 * (i % 2 ? .1 + .3 * a : .6 + .3 * a)) : .5), s: { c: COL[gn] || COL.other, len: 26 + 16 * b, n: 4, t: PI / 2, k: .6, q: 1.9 } } });
+  const c = con.getContext('2d'), run = ++cgo, t0 = performance.now(), D1 = still ? 1 : 260 + n * 90;
+  const step = now => {
+    if (run !== cgo) return; const u = Math.min(1, (now - t0) / D1) * n; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, cw, h); c.strokeStyle = '#cfdcff66'; c.lineWidth = 1;
+    for (let i = 1; i < n; i++) { const p = pts[i - 1], q = pts[i], v = Math.max(0, Math.min(1, u - i + .2)); if (!v) break; const l = Math.hypot(q.x - p.x, q.y - p.y), g0 = 9 / l; if (g0 > .45) continue; const f = g0 + (1 - 2 * g0) * v; c.beginPath(); c.moveTo(p.x + (q.x - p.x) * g0, p.y + (q.y - p.y) * g0); c.lineTo(p.x + (q.x - p.x) * f, p.y + (q.y - p.y) * f); c.stroke() }
+    const keep = g; g = c; pts.forEach((p, i) => { const v = Math.max(0, Math.min(1, u - i)); if (v) glint(p.x, p.y, p.s, .85 * v) }); g = keep; if (u < n) requestAnimationFrame(step);
+  }; requestAnimationFrame(step);
+};
+new MutationObserver(line).observe(vout, { childList: true }); addEventListener('hashchange', () => { ckey = ''; if (location.hash === '#vault') setTimeout(line, 480) }); addEventListener('resize', () => setTimeout(line, 200)); setTimeout(line, 600);
+con.onclick = e => { const b = con.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, p = pts.map(p => [Math.hypot(p.x - x, p.y - y), p]).sort((a, b) => a[0] - b[0])[0]; if (p && p[0] < 34) { p[1].m.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); p[1].m.animate([{ boxShadow: '0 0 0 #ffd89a00' }, { boxShadow: '0 0 60px #ffd89acc' }, { boxShadow: '0 0 0 #ffd89a00' }], { duration: 1500, delay: 250 }) } };
+/* 部室：みんなで見上げる客席 */
+{ const e = document.createElement('i'); e.className = 'sseats'; e.setAttribute('aria-hidden', 'true'); document.querySelector('#club .cbar2').before(e) }
 B.push = () => { };
 B.burst = () => { };
 
@@ -158,5 +205,5 @@ document.addEventListener('focusout', () => setTimeout(() => { if (!pad.classLis
 size(); cam(); document.fonts && document.fonts.ready.then(size);
 img = new Image; img.src = 'img/sky/mw.jpg';
 Promise.all([fetch('img/sky/stars.json').then(q => q.json()), img.decode()]).then(([d]) => { S = d.map(a => mk(...a)); BR = S.slice(0, 900); start(); crowd(); raf = requestAnimationFrame(draw) }).catch(e => console.warn('[IDEA BOX] sky', e));
-B.sky = { get n() { return mine.length }, get q() { return D }, get gl() { return !!G } };
+B.sky = { get n() { return mine.length }, get q() { return D }, get gl() { return !!G }, get view() { return view } };
 })();
