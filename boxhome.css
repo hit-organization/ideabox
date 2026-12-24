@@ -620,3 +620,45 @@ html.boxmode .craft:not(#_#_#_#_) .posters2 button{border-radius:3px!important}
 html.boxmode .mbox .rwrap:not(#_#_){border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}
 html.boxmode .mbox .racts:not(#_#_){background:none!important;box-shadow:none!important;border:0!important;box-sizing:border-box;width:100%;max-width:100%}
 html.boxmode .fkm:not(#_){background-image:url(img/craft/meter.webp)!important;filter:none!important}
+
+/* ===== 段ボール工作：部品屋（2026-12-24）。箱の中の店。品物＝印刷して切り抜いた紙 ===== */
+html.boxmode .shop2:not(#_#_#_#_){background:#b99d74!important}
+html.boxmode .shop2:not(#_#_#_#_)::before{content:"";position:absolute;inset:0;box-sizing:border-box;border:solid transparent;border-width:118px 0 90px;border-image:url(img/craft/room_v.webp) 272 0 277 0 fill/118px 0 90px stretch}
+@media (min-width:701px){html.boxmode .shop2:not(#_#_#_#_)::before{border-width:118px 34px 104px;border-image:url(img/craft/room_h.webp) 148 0 150 0 fill/118px 0 104px stretch}}
+html.boxmode .shop2:not(#_#_#_#_) .shm{content:url(img/craft/merchant.webp)}html.boxmode .shop2:not(#_#_#_#_) .shm.shc{content:url(img/craft/merchant_c.webp)}html.boxmode .shop2:not(#_#_#_#_) .shm.shg{content:url(img/craft/merchant_g.webp)}
+html.boxmode .shop2:not(#_#_#_#_) .shmc{left:16%!important;width:70%!important;top:15%!important}
+html.boxmode .shop2:not(#_#_#_#_) .shbell{right:17%!important;top:59.4%!important;width:17%!important}html.boxmode .shop2:not(#_#_#_#_) .shbell img{content:url(img/craft/bell.webp)}
+html.boxmode .shop2:not(#_#_#_#_) .shsay{border:0!important;border-image:none!important;border-radius:2px!important;background:#fffdf8!important;box-shadow:0 1px 1px #3a260f66,0 8px 12px #3a260f55!important;font:400 17px/1.6 var(--hand)!important;color:#1d1916!important;padding:16px 18px!important;top:77.5%!important}
+html.boxmode .shop2:not(#_#_#_#_) .shsay::after{content:"";position:absolute;left:50%;top:-15px;width:80px;height:31px;translate:-50% 0;rotate:-2deg;background:url(img/craft/tape.webp) center/100% 100%}
+html.boxmode .shop2:not(#_#_#_#_) .mdi{background:url(img/craft/coin.webp) center/contain no-repeat!important;border:0!important;box-shadow:none!important}html.boxmode .shop2:not(#_#_#_#_) .mdi>*,html.boxmode .shop2:not(#_#_#_#_) .mdi::before,html.boxmode .shop2:not(#_#_#_#_) .mdi::after{display:none!important}
+html.boxmode .shop2:not(#_#_#_#_) .shbal2 b{font:400 24px/1 var(--hand)!important;color:#1d1916!important}html.boxmode .shop2:not(#_#_#_#_) .shout{font:400 16px/1 var(--hand)!important;color:#1d1916!important}
+/* 棚の画面：後ろの箱は動かず、品物だけ流れる */
+html.boxmode .shop2:not(#_#_#_#_):has(.shcat:not([hidden])) .shsc{visibility:hidden}
+html.boxmode .shop2:not(#_#_#_#_) .shcat{background:none!important;top:104px!important;overflow-x:hidden!important}
+html.boxmode .shop2:not(#_#_#_#_) .shcin{padding-top:14px!important}
+html.boxmode .shop2:not(#_#_#_#_) .shtabs{gap:8px!important;padding:2px 4px 12px!important}
+html.boxmode .shop2:not(#_#_#_#_) .shtab,html.boxmode .shop2:not(#_#_#_#_) .shclose{border-radius:0!important;box-shadow:none!important;color:#1d1916!important;background:url(img/craft/btn_la.webp) center/100% 100% no-repeat!important;font:400 15px/1 var(--hand)!important;padding:0 16px 5px!important;height:46px!important;min-width:0!important}
+html.boxmode .shop2:not(#_#_#_#_) .shtab.on{background-image:url(img/craft/pap_l.webp)!important;color:#1d1916!important;text-decoration:underline 3px var(--red);text-underline-offset:6px}
+html.boxmode .shop2:not(#_#_#_#_) .shclose{min-width:200px!important;margin-top:8px!important}
+html.boxmode .shop2:not(#_#_#_#_) .shnote{color:#2b231b!important}
+html.boxmode .shop2:not(#_#_#_#_) .shboard{content:url(img/craft/shop_shelf.webp)}html.boxmode .shop2:not(#_#_#_#_) .cush{content:url(img/craft/shop_cushion.webp)}
+html.boxmode .shop2:not(#_#_#_#_) .shtag{background-image:url(img/craft/shop_tag.webp)!important;filter:none!important}
+html.boxmode .shop2:not(#_#_#_#_) .shtag small{font:500 11px/1.2 var(--ui)!important}html.boxmode .shop2:not(#_#_#_#_) .shtag b{font:700 13px/1 var(--ui)!important}html.boxmode .shop2:not(#_#_#_#_) .shtag.eq b{color:#c23a2a!important}
+html.boxmode .shop2:not(#_#_#_#_) .si .sic:not(.none){filter:var(--sf,brightness(1)) drop-shadow(2px 0 #fffdf8) drop-shadow(-2px 0 #fffdf8) drop-shadow(0 2px #fffdf8) drop-shadow(0 -2px #fffdf8) drop-shadow(0 4px 3px #3a260f88)!important}
+html.boxmode .shop2:not(#_#_#_#_) .si .sic[src*="craft/d_"]{filter:none!important}
+html.boxmode .shop2:not(#_#_#_#_) .si .sic.sw{filter:drop-shadow(0 4px 3px #3a260f77)!important}
+html.boxmode .shop2:not(#_#_#_#_) .si.rare:not(.own) .sic{opacity:.55}
+html.boxmode .shop2:not(#_#_#_#_) .sic.none{color:#4a3c2c!important;text-shadow:none!important;font:400 15px/1 var(--hand)!important}
+/* ガチャ */
+html.boxmode .shop2:not(#_#_#_#_) .shga{border:0!important;border-image:none!important;grid-template-columns:minmax(0,1fr)!important;background:#fffdf8!important;color:#1d1916!important;box-shadow:0 1px 1px #3a260f66,0 8px 12px #3a260f55!important;border-radius:2px;padding:24px 18px!important;margin:10px 6px 22px!important;text-align:center}
+html.boxmode .shop2:not(#_#_#_#_) .shga *{text-shadow:none!important}html.boxmode .shop2:not(#_#_#_#_) .shga b{color:#1d1916!important;font:400 28px/1 var(--hand)!important}html.boxmode .shop2:not(#_#_#_#_) .shga .shnote{width:auto!important;max-width:100%!important}
+html.boxmode .shop2:not(#_#_#_#_) .shga .shgacha{border:0!important;border-radius:3px!important;background:var(--red)!important;color:#fff!important;font:400 17px/1 var(--hand)!important;box-shadow:0 4px 0 #9c2a1c!important}
+html.boxmode .shop2:not(#_#_#_#_) .shga .shgacha:disabled{background:#cfc4b2!important;color:#5d5142!important;box-shadow:none!important;filter:none!important}
+/* 買う前の確認 */
+html.boxmode .thpv:not(#_#_){background:#25211c80!important}
+html.boxmode .thpv:not(#_#_) .thpb{background:#fffdf8!important;color:#1d1916!important;border-radius:2px!important;box-shadow:0 1px 1px #3a260f66,0 12px 22px #3a260f77!important;padding:20px 18px!important}
+html.boxmode .thpv:not(#_#_) h3{font:400 19px/1.4 var(--hand)!important;color:#1d1916!important}html.boxmode .thpv:not(#_#_) p{font:500 13px/1.6 var(--ui)!important;color:#4a3c2c!important}
+html.boxmode .thpv:not(#_#_) .thpb>img{box-shadow:none!important;border-radius:2px!important;max-height:52vh;width:auto!important;max-width:100%}
+html.boxmode .thpv:not(#_#_) .xgo{display:flex;align-items:center;justify-content:center;gap:6px;margin:0!important;border-radius:3px!important;background:var(--red)!important;color:#fff!important;font:400 17px/1 var(--hand)!important;box-shadow:0 4px 0 #9c2a1c!important}
+html.boxmode .thpv:not(#_#_) .xgo.gray{background:#e9dcc4!important;color:#1d1916!important;box-shadow:0 4px 0 #b79c74!important}
+html.boxmode .thpv:not(#_#_) .mdi{position:static!important;width:24px!important;height:24px!important;background:url(img/craft/coin.webp) center/contain no-repeat!important;border:0!important;box-shadow:none!important}
