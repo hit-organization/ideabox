@@ -148,6 +148,20 @@ service cloud.firestore {
                                               : (request.resource.data.keys().hasOnly(['m', 'pid']) && get(votedp(resource.data.m)).data.v == vid));
       allow delete: if isAdmin(); // うつしかえのときだけ使う
     }
+    // 困った紙の知らせ。入れるのは「箱(i)か部室(b)か・紙の番号・理由」だけ。だれが・いつは書けない。読めるのは管理者だけ。
+    // 1人1枚1回：一緒に「知らせた印」（flagdone）を置く。印は本人しか読めない。
+    function flagmark(c, k) { return /databases/$(database)/documents/flagdone/$(c + '_' + k + '_' + pid()); }
+    match /flag/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if signedIn() && request.resource.data.keys().hasAll(['c', 'k', 'w']) && request.resource.data.keys().hasOnly(['c', 'k', 'w'])
+                    && request.resource.data.c in ['i', 'b'] && request.resource.data.w in ['bad', 'name', 'rep', 'etc'] && request.resource.data.k is string && request.resource.data.k.size() <= 80
+                    && (request.resource.data.c == 'i' ? exists(/databases/$(database)/documents/ideas/$(request.resource.data.k)) : exists(/databases/$(database)/documents/board/$(request.resource.data.k)))
+                    && !exists(flagmark(request.resource.data.c, request.resource.data.k)) && existsAfter(flagmark(request.resource.data.c, request.resource.data.k));
+    }
+    match /flagdone/{id} {
+      allow get: if signedIn() && id.matches('.*_' + pid());
+      allow create: if signedIn() && id.matches('.*_' + pid()) && request.resource.data.keys().hasOnly(['c']);
+    }
     // アプリの感想。だれの答えかは残さない（番号も時刻も書けない）。読めるのは管理者だけ。
     // 1人1回：答えと一緒に「答えた印」（askdone）を置く。印は、答えとはつながらない。
     function askmark(r) { return /databases/$(database)/documents/askdone/$(r + '_' + pid()); }

@@ -1,0 +1,13 @@
+// 困った紙の知らせのルールの確かめ（準備は rules_check.mjs と同じ。ふだんのテストには入れない）
+import {initializeTestEnvironment as I,assertFails as F,assertSucceeds as K} from '@firebase/rules-unit-testing';
+import {doc,setDoc,getDoc,getDocs,collection,writeBatch,updateDoc,deleteDoc} from 'firebase/firestore';import fs from 'fs';
+const e=await I({projectId:'fl',firestore:{host:'127.0.0.1',port:8099,rules:fs.readFileSync(process.argv[2]||'firestore.rules','utf8')}});let ok=0,ng=0;
+const c=async(n,p)=>{try{await p;ok++}catch(x){ng++;console.log('NG',n,String(x).slice(0,300))}};
+await e.withSecurityRulesDisabled(async x=>{const d=x.firestore(),s=(p,v)=>setDoc(doc(d,p),v);for(const u of['a','b','adm'])await s('members/'+u,{t:1});await s('members/a2',{t:1,pid:'a'});await s('people/a',{uids:['a','a2']});await s('admins/adm',{t:1});await s('ideas/i1',{ij:'{}',t:1});await s('board/b1',{by:'n:aaaaaaaaaaaa',ij:'{}',rx:{},reps:[{by:'n:bbbbbbbbbbbb',text:'x',t:1},{by:'n:cccccccccccc',text:'y',t:2}],aiSeen:{}})});
+const [a,a2,b,ad,z]=['a','a2','b','adm','zz'].map(u=>e.authenticatedContext(u).firestore());
+const send=(d,p,id,x={},m=true)=>{const v={c:'i',k:'i1',w:'bad',...x},w=writeBatch(d);w.set(doc(d,'flag',id),v);if(m)w.set(doc(d,'flagdone',v.c+'_'+v.k+'_'+p),{c:v.c});return w.commit()};
+await c('印なし',F(send(a,'a','f0',{},false)));await c('人の印',F(send(a,'b','f0')));await c('名前つき',F(send(a,'a','f0',{by:'a'})));await c('時刻つき',F(send(a,'a','f0',{t:1})));await c('決まっていない理由',F(send(a,'a','f0',{w:'ひとこと'})));await c('無い紙',F(send(a,'a','f0',{k:'nai'})));await c('ほかの種類',F(send(a,'a','f0',{c:'x'})));await c('部員でない人',F(send(z,'zz','f0')));
+await c('まだの人の印は無いと読める',K(getDoc(doc(a,'flagdone/i_i1_a'))));await c('送る',K(send(a,'a','f1')));await c('2回目',F(send(a,'a','f2')));await c('つないだ端末からの2回目',F(send(a2,'a','f3')));await c('部室の紙',K(send(a2,'a','f4',{c:'b',k:'b1',w:'rep'})));await c('別の人',K(send(b,'b','f5')));
+await c('部員は一覧を読めない',F(getDocs(collection(a,'flag'))));await c('送った人も読めない',F(getDoc(doc(a,'flag/f1'))));await c('人の印は読めない',F(getDoc(doc(b,'flagdone/i_i1_a'))));await c('管理者も印は読めない',F(getDoc(doc(ad,'flagdone/i_i1_a'))));await c('印の一覧',F(getDocs(collection(ad,'flagdone'))));await c('部員は消せない',F(deleteDoc(doc(a,'flag/f1'))));await c('印は消せない',F(deleteDoc(doc(a,'flagdone/i_i1_a'))));await c('書きかえ',F(updateDoc(doc(a,'flag/f1'),{w:'etc'})));
+await c('管理者は読める',K(getDocs(collection(ad,'flag')).then(s=>{if(s.size!==3)throw s.size})));await c('管理者は返信だけ消せる',K(updateDoc(doc(ad,'board/b1'),{reps:[{by:'n:cccccccccccc',text:'y',t:2}]})));await c('部員は返信を消せない',F(updateDoc(doc(a,'board/b1'),{reps:[]})));await c('管理者は紙を消せる',K(deleteDoc(doc(ad,'ideas/i1'))));await c('管理者は片づけられる',K(deleteDoc(doc(ad,'flag/f1'))));
+console.log(ok,ng);await e.cleanup();process.exit(ng?1:0)

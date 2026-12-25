@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261225082740">
+<meta name="ib-build" content="20261225083210">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.10.0">
+<meta name="ib-version" content="2.11.0">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -1549,7 +1549,7 @@ function renderClub(){segSet($('#ctabs'),'t',ctab);$('#club').classList.toggle('
  if(ctab==='e')return renderElec();if(ctab==='m')return renderMembers();
  segSet($('#csort'),'s',cSort);gbtn($('#cg'),cg,'ジャンル');
  {const n=[cSort==='pop'?'人気順':'',cg==='all'?'':gname(cg)].filter(Boolean),c=$('#ccount');c.innerHTML=n.length?`${n.join('・')} <button class="sortt" id="cclr">戻す</button>`:'';if(n.length)$('#cclr').onclick=()=>{cSort='new';cg='all';click();renderClub()}}
- const B=board().filter(p=>gmatch(p.idea,cg));B.sort(cSort==='new'?(a,b)=>b.t-a.t:(a,b)=>score(b)-score(a));
+ const B=board().filter(p=>gmatch(p.idea,cg)&&!(window.IBFlag&&IBFlag.hid('b',p.id)));B.sort(cSort==='new'?(a,b)=>b.t-a.t:(a,b)=>score(b)-score(a));
  $('#posts').innerHTML=B.length?B.map((p,i)=>{const top=Object.entries(p.rx).filter(e=>e[1]&&STK.some(x=>x.id===e[0])).sort((a,b)=>b[1]-a[1]).slice(0,3),gs=window.IBGrow?IBGrow.of(p):0,talk=gs?p.reps.filter(r=>!IBGrow.isG(r)):p.reps,last=talk[talk.length-1],w=last&&whoOf(last.by);if(gs)top.length=Math.min(1,top.length);
   const foot=`<div class="pfoot">${gs?`<b class="gws">${IBGrow.name(gs)}</b>`:''}${top.map(([k,v])=>`<span class="rxs">${SKI(k)}${v}</span>`).join('')}${talk.length?`<span class="rcount">返信 ${talk.length}</span>`:''}</div>`;
   return `<article class="post${gs===3?' gdone':''}" data-p="${esc(p.id)}" style="--rt:${[-1.2,.8,-.4,1.4,-1.6,.4][i%6]}deg">${mini(p.idea,'',(isMe(p.by)?'<span class="me">あなた</span>':'')+foot)}${isMe(p.by)?'<button class="pdel" data-pdel aria-label="掲示板から取り下げる"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button>':''}${last?`<div class="voice">${av(w,30)}<div><b>${esc(w.name)}${talk.length>1?`<small>ほか${talk.length-1}件</small>`:''}</b><p>${esc(last.text)}</p></div></div>`:''}<div class="qbar">${STK.map(st=>`<button class="qs" data-qs="${st.id}" aria-pressed="${!!p.mine[st.id]}" aria-label="${st.n}"><img src="${st.img}" alt=""></button>`).join('')}<button class="qc" data-qc aria-label="ひとこと返す"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div></article>`}).join('')
@@ -1594,6 +1594,7 @@ function openThread(pid,toEnd){tid=pid;const p=board().find(q=>q.id===pid);if(!p
   ls.set(MK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}saveBoard(B);openThread(pid)}}
  IB.renderIdea($('#csheet'),p.idea);$('#csheet').querySelector('.back')?.remove();$('#csheet').querySelector('.sample')?.remove();
  {let n=0,h2='';STK.forEach(st=>{const k=Math.min(p.rx[st.id]||0,3);for(let j=0;j<k&&n<10;j++,n++){const h=Math.imul(hash(p.id+st.id+j*7919),2654435761)>>>0;h2+=`<img class="slap" data-s="${st.id}" src="${st.img}" alt="" style="left:${2+h%76}%;bottom:${6+(h>>>9)%34}px;--r:${(h>>>3)%44-22}deg">`}});$('#csheet').insertAdjacentHTML('beforeend',h2)}
+ $('#tFlag')?.parentNode.remove();if(window.IBFlag&&SH()&&!isMe(p.by)&&!p.sample)$('#tin').insertAdjacentHTML('beforeend','<div class="tfrow"><button id="tFlag">困った紙を知らせる</button></div>');
  $('#tDel')?.remove();if(isMe(p.by))$('#tin').insertAdjacentHTML('beforeend','<div class="tdelrow"><button class="hdel" id="tDel"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>掲示板から取り下げる</button></div>');
  $('#tpage').classList.add('on');if(toEnd)requestAnimationFrame(()=>{const tb=$('#tpage .tbody');tb.scrollTop=tb.scrollHeight})}
 async function unpostAsk(id){click();if(!await ask('この紙を掲示板から取り下げますか？','みんなの掲示板から消えます（ついたステッカーと返信も消えます）。保管庫の紙はそのまま残ります。','取り下げる',true))return;
@@ -4413,6 +4414,8 @@ html:has(.admp.on) .ask,html:has(.admp.on) .toast,html:has(.admp.on) #toast{z-in
 .admp .adst{display:inline-block;padding:3px 10px;border-radius:99px;background:#2a3a2a;color:#bfe8b0;font-size:12px}.admp .adst.on{background:#5a1a12;color:#ffb3a6}
 .admp .adkv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}.admp .adkv b{color:#a8987e;font-weight:400}
 .admp .adtabs{display:flex;gap:6px;margin-bottom:8px}.admp .adtabs button{flex:1;border:0;border-radius:8px;padding:8px;background:#2a221c;color:#f3e6cc;font:inherit;font-size:13px;cursor:pointer}.admp .adtabs button[aria-pressed=true]{background:#c9a45e;color:#2a1a06}
+.tfrow{text-align:center;margin:26px 0 6px}#tFlag{min-height:44px;padding:0 16px;border:0;background:none;color:inherit;opacity:.72;font:600 14px/1 var(--ui,inherit);text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+.admp .fgi{border-top:1px solid #2e251c;padding:14px 0}.admp .fgi>p{margin:6px 0 10px;font-size:17px;line-height:1.7;white-space:pre-wrap;word-break:break-word}.admp .fgr{margin:0 0 12px 12px}.admp .fgr>div{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:6px 0}.admp .fgr p{margin:0;font-size:14px;line-height:1.6;word-break:break-word}.admp .fgh{max-width:260px;margin:8px 0 12px}.admp .fgh .sheet{position:relative!important}
 .admp .adli{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #2e251c}
 .admp .adli p{margin:0;font-size:13px;line-height:1.5;word-break:break-word}.admp .adli small{margin:2px 0 0}
 .admp .adli .adb{padding:8px 10px;font-size:12px}
@@ -4627,6 +4630,7 @@ html:not([data-hm]) #decoFx{display:none}
   const B=board(),I=IBS.admIdeas(),C=IBS.admChars();
   const list=tab==='board'?B.map(p=>({col:'board',id:p.id,t:p.t,txt:snipT(p.idea),sub:`返信${(p.reps||[]).length}・${fmt(p.t)}`})):tab==='ideas'?I.map(x=>({col:'ideas',id:x.id,t:x.t,txt:snipT(x.idea),sub:fmt(x.t)})):C.map(c=>({col:'chars',id:c.id,t:c.t,txt:esc(c.name||'?')+'（'+esc(c.p||'')+'）',sub:fmt(c.t)}));
   W.innerHTML=`<header><h2>管理</h2><button class="adx" id="axX">閉じる</button></header>
+  ${window.IBFlag?IBFlag.adm():''}
   <section><h3>いまの状態</h3><div class="adkv"><b>この端末の版</b><span>${esc(BUILD)}</span><b>メンテナンス</b><span><i class="adst${m.on?' on':''}">${m.on?'整備中':'ふつう'}</i></span><b>合成AI</b><span><i class="adst${a.aiOff?' on':''}">${a.aiOff?'停止中':'動いている'}</i>${left!=null?`　今日あと${left}回`:''}</span><b>箱の紙</b><span>${I.length}枚</span><b>掲示板</b><span>${B.length}枚</span><b>誕生キャラ</b><span>${C.length}体</span></div></section>
   <section><h3>お知らせ</h3><small>全員のホーム上部に出ます。×で閉じた人には、内容を変えるまで出ません。</small><textarea id="axN" maxlength="300" placeholder="例：12/20の部会で総選挙の結果を発表します">${esc(n.text||'')}</textarea><div class="adrow"><button class="adb" id="axNOn">出す</button><button class="adb gray" id="axNOff">消す</button>${n.on?'<i class="st on">表示中</i>':''}</div></section>
   ${svy(a)}
@@ -4637,7 +4641,7 @@ html:not([data-hm]) #decoFx{display:none}
   <section><h3>全部リセット</h3><small>みんなの投稿・掲示板・全員の保管庫（引いた紙と自分の紙）を消して、はじめの状態にします。メダル・部品・AI部員・キャラは残ります。戻せません。</small><div class="adrow"><button class="adb red" id="axRs">全部リセット</button>${a.reset?`<small style="margin:0">前回：${new Date(a.reset).toLocaleString('ja-JP')}</small>`:''}</div></section>
   <section><h3>紙の管理</h3><small>不適切なものを消せます。消すと全員の画面から消え、戻せません。</small><div class="adtabs"><button data-t="board" aria-pressed="${tab==='board'}">掲示板 ${B.length}</button><button data-t="ideas" aria-pressed="${tab==='ideas'}">箱の紙 ${I.length}</button><button data-t="chars" aria-pressed="${tab==='chars'}">キャラ ${C.length}</button></div>
    <div id="axL">${list.length?list.map(x=>`<div class="adli"><div><p>${x.txt}</p><small>${x.sub}</small></div><button class="adb red" data-del="${esc(x.col)}|${esc(x.id)}">消す</button></div>`).join(''):'<small>ありません</small>'}</div></section>`;
-  $('#axX').onclick=close;svyOn();anOn();
+  $('#axX').onclick=close;window.IBFlag&&IBFlag.admOn(W);svyOn();anOn();
   const set=async(patch,msg)=>{if(busy)return;busy=true;try{await IBS.admSet(patch);toast(msg)}catch(e){toast('保存できませんでした（ルールを確認）')}busy=false;paint()};
   $('#axNOn').onclick=()=>{const v=$('#axN').value.trim();if(!v){toast('文を入れてください');return}set({notice:{on:true,text:v,t:Date.now()}},'お知らせを出しました')};
   $('#axNOff').onclick=()=>set({notice:{on:false,text:'',t:Date.now()}},'お知らせを消しました');
@@ -4683,6 +4687,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  <div class="bmenu"><button data-go="[data-room=vault]"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 7c9-1 19-1 28 0l-1 27c-9 1-18 1-26 0zM6 16c9 1 19 0 28 0M7 25c9 0 18 1 26 0M17 11.500h7M17 20.500h7M17 29.500h6"/></svg>保管庫</button><button data-go="[data-room=lab]"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 6h11M17 6v10L8 32c-1 2 0 3 2 3h21c2 0 3-1 2-3l-9-16V6M13 25c5-2 9 2 15 0"/><circle cx="18" cy="30" r="1.400"/></svg>工房</button><button data-go="[data-room=arcade]"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 13c6-1 12-1 18 0 6 1 9 17 5 19-3 1-6-5-8-6h-11c-2 1-5 7-8 6-4-2-2-18 4-19zM13 17v7M9.500 20.500h7"/><circle cx="27" cy="19" r="1.500"/><circle cx="30" cy="23" r="1.500"/></svg>ゲーム広場</button><button data-go="[data-room=club]"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 35V6c7-1 15-1 22 0v29M5 35c10-1 20 0 30 0M15 10c4 0 8 0 11 1v24M25 22v2"/></svg>部室</button></div>
  <div class="bdim"></div>
  <nav class="bside" aria-label="そのほか"><button class="bclose" aria-label="閉じる">✕</button>
+  <button id="bxFlag" class="nw" hidden>困った紙の知らせ<i></i></button>
   <button id="bxAsk" class="nw" hidden>感想を聞かせて<i>1分</i></button>
   <h3>今日</h3>
   <button data-go="#dkTd">今日の1枚<i data-from="#dkTdN"></i></button>
@@ -4706,9 +4711,9 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  window.IBBox={on:()=>on,slot:()=>q('.bslot'),rattle:()=>{const b=q('.bbox');b.classList.remove('rattle');void b.offsetWidth;b.classList.add('rattle')}};
  const od=()=>{const L=odLines(window.odRaw||''),b=q('#bxTheme');if(b.textContent!==L.join('')){b.replaceChildren(...L.map(x=>{const s=document.createElement('span');s.textContent=x;return s}));b.animate([{opacity:0},{opacity:1}],{duration:500})}q('.bnote').style.setProperty('--n',Math.max(3,...L.map(x=>x.length)));q('.bnote small').textContent=window.odMine?'みんなで解く困りごと':'今週のお題'};addEventListener('ib-odai',od);
  const fill=()=>{od();H.querySelectorAll('[data-from]').forEach(i=>{const e=document.querySelector(i.dataset.from);i.textContent=e?(i.dataset.from==='#mdN'?e.textContent+'枚':e.textContent):''});
-  let nw=!q('#bxAsk').hidden;H.querySelectorAll('[data-new]').forEach(b=>{const e=document.querySelector(b.dataset.new),v=!!(e&&!e.hidden);b.classList.toggle('nw',v);nw=nw||v});q('.betc').classList.toggle('new',nw)};
+  let nw=!q('#bxAsk').hidden||!q('#bxFlag').hidden;H.querySelectorAll('[data-new]').forEach(b=>{const e=document.querySelector(b.dataset.new),v=!!(e&&!e.hidden);b.classList.toggle('nw',v);nw=nw||v});q('.betc').classList.toggle('new',nw)};
  const menu=v=>{if(v)fill();H.classList.toggle('open',v);q('.betc').setAttribute('aria-expanded',String(v))};
- addEventListener('ib-menu',fill);['#bxAsk','#bxGd'].forEach(s=>q(s).addEventListener('click',()=>menu(false)));q('.betc').onclick=()=>menu(true);q('.bclose').onclick=q('.bdim').onclick=()=>menu(false);
+ addEventListener('ib-menu',fill);['#bxAsk','#bxGd','#bxFlag'].forEach(s=>q(s).addEventListener('click',()=>menu(false)));q('#bxFlag').addEventListener('click',()=>{location.hash='kanri'});q('.betc').onclick=()=>menu(true);q('.bclose').onclick=q('.bdim').onclick=()=>menu(false);
  H.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-put]');if(!b)return;menu(false);
   if(b.dataset.go){const t=document.querySelector(b.dataset.go);t&&t.click()}
   else if(b.dataset.put){window.IB&&IB.openPost&&IB.openPost(b.dataset.put)}else document.getElementById('postBtn').click()});
@@ -4719,6 +4724,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 <script src="answers.js"></script>
 <script src="angles.js"></script>
 <script src="survey.js"></script>
+<script src="flag.js"></script>
 <script src="guide.js"></script>
 <script src="grow.js"></script>
 <script>if(document.documentElement.classList.contains('sky'))document.write('<script src="sky.js"><\/script>')</script>

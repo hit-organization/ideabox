@@ -638,7 +638,7 @@ async function boot() {
   let admin = false;
   try { admin = (await getDoc(doc(db, 'admins', uid))).exists() } catch (e) { admin = false }
   IBS.isAdmin = () => admin;
-  IBS.adminJoin = async w => { try { await setDoc(doc(db, 'admins', uid), { code: String(w || '').slice(0, 60), t: Date.now() }); admin = true; return true } catch (e) { return false } };
+  IBS.adminJoin = async w => { try { await setDoc(doc(db, 'admins', uid), { code: String(w || '').slice(0, 60), t: Date.now() }); admin = true; try { window.dispatchEvent(new Event('ib-adminjoin')) } catch (e) { } return true } catch (e) { return false } };
   IBS.adm = LS.get('ideabox.adm', {}) || {};
   onSnapshot(doc(db, 'meta', 'admin'), s => { IBS.adm = s.exists() ? s.data() || {} : {}; LS.set('ideabox.adm', IBS.adm); if (IBS.resetCheck) IBS.resetCheck(IBS.adm.reset || 0).then(d => { if (d) setTimeout(() => location.reload(), 300) }); try { window.dispatchEvent(new Event('ib-admin')) } catch (e) { } }, () => { });
   IBS.admSet = patch => setDoc(doc(db, 'meta', 'admin'), patch, { merge: true });
@@ -658,6 +658,28 @@ async function boot() {
     else tx.set(r, x);
   });
   IBS.anonMove = async tell => { const L = await IBS.anonLeft(); let ng = 0; for (let i = 0; i < L.length; i++) { try { await moveOne(...L[i]) } catch (e) { ng++; console.warn('[IDEA BOX] anon', L[i][0], e) } tell && tell(i + 1, L.length) } return { n: L.length, ng } };
+
+  /* ---------- 困った紙の知らせ（だれが知らせたかは残さない。読めるのは管理者だけ） ---------- */
+  const fdRef = (c, k) => doc(db, 'flagdone', c + '_' + k + '_' + PID), fCol = { i: 'ideas', b: 'board' };
+  IBS.flags = []; IBS.flagOK = false; let flOn = 0;
+  const watchFlags = () => { if (!admin || flOn) return; flOn = 1; onSnapshot(collection(db, 'flag'), s => { IBS.flagOK = true; IBS.flags = s.docs.map(d => ({ id: d.id, ...sane(d.data()) })); try { window.dispatchEvent(new Event('ib-flags')) } catch (e) { } }, () => { flOn = 0 }) };
+  watchFlags(); window.addEventListener('ib-adminjoin', watchFlags);
+  IBS.flagDone = async (c, k) => (await getDoc(fdRef(c, k))).exists();
+  IBS.flagSend = (c, k, w) => batch([['set', doc(db, 'flag', rid()), { c, k, w }], ['set', fdRef(c, k), { c }]]);
+  const unflag = f => Promise.all(f.ids.map(id => deleteDoc(doc(db, 'flag', id))));
+  // 紙ごとにまとめて、本物を1枚ずつ読む（新しい300枚・150枚の外でも見られる）。もう無い紙の知らせは片づける
+  IBS.flagRead = async () => {
+    const M = new Map(); IBS.flags.forEach(f => { if (!fCol[f.c]) return; const m = M.get(f.c + f.k) || { c: f.c, k: String(f.k), w: {}, ids: [] }; m.w[f.w] = (m.w[f.w] || 0) + 1; m.ids.push(f.id); M.set(f.c + f.k, m) });
+    const L = await Promise.all([...M.values()].map(async m => { const g = await getDoc(doc(db, fCol[m.c], m.k)); if (!g.exists()) { if (!(g.metadata && g.metadata.fromCache)) unflag(m).catch(() => { }); return null } const x = g.data(); return { ...m, key: String(x.key || m.k), idea: sdec(String(x.ij || '')) || {}, reps: (x.reps || []).map(r => ({ text: String(r.text || ''), t: r.t || 0 })) } }));
+    return L.filter(Boolean).sort((a, b) => b.ids.length - a.ids.length);
+  };
+  IBS.flagDo = async (f, a, r) => {
+    if (a === 'rep') return runTransaction(db, async tx => { const q = doc(db, 'board', f.k), g = await tx.get(q); if (g.exists()) tx.update(q, { reps: (g.data().reps || []).filter(z => !(String(z.text || '') === r.text && (z.t || 0) === r.t)) }) });
+    if (a === 'del') { // 同じ紙が、箱と部室の両方にあれば、どちらも消す
+      const twin = f.c === 'i' ? (await getDocs(query(collection(db, 'board'), where('key', '==', f.k)))).docs.map(d => ['board', d.id]) : [['ideas', f.key]];
+      await deleteDoc(doc(db, fCol[f.c], f.k)); await Promise.all(twin.map(([c, k]) => deleteDoc(doc(db, c, k)))) }
+    return unflag(f);
+  };
 
   /* ---------- アプリの感想（だれの答えかは残さない。読めるのは管理者だけ） ---------- */
   const askMark = r => doc(db, 'askdone', r + '_' + PID);

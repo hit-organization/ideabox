@@ -22,7 +22,7 @@
   const main = el('button', 'wdgo'); main.id = 'rSay';
   const more = el('button', 'tb2', '…'); more.id = 'rMore'; more.setAttribute('aria-label', 'そのほか');
   acts.prepend(main); acts.append(more); rd.classList.add('say');
-  more.onclick = () => IB.moreSheet('この紙のメニュー', [['s', '部室に貼る']], () => document.getElementById('rShare').click());
+  more.onclick = () => { const i = IB.current, F = window.IBFlag && IBFlag.can(i); IB.moreSheet('この紙のメニュー', [['s', '部室に貼る'], ...(F ? [['f', '困った紙を知らせる']] : [])], k => k === 'f' ? IBFlag.box(i) : document.getElementById('rShare').click()) };
   const can = idea => { const o = idea && IB.ownOf(idea); return on() && idea && !idea.sample && o && o.kind === 'drawn' && !o.said && IBS.canSay(o.from || idea.id) };
   const paint = () => { const c = can(IB.current); main.textContent = c ? '一言返す' : 'もう一枚'; rd.classList.toggle('nosay', !c) };
   main.onclick = () => can(IB.current) ? write(IB.current) : document.getElementById('rAgain').click();
