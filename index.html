@@ -2215,10 +2215,10 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
   $('#tcMonth').innerHTML=`<span>${m+1}</span>月<small>${['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'][m]} ${y}</small>`;$('#tcGrid').innerHTML='<i class="wd">日</i><i class="wd">月</i><i class="wd">火</i><i class="wd">水</i><i class="wd">木</i><i class="wd">金</i><i class="wd">土</i>'+Array.from({length:w0},()=>'<i></i>').join('')+Array.from({length:last},(_,k)=>{const key=ymd(new Date(y,m,k+1));return `<i class="${o.days.includes(key)?(o.rest.includes(key)?'rs':'pk'):''}${key===today()?' td':''}">${k+1}</i>`}).join('');
   const used=o.used===today();const b=$('#stToday');b.disabled=used;b.innerHTML=used?'今日の1枚は引きました。また明日！':'<b>今日の1枚</b>を引く<small>1日1回の特別な1枚</small>'};
  const hands=()=>{const d=new Date();$('#tcH').style.transform=`rotate(${(d.getHours()%12)*30+d.getMinutes()/2}deg)`;$('#tcM').style.transform=`rotate(${d.getMinutes()*6}deg)`};
- const open=(fresh,rw)=>{paint(fresh);hands();clearInterval(window.__tch);window.__tch=setInterval(()=>{if(C.classList.contains('on'))hands()},20000);C.classList.add('on');const card=$('#tcCard');
-  if(fresh){card.classList.add('in');setTimeout(()=>{thud();try{IB.gashan&&IB.gashan()}catch(e){}$('#tcLamp').classList.add('on');C.querySelector('.tcrec').animate([{transform:'none'},{transform:'translateY(4px)'},{transform:'none'}],{duration:180});card.classList.remove('in');card.classList.add('out');
+ const open=(fresh,rw)=>{paint(fresh);{const o=get();window.IBCard&&IBCard.paint({o,st:streak(o.days),p:pos(o),fresh,rw,ymd})}hands();clearInterval(window.__tch);window.__tch=setInterval(()=>{if(C.classList.contains('on'))hands()},20000);C.classList.add('on');const card=$('#tcCard');
+  if(fresh){card.classList.add('in');setTimeout(()=>{if(window.IBCard)charin();else{thud();try{IB.gashan&&IB.gashan()}catch(e){}}$('#tcLamp').classList.add('on');C.querySelector('.tcrec').animate([{transform:'none'},{transform:'translateY(4px)'},{transform:'none'}],{duration:180});card.classList.remove('in');card.classList.add('out');
    const t=C.querySelector('.tcgrid .td');if(t)t.animate([{transform:'scale(2.6) rotate(-25deg)',opacity:0},{transform:'scale(1) rotate(-8deg)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.4,.4,1)'});
-   const nw=C.querySelector('.tcd.new');if(nw)setTimeout(()=>{nw.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:400});if(rw&&rw.m)medalAdd(rw.m,null,nw);if(rw&&(rw.tk||rw.gf||rw.gold))toast('ごほうび：'+(rw.l||rw.t)+'！')},600)},700)}
+   const nw=window.IBCard&&IBCard.star()||C.querySelector('.tcd.new');if(nw)setTimeout(()=>{nw.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:400});if(rw&&rw.m)medalAdd(rw.m,null,nw);if(rw&&(rw.tk||rw.gf||rw.gold)&&!window.IBCard)toast('ごほうび：'+(rw.l||rw.t)+'！')},600)},700)}
   else{card.classList.remove('in');card.classList.add('out')}};
  IB.openStamp=()=>open(false);
  const dash=()=>{const o=get(),cyc=pos(o),used=o.used===today();
@@ -4732,6 +4732,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 <script src="survey.js"></script>
 <script src="flag.js"></script>
 <script src="net.js"></script>
+<script src="card.js"></script>
 <script src="guide.js"></script>
 <script src="grow.js"></script>
 <script>if(document.documentElement.classList.contains('sky'))document.write('<script src="sky.js"><\/script>')</script>
