@@ -4,7 +4,7 @@ from ibtest import *
 from playwright.async_api import async_playwright
 def post(n,by,st,t='学食の列が、外から見えたら'):
   return [f'board/{n}',{'key':'i'+n,'ij':json.dumps({'id':'i'+n,'genre':'ideal','mode':'text','text':t,'date':1}),'by':by,'t':1798100000000,'rx':{'like':3},'aiSeen':{},'reps':[{'by':'u:zz','text':'ほしい','t':5}]+[{'by':by,'text':f'<b>報告{k}</b>','t':10+k,'k':f'g{k}'} for k in range(1,st+1)]}]
-G="JSON.parse(JSON.stringify(window.__MOCK.docs.get('board/p1').reps.filter(r=>/^g/.test(r.k||''))))"
+G="JSON.parse(JSON.stringify(window.__MOCK.docs.get('board/p1').reps.filter(r=>/^g[123]$/.test(r.k||''))))"
 SEC="[...document.querySelectorAll('#tin .sec')].map(e=>e.textContent).find(t=>t.startsWith('返信'))"
 FIT="[...document.querySelectorAll('.gwt li,.gwb,.gwl p')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+.5})&&[...document.querySelectorAll('.gwt li')].every((e,i,L)=>!i||L[i-1].getBoundingClientRect().right<=e.getBoundingClientRect().left+.5)"
 async def club(pg):

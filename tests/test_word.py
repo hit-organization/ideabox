@@ -26,7 +26,7 @@ async def sender(b,n,vp):
   await pg.click('.wdk button >> nth=1');ck(not await pg.is_disabled('#wdSend'),'えらんだら送れる');await pg.wait_for_timeout(200);await pg.screenshot(path=f'{OUT}/word_{n}_2.png')
   await pg.fill('#wdT','あ'*60);ck(await pg.input_value('#wdT')=='あ'*40,'40字まで');ck(await pg.locator('.wdk [aria-pressed=true]').count()==0,'書いたら選択は外れる')
   await pg.fill('#wdT','正門の傘立て、\n使えそう <b>');await pg.click('#wdSend');await pg.wait_for_timeout(620);await pg.screenshot(path=f'{OUT}/word_{n}_3.png');await pg.wait_for_timeout(1800)
-  ck(await pg.evaluate(W)==['words/writer/w/uA1_me1'],'置き場');d=await pg.evaluate("__MOCK.docs.get('words/writer/w/uA1_me1')");ck(sorted(d)==['k','t','x'] and d['x']=='正門の傘立て、 使えそう <b>',d)
+  k=[x for x in await pg.evaluate('[...__MOCK.docs.keys()]') if x.startswith('wd/')];ck(len(k)==1 and k[0].startswith('wd/uA1/w/') and 'me1' not in k[0] and await pg.evaluate(W)==[],'置き場（だれが返したかは残らない）');d=await pg.evaluate('k=>__MOCK.docs.get(k)',k[0]);ck(sorted(d)==['t','x'] and d['x']=='正門の傘立て、 使えそう <b>',d)
   ck(await pg.evaluate("(()=>{const o=%s.find(x=>x.kind=='drawn'&&x.from=='uA1');return o&&o.said})()"%V)==1,'1回だけ');ck(await pg.is_hidden('#wdSlip'),'返した人には出ない')
   await ctx.close();return errs
 async def writer(b,n,vp):

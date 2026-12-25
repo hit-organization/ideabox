@@ -49,7 +49,7 @@ async function boot() {
     AU.signInAnonymously(auth).catch(rej);
   });
   const uid = user.uid, me = 'u:' + uid;
-  const { collection, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, where, increment, arrayUnion, runTransaction } = F;
+  const { collection, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, where, increment, arrayUnion, runTransaction, writeBatch } = F;
 
   /* ---------- 部の合言葉（部員だけがデータを見られる） ---------- */
   // 合言葉の正解は Firestore のルールの中だけにあり、このコードには書かない。
@@ -70,6 +70,34 @@ async function boot() {
   const ids = new Set([uid, ...((mdata.prev || []).filter(x => typeof x === 'string'))]);
   const isMe = b => b === 'me' || b === me || (typeof b === 'string' && (ids.has(b) || (b.startsWith('u:') && ids.has(b.slice(2)))));
   IBS.isMe = isMe;
+
+  /* ---------- 匿名の守り（2026-12-25 依頼者と決定） ---------- */
+  // 紙・部室・キャラ・票には「だれの物か」を書かない。持ち主の印は own/ に置き、本人しか読めない（管理者にも見えない）。
+  //   own/i_{紙}・own/c_{キャラ}・own/b_{部室の紙}_{仮の名} ＝ { p: 持ち主のuid, c, k, w }
+  // 部室の書き手は、紙ごとに変わる「仮の名」（n:でたらめ）。同じ紙の中では同じ名前、別の紙では別の名前。
+  // 前の形（by に uid）の物も読める。コンソールのルールが前のままなら、own が読めないので前の形で動く（V2=false）
+  const rid = (n = 16) => [...crypto.getRandomValues(new Uint8Array(n))].map(x => (x % 36).toString(36)).join('');
+  let V2 = false; const OWN = { i: new Set(), c: new Set(), b: new Map() }, ownOn = new Set(), redo = {};
+  const batch = L => { const w = writeBatch(db); L.forEach(([t, r, d]) => t === 'del' ? w.delete(r) : w[t](r, d)); return w.commit() };
+  const ownRef = (c, k, w) => doc(db, 'own', c + '_' + k + (w ? '_' + w : ''));
+  const ownAdd = (c, k, w) => { if (c === 'b') { if (!OWN.b.has(k)) OWN.b.set(k, new Set()); OWN.b.get(k).add(w) } else OWN[c].add(k) };
+  const isMine = (c, k, by) => typeof by === 'string' && by ? ids.has(by) : OWN[c].has(k);
+  const inPost = (k, b) => isMe(b) || !!(OWN.b.get(k) && OWN.b.get(k).has(b));
+  let ownGot; const ownFirst = Promise.race([new Promise(r => ownGot = r), new Promise(r => setTimeout(r, 5000))]);
+  // 印が届く前に一覧を組み立てると、自分の紙がほかの人の紙に見えてしまうので、届くまで待つ
+  const mineFirst = (k, f) => s => ownFirst.then(() => { redo[k] = () => f(s); f(s) });
+  function watchOwn() {
+    ids.forEach(u => {
+      if (ownOn.has(u)) return; ownOn.add(u);
+      onSnapshot(query(collection(db, 'own'), where('p', '==', u)), s => {
+        let add = false; s.docs.forEach(d => { const x = d.data(), k = String(x.k || ''); if (!'ibc'.includes(x.c) || !k) return; const had = x.c === 'b' ? OWN.b.has(k) && OWN.b.get(k).has(x.w) : OWN[x.c].has(k); if (!had) { ownAdd(x.c, k, x.w); add = true } });
+        if (u === uid) { V2 = true; ownGot() }
+        if (add) Object.values(redo).forEach(f => { try { f() } catch (e) { console.warn(e) } });
+      }, e => { ownOn.delete(u); if (u === uid) { V2 = false; ownGot(); console.info('[IDEA BOX] own', e && e.code) } });
+    });
+  }
+  watchOwn(); window.addEventListener('ib-linked', watchOwn);
+  IBS.anonOK = () => V2;
 
   /* ---------- 同じ人の端末どうしをつなぐ（PC・スマホ） ---------- */
   // つないだ端末は同じ「人」（PID）になる。保管庫・スタンプは pv/{PID} にあずけて、どの端末でも同じにする。
@@ -196,8 +224,8 @@ async function boot() {
   const odLine = t => { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length > 32) t = (t.match(/^[^。！？!?]+[！？!?]?/) || [''])[0]; t = t.replace(/[。.]+$/, ''); return t.length >= 5 && t.length <= 32 ? t : '' };
   const odAble = x => !!x && x.genre === 'trouble' && x.mode === 'text' && !x.parts && !x.sample && !x.theme && !!odLine(x.text);
   const odAll = () => { const M = new Map();
-    rawIdeas.forEach(x => { if (odAble(x.idea)) M.set(x.id, { id: x.id, t: x.t, n: 0, x: x.idea, ok: !!x.idea.od, by: x.by }) });
-    base.forEach(p => { if (/^c:/.test(p.by) || !odAble(p.idea)) return; const id = String(p.idea.id || p.key || p.id); M.set(id, { id, t: p.t, n: +(p.rx || {}).same || 0, x: p.idea, ok: true, by: p.by }) });
+    rawIdeas.forEach(x => { if (odAble(x.idea)) M.set(x.id, { id: x.id, t: x.t, n: 0, x: x.idea, ok: !!x.idea.od, me: x.me }) });
+    base.forEach(p => { if (/^c:/.test(p.by) || !odAble(p.idea)) return; const id = String(p.idea.id || p.key || p.id); M.set(id, { id, t: p.t, n: +(p.rx || {}).same || 0, x: p.idea, ok: true, me: isMe(p.by) }) });
     return M };
   const odPick = () => { const used = new Set(Object.values(odDocs)); return [...odAll().values()].filter(c => c.ok && !used.has(c.id) && c.t > Date.now() - 60 * 864e5).sort((a, b) => b.n - a.n || b.t - a.t || (a.id < b.id ? -1 : 1))[0] };
   const odGot = (k, s) => { if (s.metadata && s.metadata.fromCache) return; odOk[k] = 1; if (odOk.i && odOk.b && odOk.e) setTimeout(() => { try { window.dispatchEvent(new Event('ib-odaidb')) } catch (e) { } }, 0) };
@@ -207,41 +235,50 @@ async function boot() {
       if (Date.now() - odTry > 20000) { odTry = Date.now(); const c = odPick(), id = c ? c.id : '';
         runTransaction(db, async tx => { const r = doc(db, 'elec', 'odai_' + w), g = await tx.get(r); if (!g.exists()) tx.set(r, { w, id, t: Date.now() }) }).catch(() => { }) }
       return undefined }
-    const c = odDocs[w] && odAll().get(odDocs[w]); return c ? { t: odLine(c.x.text), mine: isMe(c.by) } : null };
+    const c = odDocs[w] && odAll().get(odDocs[w]); return c ? { t: odLine(c.x.text), mine: !!c.me } : null };
   // みんなの答え：その週のお題で書かれた紙（theme がお題と同じ）と、困りごとの人が選んだ1枚（elec/odpick_{週}）。q は問いかけの週の文
   IBS.answers = (w, q) => {
     if (!(odOk.i && odOk.b && odOk.e) || !(w in odDocs)) return null;
     const c = odDocs[w] && odAll().get(odDocs[w]), t = c ? odLine(c.x.text) : '', th = t || q, lo = Date.now() - 30 * 864e5;
-    return { t, mine: !!c && isMe(c.by), pick: odPicks[w] || '', list: rawIdeas.filter(x => x.idea.theme === th && x.t > lo).map(x => ({ id: x.id, t: x.t, me: ids.has(x.by), x: x.idea })) } };
-  IBS.odaiPick = (w, id) => runTransaction(db, async tx => { const r = doc(db, 'elec', 'odpick_' + w), g = await tx.get(r); if (!g.exists()) tx.set(r, { w, id, by: uid, t: Date.now() }) });
+    return { t, mine: !!c && !!c.me, pick: odPicks[w] || '', list: rawIdeas.filter(x => x.idea.theme === th && x.t > lo).map(x => ({ id: x.id, t: x.t, me: x.me, x: x.idea })) } };
+  IBS.odaiPick = (w, id) => runTransaction(db, async tx => { const r = doc(db, 'elec', 'odpick_' + w), g = await tx.get(r); if (!g.exists()) tx.set(r, { w, id, ...(V2 ? {} : { by: uid }), t: Date.now() }) });
   IBS.odaiNext = () => { const c = odOk.i && odOk.b && odOk.e && odPick(); return c ? odLine(c.x.text) : '' };
 
   /* ---------- 引く：みんなの投稿 ---------- */
   let pool = [], mineShared = new Set(), rawIdeas = [], ideaDocs = [];
-  onSnapshot(query(collection(db, 'ideas'), orderBy('t', 'desc'), limit(300)), s => {
-    mineShared = new Set(s.docs.filter(d => ids.has(d.data().by)).map(d => d.id));
+  onSnapshot(query(collection(db, 'ideas'), orderBy('t', 'desc'), limit(300)), mineFirst('i', s => {
+    mineShared = new Set(s.docs.filter(d => isMine('i', d.id, d.data().by)).map(d => d.id));
     if (!(s.metadata && s.metadata.fromCache)) flushUnpost();
     { const D = s.docs.map(d => d.data()), t0 = new Date(); t0.setHours(0, 0, 0, 0);
-      const last = D.reduce((m, x) => Math.max(m, x.t || 0), 0), others = D.filter(x => !ids.has(x.by)), lo = others.reduce((m, x) => Math.max(m, x.t || 0), 0);
+      const last = D.reduce((m, x) => Math.max(m, x.t || 0), 0), others = s.docs.filter(d => !mineShared.has(d.id)).map(d => d.data()), lo = others.reduce((m, x) => Math.max(m, x.t || 0), 0);
       const prev = IBS.boxStat && IBS.boxStat.lastOther;
       IBS.boxStat = { last, lastOther: lo, today: D.filter(x => (x.t || 0) >= t0.getTime()).length, n: D.length };
       if (prev && lo > prev && !(s.metadata && s.metadata.fromCache)) { try { window.dispatchEvent(new Event('ib-newpost')) } catch (e) { } }
       try { window.dispatchEvent(new Event('ib-boxstat')) } catch (e) { } }
-    rawIdeas = s.docs.map(d => ({ id: d.id, t: d.data().t || 0, by: d.data().by, idea: sdec(d.data().ij) || {} }));
+    rawIdeas = s.docs.map(d => ({ id: d.id, t: d.data().t || 0, me: mineShared.has(d.id), idea: sdec(d.data().ij) || {} }));
     ideaDocs = s.docs.map(d => ({ id: d.id, x: d.data() }));
-    repool(); odGot('i', s);
-  }, e => console.warn('[IDEA BOX] ideas', e));
+    repool(); odGot('i', s); watchWd();
+  }), e => console.warn('[IDEA BOX] ideas', e));
   // つないだ端末の一覧が届いたら、その端末の紙も「自分の紙」として箱の数から外す
   function repool() {
-    mineShared = new Set(ideaDocs.filter(d => ids.has(d.x.by)).map(d => d.id));
-    pool = ideaDocs.map(d => d.x).filter(x => !ids.has(x.by)).map(x => sdec(x.ij)).filter(Boolean).map(x => { delete x.kind; delete x.deleted; delete x.fav; return x });
+    mineShared = new Set(ideaDocs.filter(d => isMine('i', d.id, d.x.by)).map(d => d.id)); rawIdeas.forEach(x => { x.me = mineShared.has(x.id) });
+    pool = ideaDocs.filter(d => !mineShared.has(d.id)).map(d => sdec(d.x.ij)).filter(Boolean).map(x => { delete x.kind; delete x.deleted; delete x.fav; return x });
   }
   IBS.repool = () => { repool(); refresh() };
   IBS.pool = () => pool.slice();
   // 箱に入れるのは紙の中身だけ。自分用のメモ・届いた一言・お気に入りは、ほかの人へ送らない
   const pub = ({ memo, words, said, fav, u, ...x }) => x;
-  IBS.postIdea = idea => setDoc(doc(db, 'ideas', idea.id), { ij: JSON.stringify(pub(idea)), genre: idea.genre || 'other', by: uid, t: Date.now() }).catch(e => console.warn(e));
-  IBS.unpostIdea = id => deleteDoc(doc(db, 'ideas', id)).catch(() => { });
+  // 紙を置く。持ち主の印は、まだ無いときだけ一緒に置く
+  const putIdea = (idea, t) => {
+    const r = doc(db, 'ideas', idea.id), x = { ij: JSON.stringify(pub(idea)), genre: idea.genre || 'other', t };
+    if (!V2) return setDoc(r, { ...x, by: uid });
+    if (OWN.i.has(idea.id)) return batch([['set', r, x]]);
+    ownAdd('i', idea.id);
+    return batch([['set', r, x], ['set', ownRef('i', idea.id), { p: uid, c: 'i', k: idea.id }]]).catch(e => { OWN.i.delete(idea.id); throw e }); // 置けなかったら、印も無かったことにする
+  };
+  const delIdea = id => V2 && OWN.i.has(id) ? batch([['del', doc(db, 'ideas', id)], ['del', ownRef('i', id)]]).then(() => OWN.i.delete(id)) : deleteDoc(doc(db, 'ideas', id));
+  IBS.postIdea = idea => putIdea(idea, Date.now()).catch(e => console.warn(e));
+  IBS.unpostIdea = id => delIdea(id).catch(() => { });
   // 自分の投稿が箱に入っているか／書き直したら箱の中身も入れ替える
   IBS.isShared = id => mineShared.has(id);
   // 消したのに箱に残っている自分の紙を、つながったときに消す（電波がない時に消した場合など）
@@ -249,11 +286,11 @@ async function boot() {
     const q = new Set(LS.get('ideabox.unpost', []) || []);
     (LS.get('ideabox.v1', []) || []).forEach(x => { if (x && x.deleted && (x.kind || 'mine') === 'mine') q.add(x.id) });
     const left = [];
-    q.forEach(id => { if (mineShared.has(id)) { left.push(id); deleteDoc(doc(db, 'ideas', id)).catch(() => { }) } });
+    q.forEach(id => { if (mineShared.has(id)) { left.push(id); delIdea(id).catch(() => { }) } });
     LS.set('ideabox.unpost', left);
   }
   // そのまま上書きする（途中で電波が切れても、箱から紙が消えない）。ルールが前のままのときだけ、消してから入れ直す
-  IBS.repost = async idea => { const old = rawIdeas.find(x => x.id === idea.id); try { await setDoc(doc(db, 'ideas', idea.id), { ij: JSON.stringify(pub(idea)), genre: idea.genre || 'other', by: uid, t: old && old.t || Date.now() }) } catch (e) { if (!/permission/.test(String(e && (e.code || e.message)))) return; try { await deleteDoc(doc(db, 'ideas', idea.id)) } catch (_) { } return IBS.postIdea(idea) } };
+  IBS.repost = async idea => { const old = rawIdeas.find(x => x.id === idea.id); try { await putIdea(idea, old && old.t || Date.now()) } catch (e) { if (V2 || !/permission/.test(String(e && (e.code || e.message)))) { console.warn(e); return } try { await deleteDoc(doc(db, 'ideas', idea.id)) } catch (_) { } return IBS.postIdea(idea) } };
 
   /* ---------- 引いた紙への一言（書いた人だけが読める） ---------- */
   // words/{書いた人のuid}/w/{紙のid}_{返した人} に置く。開いたら自分の紙に写して、ここからは消す（word.js）
@@ -266,29 +303,49 @@ async function boot() {
     });
   }
   watchWords(); window.addEventListener('ib-linked', watchWords);
+  // 新しい置き場：wd/{紙}/w/{でたらめ}。だれが返したかは、受け取った人にも分からない。新しい30枚はいつも、それより前の紙は1日1回見る
+  const wdOn = new Set(), wdGot = (k, docs) => { wDocs.set('@' + k, docs.map(d => { const x = sane(d.data()) || {}; return { id: d.id, to: '@', k, x: String(x.x || '').slice(0, 40), t: +x.t || 0 } })); try { window.dispatchEvent(new Event('ib-words')) } catch (e) { } };
+  function watchWd() {
+    if (!V2) return; const L = rawIdeas.filter(x => x.me), day = new Date().toDateString(), old = LS.get('ideabox.wdDay', '') !== day; if (!L.length) return;
+    L.slice(0, 30).forEach(x => { if (wdOn.has(x.id)) return; wdOn.add(x.id); onSnapshot(collection(db, 'wd', x.id, 'w'), s => wdGot(x.id, s.docs), () => wdOn.delete(x.id)) });
+    if (old) { LS.set('ideabox.wdDay', day); L.slice(30).forEach(x => { if (!wdOn.has(x.id)) getDocs(collection(db, 'wd', x.id, 'w')).then(s => wdGot(x.id, s.docs)).catch(() => { }) }) }
+  }
   IBS.words = () => [...wDocs.values()].flat().filter(w => w.k && w.x).sort((a, b) => a.t - b.t);
-  const author = id => { const d = ideaDocs.find(x => x.id === id); return d && !ids.has(d.x.by) ? d.x.by : null };
+  const author = id => { const d = ideaDocs.find(x => x.id === id); return d && !mineShared.has(id) ? d.x.by || '@' : null };
   IBS.canSay = id => !!author(id);
-  IBS.say = (id, text) => { const to = author(id); return to ? setDoc(doc(db, 'words', to, 'w', id + '_' + PID), { k: id, x: String(text).slice(0, 40), t: Date.now() }) : Promise.reject(new Error('no author')) };
-  IBS.wordDone = w => deleteDoc(doc(db, 'words', w.to, 'w', w.id)).catch(() => { });
+  IBS.say = (id, text) => { const to = author(id); if (to && V2) return batch([['set', doc(db, 'wd', id, 'w', rid()), { x: String(text).slice(0, 40), t: Date.now() }], ['set', doc(db, 'said', id + '_' + PID), { t: Date.now() }]]); return to && to !== '@' ? setDoc(doc(db, 'words', to, 'w', id + '_' + PID), { k: id, x: String(text).slice(0, 40), t: Date.now() }) : Promise.reject(new Error('no author')) };
+  IBS.wordDone = w => deleteDoc(w.to === '@' ? doc(db, 'wd', w.k, 'w', w.id) : doc(db, 'words', w.to, 'w', w.id)).catch(() => { });
 
   /* ---------- 掲示板 ---------- */
+  const by0 = new Map(), mask = s => { let h = 2166136261, g = 5381; for (const c of s) { h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; g = (Math.imul(g, 33) ^ c.charCodeAt(0)) >>> 0 } return h.toString(36) + g.toString(36) };
   const toPost = d => {
     const raw = d.data(), x = sane({ ...raw, ij: null }); x.ij = raw.ij; // ij は JSON の文字列。先に sane を通すと " が全角になって読めなくなる（中身は下の sdec が無害化する）
-    const by = isMe(x.by) ? me : x.by, reps = (x.reps || []).map(r => isMe(r.by) ? { ...r, by: me } : r);
+    // 前の形の紙も、あだ名が紙ごとに変わるように、書き手の番号を紙ごとの別の名に置きかえる
+    const nm = b => inPost(d.id, b) ? me : /^u:/.test(b) ? 'u:' + mask(d.id + b) : b; by0.set(d.id, String(raw.by || ''));
+    const by = nm(x.by), reps = (x.reps || []).map(r => ({ ...r, by: nm(r.by) }));
     return { id: d.id, key: x.key, idea: sdec(String(x.ij || '')) || {}, by, t: x.t || 0, rx: x.rx || {}, reps, aiSeen: x.aiSeen || {} };
   };
   let boardReady;
   const boardFirst = new Promise(r => boardReady = r);
-  onSnapshot(query(collection(db, 'board'), orderBy('t', 'desc'), limit(150)), s => {
+  onSnapshot(query(collection(db, 'board'), orderBy('t', 'desc'), limit(150)), mineFirst('b', s => {
     const prev = LS.get('ideabox.board', []) || [];
     const mine = Object.fromEntries(prev.map(p => [p.id, p.mine || {}]));
     base.clear();
     const B = s.docs.map(d => { const p = toPost(d); base.set(p.id, clone(p)); p.mine = mine[p.id] || {}; return p });
     LS.set('ideabox.board', B);
     boardReady(); refresh(); odGot('b', s);
-  }, e => { console.warn('[IDEA BOX] board', e); boardReady() });
-  IBS.unpostBoard = id => deleteDoc(doc(db, 'board', id)).catch(e => console.warn('[IDEA BOX] board delete', e));
+  }), e => { console.warn('[IDEA BOX] board', e); boardReady() });
+  IBS.unpostBoard = id => (V2 && OWN.b.has(id) ? batch([['del', doc(db, 'board', id)], ...[...OWN.b.get(id)].map(w => ['del', ownRef('b', id, w)])]) : deleteDoc(doc(db, 'board', id))).catch(e => console.warn('[IDEA BOX] board delete', e));
+  // その紙での自分の仮の名（無ければ作る。L は一緒に置く印）
+  const tok = k => { const S = OWN.b.get(k); if (S && S.size) return { w: [...S][0], L: [] }; const w = 'n:' + rid(); ownAdd('b', k, w); return { w, L: [['set', ownRef('b', k, w), { p: uid, c: 'b', k, w }]] } };
+  // 返信は1つずつ足す（ルールが、1つずつ書き手を確かめる）。前の形のままの紙には、前の形で書く
+  const addReps = async (k, add, up) => {
+    const r = doc(db, 'board', k), anon = V2 && !/^u:/.test(by0.get(k) || '');
+    if (!add.length) return Object.keys(up).length ? updateDoc(r, up) : null;
+    for (let i = 0; i < add.length; i++) { let q = add[i], L = []; if (anon && q.by === me) { const n = mineTok(k, q); q = { ...q, by: n.w }; L = n.L } const d = { ...(i ? {} : up), reps: arrayUnion(q) }; try { await (L.length ? batch([...L, ['update', r, d]]) : updateDoc(r, d)) } catch (e) { if (L.length) OWN.b.get(k).delete(q.by); throw e } }
+  };
+  // 段の報告は、紙を貼った本人の名で書く
+  const mineTok = (k, q) => { const a = by0.get(k); return /^g[123]$/.test(q.k || '') && OWN.b.has(k) && OWN.b.get(k).has(a) ? { w: a, L: [] } : tok(k) };
   IBS.boardSaved = B => {
     for (const p of B) {
       if (p.sample) continue;
@@ -296,7 +353,9 @@ async function boot() {
       if (!b) {
         if (!(p.by === me || p.by === 'me')) continue;
         const data = { key: p.key || p.id, ij: JSON.stringify(p.idea), by: me, t: p.t || Date.now(), rx: p.rx || {}, reps: (p.reps || []).map(r => ({ ...r, by: r.by === 'me' ? me : r.by })), aiSeen: p.aiSeen || {} };
-        setDoc(doc(db, 'board', p.id), data).catch(e => console.warn(e));
+        if (V2) { const n = tok(p.id), first = data.reps.slice(0, 1).filter(r => /^c:/.test(r.by)), rest = data.reps.slice(first.length); data.by = n.w; data.reps = first; by0.set(p.id, n.w);
+          batch([['set', doc(db, 'board', p.id), data], ...n.L]).then(() => addReps(p.id, rest, {})).catch(e => console.warn(e)) }
+        else setDoc(doc(db, 'board', p.id), data).catch(e => console.warn(e));
         const c = clone(p); c.by = me; base.set(p.id, c);
         continue;
       }
@@ -305,9 +364,8 @@ async function boot() {
       keys.forEach(k => { const d = (p.rx[k] || 0) - (b.rx[k] || 0); if (d) up['rx.' + k] = increment(d) });
       const seen = new Set((b.reps || []).map(r => r.by + '|' + r.t + '|' + r.text));
       const add = (p.reps || []).filter(r => !seen.has(r.by + '|' + r.t + '|' + r.text)).map(r => ({ by: r.by === 'me' ? me : r.by, text: String(r.text).slice(0, 400), t: r.t, ...(r.k ? { k: String(r.k).slice(0, 8) } : {}) }));
-      if (add.length) up.reps = arrayUnion(...add);
       Object.keys(p.aiSeen || {}).forEach(k => { if (!(b.aiSeen || {})[k]) up['aiSeen.' + k] = true });
-      if (Object.keys(up).length) { updateDoc(doc(db, 'board', p.id), up).catch(e => console.warn(e)); base.set(p.id, clone(p)) }
+      if (add.length || Object.keys(up).length) { addReps(p.id, add, up).catch(e => console.warn(e)); base.set(p.id, clone(p)) }
     }
   };
 
@@ -315,15 +373,15 @@ async function boot() {
   let charsReady;
   const charsFirst = new Promise(r => charsReady = r);
   let allChars = [];
-  onSnapshot(query(collection(db, 'chars'), orderBy('t', 'desc'), limit(250)), s => {
-    allChars = s.docs.slice().reverse().map(d => { const c = { ...sane(d.data()), id: d.id }; if (ids.has(c.by)) c.by = uid; return c });
+  onSnapshot(query(collection(db, 'chars'), orderBy('t', 'desc'), limit(250)), mineFirst('c', s => {
+    allChars = s.docs.slice().reverse().map(d => { const c = { ...sane(d.data()), id: d.id }; c.by = isMine('c', d.id, d.data().by) ? uid : ''; return c });
     LS.set('ideabox.chars.all', allChars);
     charsReady(); refresh();
-  }, e => { console.warn('[IDEA BOX] chars', e); charsReady() });
+  }), e => { console.warn('[IDEA BOX] chars', e); charsReady() });
   IBS.charsSaved = L => {
     const mineNow = allChars.filter(c => c.by === uid), ids = new Set(L.map(c => c.id));
-    L.slice(0, 5).forEach(c => { if (!mineNow.some(x => x.id === c.id)) setDoc(doc(db, 'chars', c.id), { ...clone(c), by: uid, t: Date.now() }).catch(e => console.warn(e)) });
-    mineNow.forEach(c => { if (!ids.has(c.id)) deleteDoc(doc(db, 'chars', c.id)).catch(() => { }) });
+    L.slice(0, 5).forEach(c => { if (!mineNow.some(x => x.id === c.id)) { const r = doc(db, 'chars', c.id), x = { ...clone(c), t: Date.now() }; delete x.by; (V2 ? batch([['set', r, x], ...(OWN.c.has(c.id) ? [] : [['set', ownRef('c', c.id), { p: uid, c: 'c', k: c.id }]])]) : setDoc(r, { ...x, by: uid })).catch(e => console.warn(e)); if (V2) ownAdd('c', c.id) } });
+    mineNow.forEach(c => { if (!ids.has(c.id)) { const r = doc(db, 'chars', c.id); (V2 && OWN.c.has(c.id) ? batch([['del', r], ['del', ownRef('c', c.id)]]) : deleteDoc(r)).catch(() => { }) } });
     // 画面をすぐ変えるため、届く前に手元の一覧も更新する
     allChars = allChars.filter(c => c.by !== uid).concat(L.slice(0, 5).map(c => ({ ...c, by: uid })));
     LS.set('ideabox.chars.all', allChars);
@@ -332,11 +390,13 @@ async function boot() {
   /* ---------- 月例IDEA総選挙 ---------- */
   const mk = () => { const d = new Date(); const r = (LS.get('ideabox.adm', {}) || {}).reset || 0, q = new Date(r); return d.getFullYear() + '-' + (d.getMonth() + 1) + (r && q.getFullYear() === d.getFullYear() && q.getMonth() === d.getMonth() ? '-r' + r.toString(36) : '') };
   const el = { m: null, c: null, votes: [] };
+  const voted = {}, seeVoted = k => { if (k in voted) return; voted[k] = ''; onSnapshot(doc(db, 'voted', k + '_' + PID), d => { if (d.exists()) { voted[k] = String(d.data().v || ''); refresh() } }, () => { }) };
   const watchMonth = m => {
     if (el.m === m) return; el.m = m; el.c = null; el.votes = []; el.ok = false;
-    const vq = query(collection(db, 'votes'), where('m', '==', m)), got = s => { if (el.m !== m) return; el.votes = s.docs.map(d => sane(d.data())); if (!(s.metadata && s.metadata.fromCache)) el.ok = true; refresh() };
+    const vq = query(collection(db, 'votes'), where('m', '==', m)), got = s => { if (el.m !== m) return; el.votes = s.docs.map(d => ({ ...sane(d.data()), id: d.id })); if (!(s.metadata && s.metadata.fromCache)) el.ok = true; refresh() };
     onSnapshot(doc(db, 'elec', m), d => { el.c = d.exists() ? sane(d.data().c) : null; refresh() }, () => { });
     onSnapshot(vq, got, () => { });
+    seeVoted(m); // 自分の票はどれか（本人しか読めない）
     // 端末に残っていた古い票だけで1位を決めないように、本当の票を1回読みに行く
     getDocs(vq).then(got).catch(() => { });
   };
@@ -348,15 +408,15 @@ async function boot() {
       if (id.startsWith('hof_')) { try { ex.hof[x.m] = sane(JSON.parse(x.h)) } catch (e) { } }
       else if (id.startsWith('odai_')) odDocs[id.slice(5)] = String(x.id || '');
       else if (id.startsWith('odpick_')) odPicks[id.slice(7)] = String(x.id || '');
-      else if (id.startsWith('yaru_')) ex.yaru.push(sane(x));
+      else if (id.startsWith('yaru_')) ex.yaru.push({ ...sane(x), id });
       else if (id.startsWith('task_')) { try { ex.task[x.m] = sane(JSON.parse(x.j)) } catch (e) { } } });
     refresh(); odGot('e', s);
   }, () => { });
   IBS.hofs = () => Object.values(ex.hof);
   IBS.hofPut = (m, h) => runTransaction(db, async tx => { const r = doc(db, 'elec', 'hof_' + m), g = await tx.get(r); if (!g.exists()) tx.set(r, { m, h: JSON.stringify(h), t: Date.now() }) }).catch(() => { });
-  IBS.yaru = m => setDoc(doc(db, 'elec', 'yaru_' + m + '_' + PID), { m, by: uid, t: Date.now() }).catch(e => console.warn(e));
-  IBS.yaruN = m => new Set(ex.yaru.filter(x => x.m === m).map(x => x.by)).size;
-  IBS.yaruMe = m => ex.yaru.some(x => x.m === m && ids.has(x.by));
+  IBS.yaru = m => { if (V2) { const k = 'yaru_' + m, v = k + '_' + rid(); return batch([['set', doc(db, 'elec', v), { m, t: Date.now() }], ['set', doc(db, 'voted', k + '_' + PID), { m: k, v }]]).then(() => { voted[k] = v; refresh() }).catch(e => console.warn(e)) } return setDoc(doc(db, 'elec', 'yaru_' + m + '_' + PID), { m, by: uid, t: Date.now() }).catch(e => console.warn(e)) };
+  IBS.yaruN = m => new Set(ex.yaru.filter(x => x.m === m).map(x => x.by || x.id)).size;
+  IBS.yaruMe = m => { seeVoted('yaru_' + m); return !!voted['yaru_' + m] || ex.yaru.some(x => x.m === m && ids.has(x.by)) };
   IBS.tasks = m => ex.task[m] || null;
   IBS.taskPut = (m, T) => runTransaction(db, async tx => { const r = doc(db, 'elec', 'task_' + m), g = await tx.get(r); if (!g.exists()) tx.set(r, { m, j: JSON.stringify(T), t: Date.now() }) }).catch(() => { });
   IBS.aiTasks = async (m, idea) => {
@@ -375,8 +435,12 @@ async function boot() {
   };
   IBS.elecC = m => { watchMonth(m); return el.m === m ? el.c : null };
   IBS.ensureElec = (m, c) => runTransaction(db, async tx => { const r = doc(db, 'elec', m), g = await tx.get(r); if (!g.exists()) tx.set(r, { c, t: Date.now() }) }).catch(() => { });
-  IBS.vote = (m, p) => setDoc(doc(db, 'votes', m + '_' + PID), { m, pid: p, by: uid, t: Date.now() }).catch(e => console.warn(e));
-  IBS.myVote = m => { const v = el.votes.find(x => x.m === m && ids.has(x.by)); return v ? v.pid : null };
+  const oldVote = m => el.votes.find(x => x.m === m && ids.has(x.by));
+  IBS.vote = (m, p) => {
+    if (V2 && !oldVote(m)) { if (voted[m]) return updateDoc(doc(db, 'votes', voted[m]), { pid: p }).catch(e => console.warn(e));
+      const v = rid(); return batch([['set', doc(db, 'votes', v), { m, pid: p }], ['set', doc(db, 'voted', m + '_' + PID), { m, v }]]).then(() => { voted[m] = v; refresh() }).catch(e => console.warn(e)) }
+    return setDoc(doc(db, 'votes', m + '_' + PID), { m, pid: p, by: uid, t: Date.now() }).catch(e => console.warn(e)) };
+  IBS.myVote = m => { const v = oldVote(m) || el.votes.find(x => x.m === m && voted[m] && x.id === voted[m]); return v ? v.pid : null };
   IBS.votesOK = m => el.m === m && !!el.ok;
   // 25日12:00をすぎてからの票は数えない
   const voteEnd = m => { const [y, k] = m.split('-').map(Number); return new Date(y, k - 1, 25, 12).getTime() };
@@ -477,7 +541,7 @@ async function boot() {
     try { const g = await getDoc(r); if (g.exists()) { const d = sane(g.data()); if (d && d.pitch) return d } } catch (e) { }
     const out = await gem(req);
     if (!out) return null;
-    try { await setDoc(r, Object.assign({ ideas: [] }, out, { t: Date.now(), by: uid })) } catch (e) { console.warn('[IDEA BOX] aifuse保存', e) }
+    try { await setDoc(r, Object.assign({ ideas: [] }, out, { t: Date.now() }, V2 ? {} : { by: uid })) } catch (e) { console.warn('[IDEA BOX] aifuse保存', e) }
     return out;
   };
 
@@ -555,6 +619,19 @@ async function boot() {
   IBS.admIdeas = () => rawIdeas.slice();
   IBS.admChars = () => allChars.slice();
   IBS.admDel = (col, id) => deleteDoc(doc(db, col, id));
+
+  /* 前の形の「だれの物か」を外す（管理者が1回だけ）。中身・返信・票の数は変えない。途中で止まっても、もう一度押せば続きから */
+  const OLD = { ideas: x => 'by' in x, chars: x => 'by' in x, aifuse: x => 'by' in x, votes: x => 'by' in x, elec: x => 'by' in x, board: x => /^u:/.test(x.by) || (x.reps || []).some(r => /^u:/.test(r.by)) };
+  IBS.anonLeft = async () => { const L = []; for (const c of Object.keys(OLD)) (await getDocs(collection(db, c))).docs.forEach(d => { if (OLD[c](d.data() || {})) L.push([c, d.id]) }); return L };
+  const moveOne = (c, id) => runTransaction(db, async tx => {
+    const r = doc(db, c, id), g = await tx.get(r); if (!g.exists()) return; const { by, ...x } = g.data(); if (!OLD[c](g.data())) return;
+    if (c === 'board') { const N = {}, S = [], f = b => { if (!/^u:/.test(b)) return b; if (!N[b]) { N[b] = 'n:' + rid(); S.push(N[b]); } return N[b] }, d = { ...x, by: f(by), reps: (x.reps || []).map(q => ({ ...q, by: f(q.by) })) };
+      Object.entries(N).forEach(([b, w]) => tx.set(ownRef('b', id, w), { p: b.slice(2), c: 'b', k: id, w })); tx.set(r, d) }
+    else if (c === 'ideas' || c === 'chars') { tx.set(ownRef(c[0], id), { p: by, c: c[0], k: id }); tx.set(r, x) }
+    else if (c === 'votes' || id.startsWith('yaru_')) { const y = c === 'elec', k = (y ? 'yaru_' : '') + x.m, p = id.slice(k.length + 1), v = (y ? k + '_' : '') + rid(); tx.set(doc(db, c, v), y || x.t >= voteEnd(x.m) ? x : { m: x.m, pid: x.pid }); tx.set(doc(db, 'voted', k + '_' + p), { m: k, v }); tx.delete(r) }
+    else tx.set(r, x);
+  });
+  IBS.anonMove = async tell => { const L = await IBS.anonLeft(); let ng = 0; for (let i = 0; i < L.length; i++) { try { await moveOne(...L[i]) } catch (e) { ng++; console.warn('[IDEA BOX] anon', L[i][0], e) } tell && tell(i + 1, L.length) } return { n: L.length, ng } };
 
   /* ---------- アプリの感想（だれの答えかは残さない。読めるのは管理者だけ） ---------- */
   const askMark = r => doc(db, 'askdone', r + '_' + PID);

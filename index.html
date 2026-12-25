@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261225044804">
+<meta name="ib-build" content="20261225060735">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.7.0">
+<meta name="ib-version" content="2.8.0">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -4605,6 +4605,12 @@ html:not([data-hm]) #decoFx{display:none}
   on('#axSOn',async()=>{if(!await ask('感想を集めますか？',s.id?'新しい回として始めます。前の回の結果は、この画面では見られなくなります。':'全員のメニューに「感想を聞かせて」が出ます。','はじめる'))return;await IBS.surveyRead('test');await IBS.admSet({survey:{on:true,id:'s'+Date.now().toString(36)}});svR=null;toast('はじめました')});
   on('#axSOff',async()=>{await IBS.admSet({survey:{on:false,id:s.id}});toast('終わりました。結果はここで見られます')});
   on('#axSR',async()=>{svR={id:s.id,L:await IBS.surveyRead(s.id)}})};
+ /* 匿名の守り：前の形の「だれの物か」の印を、本人しか読めない場所へうつす（1回だけ） */
+ let anN=null;
+ const anS=()=>`<section><h3>匿名の守り</h3>${IBS.anonOK()?`<small>前からある紙や返信に付いている「だれの物か」の印を外します。紙も返信も票も消えません。1回だけで済みます。</small><div class="adrow"><button class="adb" id="axAN">${anN===null?'残りを数える':anN?`${anN}件をうつす`:'もう一度数える'}</button>${anN===0?'<i class="adst">全部うつし終わっています</i>':''}</div>`:'<small>新しいルールを貼ると使えます。貼ったあと、この画面を開き直してください。</small>'}</section>`;
+ const anOn=()=>{const b=$('#axAN');if(b)b.onclick=async()=>{if(busy)return;try{if(!anN){b.disabled=true;anN=(await IBS.anonLeft()).length;return paint()}
+   if(!await ask('印をうつしますか？','全員の画面が一度読み直されます。終わるまで、この画面を閉じないでください。','うつす'))return;
+   busy=true;b.disabled=true;await IBS.admSet({minBuild:BUILD,mbT:Date.now()});const r=await IBS.anonMove((i,n)=>{const e=$('#axAN');if(e){e.disabled=true;e.textContent=`${i} / ${n}`}});anN=r.ng;toast(r.ng?`${r.ng}件うつせませんでした。もう一度押してください`:'全部うつしました')}catch(e){console.warn(e);toast('できませんでした（ルールを確認）')}busy=false;paint()}};
  const paint=async()=>{if(!(window.IBS&&IBS.on)){W.innerHTML='<header><h2>管理</h2><button class="adx" id="axX">閉じる</button></header><section>共有につながってから開いてください。</section>';$('#axX').onclick=close;return}
   if(!ADM()){W.innerHTML=`<header><h2>管理者になる</h2><button class="adx" id="axX">閉じる</button></header><section><h3>管理者の合言葉</h3><small>部の合言葉とは別の、管理者だけの合言葉です。Firebaseのルールに書いたものと同じものを入れてください。</small><input type="password" id="axW" autocomplete="off"><div class="adrow"><button class="adb" id="axGo">入る</button></div></section>`;
    $('#axX').onclick=close;$('#axGo').onclick=async()=>{const ok=await IBS.adminJoin($('#axW').value.trim());if(ok){toast('管理者になりました');apply();paint()}else toast('合言葉がちがいます')};return}
@@ -4615,13 +4621,14 @@ html:not([data-hm]) #decoFx{display:none}
   <section><h3>いまの状態</h3><div class="adkv"><b>この端末の版</b><span>${esc(BUILD)}</span><b>メンテナンス</b><span><i class="adst${m.on?' on':''}">${m.on?'整備中':'ふつう'}</i></span><b>合成AI</b><span><i class="adst${a.aiOff?' on':''}">${a.aiOff?'停止中':'動いている'}</i>${left!=null?`　今日あと${left}回`:''}</span><b>箱の紙</b><span>${I.length}枚</span><b>掲示板</b><span>${B.length}枚</span><b>誕生キャラ</b><span>${C.length}体</span></div></section>
   <section><h3>お知らせ</h3><small>全員のホーム上部に出ます。×で閉じた人には、内容を変えるまで出ません。</small><textarea id="axN" maxlength="300" placeholder="例：12/20の部会で総選挙の結果を発表します">${esc(n.text||'')}</textarea><div class="adrow"><button class="adb" id="axNOn">出す</button><button class="adb gray" id="axNOff">消す</button>${n.on?'<i class="st on">表示中</i>':''}</div></section>
   ${svy(a)}
+  ${anS()}
   <section><h3>メンテナンス（緊急停止）</h3><small>オンにすると、管理者以外は「整備中」の画面だけになります。データは消えません。</small><input type="text" id="axM" maxlength="200" placeholder="表示する文（空なら決まった文）" value="${esc(m.msg||'')}"><div class="adrow"><button class="adb red" id="axMOn">止める</button><button class="adb gray" id="axMOff">再開する</button></div></section>
   <section><h3>合成AI</h3><small>無料枠が心配なときや、変な答えが出るときに止められます。止めている間は決まった文が出ます。</small><div class="adrow"><button class="adb ${a.aiOff?'gray':'red'}" id="axAI">${a.aiOff?'AIを再開する':'AIを止める'}</button></div></section>
   <section><h3>全員を最新版にする</h3><small>不具合を直したあとに押すと、古い版を開いている全員の画面が自動で読み直されます（この端末の版が基準）。</small><div class="adrow"><button class="adb" id="axUp">全員を更新</button>${a.minBuild?`<small style="margin:0">前回：${esc(a.minBuild)}</small>`:''}</div></section>
   <section><h3>全部リセット</h3><small>みんなの投稿・掲示板・全員の保管庫（引いた紙と自分の紙）を消して、はじめの状態にします。メダル・部品・AI部員・キャラは残ります。戻せません。</small><div class="adrow"><button class="adb red" id="axRs">全部リセット</button>${a.reset?`<small style="margin:0">前回：${new Date(a.reset).toLocaleString('ja-JP')}</small>`:''}</div></section>
   <section><h3>紙の管理</h3><small>不適切なものを消せます。消すと全員の画面から消え、戻せません。</small><div class="adtabs"><button data-t="board" aria-pressed="${tab==='board'}">掲示板 ${B.length}</button><button data-t="ideas" aria-pressed="${tab==='ideas'}">箱の紙 ${I.length}</button><button data-t="chars" aria-pressed="${tab==='chars'}">キャラ ${C.length}</button></div>
    <div id="axL">${list.length?list.map(x=>`<div class="adli"><div><p>${x.txt}</p><small>${x.sub}</small></div><button class="adb red" data-del="${esc(x.col)}|${esc(x.id)}">消す</button></div>`).join(''):'<small>ありません</small>'}</div></section>`;
-  $('#axX').onclick=close;svyOn();
+  $('#axX').onclick=close;svyOn();anOn();
   const set=async(patch,msg)=>{if(busy)return;busy=true;try{await IBS.admSet(patch);toast(msg)}catch(e){toast('保存できませんでした（ルールを確認）')}busy=false;paint()};
   $('#axNOn').onclick=()=>{const v=$('#axN').value.trim();if(!v){toast('文を入れてください');return}set({notice:{on:true,text:v,t:Date.now()}},'お知らせを出しました')};
   $('#axNOff').onclick=()=>set({notice:{on:false,text:'',t:Date.now()}},'お知らせを消しました');
