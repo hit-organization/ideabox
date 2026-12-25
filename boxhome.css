@@ -562,8 +562,8 @@ html.boxmode .craft:not(#_#_#_#_) :is(.pxreq,.mrow){background:#fffdf8!important
 html.boxmode .craft:not(#_#_#_#_) .mrow:nth-child(odd){rotate:-.35deg}html.boxmode .craft:not(#_#_#_#_) .mrow:nth-child(even){rotate:.3deg}
 html.boxmode .craft:not(#_#_#_#_) #mroom{background-image:url(img/craft/mroom_day.webp)!important;border-radius:2px!important;box-shadow:0 1px 1px #3a260f77,0 8px 12px #3a260f55!important;image-rendering:auto}
 html.boxmode .craft:not(#_#_#_#_) #mroom.night{background-image:url(img/craft/mroom_night.webp)!important}
-html.boxmode .craft:not(#_#_#_#_) #mroom :is(.msign,.mclock,.mw>span){background:#fffdf8!important;color:#1d1916!important;border:0!important;box-shadow:0 1px 2px #3a260f88!important;font:900 13px/1 var(--hand)!important;text-shadow:none!important;padding:4px 8px!important;border-radius:1px!important}
-html.boxmode .craft:not(#_#_#_#_) #mroom .mw>span{font-size:12px!important;padding:3px 6px!important}
+html.boxmode .craft:not(#_#_#_#_) #mroom :is(.msign,.mclock,.mw>.mn){background:#fffdf8!important;color:#1d1916!important;border:0!important;box-shadow:0 1px 2px #3a260f88!important;font:900 13px/1 var(--hand)!important;text-shadow:none!important;padding:4px 8px!important;border-radius:1px!important}
+html.boxmode .craft:not(#_#_#_#_) #mroom .mw>.mn{font-size:12px!important;padding:3px 6px!important}
 html.boxmode .craft:not(#_#_#_#_) :is(.msl,.msp2,.mrf .dch,.pxreq>img){filter:drop-shadow(1.6px 0 #fffdf8) drop-shadow(-1.6px 0 #fffdf8) drop-shadow(0 1.6px #fffdf8) drop-shadow(0 -1.6px #fffdf8) drop-shadow(0 3px 2px #3a260f77)!important}
 html.boxmode .craft:not(#_#_#_#_) .mrl i{background:#e5dccb!important;border:0!important;box-shadow:none!important;border-radius:9px;overflow:hidden}html.boxmode .craft:not(#_#_#_#_) .mrl u{background:var(--red)!important}
 html.boxmode .craft:not(#_#_#_#_#_) .lguide p,html.boxmode .craft:not(#_#_#_#_#_) .lguide p b{font:700 12px/1.3 var(--ui)!important}
@@ -794,7 +794,11 @@ html.boxmode .wdp .sheet:not(#_#_#_#_#_) canvas{position:static!important;width:
 .wdm[hidden]{display:none}
 /* 角度カード（angles.js） */
 .agb{position:absolute;left:8px;top:0;z-index:6;height:44px;padding:0 12px;border:0;background:none;color:#8a5a10;font:700 15px/1 var(--ui);cursor:pointer}
-.agq{position:absolute;left:0;right:0;top:44px;z-index:5;margin:0;padding:16px 20px 2px;box-sizing:border-box;color:#8a5a10;font:900 min(25px,6vw)/1.4 var(--ui);word-break:auto-phrase;text-wrap:balance;pointer-events:none}.agq[hidden],.paper.hand :is(.agb,.agq){display:none}
+.agc{position:absolute;left:16px;right:16px;top:46px;z-index:5;height:76px;perspective:900px;touch-action:pan-y;cursor:pointer;border:0;padding:0;background:none}.agc[hidden],.paper.hand :is(.agb,.agc){display:none}
+.agc::before,.agc::after{content:"";position:absolute;inset:0;border-radius:7px;background:#0b1128;box-shadow:inset 0 0 0 1px #c9a87366}.agc::before{transform:translateY(7px) scaleX(.94);opacity:.55}.agc::after{transform:translateY(4px) scaleX(.97);opacity:.8}
+.agi{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:0 18px;border-radius:7px;background:radial-gradient(120% 160% at 50% -20%,#26336a,#0d1430 70%);box-shadow:inset 0 0 0 1px #d9b77d,inset 0 0 0 4px #0d1430,inset 0 0 0 5px #d9b77d44,0 5px 12px #0005;color:#fff6e4;font:700 min(23px,5.7vw)/1.35 var(--ui);letter-spacing:.03em;text-align:center;word-break:auto-phrase;text-wrap:balance;backface-visibility:hidden}
+.agi.b{color:#d9b77d;font-size:30px;pointer-events:none}.agi.r{background:radial-gradient(120% 160% at 50% -20%,#fff6da,#ecc879 75%);box-shadow:inset 0 0 0 1px #8a5a10,inset 0 0 0 4px #f0d28d,inset 0 0 0 5px #8a5a1066,0 5px 14px #8a5a1055;color:#2a1a06}
+@media (max-height:600px){.agc{height:60px}}
 /* みんなの答え（answers.js） */
 .anp .anl{margin:0;text-align:center;font-size:16px;letter-spacing:.2em}.anp .anq{margin:12px 0 26px;text-align:center;font:900 min(30px,calc((100vw - 40px)/var(--n,3)))/1.4 var(--ui)}.anp .anq span{display:block;white-space:nowrap}
 .anc{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1*max(20px,50vw - 280px));padding:0 max(38px,calc(50vw - 240px)) 6px;scrollbar-width:none;outline:0}.anc::-webkit-scrollbar{display:none}
@@ -919,7 +923,7 @@ html.boxmode .msheet:not(#_#_#_#_#_#_#_) :is(.mssec,.mstane){background:none!imp
 html.boxmode .msheet:not(#_#_#_#_#_#_#_) :is(.mssec,.mstane) b{font:900 16px/1.5 var(--ui)!important;color:var(--ink)!important}html.boxmode .msheet:not(#_#_#_#_#_#_#_) :is(.mssec,.mstane) p{font:500 15px/1.6 var(--ui)!important;color:var(--ink)!important}
 html.boxmode .msheet:not(#_#_#_#_#_#_#_) .mssec p small{font-size:13px!important;color:#6b6257!important}
 /* 名札を、部屋の下で切らない */
-html.boxmode .mroom:not(#_#_#_#_#_#_#_) .mw{bottom:10%!important}html.boxmode .mroom:not(#_#_#_#_#_#_#_) .mw:nth-child(2n){bottom:34%!important}html.boxmode .mroom:not(#_#_#_#_#_#_#_) .mw:nth-child(3n){bottom:20%!important}
+html.boxmode:not(.sky) .mroom:not(#_#_#_#_#_#_#_) .mw{bottom:10%!important}html.boxmode:not(.sky) .mroom:not(#_#_#_#_#_#_#_) .mw:nth-child(2n){bottom:34%!important}html.boxmode:not(.sky) .mroom:not(#_#_#_#_#_#_#_) .mw:nth-child(3n){bottom:20%!important}
 /* メダル帳・端末をつなぐ・出勤カード */
 html.boxmode .mdpb:not(#_#_#_#_#_#_#_) .mdwk li{grid-template-columns:1fr 64px 46px 40px!important;padding:12px 0!important;font:700 14px/1.4 var(--ui)!important}
 html.boxmode .mdpb:not(#_#_#_#_#_#_#_) .mdwk li>i{background:#e0d8ca!important;box-shadow:none!important;height:8px!important}html.boxmode .mdpb:not(#_#_#_#_#_#_#_) .mdwk li>i b{background:var(--red)!important}html.boxmode .mdpb:not(#_#_#_#_#_#_#_) .mdwk li:last-child>i{visibility:hidden}
@@ -950,7 +954,7 @@ html.boxmode .tcbox:not(#_#_#_#_#_#_#_) :is(.tcinfo,.tcrw){font:700 14px/1.6 var
 /* 知らせは、紙にかぶらない下のほうへ */
 html.boxmode:has(#reader.on:not(.say)) #toast:not(#_#_#_#_#_#_#_){top:auto!important;bottom:150px!important}
 html.boxmode #reader.say:not(#_#_#_#_#_#_#_){padding-top:max(76px,calc(env(safe-area-inset-top) + 66px))!important}
-html.boxmode #club:not(#_#_#_#_#_#_#_) .mroom .mw span{font:700 13px/1.2 var(--ui)!important}
+html.boxmode #club:not(#_#_#_#_#_#_#_) .mroom .mw .mn{font:700 13px/1.2 var(--ui)!important}
 html.boxmode #club .pxreq:not(#_#_#_#_#_#_#_) :is(b,em){font:700 13px/1.4 var(--ui)!important}html.boxmode #club .pxreq:not(#_#_#_#_#_#_#_) p{font:900 16px/1.5 var(--ui)!important}
 html.boxmode .rhead:not(#_#_#_#_#_#_#_) .backb{display:flex!important;justify-content:center!important;align-items:center!important;gap:0!important}
 html.boxmode #pvtray:not(#_#_#_#_#_#_#_){display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important}
@@ -962,7 +966,7 @@ html.boxmode #pad.hand:not(#_#_#_#_#_#_#_) .tray{display:grid!important;grid-tem
 html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .stgo{position:sticky;bottom:0;z-index:3;min-height:62px!important;height:auto!important;padding:10px!important;flex:none}
 @media (max-height:760px){html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tcm{display:none!important}html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tcrec{display:block!important}html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tccard{height:auto!important;aspect-ratio:auto!important;position:relative!important;width:100%!important;padding:14px 12px!important;box-sizing:border-box}html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tccard>b,html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tccard .tcgrid{position:static!important;transform:none!important;display:block;text-align:center}html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tccard .tcgrid{display:grid!important;margin-top:10px}}
 html.boxmode #tpage:not(#_#_#_#_#_#_#_) .stkb .sn{letter-spacing:-.04em!important}
-html.boxmode .mroom:not(#_#_#_#_#_#_#_) .mw{margin-left:clamp(0px,1vw,8px)}
+html.boxmode:not(.sky) .mroom:not(#_#_#_#_#_#_#_) .mw{margin-left:clamp(0px,1vw,8px)}
 @media (max-height:760px){
 html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tccard .tcgrid i{aspect-ratio:auto!important;height:25px!important;width:25px!important;margin:0 auto!important;line-height:25px!important;padding:0!important}
 html.boxmode .tcbox:not(#_#_#_#_#_#_#_) .tccard .tcgrid{row-gap:1px!important}
