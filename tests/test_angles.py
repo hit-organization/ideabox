@@ -26,7 +26,7 @@ async def one(b,n,vp):
   await pg.click('#tabH');assert await pg.evaluate("!document.querySelector('.agb').checkVisibility()&&!document.querySelector('.agc').checkVisibility()");await pg.click('#tabT')
   await pg.evaluate("document.querySelector('#pCancel').click()");await pg.evaluate(P);assert await pg.evaluate(Q)==x,'書きかけの続きで問いが消えた'
   await pg.click('#pSend');await pg.wait_for_timeout(1200);assert await pg.evaluate("[...window.__MOCK.docs].filter(([k,v])=>k.startsWith('ideas/')).map(([k,v])=>JSON.parse(v.ij).text).join()")=='学食の列に毎日15分ならぶ'
-  await pg.wait_for_timeout(5500);await pg.evaluate("document.querySelectorAll('.stc.on').forEach(e=>e.classList.remove('on'))");await pg.evaluate(P);await pg.wait_for_timeout(300);assert await pg.evaluate(Q)==''
+  await pg.wait_for_function("!document.querySelector('#postBtn').disabled",timeout=30000);await pg.evaluate("document.querySelectorAll('.stc.on').forEach(e=>e.classList.remove('on'))");await pg.evaluate(P);await pg.wait_for_timeout(300);assert await pg.evaluate(Q)==''
   print(n,S[:4],x,'errors',errs);assert not errs;await ctx.close()
 async def main():
   async with async_playwright() as p:
