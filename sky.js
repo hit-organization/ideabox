@@ -125,12 +125,14 @@ const mk = (ra, de, m, c) => {
 
 /* ---- みんなの紙の星（新しい順に多くて40こ）。場所は紙ごとに決まっている ---- */
 const COL = { trouble: [255, 205, 96], trend: [255, 158, 184], news: [150, 196, 255], ideal: [255, 250, 236], other: [255, 176, 112] };
-const papers = () => { try { const own = IB.store.get().filter(x => (x.kind || 'mine') !== 'drawn' && !x.deleted), P = window.IBS && IBS.on ? IBS.pool() : []; const k = new Set(); return own.concat(P).filter(x => x && x.id && !k.has(x.id) && k.add(x.id)) } catch (e) { return [] } };
+/* 「できた」まで行った紙（grow.js）は、金色の大きい星で、いつも空にある */
+const fin = () => window.IBGrow ? IBGrow.done() : [], isFin = id => fin().some(x => x.id === id);
+const papers = () => { try { const own = IB.store.get().filter(x => (x.kind || 'mine') !== 'drawn' && !x.deleted), P = window.IBS && IBS.on ? IBS.pool() : []; const k = new Set(); return fin().concat(own, P).filter(x => x && x.id && !k.has(x.id) && k.add(x.id)) } catch (e) { return [] } };
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return (h ^ h >>> 13) >>> 0 };
 const place = id => { const h = hash(id), a = (h & 1023) / 1023, b = (h >>> 10 & 1023) / 1023, w = Math.min(W * .88, 900), y0 = Math.max(T[3], H * .1) + 18; return [W / 2 + (a - .5) * w, y0 + b * Math.max(20, HZ - H * .10 - y0)] };
-const star = (i, at) => ({ ...mk(0, 0, 1.6, .9), id: i.id, e: toSky(...(at || place(i.id))), c: COL[i.genre] || COL.other, al: .55, sz: 8, w: .25, k: .6, len: 26, n: 4, t: PI / 2 });
+const star = (i, at) => ({ ...mk(0, 0, 1.6, .9), id: i.id, e: toSky(...(at || place(i.id))), c: COL[i.genre] || COL.other, al: .55, sz: 8, w: .25, k: .6, len: 26, n: 4, t: PI / 2, ...(isFin(i.id) ? { c: [255, 190, 84], al: 1.25, sz: 36, w: .12, fin: 1 } : {}) });
 let held = new Set();
-const crowd = () => { if (!S.length || tr.length || !W || view) return; const L = papers().filter(i => !held.has(i.id)).slice(0, 40), old = new Map(mine.map(s => [s.id, s])); mine = L.map(i => { const s = old.get(i.id), p = s && pos(s); return s && p[0] > 8 && p[0] < W - 8 && p[1] < HZ - H * .04 ? s : star(i) }); put() };
+const crowd = () => { if (!S.length || tr.length || !W || view) return; const L = papers().filter(i => !held.has(i.id)).slice(0, 40), old = new Map(mine.map(s => [s.id, s])); mine = L.map(i => { const s = old.get(i.id), p = s && pos(s); return s && !!s.fin === isFin(i.id) && p[0] > 8 && p[0] < W - 8 && p[1] < HZ - H * .04 ? s : star(i) }); put() };
 
 /* 引く：その紙の星が、箱に降りる（はじまりの紙は、空の明るい星を1つ借りる） */
 let cur = null;

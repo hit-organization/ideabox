@@ -71,6 +71,7 @@
   `people`/`xlink`/`pv`（端末つなぎ・保管庫の預け先）、`xfer`（引き継ぎ番号）、`aifuse`（AI合成の結果）、`meta/ai`、`meta/aiday`、`meta/admin`（お知らせ・整備中・AI停止・全員更新 `minBuild`・全部リセット `reset`）、`admins`。
 - 端末の保存（localStorage、キーは `ideabox.*`）：保管庫 `ideabox.v1`、メダル、部品屋 `ideabox.shop`、引いた履歴 `ideabox.gotx` など。
 - 端末をつなぐ：つなぎ番号で同じ `pid` を共有し、保管庫を `pv/{pid}` 経由で同期。「保管庫をそろえ直す」ボタンあり。
+- アイデアのその後（`grow.js`）：段は `board` の返信に付ける印 `k`（g1 芽／g2 試した／g3 できた）。新しい保存場所は作らない。ふつうの返信の数・一覧からは除く（`IBGrow.isG`）。進めるのは貼った本人だけ（画面の決まり。ルールでは返信の書き手を確かめていない）。
 - はじめての案内（`guide.js`）：ホームの舞台の上に字と紙を重ねるだけ。`localStorage ideabox.guide` が want＝まだ／done＝見た。前からの部員には出さない。あいだは `html.guiding`。
 - アプリの感想（`survey.js`）：`meta/admin.survey {on,id}` が今の回。答えは `ask/{でたらめな番号}`（回・えらんだ3つ・一言だけ。番号も時刻も入れない）、1人1回の印は `askdone/{回}_{人}`。**答えと人をつなぐ物を足さない。** 質問は `survey.js` の先頭。
 - 総選挙の順位は人の票だけ（`tally` の `h`）。AI部員の票は「推し」として見せるだけで、順位に足さない。

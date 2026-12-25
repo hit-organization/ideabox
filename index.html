@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261225040043">
+<meta name="ib-build" content="20261225043828">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.6.0">
+<meta name="ib-version" content="2.7.0">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -1541,9 +1541,9 @@ function renderClub(){segSet($('#ctabs'),'t',ctab);$('#club').classList.toggle('
  segSet($('#csort'),'s',cSort);gbtn($('#cg'),cg,'ジャンル');
  {const n=[cSort==='pop'?'人気順':'',cg==='all'?'':gname(cg)].filter(Boolean),c=$('#ccount');c.innerHTML=n.length?`${n.join('・')} <button class="sortt" id="cclr">戻す</button>`:'';if(n.length)$('#cclr').onclick=()=>{cSort='new';cg='all';click();renderClub()}}
  const B=board().filter(p=>gmatch(p.idea,cg));B.sort(cSort==='new'?(a,b)=>b.t-a.t:(a,b)=>score(b)-score(a));
- $('#posts').innerHTML=B.length?B.map((p,i)=>{const top=Object.entries(p.rx).filter(e=>e[1]&&STK.some(x=>x.id===e[0])).sort((a,b)=>b[1]-a[1]).slice(0,3),last=p.reps[p.reps.length-1],w=last&&whoOf(last.by);
-  const foot=`<div class="pfoot">${top.map(([k,v])=>`<span class="rxs">${SKI(k)}${v}</span>`).join('')}${p.reps.length?`<span class="rcount">返信 ${p.reps.length}</span>`:''}</div>`;
-  return `<article class="post" data-p="${esc(p.id)}" style="--rt:${[-1.2,.8,-.4,1.4,-1.6,.4][i%6]}deg">${mini(p.idea,'',(isMe(p.by)?'<span class="me">あなた</span>':'')+foot)}${isMe(p.by)?'<button class="pdel" data-pdel aria-label="掲示板から取り下げる"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button>':''}${last?`<div class="voice">${av(w,30)}<div><b>${esc(w.name)}${p.reps.length>1?`<small>ほか${p.reps.length-1}件</small>`:''}</b><p>${esc(last.text)}</p></div></div>`:''}<div class="qbar">${STK.map(st=>`<button class="qs" data-qs="${st.id}" aria-pressed="${!!p.mine[st.id]}" aria-label="${st.n}"><img src="${st.img}" alt=""></button>`).join('')}<button class="qc" data-qc aria-label="ひとこと返す"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div></article>`}).join('')
+ $('#posts').innerHTML=B.length?B.map((p,i)=>{const top=Object.entries(p.rx).filter(e=>e[1]&&STK.some(x=>x.id===e[0])).sort((a,b)=>b[1]-a[1]).slice(0,3),gs=window.IBGrow?IBGrow.of(p):0,talk=gs?p.reps.filter(r=>!IBGrow.isG(r)):p.reps,last=talk[talk.length-1],w=last&&whoOf(last.by);if(gs)top.length=Math.min(1,top.length);
+  const foot=`<div class="pfoot">${gs?`<b class="gws">${IBGrow.name(gs)}</b>`:''}${top.map(([k,v])=>`<span class="rxs">${SKI(k)}${v}</span>`).join('')}${talk.length?`<span class="rcount">返信 ${talk.length}</span>`:''}</div>`;
+  return `<article class="post${gs===3?' gdone':''}" data-p="${esc(p.id)}" style="--rt:${[-1.2,.8,-.4,1.4,-1.6,.4][i%6]}deg">${mini(p.idea,'',(isMe(p.by)?'<span class="me">あなた</span>':'')+foot)}${isMe(p.by)?'<button class="pdel" data-pdel aria-label="掲示板から取り下げる"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button>':''}${last?`<div class="voice">${av(w,30)}<div><b>${esc(w.name)}${talk.length>1?`<small>ほか${talk.length-1}件</small>`:''}</b><p>${esc(last.text)}</p></div></div>`:''}<div class="qbar">${STK.map(st=>`<button class="qs" data-qs="${st.id}" aria-pressed="${!!p.mine[st.id]}" aria-label="${st.n}"><img src="${st.img}" alt=""></button>`).join('')}<button class="qc" data-qc aria-label="ひとこと返す"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div></article>`}).join('')
   :'<div class="empty" style="color:#2a1a0c;column-span:all">まだ貼られていません。<br>紙を開いて「部室に貼る」を押すと、ここに貼られます。</div>';
  $('#cnote').textContent='この掲示板には、部員とAI部員がまざって書き込んでいます。名前はみんな匿名です。';
  hydrate($('#posts'),findAny)}
@@ -1572,20 +1572,20 @@ function quickSay(post,pid){const inp=post.querySelector('.qin input');const v=i
  const sc=$('#club .rbody').scrollTop;renderClub();$('#club .rbody').scrollTop=sc;toast('返しました');
  setTimeout(()=>{if(cur!=='club'||Math.random()>.7)return;const B3=board(),q3=B3.find(x=>x.id===pid);if(!q3)return;const c=rnd(chars().filter(c=>c.likes.includes(q3.idea.genre)).concat(chars()));
   q3.reps.push({by:'c:'+c.id,text:aiResp(c,v,q3),t:now()});saveBoard(B3);const sc2=$('#club .rbody').scrollTop;renderClub();$('#club .rbody').scrollTop=sc2;pon(1180)},1800)}
-function openThread(pid,toEnd){tid=pid;const p=board().find(q=>q.id===pid);if(!p)return;
+function openThread(pid,toEnd){tid=pid;const p=board().find(q=>q.id===pid);if(!p)return;const talk=window.IBGrow?p.reps.filter(r=>!IBGrow.isG(r)):p.reps;
  $('#tTitle').textContent=isMe(p.by)?'あなたの紙':'部員の紙';
- $('#tin').innerHTML=`<div class="sheet pp" id="csheet"></div>
+ $('#tin').innerHTML=`<div class="sheet pp" id="csheet"></div>${window.IBGrow?IBGrow.html(p,isMe(p.by)):''}
   <div class="sec">ステッカーで反応</div><div class="stks sgrid" id="stks">${STK.map((s,i)=>`<button class="stkb" data-s="${s.id}" aria-pressed="${!!p.mine[s.id]}"><span class="face" style="--t:${[-6,4,-3,5,-4,3][i]}deg"><img src="${s.img}" alt=""></span><span class="sn">${s.n}</span><em>${p.rx[s.id]||0}</em></button>`).join('')}</div>
   ${ePhase()==='pick'&&!isMe(p.by)&&!wonBy(p)?`<div class="sec">総選挙の候補に推す</div><button class="osu${osuMine().includes(p.id)?' on':''}" id="osuB"><b>${osuMine().includes(p.id)?'★ 推し中':'★ 推す'}</b><small>いま${osuN(p)}人 ・ 残り${3-osuMine().length}枚</small></button>`:''}
-  <div class="sec">返信 ${p.reps.length}</div>
-  <div class="cmts">${p.reps.length?p.reps.map(r=>{const w=whoOf(r.by);return `<div class="cmt${isMe(r.by)?' mine':''}">${av(w,40)}<div><b>${esc(w.name)}<small>${ago(r.t)}</small></b><p>${esc(r.text)}</p></div></div>`}).join(''):'<p class="note">まだ返信はありません。ステッカーだけでも気持ちは伝わります。</p>'}</div>`;
+  <div class="sec">返信 ${talk.length}</div>
+  <div class="cmts">${talk.length?talk.map(r=>{const w=whoOf(r.by);return `<div class="cmt${isMe(r.by)?' mine':''}">${av(w,40)}<div><b>${esc(w.name)}<small>${ago(r.t)}</small></b><p>${esc(r.text)}</p></div></div>`}).join(''):'<p class="note">まだ返信はありません。ステッカーだけでも気持ちは伝わります。</p>'}</div>`;
  {const ob=$('#osuB');if(ob)ob.onclick=()=>{const B=board(),q=B.find(x=>x.id===pid);if(!q)return;const o=medalGet(),k=osuKey();if(!o.osu||o.osu.m!==k)o.osu={m:k,ids:[]};const on=o.osu.ids.includes(pid);
   if(!on&&o.osu.ids.length>=3){toast('今月の推しは3枚まで。ほかの推しを外すと推せます');return}
   if(on){o.osu.ids=o.osu.ids.filter(x=>x!==pid);q.rx[k]=Math.max(0,(q.rx[k]||1)-1);click()}else{o.osu.ids.push(pid);q.rx[k]=(q.rx[k]||0)+1;slap();toast('推しました！ 9日まで、推しの多い紙が候補になります')}
   ls.set(MK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}saveBoard(B);openThread(pid)}}
  IB.renderIdea($('#csheet'),p.idea);$('#csheet').querySelector('.back')?.remove();$('#csheet').querySelector('.sample')?.remove();
  {let n=0,h2='';STK.forEach(st=>{const k=Math.min(p.rx[st.id]||0,3);for(let j=0;j<k&&n<10;j++,n++){const h=Math.imul(hash(p.id+st.id+j*7919),2654435761)>>>0;h2+=`<img class="slap" data-s="${st.id}" src="${st.img}" alt="" style="left:${2+h%76}%;bottom:${6+(h>>>9)%34}px;--r:${(h>>>3)%44-22}deg">`}});$('#csheet').insertAdjacentHTML('beforeend',h2)}
- $('#tDel')?.remove();if(isMe(p.by))$('#csheet').insertAdjacentHTML('afterend','<div class="tdelrow"><button class="hdel" id="tDel"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>掲示板から取り下げる</button></div>');
+ $('#tDel')?.remove();if(isMe(p.by))$('#tin').insertAdjacentHTML('beforeend','<div class="tdelrow"><button class="hdel" id="tDel"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>掲示板から取り下げる</button></div>');
  $('#tpage').classList.add('on');if(toEnd)requestAnimationFrame(()=>{const tb=$('#tpage .tbody');tb.scrollTop=tb.scrollHeight})}
 async function unpostAsk(id){click();if(!await ask('この紙を掲示板から取り下げますか？','みんなの掲示板から消えます（ついたステッカーと返信も消えます）。保管庫の紙はそのまま残ります。','取り下げる',true))return;
  ls.set('ideabox.board',board().filter(x=>x.id!==id));if(SH()&&IBS.unpostBoard)IBS.unpostBoard(id);thud();
@@ -1598,6 +1598,7 @@ $('#rgo').onclick=()=>{const v=$('#rin').value.trim();if(!v||!tid)return;const B
  const keep=tid;setTimeout(()=>{if(!$('#tpage').classList.contains('on')||tid!==keep||Math.random()>.75)return;const B3=board(),q3=B3.find(x=>x.id===keep),c=rnd(chars().filter(c=>c.likes.includes(q3.idea.genre)).concat(chars()));
   q3.reps.push({by:'c:'+c.id,text:aiResp(c,v,q3),t:now()});saveBoard(B3);pon(1180);openThread(keep,true)},1500)};
 $('#rin').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#rgo').click()}};
+IB.club={board,save:saveBoard,isMe,me:ME,open:openThread,tid:()=>tid};
 $('#tClose').onclick=()=>{click();$('#tpage').classList.remove('on');tid=null;renderClub()};
 /* ===== AI部員の部屋（歩き回る部屋＋名簿＋くわしいカード） ===== */
 const MLINE={hot:['燃えてるか！？ 試作あるのみ！','その思いつき、熱いうちに形にしよう！','今日はなにを作る？'],soft:['むりしないでね…ちゃんと見てるよ。','ちいさな思いつきも、大事にしようね。','きょうも来てくれてうれしい…'],news:['最新情報、いつでも仕入れてます。','今日のトレンドを速報でお届け！','気になる噂を見つけました。'],cool:['……要点だけ聞こう。','一つに絞れば、もっと強くなる。','来たか。'],silly:['今日もカレーの気分！','それ、合成したら面白くない？','ねえねえ、あそぼ！']};
@@ -4703,6 +4704,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 <script src="angles.js"></script>
 <script src="survey.js"></script>
 <script src="guide.js"></script>
+<script src="grow.js"></script>
 <script>if(document.documentElement.classList.contains('sky'))document.write('<script src="sky.js"><\/script>')</script>
 </body>
 </html>
