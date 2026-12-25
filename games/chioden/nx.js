@@ -164,6 +164,8 @@ function turnStart(){
  <p class="nx-exp" id="nxExp"></p>`;
  m.t0=performance.now();
  const opts=[...document.querySelectorAll('.nx-opt')];
+ // 答えが途中で切れて2行になるときは、1行に入るまで字を少し小さくする（13pxまで。それでも入らない長い答えは2行のまま、元の大きさ）
+ opts.forEach(o=>{const s=o.querySelector('span'),f=parseFloat(getComputedStyle(s).fontSize),one=()=>{const r=document.createRange();r.selectNodeContents(s);return new Set([...r.getClientRects()].map(b=>Math.round(b.top))).size<2};let z=f;while(!one()&&z>13){z-=.5;s.style.fontSize=z+'px'}if(!one())s.style.fontSize=''});
  if(k)announce();
  if(k==='bolt'){const v=opts[Math.floor(Math.random()*4)];v.classList.add('bolted');document.querySelector('.nx-battle').classList.add('flash');later(()=>{v.classList.remove('bolted');document.querySelector('.nx-battle')?.classList.remove('flash')},3500)}
  if(k==='wave'){later(()=>{const box=document.getElementById('nxOpts');if(!box||m.phase!=='answer')return;box.classList.add('waving');const ord=shuffle([0,1,2,3]);opts.forEach((o,i)=>{o.style.order=ord[i];const em=o.querySelector('em');if(em)em.textContent='ABCD'[ord[i]]});sfx('ui_wheel',.4)},3000)}

@@ -17,6 +17,7 @@ async def main():
     await fr.click('.nx-go');await fr.wait_for_timeout(800)
     for t in range(30):
       if not await fr.query_selector('.nx-battle'):break
+      assert await fr.evaluate("(()=>{const L=[...document.querySelectorAll('.nx-opt')],s=L[0].querySelector('span'),t=s.textContent;s.textContent='国際連合教育科学文化機関のことである';const ok=L.every(o=>{const r=o.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1});s.textContent=t;return ok})()") # 長い答えでも画面からはみ出さない
       a=await fr.evaluate("nxState().m.q.a");await fr.click(f'.nx-opt[data-i="{a}"]',force=True);await fr.wait_for_timeout(900)
     await fr.wait_for_timeout(2500)
     res=await fr.evaluate("document.querySelector('.nx-result h1')?.textContent")

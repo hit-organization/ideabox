@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261225175011">
+<meta name="ib-build" content="20261225194124">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.15.0">
+<meta name="ib-version" content="2.16.0">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -1586,7 +1586,7 @@ function quickSay(post,pid){const inp=post.querySelector('.qin input');const v=i
 function openThread(pid,toEnd){tid=pid;const p=board().find(q=>q.id===pid);if(!p)return;const talk=window.IBGrow?p.reps.filter(r=>!IBGrow.isG(r)):p.reps;
  $('#tTitle').textContent=isMe(p.by)?'あなたの紙':'部員の紙';
  $('#tin').innerHTML=`<div class="sheet pp" id="csheet"></div>${window.IBGrow?IBGrow.html(p,isMe(p.by)):''}
-  <div class="sec">ステッカーで反応</div><div class="stks sgrid" id="stks">${STK.map((s,i)=>`<button class="stkb" data-s="${s.id}" aria-pressed="${!!p.mine[s.id]}"><span class="face" style="--t:${[-6,4,-3,5,-4,3][i]}deg"><img src="${s.img}" alt=""></span><span class="sn">${s.n}</span><em>${p.rx[s.id]||0}</em></button>`).join('')}</div>
+  <div class="sec">ステッカーで反応</div><div class="stks sgrid" id="stks">${STK.map((s,i)=>`<button class="stkb" data-s="${s.id}" aria-pressed="${!!p.mine[s.id]}"><span class="face" style="--t:${[-6,4,-3,5,-4,3][i]}deg"><img src="${s.img}" alt=""></span><span class="sn">${s.n}</span><em>${p.rx[s.id]||''}</em></button>`).join('')}</div>
   ${ePhase()==='pick'&&!isMe(p.by)&&!wonBy(p)?`<div class="sec">総選挙の候補に推す</div><button class="osu${osuMine().includes(p.id)?' on':''}" id="osuB"><b>${osuMine().includes(p.id)?'★ 推し中':'★ 推す'}</b><small>いま${osuN(p)}人 ・ 残り${3-osuMine().length}枚</small></button>`:''}
   <div class="sec">返信 ${talk.length}</div>
   <div class="cmts">${talk.length?talk.map(r=>{const w=whoOf(r.by);return `<div class="cmt${isMe(r.by)?' mine':''}">${av(w,40)}<div><b>${esc(w.name)}<small>${ago(r.t)}</small></b><p>${esc(r.text)}</p></div></div>`}).join(''):'<p class="note">まだ返信はありません。ステッカーだけでも気持ちは伝わります。</p>'}</div>`;
@@ -1598,7 +1598,7 @@ function openThread(pid,toEnd){tid=pid;const p=board().find(q=>q.id===pid);if(!p
  {let n=0,h2='';STK.forEach(st=>{const k=Math.min(p.rx[st.id]||0,3);for(let j=0;j<k&&n<10;j++,n++){const h=Math.imul(hash(p.id+st.id+j*7919),2654435761)>>>0;h2+=`<img class="slap" data-s="${st.id}" src="${st.img}" alt="" style="left:${2+h%76}%;bottom:${6+(h>>>9)%34}px;--r:${(h>>>3)%44-22}deg">`}});$('#csheet').insertAdjacentHTML('beforeend',h2)}
  $('#tFlag')?.parentNode.remove();if(window.IBFlag&&SH()&&!isMe(p.by)&&!p.sample)$('#tin').insertAdjacentHTML('beforeend','<div class="tfrow"><button id="tFlag">困った紙を知らせる</button></div>');
  $('#tDel')?.remove();if(isMe(p.by))$('#tin').insertAdjacentHTML('beforeend','<div class="tdelrow"><button class="hdel" id="tDel"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>掲示板から取り下げる</button></div>');
- $('#tpage').classList.add('on');if(toEnd)requestAnimationFrame(()=>{const tb=$('#tpage .tbody');tb.scrollTop=tb.scrollHeight})}
+ $('#tpage').classList.add('on');window.IBReply&&IBReply.opened(pid);if(toEnd)requestAnimationFrame(()=>{const tb=$('#tpage .tbody');tb.scrollTop=tb.scrollHeight})}
 async function unpostAsk(id){click();if(!await ask('この紙を掲示板から取り下げますか？','みんなの掲示板から消えます（ついたステッカーと返信も消えます）。保管庫の紙はそのまま残ります。','取り下げる',true))return;
  ls.set('ideabox.board',board().filter(x=>x.id!==id));if(SH()&&IBS.unpostBoard)IBS.unpostBoard(id);thud();
  $('#tpage').classList.remove('on');try{renderClub()}catch(err){}toast('掲示板から取り下げました')}
@@ -2300,6 +2300,7 @@ function codeInput(el,cb){let comp=false;const fix=()=>{const v=el.value.normali
 }
 
 let rfT=0;IB.refresh=()=>{clearTimeout(rfT);rfT=setTimeout(()=>{const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName))return;
+ if(cur!=='club'&&$('#tpage').classList.contains('on')&&tid){const tb=$('#tpage .tbody'),st=tb.scrollTop;openThread(tid);tb.scrollTop=st}
  if(cur==='club'){if($('#tpage').classList.contains('on')&&tid){const tb=$('#tpage .tbody'),st=tb.scrollTop;openThread(tid);tb.scrollTop=st}else{const rb=$('#club .rbody'),st=rb.scrollTop;renderClub();rb.scrollTop=st}}
  else if(cur==='lab'&&typeof renderBirth==='function')renderBirth()},350)};
 
@@ -2334,12 +2335,13 @@ const hopClick=s=>()=>{if(isRand(s))return;openPicker(s,(s==='L'?'左':'右')+'�
 $('#hopL').onclick=hopClick('L');$('#hopR').onclick=hopClick('R');
 function drawFrom(g,not){const L=pool().filter(x=>gmatch(x,g)&&(!not||x.id!==not.id));return L.length?rnd(L):null}
 
+const LMN={free:'2枚とも自分で選ぶ',half:'1枚だけ選んで、もう1枚は機械',rand:'2枚とも機械にまかせる'};
 function labGuide(){const g=$('#lguide');if(!g)return;const need=['L','R'].filter(k=>!isRand(k)&&!(k==='L'?labL:labR));
  const s1=g.querySelector('[data-s="1"]'),s2=g.querySelector('[data-s="2"]');
  $('#lg1').textContent=lMode==='rand'?'紙は機械がえらぶ':need.length===2?'投入口に紙を入れる':need.length?(need[0]==='L'?'左':'右')+'にも紙を入れる':'紙をセットした';
  s1.className='lst '+(need.length?'on':'ok');s2.className='lst '+(need.length?'':'on');
  $('#hopL').classList.toggle('nx',need.includes('L'));$('#hopR').classList.toggle('nx',need.includes('R'));$('#lever').classList.toggle('nx',!need.length&&!fusing);
- $('#lgm').innerHTML='モード：<b>'+({free:'自分で選ぶ',half:'片方おまかせ',rand:'全部おまかせ'}[lMode])+'</b><small>赤・青・中央のボタンで変わる</small>'}
+ $('#lgm').innerHTML='<button id="lgmB">'+LMN[lMode]+'<i></i></button>';$('#lgmB').onclick=()=>{if(!fusing)IB.moreSheet('紙の選び方',Object.entries(LMN),k=>{lMode=k;pon(700);renderLab()})}}
 // 合成の演出：暗転→投入口から球へ稲妻→充電→白い閃光→衝撃波
 function labFX(mr,dur){const cv=document.createElement('canvas'),dpr=Math.min(2,devicePixelRatio||1);cv.className='lfx';cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;document.body.appendChild(cv);const x=cv.getContext('2d');x.scale(dpr,dpr);
  const P=(fx,fy)=>[mr.left+mr.width*fx,mr.top+mr.height*fy],G=P(.5,.1),HL=P(.185,.33),HR=P(.81,.33),O=P(.5,.83);

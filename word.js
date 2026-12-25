@@ -67,13 +67,20 @@
   /* ---- 4 書いた人のホーム：投函口から紙が出ている ---- */
   const slip = el('button', 'wdm', '<i></i><b></b>'); slip.id = 'wdSlip'; slip.hidden = true; H.append(slip);
   const wait = () => on() ? IBS.words().filter(w => own(w.k)) : [];
+  /* 部室に貼った自分の紙に、部員の返信が付いたら、同じ投函口から知らせる（AI部員の返信では出さない）。
+     開いた時刻は端末の中だけに紙ごとに残す（ideabox.repseen）。はじめて動いた日より前の返信は知らせない */
+  const RS = 'ideabox.repseen', seen = () => { let o; try { o = JSON.parse(localStorage.getItem(RS)) } catch (e) { } if (!o || !o.t0) { o = { t0: Date.now(), p: {} }; localStorage.setItem(RS, JSON.stringify(o)) } return o };
+  const replied = () => { const C = IB.club, o = seen(); if (!C) return []; return C.board().filter(p => !p.sample && C.isMe(p.by)).map(p => ({ id: p.id, r: (p.reps || []).filter(r => !/^c:/.test(r.by) && !C.isMe(r.by) && (r.t || 0) > (o.p[p.id] || o.t0)) })).filter(x => x.r.length) };
+  const opened = id => { const C = IB.club, p = C.board().find(x => x.id === id); if (!p || !C.isMe(p.by)) return; const o = seen(), t = Math.max(0, ...(p.reps || []).map(r => r.t || 0)); if (t <= (o.p[id] || o.t0)) return; o.p[id] = t; const live = new Set(C.board().map(x => x.id)); Object.keys(o.p).forEach(k => { if (!live.has(k)) delete o.p[k] }); localStorage.setItem(RS, JSON.stringify(o)); setTimeout(home, 0) };
+  window.IBReply = { opened, list: replied };
   const lay = () => { if (!slip.hidden) fit(slip, mouth()) };
   function home() {
-    const n = wait().length, first = slip.hidden && n; slip.hidden = !n; if (!n) return;
-    const sky = document.documentElement.classList.contains('sky'); slip.firstChild.innerHTML = sky ? '' : n > 1 ? `一言<br>${n}つ届いた` : '一言<br>届いた'; slip.lastChild.textContent = sky ? n > 1 ? `一言が${n}つ届いた` : '一言が届いた' : ''; lay();
+    const w = wait().length, rp = w ? [] : replied(), n = w || rp.reduce((k, x) => k + x.r.length, 0), first = slip.hidden && n; slip.hidden = !n; if (!n) return;
+    const sky = document.documentElement.classList.contains('sky'); if (!w) { slip.firstChild.innerHTML = sky ? '' : '返信<br>届いた'; slip.lastChild.textContent = sky ? 'あなたの紙に返信' + (n > 1 ? `が${n}つ` : '') : '' } else { slip.firstChild.innerHTML = sky ? '' : n > 1 ? `一言<br>${n}つ届いた` : '一言<br>届いた'; slip.lastChild.textContent = sky ? n > 1 ? `一言が${n}つ届いた` : '一言が届いた' : '' } lay();
     if (first && !calm) slip.firstChild.animate([{ transform: 'translateY(102%)' }, { transform: 'translateY(-4%)', offset: .75, easing: 'ease-out' }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)' });
   }
-  slip.onclick = () => { const w = wait()[0]; if (w) read(w) };
+  slip.onclick = () => { const w = wait()[0]; if (w) return read(w); const r = replied()[0]; if (r) { IB.click && IB.click(); IB.club.open(r.id, true) } };
+  { const f = IB.refresh; IB.refresh = () => { f && f(); setTimeout(home, 60) } }
   ['ib-words', 'ib-store', 'ib-ready', 'ib-pv'].forEach(k => addEventListener(k, () => { home(); if (rd.classList.contains('on')) paint() }));
   addEventListener('resize', lay); addEventListener('hashchange', () => setTimeout(lay, 900)); addEventListener('load', () => setTimeout(home, 300)); setTimeout(home, 1200);
 

@@ -30,8 +30,7 @@ async def deep(b):
 async def fin(b):
   B=[[f'board/b{k:04}',{'t':N-k*H,'key':f'b{k:04}','ij':J(f'b{k:04}'),'by':'n:x','rx':{},'aiSeen':{},'reps':[{'by':'n:x','text':'できた物','t':N-k*H+9,'k':'g3'}] if k in(170,199) else []}] for k in range(200)]
   c,pg,e=await mk(b,'u1',[M]+B,box=True);await enter(pg);await pg.wait_for_function("IB.club.board().length===152",timeout=15000)
-  assert await pg.evaluate("IBGrow.done().map(x=>x.id)")==['b0170','b0199'];await pg.evaluate("location.hash='club'");await pg.wait_for_timeout(1200)
-  assert '紙そのb0170' in await pg.evaluate("document.querySelector('#posts').textContent")
+  assert await pg.evaluate("IBGrow.done().map(x=>x.id)")==['b0170','b0199'];await pg.evaluate("location.hash='club'");await pg.wait_for_function("document.querySelector('#posts').textContent.includes('紙そのb0170')",timeout=15000)
   # 開いて反応しても、新しい紙として作り直さない（元の紙にだけ足す）
   await pg.evaluate("(()=>{const B=IB.club.board(),p=B.find(x=>x.id==='b0170');p.rx.like=1;IB.club.save(B)})()");await pg.wait_for_timeout(500)
   x=await pg.evaluate("window.__MOCK.docs.get('board/b0170')");assert x['rx']=={'like':1} and len(x['reps'])==1 and x['by']=='n:x',x
