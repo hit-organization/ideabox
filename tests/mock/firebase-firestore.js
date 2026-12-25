@@ -11,7 +11,7 @@ export const increment=n=>({__inc:n});
 export const arrayUnion=(...a)=>({__union:a});
 const snapDoc=r=>{const d=S.docs.get(r.path);return {id:r.id,exists:()=>!!d,data:()=>d&&JSON.parse(JSON.stringify(d))}};
 const run=q=>{let L=[...S.docs.entries()].filter(([p])=>p.startsWith(q.col+'/')&&p.split('/').length===q.col.split('/').length+1).map(([p,d])=>({id:p.split('/').pop(),d}));
- for(const c of q.cons||[]){if(c.k==='w')L=L.filter(x=>x.d[c.f]===c.v);if(c.k==='o')L.sort((a,b)=>((a.d[c.f]||0)-(b.d[c.f]||0))*(c.d==='desc'?-1:1));if(c.k==='l')L=L.slice(0,c.n)}
+ for(const c of q.cons||[]){if(c.k==='w')L=L.filter(x=>c.op==='<'?x.d[c.f]<c.v:c.op==='>'?x.d[c.f]>c.v:x.d[c.f]===c.v);if(c.k==='o')L.sort((a,b)=>((a.d[c.f]||0)-(b.d[c.f]||0))*(c.d==='desc'?-1:1));if(c.k==='l')L=L.slice(0,c.n)}
  const docs=L.map(x=>({id:x.id,data:()=>JSON.parse(JSON.stringify(x.d))}));return {docs,metadata:{fromCache:false},docChanges:()=>docs.map(d=>({type:'added',doc:d}))}};
 const fire=()=>setTimeout(()=>S.ls.forEach(l=>{try{l.cb(l.r.id&&!l.r.cons?snapDoc(l.r):run(l.r))}catch(e){console.error(e)}}),5);
 export const onSnapshot=(r,cb,er)=>{if(window.__OLDRULES&&r.col==='own'){setTimeout(()=>er&&er({code:'permission-denied'}),5);return()=>{}}const l={r,cb};S.ls.push(l);setTimeout(()=>cb(r.id&&!r.cons?snapDoc(r):run(r)),5);return()=>{S.ls=S.ls.filter(x=>x!==l)}};

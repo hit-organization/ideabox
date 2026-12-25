@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261225080049">
+<meta name="ib-build" content="20261225081225">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.9.1">
+<meta name="ib-version" content="2.10.0">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -239,6 +239,7 @@ window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeou
 .reader.on{display:grid}
 .sheet{position:relative;width:min(560px,92vw);aspect-ratio:1/1.3;max-height:80dvh;border-radius:3px;padding:clamp(22px,5vmin,40px);overflow:hidden;
  box-shadow:0 20px 40px rgba(0,0,0,.55),0 2px 0 rgba(0,0,0,.15);display:flex;flex-direction:column;gap:14px;perspective:900px}
+.gl .smp{font:inherit;margin-left:8px;opacity:.75}
 .sheet .gl{align-self:flex-start;font:900 13px/1 "Zen Kaku Gothic New";padding:6px 10px 6px;border-radius:3px;color:#fff;transform:rotate(-3deg);box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .sheet .tx{flex:1;overflow:auto;font:600 clamp(19px,3.4vmin,26px)/1.75 "Klee One",cursive;white-space:pre-wrap;word-break:break-word}
 .sheet canvas{flex:1 1 0;display:block;width:100%;height:0;min-height:0}
@@ -909,11 +910,17 @@ async function boxDraw(idea){if(IBBox.fall)await IBBox.fall(idea,wait);else{IBBo
 let last=null;
 const ls0=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')||[]}catch(e){return []}};
 function boxNow(){const on=window.IBS&&IBS.on,L=store.get(),own=new Set(L.filter(x=>x.kind!=='drawn').map(x=>x.id)),got=new Set(L.filter(x=>x.kind==='drawn').map(x=>x.from).concat(ls0('ideabox.gotx')));
- const base=on?IBS.pool().concat(SAMPLES):L.filter(x=>x.kind!=='drawn'&&!x.deleted).concat(SAMPLES);
+ const base=on?IBS.pool().concat(IBS.old(),SAMPLES):L.filter(x=>x.kind!=='drawn'&&!x.deleted).concat(SAMPLES);
  return on?base.filter(x=>x&&!own.has(x.id)&&!got.has(x.id)):base.filter(x=>x&&!got.has(x.id)||own.has(x.id))}
 function stockN(){return boxNow().length}
 window.stockN=stockN;
-function pick(){const pool=boxNow();if(!pool.length)return null;let p;do{p=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&p.id===last);last=p.id;return p}
+/* 引く順番（2026-12-25）：部員の紙が先。4回に1回は、箱の底（前の紙）から。見本は、部員の紙をぜんぶ引いたときだけ */
+let deep=false;
+function pick(){const all=boxNow(),one=L=>{let p;do{p=L[Math.floor(Math.random()*L.length)]}while(L.length>1&&p.id===last);last=p.id;return p};deep=false;if(!all.length)return null;
+ if(!(window.IBS&&IBS.on))return one(all);
+ const O=new Set(IBS.old().map(x=>x.id)),mem=all.filter(x=>!x.sample),old=mem.filter(x=>O.has(x.id)),now=mem.filter(x=>!O.has(x.id));if(old.length<2)IBS.digMore();
+ if(old.length&&(!now.length||Math.random()<.25)){deep=true;return one(old)}
+ return one(now.length?now:all)}
 /* ---------- 引くの特殊演出（区分：通常10%・変化30%・特殊45%・超特殊15%） ---------- */
 function ov(html,css,cls){const d=document.createElement('div');d.className='fxo'+(cls?' '+cls:'');if(css)d.style.cssText=css;d.innerHTML=html||'';stage.appendChild(d);return d}
 const shakeKF=k=>[{transform:'translate(0,0)'},{transform:`translate(${-3*k}px,${4*k}px)`},{transform:`translate(${3*k}px,${-2*k}px)`},{transform:`translate(${-1*k}px,${1*k}px)`},{transform:'translate(0,0)'}];
@@ -1141,7 +1148,8 @@ function pickFx(){const h=location.hash.match(/^#fx-(\w+)$/);if(h){const f=FX.fi
 async function draw(){if(running)return;const idea=pick();if(!idea){press($('#drawBtn'));try{dispatchEvent(new Event('ib-empty'))}catch(e){}return}press($('#drawBtn'));begin();window.IB&&IB.onDraw&&IB.onDraw(idea);
  const fx=pickFx();window.IB&&(IB.lastFx=fx.id);curCat=fx.cat;const td=window.__today;window.__today=false;let q;if(window.IBBox&&IBBox.on())q=await boxDraw(idea);else{await prelude(fx.cat);q=await fx.run(idea)}await revealStd(idea,q,fx.cat);window.IBBox&&IBBox.on()&&IBBox.burst&&IBBox.burst(idea.genre,fx.cat);
  if(td){const sh=$('#sheet');sh.insertAdjacentHTML('beforeend','<span class="tdy">今日の1枚</span>');sh.querySelector('.tdy').animate([{transform:'scale(2) rotate(-20deg)',opacity:0},{transform:'rotate(-8deg)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.4,.4,1)',fill:'both'})}
- {const n=stockN();setTimeout(()=>toast(n?`箱の中、あなたがまだ引いていない紙は あと${n}枚`:'これで箱の紙はぜんぶ引きました！'),900)}
+ {const on=window.IBS&&IBS.on,n=on?boxNow().filter(x=>!x.sample).length:stockN(),dp=deep;
+  setTimeout(()=>toast(on&&idea.sample?'見本の紙です':dp?'箱の底から、前の紙が出てきました':n?(on?`まだ引いていない部員の紙は あと${n}枚`:`箱の中、あなたがまだ引いていない紙は あと${n}枚`):on?'部員の紙は、ぜんぶ引きました':'これで箱の紙はぜんぶ引きました！'),900)}
  end()}
 /* 合成のヒント：AIの案（あれば）／手作りの型 */
 function faiWords(idea){const t=String(idea.title||''),w=t.split(/[×✕x]/).map(x=>x.trim()).filter(Boolean);const S=idea.src||[];const k=i=>w[i]||String((S[i]||{}).text||'').replace(/[。、！？!?].*$/,'').slice(0,12)||'それ';return[k(0),k(1)]}
@@ -1169,7 +1177,7 @@ function renderIdea(el,idea){el.dataset.s=(n=>n<=12?1:n<=45?2:3)((idea.q||idea.t
  if(pa&&idea.title){el.className='sheet pp fsh g-'+pa[0];const S=idea.src||[];
   el.innerHTML=`<div class="split"><i class="pp g-${pa[0]}"></i><i class="pp g-${pa[1]}"></i></div><span class="gomark">合成！</span><div class="fbody"><span class="fk"><i class="fkm" style="--v:${idea.spark||0}"></i>ひらめき度<b>${idea.spark||0}</b>%</span><h3 class="ftl">${esc(idea.title)}</h3><p class="fq">${esc(idea.q||'')}</p><div class="fai"></div><div class="fsrc">${S.map(x=>`<div class="fs pp g-${x.genre||'other'}"><span>${x.fused?'合成':(G[x.genre]||G.other).n}</span><p>${esc(x.text||'')}</p></div>`).join('<b class="fplus">＋</b>')}</div>${idea.next?`<p class="fnext">${esc(idea.next)}</p>`:''}<span class="fdate">${esc(idea.date||'')}</span></div><div class="back"></div>`;paintFai(el.querySelector('.fai'),idea,idea.ai?'ai':'tpl');return}
  el.className='sheet pp g-'+(pa?pa[0]:g.id)+(idea.pp?' pps-'+idea.pp:'')+(idea.ink?' ink-'+idea.ink:'');
- el.innerHTML=(pa?`<div class="split"><i class="pp g-${pa[0]}"></i><i class="pp g-${pa[1]}"></i></div><span class="gomark">合成！</span>`:'')+(pa?`<span class="gl" style="background:#3b3f44">${G[pa[0]].n} × ${G[pa[1]].n}</span>`:`<span class="gl" style="background:${g.c}">${g.n}</span>`)+(idea.theme?`<span class="odtag">お題「${esc(idea.theme)}」</span>`:'')+(idea.mode==='hand'?'<canvas></canvas>':'<div class="tx"></div>')+`<div class="ft"><span>${idea.date?esc(idea.date):''}</span>${idea.sample?'<span class="sample">起業部</span>':''}</div>${idea.seal?`<i class="seal seal-${esc(idea.seal)}"></i>`:''}<div class="back"></div>`;
+ el.innerHTML=(pa?`<div class="split"><i class="pp g-${pa[0]}"></i><i class="pp g-${pa[1]}"></i></div><span class="gomark">合成！</span>`:'')+(pa?`<span class="gl" style="background:#3b3f44">${G[pa[0]].n} × ${G[pa[1]].n}</span>`:`<span class="gl" style="background:${g.c}">${g.n}${idea.sample?'<em class="smp">見本</em>':''}</span>`)+(idea.theme?`<span class="odtag">お題「${esc(idea.theme)}」</span>`:'')+(idea.mode==='hand'?'<canvas></canvas>':'<div class="tx"></div>')+`<div class="ft"><span>${idea.date?esc(idea.date):''}</span>${idea.sample?'<span class="sample">起業部</span>':''}</div>${idea.seal?`<i class="seal seal-${esc(idea.seal)}"></i>`:''}<div class="back"></div>`;
  if(idea.mode==='hand'){requestAnimationFrame(()=>paintStrokes(el.querySelector('canvas'),idea))}else el.querySelector('.tx').textContent=idea.text}
 function openReader(idea){renderIdea($('#sheet'),idea);$('#reader').classList.add('on');window.IB&&(IB.current=idea,IB.onReader&&IB.onReader(idea))}
 async function unfold(){const s=$('#sheet'),b=s.querySelector('.back');
