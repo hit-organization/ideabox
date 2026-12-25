@@ -52,7 +52,7 @@
     for (const s of [-1, 1]) {
       const a = c + s * (sw + 10), b = pc ? c + s * (sw + 330) : c + s * (W / 2 - 4), y = pc ? 60 : 56;
       l += `<path d="M${a} ${y}Q${(a + b) / 2} ${y + 20} ${b} ${y - 2}"/>`;
-      for (let i = 0; i < n; i++) { const t = (i + .5) / n; o += `<img src="img/craft/d_${v}${(i + (s > 0 ? 1 : 0)) % 3}.webp" alt="" style="width:${z}px;left:${(a + (b - a) * t - z / 2).toFixed(1)}px;top:${(y + 40 * t * (1 - t) - 3).toFixed(1)}px;rotate:${(i % 2 ? 6 : -7) * s}deg">` }
+      for (let i = 0; i < n; i++) { const t = (i + .5) / n; o += `<img src="${gp()}d_${v}${(i + (s > 0 ? 1 : 0)) % 3}.webp" alt="" style="width:${z}px;left:${(a + (b - a) * t - z / 2).toFixed(1)}px;top:${(y + 40 * t * (1 - t) - 3).toFixed(1)}px;rotate:${(i % 2 ? 6 : -7) * s}deg">` }
     }
     return `<svg width="${W}" height="110" fill="none" stroke="#fffdf8" stroke-width="2">${l}</svg>${o}`;
   };
@@ -107,6 +107,7 @@
   };
 
   /* 部屋の大きい絵は、ホームにいるあいだに先に読んでおく（開いた瞬間に絵が無い、を防ぐ） */
-  const early = () => ['cab', 'lab', 'lev_up', 'needle', 'capsule', 'lab_btn', 'pap_s', 'ui_shelf', 'mroom_' + ((h => h >= 23 || h < 6)(new Date().getHours()) ? 'night' : 'day'), 'merchant', 'bell', 'shop_shelf', 'shop_tag', 'disc', 'ai_gear', 'ai_memo', 'ai_radio', 'tc_rec'].forEach(n => { new Image().src = `img/craft/${n}.webp` });
+  // 星空の会場では、部屋で本当に出る絵だけを先に読む（前は使わない段ボールの絵を650KB読んでいた）
+  const early = () => IBLook.sky ? ['stage', 'seats', 'm/lab', 'm/lev_up', 'm/needle', 'm/lab_btn', 'm/capsule', 'm/ui_shelf', 'm/merchant', 'm/bell', 'm/shop_shelf', 'm/shop_tag'].forEach(n => { new Image().src = `img/sky/${n}.webp` }) : ['cab', 'lab', 'lev_up', 'needle', 'capsule', 'lab_btn', 'pap_s', 'ui_shelf', 'mroom_' + ((h => h >= 23 || h < 6)(new Date().getHours()) ? 'night' : 'day'), 'merchant', 'bell', 'shop_shelf', 'shop_tag', 'disc', 'ai_gear', 'ai_memo', 'ai_radio', 'tc_rec'].forEach(n => { new Image().src = `img/craft/${n}.webp` });
   const soon = () => setTimeout(early, 1500); document.readyState === 'complete' ? soon() : addEventListener('load', soon);
 })();

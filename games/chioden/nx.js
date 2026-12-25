@@ -39,6 +39,7 @@ const cName=i=>MOV[i][1];
    状態：pull ふつうに引く / push 神が押している / strain 神が押されて必死 / yanked 正解でぐいっと引かれた /
          heave 不正解で神が大きく引いた / special 妨害の技 / down 負けて倒れる / gloat 勝ち誇る */
 let TUG={};
+document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&display=swap">');
 try{fetch('tug/tug.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{TUG=j||{};Object.values(TUG).forEach(t=>Object.keys(t.s||{}).forEach(k=>{const i=new Image();i.src=`tug/${t.id}_${k}.webp?v=${t.v||0}`}))}).catch(()=>{})}catch(e){}
 const TUGS={pull:{fps:7,loop:1},push:{fps:8,loop:1},strain:{fps:11,loop:1},yanked:{fps:12},heave:{fps:11},special:{fps:9},down:{fps:8},gloat:{fps:6,loop:1}};
 const TUGALT={push:['pull'],strain:['pull'],yanked:['strain','pull'],heave:['push','pull'],special:['heave','push','pull'],down:['yanked','strain','pull'],gloat:['push','pull']};
@@ -88,7 +89,7 @@ function home(){
  const g=godAt(nx.stage);
  return `<section class="nx nx-home" style="--gc:${GCOL[g]}">
  <div class="nx-stagebg" style="background-image:url('${GOD.stages[g]}')"></div>
- <header class="nx-top"><img class="nx-logo" src="${GOD.logo}" alt="知王伝">${btn(state.sound?'音あり':'音なし','nxSound()','nx-chip')}</header>
+ <header class="nx-top"><img class="nx-logo" src="logo.webp" alt="知王伝">${btn(state.sound?'音あり':'音なし','nxSound()','nx-chip')}</header>
  <div class="nx-hero">
   <img class="nx-body" src="${GOD.bodies[g]}" alt="">
   <div class="nx-hero-txt">

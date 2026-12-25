@@ -266,3 +266,12 @@ body.nx-mode #shell{padding:0;min-height:100dvh}
 .nx-manpu{position:absolute;opacity:0;pointer-events:none;background:url('tug/manpu.webp') 0 0 no-repeat;image-rendering:pixelated;transition:opacity .15s;z-index:2}
 /* 戦いの場面には文字を出さない（依頼者の希望 2026-12-23）。妨害の名前も出さず、選択肢の揺れなどの見た目だけで伝える */
 .nx-tug .nx-pop,.nx-tug .nx-banner{display:none!important}
+
+/* 会場（IDEA BOX）と見た目をそろえる：字は明朝1種類、絵の四角いふちは見せない（2026-12-25） */
+.nx,.nx .nx-go small,.nx .nx-curse span,.nx .nx-side.me span{font-family:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho','Noto Serif JP','Noto Serif CJK JP',serif}
+.nx h1,.nx .nx-kicker,.nx .nx-curse,.nx-side span,.nx-banner b,.nx-oracle p,.nx-go,.nx-sub,.nx-pop b{font-family:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho','Noto Serif JP','Noto Serif CJK JP',serif}
+.nx-go,.nx-sub{border-radius:99px}
+.nx-links button,.nx-home .nx-chip,.nx-curse span{font-size:14px;font-weight:600}
+.nx-home .nx-chip{padding:8px 16px;border-radius:99px;min-height:44px}
+.nx-links button{min-height:44px}
+.nx-home .nx-hero .nx-body{-webkit-mask:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000),linear-gradient(#0000,#000 8%,#000 80%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000) intersect,linear-gradient(#0000,#000 8%,#000 80%,#0000)}

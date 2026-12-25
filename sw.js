@@ -16,6 +16,11 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;            // Firebase・フォントなどほかのサイトはそのまま
   if (!u.pathname.startsWith(new URL('./', self.registration.scope).pathname)) return;
+  // 知王伝の絵と音：名前が中身で決まる（同じ名前なら必ず同じ中身）ので、絵は一度読んだら使い回し、音と動画はブラウザに任せる
+  if (/\/games\/chioden\/a\//.test(u.pathname)) {
+    if (/\.(png|webp|jpg|svg)$/.test(u.pathname)) e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(r, copy)).catch(() => {}); } return res; })));
+    return;
+  }
   e.respondWith(
     fetch(r, { cache: 'no-cache' }).then(res => {
       if (res && res.ok && (r.mode === 'navigate' || /\.(html|js|webmanifest|png|webp|css)$/.test(u.pathname))) {

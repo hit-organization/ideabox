@@ -602,7 +602,7 @@ html.boxmode .shop2:not(#_#_#_#_) .shboard{content:url(img/craft/shop_shelf.webp
 html.boxmode .shop2:not(#_#_#_#_) .shtag{background-image:url(img/craft/shop_tag.webp)!important;filter:none!important}
 html.boxmode .shop2:not(#_#_#_#_) .shtag small{font:500 11px/1.2 var(--ui)!important}html.boxmode .shop2:not(#_#_#_#_) .shtag b{font:700 13px/1 var(--ui)!important}html.boxmode .shop2:not(#_#_#_#_) .shtag.eq b{color:#c23a2a!important}
 html.boxmode .shop2:not(#_#_#_#_) .si .sic:not(.none){filter:var(--sf,brightness(1)) drop-shadow(2px 0 #fffdf8) drop-shadow(-2px 0 #fffdf8) drop-shadow(0 2px #fffdf8) drop-shadow(0 -2px #fffdf8) drop-shadow(0 4px 3px #3a260f88)!important}
-html.boxmode .shop2:not(#_#_#_#_) .si .sic[src*="craft/d_"]{filter:none!important}
+html.boxmode .shop2:not(#_#_#_#_) .si .sic:is([src*="craft/d_"],[src*="sky/i/"]){filter:none!important}
 html.boxmode .shop2:not(#_#_#_#_) .si .sic.sw{filter:drop-shadow(0 4px 3px #3a260f77)!important}
 html.boxmode .shop2:not(#_#_#_#_) .si.rare:not(.own) .sic{opacity:.55}
 html.boxmode .shop2:not(#_#_#_#_) .sic.none{color:#4a3c2c!important;text-shadow:none!important;font:900 15px/1 var(--hand)!important}
@@ -996,7 +996,7 @@ html.boxmode .shop2:not(#_#_#_#_#_#_#_#_) .shtag small{word-break:keep-all!impor
 html.boxmode :is(.shnote,.msnote,.memnote,.pxb,.mbub,.mw p):not(#_#_#_#_#_#_#_#_){text-wrap:balance;word-break:auto-phrase}
 html.boxmode .msgive button:not(#_#_#_#_#_#_#_#_){font-size:15px!important;padding:8px 2px!important;white-space:nowrap}
 /* 道具・家具・封ろうも切り紙（tools/craft_parts.py の goods） */
-html.boxmode .shop2:not(#_#_#_#_#_#_#_#_) .si .sic:is([src*="craft/fu_"],[src*="craft/tl_"]){filter:none!important}
+html.boxmode .shop2:not(#_#_#_#_#_#_#_#_) .si .sic:is([src*="craft/fu_"],[src*="craft/tl_"],[src*="sky/i/"]){filter:none!important}
 html.boxmode .seal-red,html.boxmode .sw-seal.v-red{--si:url(img/craft/seal_red.webp)}html.boxmode .seal-blue,html.boxmode .sw-seal.v-blue{--si:url(img/craft/seal_blue.webp)}html.boxmode .seal-green,html.boxmode .sw-seal.v-green{--si:url(img/craft/seal_green.webp)}html.boxmode .seal-black,html.boxmode .sw-seal.v-black{--si:url(img/craft/seal_black.webp)}html.boxmode .seal-gold,html.boxmode .sw-seal.v-gold{--si:url(img/craft/seal_gold.webp)}
 /* 引いた紙：画面の主役の大きさに。字は紙のまん中 */
 html.boxmode #reader.say:not(#_#_#_#_#_#_#_#_) .sheet:not(.fsh):not(:has(>canvas)){display:flex!important;flex-direction:column;min-height:min(56vh,100%)!important;padding:22px 24px 26px!important}
