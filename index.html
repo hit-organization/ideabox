@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261225155520">
+<meta name="ib-build" content="20261225160522">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.12.0">
+<meta name="ib-version" content="2.13.0">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -1246,7 +1246,7 @@ function postFx(od){const W={std:34,plane:30,type:14,tube:12,steam:7,neon:3};let
 async function send(){const text=$('#tarea').value.trim();if(mode==='text'?!text:!hasInk()){A($('#paper'),[{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:240,fill:'none'});return}
  const live=[];let cut=0;strokes.forEach((s,i)=>{if(s.clear)cut=i+1});strokes.slice(cut).forEach(s=>live.push({p:s.p.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4)]),c:s.c,w:s.w,e:s.e}));
  const d=new Date(),od=$('#odai').getAttribute('aria-pressed')==='true';window.__lastOdai=od;const idea={...((IB.myStyle&&IB.myStyle())||{}),id:'u'+d.getTime(),theme:od?THEME:undefined,od:!od&&genre==='trouble'&&mode==='text'?1:undefined,genre,mode,text:mode==='text'?text:'',strokes:mode==='hand'?slim(live):undefined,ar:cw&&ch?cw/ch:1.3,date:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`};
- const list=store.get();list.unshift(idea);let L2=list;{let n=0;L2=list.filter(x=>!(x.kind==='drawn'&&!x.fav&&++n>500))}if(store.set(L2)){window.IBS&&IBS.on&&IBS.postIdea(idea);if(drOn){drOn=false;drSet(null)}}
+ const list=store.get();list.unshift(idea);let L2=list;{let n=0;L2=list.filter(x=>!(x.kind==='drawn'&&!x.fav&&++n>500))}if(store.set(L2)){window.IBNet&&IBNet.add(idea.id);window.IBS&&IBS.on&&IBS.postIdea(idea);if(drOn){drOn=false;drSet(null)}}
  begin();$('#tarea').blur();
  // 二つ折り
  const paper=$('#paper'),pr=R(paper),f=document.createElement('div');f.className='fly pp g-'+genre;Object.assign(f.style,{left:pr.left+'px',top:pr.top+'px',width:pr.width+'px',height:pr.height+'px',overflow:'hidden',perspective:'1000px'});
@@ -1268,7 +1268,7 @@ async function send(){const text=$('#tarea').value.trim();if(mode==='text'?!text
   const gr=R(g);g.remove();const k=document.createElement('div');k.className='fly pp g-'+genre;Object.assign(k.style,{left:gr.left+'px',top:gr.top+'px',width:gr.width+'px',height:gr.height+'px'});clip.appendChild(k);stage.appendChild(clip);
   await A(k,[{transform:'translateY(0)'},{transform:'translateY(-6%)',offset:.2},{transform:`translateY(${gr.height+4}px)`}],{duration:380,easing:'cubic-bezier(.5,0,.9,.4)'})};
  const half={left:pr.left,top:pr.top,width:pr.width,height:pr.height/2};
- if(box){await carry(half);thud();if(IBBox.born){await IBBox.born(idea,wait);charin();toast('星がひとつ、増えました')}else{IBBox.rattle();charin();toast('コトン。箱に入りました。ありがとう！')}await wait(600);end();try{dispatchEvent(new Event('ib-posted'))}catch(e){}return}
+ if(box){await carry(half);thud();if(IBBox.born){await IBBox.born(idea,wait);charin();window.IBNet&&IBNet.tell(idea.id)||toast('星がひとつ、増えました')}else{IBBox.rattle();charin();window.IBNet&&IBNet.tell(idea.id)||toast('コトン。箱に入りました。ありがとう！')}await wait(600);end();try{dispatchEvent(new Event('ib-posted'))}catch(e){}return}
  if(pk==='plane'){f.remove();const W=innerWidth,H=innerHeight,pw=Math.min(W*.3,130),ph=pw*.55,x0=pr.left+pr.width/2-pw/2,y0=pr.top+pr.height*.2;
   const pl=ov('',`left:${x0}px;top:${y0}px;width:${pw}px;height:${ph}px`,'plane pp g-'+genre);windS&&windS(1.4);
   await A(pl,[{transform:'translate(0,0) rotate(0) scale(.6)',opacity:0},{transform:`translate(${W*.18}px,${-H*.12}px) rotate(-18deg) scale(1)`,opacity:1,offset:.25},{transform:`translate(${-W*.12}px,${-H*.2}px) rotate(-200deg) scale(.9)`,offset:.55},{transform:`translate(${tx-x0}px,${ty-y0-60}px) rotate(-340deg) scale(.7)`,offset:.85},{transform:`translate(${tx-x0}px,${ty-y0-30}px) rotate(-360deg) scale(.5)`}],{duration:1500,easing:'cubic-bezier(.4,0,.3,1)'});
@@ -1300,13 +1300,13 @@ async function send(){const text=$('#tarea').value.trim();if(mode==='text'?!text
  {const hk=ov(pk==='neon'||pk==='steam'?'<b>特急</b><small>ありがとう！</small>':'<b>受付</b><small>ありがとう！</small>','',pk==='neon'?'uketsuke gold':'uketsuke');A(hk,[{transform:'translate(-50%,-50%) scale(2.6) rotate(-24deg)',opacity:0},{transform:'translate(-50%,-50%) scale(.92) rotate(-10deg)',opacity:1,offset:.6},{transform:'translate(-50%,-50%) scale(1) rotate(-10deg)',opacity:1,offset:.8},{transform:'translate(-50%,-50%) scale(1) rotate(-10deg)',opacity:0}],{duration:1100,easing:'cubic-bezier(.2,1.2,.4,1)'}).then(()=>hk.remove())}
  await wait(700);
  drawMech();vm.classList.remove('run');$('#slot').classList.remove('glow');setTimeout(()=>$('#postLamp').className='lamp3',900);
- end();try{dispatchEvent(new Event('ib-posted'))}catch(e){}}
+ end();window.IBNet&&IBNet.tell(idea.id);try{dispatchEvent(new Event('ib-posted'))}catch(e){}}
 $('#pSend').onclick=send;
 
 /* ---------- 施設の入口 ---------- */
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(running)skipB.click();else{$('#reader').classList.remove('on');$('#pad').classList.remove('on')}}});
 window.IB={tone,thud,steam:r=>{for(let k=0;k<12;k++){const e=document.createElement('i');e.className='puff';e.style.left=(r.left+r.width*(.15+Math.random()*.7))+'px';e.style.top=(r.top+r.height*.4)+'px';document.body.appendChild(e);e.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:.9},{transform:`translate(${-50+(Math.random()-.5)*120}%,${-260-Math.random()*200}%) scale(${1.6+Math.random()})`,opacity:0}],{duration:900+Math.random()*700,delay:k*30,easing:'cubic-bezier(.2,.6,.4,1)'}).finished.then(()=>e.remove())}const c=ac();if(!c)return;const t=c.currentTime,n=noise(c,.9),f=c.createBiquadFilter(),g=c.createGain();f.type='highpass';f.frequency.value=1800;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.9);n.connect(f).connect(g).connect(c.destination);n.start(t)},store,G,GENRES,SAMPLES,click,gashan,charin,whir,shh,ac,noise,env,esc,paintStrokes,renderIdea,fuseAI,openReader,A:(el,kf,o)=>el.animate(kf,Object.assign({fill:'forwards',easing:'cubic-bezier(.3,.7,.2,1)'},o)).finished.catch(()=>{}),gearPath,press};
-IB.openPost=h=>{openPad(true);const t=document.getElementById('tarea');if(t&&h){t.dataset.ph=t.dataset.ph||t.placeholder;t.placeholder='ヒント：'+h;setTimeout(()=>{t.placeholder=t.dataset.ph},120000)}};IB.addMine=(text,genre,extra)=>{const d=new Date();const idea=Object.assign({...((IB.myStyle&&IB.myStyle())||{}),id:'u'+d.getTime()+Math.random().toString(36).slice(2,5),genre:genre||'ideal',mode:'text',text:String(text||'').slice(0,300),ar:1.3,date:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`},extra||{});const L=store.get();L.unshift(idea);if(store.set(L)&&window.IBS&&IBS.on)IBS.postIdea(idea);try{IB.medal&&IB.medal.add(5,'post')}catch(err){}try{dispatchEvent(new CustomEvent('ib-req',{detail:{t:'post'}}))}catch(err){}try{IB.refresh&&IB.refresh()}catch(err){}return idea};
+IB.openPost=h=>{openPad(true);const t=document.getElementById('tarea');if(t&&h){t.dataset.ph=t.dataset.ph||t.placeholder;t.placeholder='ヒント：'+h;setTimeout(()=>{t.placeholder=t.dataset.ph},120000)}};IB.addMine=(text,genre,extra)=>{const d=new Date();const idea=Object.assign({...((IB.myStyle&&IB.myStyle())||{}),id:'u'+d.getTime()+Math.random().toString(36).slice(2,5),genre:genre||'ideal',mode:'text',text:String(text||'').slice(0,300),ar:1.3,date:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`},extra||{});const L=store.get();L.unshift(idea);if(store.set(L)){window.IBNet&&IBNet.add(idea.id);if(window.IBS&&IBS.on)IBS.postIdea(idea)}setTimeout(()=>window.IBNet&&IBNet.tell(idea.id),3500);try{IB.medal&&IB.medal.add(10,'post')}catch(err){}try{dispatchEvent(new CustomEvent('ib-req',{detail:{t:'post'}}))}catch(err){}try{IB.refresh&&IB.refresh()}catch(err){}return idea};
 }
 </script>
 <button class="skip" id="lskip">スキップ</button>
@@ -1329,6 +1329,8 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const hash=s=>{let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
 function all(){return store.get().map(x=>{x.kind=x.kind||'mine';return x})}
 function saveAll(L){const before=store.get();if(!store.set(L))return;{const keep=new Set(L.filter(x=>!x.deleted).map(x=>x.id)),q=new Set(ls.get('ideabox.unpost',[]));before.forEach(x=>{if((x.kind||'mine')==='mine'&&!x.deleted&&!keep.has(x.id))q.add(x.id)});L.forEach(x=>{if(!x.deleted)q.delete(x.id)});ls.set('ideabox.unpost',[...q])}
+ /* 電波がない間に戻した・書き直した紙も、つながったら箱に合わせる */
+ if(window.IBNet){const B=new Map(before.map(x=>[x.id,x]));L.forEach(x=>{const b=B.get(x.id);if(!b||(x.kind||'mine')!=='mine')return;if(x.deleted){if(!b.deleted)IBNet.drop(x.id)}else if(b.deleted)IBNet.add(x.id);else if((b.text!==x.text||b.genre!==x.genre)&&!(SH()&&!IBS.isShared(x.id)))IBNet.add(x.id,2)})}
  if(window.IBS&&IBS.on){const keep=new Set(L.filter(x=>!x.deleted).map(x=>x.id));before.forEach(x=>{if((x.kind||'mine')==='mine'&&!x.deleted&&!keep.has(x.id))IBS.unpostIdea(x.id)});
  /* ごみ箱から戻したら箱に戻す／書き直したら箱の中身も書き直す */
  const B=new Map(before.map(x=>[x.id,x]));L.forEach(x=>{if((x.kind||'mine')!=='mine'||x.deleted)return;const b=B.get(x.id);if(!b)return;
@@ -4416,6 +4418,8 @@ html:has(.admp.on) .ask,html:has(.admp.on) .toast,html:has(.admp.on) #toast{z-in
 .admp .adst{display:inline-block;padding:3px 10px;border-radius:99px;background:#2a3a2a;color:#bfe8b0;font-size:12px}.admp .adst.on{background:#5a1a12;color:#ffb3a6}
 .admp .adkv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}.admp .adkv b{color:#a8987e;font-weight:400}
 .admp .adtabs{display:flex;gap:6px;margin-bottom:8px}.admp .adtabs button{flex:1;border:0;border-radius:8px;padding:8px;background:#2a221c;color:#f3e6cc;font:inherit;font-size:13px;cursor:pointer}.admp .adtabs button[aria-pressed=true]{background:#c9a45e;color:#2a1a06}
+#netS{position:absolute;left:50%;top:47.5%;translate:-50% -50%;z-index:6;margin:0;white-space:nowrap;font:600 15px/1.4 var(--ui,sans-serif);letter-spacing:.08em;pointer-events:none;transition:opacity .28s}html:not(.boxmode) #netS{display:none}html:has(#wdSlip:not([hidden])) #netS{translate:-50% -220%}
+html:has(:is(.room,#reader,#pad,.shop2,#skip).on) #netS,html:has(#toast[style*="opacity: 1"]) #netS,.bxh.open #netS,.bxh.away #netS,html.guiding #netS{opacity:0}
 .tfrow{text-align:center;margin:26px 0 6px}#tFlag{min-height:44px;padding:0 16px;border:0;background:none;color:inherit;opacity:.72;font:600 14px/1 var(--ui,inherit);text-decoration:underline;text-underline-offset:5px;cursor:pointer}
 .admp .fgi{border-top:1px solid #2e251c;padding:14px 0}.admp .fgi>p{margin:6px 0 10px;font-size:17px;line-height:1.7;white-space:pre-wrap;word-break:break-word}.admp .fgr{margin:0 0 12px 12px}.admp .fgr>div{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:6px 0}.admp .fgr p{margin:0;font-size:14px;line-height:1.6;word-break:break-word}.admp .fgh{max-width:260px;margin:8px 0 12px}.admp .fgh .sheet{position:relative!important}
 .admp .adli{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #2e251c}
@@ -4727,6 +4731,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 <script src="angles.js"></script>
 <script src="survey.js"></script>
 <script src="flag.js"></script>
+<script src="net.js"></script>
 <script src="guide.js"></script>
 <script src="grow.js"></script>
 <script>if(document.documentElement.classList.contains('sky'))document.write('<script src="sky.js"><\/script>')</script>

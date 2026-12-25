@@ -46,11 +46,11 @@
   async function send(idea, v) {
     const o = IB.ownOf(idea), id = o && o.from || idea.id; if (!o || o.said) return hide();
     IB.upd(o.id, x => { x.said = 1 });
-    let bad = false; const job = IBS.say(id, v).catch(e => { bad = true; console.warn('[IDEA BOX] say', e); const L = IB.ownOf(idea); if (L) IB.upd(L.id, x => { delete x.said }) });
+    let bad = false; let there = false; const job = IBS.say(id, v).then(() => { there = true }).catch(e => { bad = true; console.warn('[IDEA BOX] say', e); const L = IB.ownOf(idea); if (L) IB.upd(L.id, x => { delete x.said }) });
     hide(); document.getElementById('rClose').click();
     await drop(v); await Promise.race([job, new Promise(z => setTimeout(z, 1500))]);
     job.then(() => { if (!bad) try { IB.medal.add(3, 'word') } catch (e) { } });
-    toast(bad ? '届けられませんでした。もう一度ためしてください。' : 'コトン。書いた人に届きます。');
+    toast(bad ? '届けられませんでした。もう一度ためしてください。' : there ? 'コトン。書いた人に届きます。' : '電波が戻ったら、書いた人に届きます。');
   }
   /* 投函口のふちで切れる窓。中の紙を上下させると、箱に入る・出るように見える */
   function mouth() {

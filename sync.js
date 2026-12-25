@@ -37,6 +37,7 @@ function failGate() {
   document.body.appendChild(g);
 }
 
+IBS.probe = CDN + 'firebase-app.js';
 async function boot() {
   const [A, AU, F] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')]);
   const app = A.initializeApp(CONF), auth = AU.getAuth(app);
@@ -54,7 +55,7 @@ async function boot() {
   /* ---------- 部の合言葉（部員だけがデータを見られる） ---------- */
   // 合言葉の正解は Firestore のルールの中だけにあり、このコードには書かない。
   let member = false, mdata = {};
-  try { const g = await getDoc(doc(db, 'members', uid)); member = g.exists(); mdata = member ? g.data() || {} : {} } catch (e) { member = false }
+  try { const g = await getDoc(doc(db, 'members', uid)); member = g.exists(); mdata = member ? g.data() || {} : {} } catch (e) { if (/unavailable|offline/i.test(String(e && (e.code || e.message)))) throw e; member = false } // 電波がないだけなら、合言葉を聞かない
   if (!member) await askWord(async w => {
     try { await setDoc(doc(db, 'members', uid), { code: w, t: Date.now() }); return true } catch (e) { return false }
   });
@@ -293,7 +294,21 @@ async function boot() {
     return batch([['set', r, x], ['set', ownRef('i', idea.id), { p: uid, c: 'i', k: idea.id }]]).catch(e => { OWN.i.delete(idea.id); throw e }); // 置けなかったら、印も無かったことにする
   };
   const delIdea = id => V2 && OWN.i.has(id) ? batch([['del', doc(db, 'ideas', id)], ['del', ownRef('i', id)]]).then(() => OWN.i.delete(id)) : deleteDoc(doc(db, 'ideas', id));
-  IBS.postIdea = idea => putIdea(idea, Date.now()).catch(e => console.warn(e));
+  const denied = e => /permission/.test(String(e && (e.code || e.message)));
+  IBS.postIdea = idea => putIdea(idea, Date.now()).then(() => window.IBNet && IBNet.done(idea.id)).catch(e => { console.warn(e); if (denied(e) && window.IBNet) IBNet.fail(idea.id) });
+  // 電波がなくて届かなかった紙を入れる。前に届いた印があるのに箱に無い紙は、消された紙なので入れ直さない
+  IBS.flushPosts = async () => {
+    const N = window.IBNet; if (!N || !Object.keys(N.list()).length) return; if (F.waitForPendingWrites) await F.waitForPendingWrites(db);
+    for (const [id, k] of Object.entries(N.list())) {
+      const x = (LS.get('ideabox.v1', []) || []).find(v => v && v.id === id && !v.deleted && (v.kind || 'mine') === 'mine'); if (!x) { N.drop(id); continue }
+      try {
+        const g = await getDoc(doc(db, 'ideas', id)); if (g.metadata && (g.metadata.fromCache || g.metadata.hasPendingWrites)) continue;
+        if (!g.exists()) { if (k === 2 || (V2 && await getDoc(ownRef('i', id)).then(o => o.exists()).catch(() => false))) { N.drop(id); continue } OWN.i.delete(id); await putIdea(x, Date.now()) }
+        else if (k === 2) await putIdea(x, g.data().t || Date.now());
+        N.done(id);
+      } catch (e) { console.warn('[IDEA BOX] unsent', e); if (denied(e)) N.fail(id) }
+    }
+  };
   IBS.unpostIdea = id => delIdea(id).catch(() => { });
   // 自分の投稿が箱に入っているか／書き直したら箱の中身も入れ替える
   IBS.isShared = id => mineShared.has(id);
@@ -306,7 +321,7 @@ async function boot() {
     LS.set('ideabox.unpost', left);
   }
   // そのまま上書きする（途中で電波が切れても、箱から紙が消えない）。ルールが前のままのときだけ、消してから入れ直す
-  IBS.repost = async idea => { const old = rawIdeas.find(x => x.id === idea.id); try { await putIdea(idea, old && old.t || Date.now()) } catch (e) { if (V2 || !/permission/.test(String(e && (e.code || e.message)))) { console.warn(e); return } try { await deleteDoc(doc(db, 'ideas', idea.id)) } catch (_) { } return IBS.postIdea(idea) } };
+  IBS.repost = async idea => { const old = rawIdeas.find(x => x.id === idea.id); try { await putIdea(idea, old && old.t || Date.now()); window.IBNet && IBNet.done(idea.id) } catch (e) { if (V2 || !/permission/.test(String(e && (e.code || e.message)))) { console.warn(e); return } try { await deleteDoc(doc(db, 'ideas', idea.id)) } catch (_) { } return IBS.postIdea(idea) } };
 
   /* ---------- 引いた紙への一言（書いた人だけが読める） ---------- */
   // words/{書いた人のuid}/w/{紙のid}_{返した人} に置く。開いたら自分の紙に写して、ここからは消す（word.js）
@@ -691,6 +706,7 @@ async function boot() {
 
   await Promise.race([Promise.all([boardFirst, charsFirst]), new Promise(r => setTimeout(r, 8000))]);
   IBS.uid = uid; IBS.me = me; IBS.on = true; try { window.dispatchEvent(new Event('ib-ready')) } catch (e) { }
+  IBS.flushPosts().catch(e => console.warn(e));
   document.documentElement.dataset.shared = '1';
   refresh();
 }

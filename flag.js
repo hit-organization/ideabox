@@ -14,16 +14,16 @@
   addEventListener('keydown', e => { if (e.key === 'Escape' && !page.hidden) hide() }); addEventListener('hashchange', hide);
 
   function open(c, k, reps, after) {
-    if (!on()) return toast('いまは送れません。電波のよい所でためしてください');
+    if (!on() || navigator.onLine === false) return toast('いまは送れません。電波のよい所でためしてください');
     if (got()[c + '_' + k]) return toast('この紙は、もう知らせてあります');
     let w = ''; const x = el('button', 'wdx', '✕'), h = el('h2', 'svq'), L = el('div', 'wdk'), go = el('button', 'wdgo', '知らせる'); x.setAttribute('aria-label', '閉じる'); x.onclick = hide;
     h.append(el('span', '', 'どこが、'), el('span', '', '困りますか？')); go.id = 'fgGo'; go.disabled = true;
     Object.entries(W).filter(([i]) => i !== 'rep' || reps).forEach(([i, t]) => { const b = el('button', '', t); b.dataset.w = i; b.setAttribute('aria-pressed', 'false'); b.onclick = () => { w = i; go.disabled = false; L.querySelectorAll('button').forEach(z => z.setAttribute('aria-pressed', z === b)); IB.click && IB.click() }; L.append(b) });
     go.onclick = async () => {
       go.disabled = true; go.textContent = '送っています';
-      try { await IBS.flagSend(c, k, w) } catch (e) { console.warn('[IDEA BOX] flag', e); if (!await IBS.flagDone(c, k).catch(() => false)) { if (!go.isConnected) return; go.disabled = false; go.textContent = '知らせる'; return toast('送れませんでした。もう一度ためしてください') } }
+      let late = false; try { late = await Promise.race([IBS.flagSend(c, k, w).then(() => false), new Promise(r => setTimeout(() => r(true), 8000))]) } catch (e) { console.warn('[IDEA BOX] flag', e); if (!await IBS.flagDone(c, k).catch(() => false)) { if (!go.isConnected) return; go.disabled = false; go.textContent = '知らせる'; return toast('送れませんでした。もう一度ためしてください') } }
       mark(c, k, w); const gone = w !== 'rep'; if (gone) after(); if (page.hidden) return;
-      const e = el('h2', 'svq end'), b = el('button', 'wdgo', 'もどる'); b.id = 'fgEnd'; b.onclick = hide; e.append(el('span', '', '知らせました'), el('small', '', gone ? 'この紙は、あなたの画面ではもう出ません。' : '運営が読んで、確かめます。')); page.replaceChildren(e, b); b.focus({ preventScroll: true });
+      const e = el('h2', 'svq end'), b = el('button', 'wdgo', 'もどる'); b.id = 'fgEnd'; b.onclick = hide; e.append(el('span', '', '知らせました'), el('small', '', late ? '電波が戻ったら、運営に届きます。' : gone ? 'この紙は、あなたの画面ではもう出ません。' : '運営が読んで、確かめます。')); page.replaceChildren(e, b); b.focus({ preventScroll: true });
     };
     page.replaceChildren(x, h, L, el('p', 'svs', '名前は付きません。読むのは運営だけです。'), el('div', 'wdsp'), go); page.hidden = false; page.scrollTop = 0;
   }
