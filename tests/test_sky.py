@@ -17,6 +17,8 @@ async def one(b,name,vp,ng):
   await pg.wait_for_function(f'IBBox.sky.n==={n+1}',timeout=15000);await pg.wait_for_function("!document.querySelector('#skip.on')",timeout=15000)
   assert await pg.evaluate("JSON.parse(localStorage.getItem('ideabox.v1')).some(x=>x.text==='星空のテスト')")
   await pg.click('.bxh .bacts [data-go="#drawBtn"]');await pg.wait_for_selector('#reader.on',timeout=20000);await pg.wait_for_function("!document.querySelector('#skip.on')",timeout=15000)
+  await pg.wait_for_function("document.querySelector('#rClose').offsetParent");await pg.wait_for_timeout(600)
+  assert await pg.evaluate("(()=>{const x=getComputedStyle(document.querySelector('#rClose')),m=[...document.querySelectorAll('#reader .racts .tb2')].filter(b=>b.offsetParent&&/一言返す/.test(b.textContent)).map(b=>getComputedStyle(b).backgroundImage);return x.boxShadow==='none'&&m.every(v=>/gradient/.test(v))})()"),'引いた紙のボタンの見た目'
   await pg.screenshot(path=f'{OUT}/sky_{name}_draw.png');await pg.click('#rClose');await pg.wait_for_timeout(900);await pg.screenshot(path=f'{OUT}/sky_{name}.png')
   # とばしても、ちゃんと紙が開く
   await pg.click('.bxh .bacts [data-go="#drawBtn"]');await pg.wait_for_timeout(200);await pg.click('#skip');await pg.wait_for_selector('#reader.on',timeout=4000);await pg.wait_for_timeout(600);await pg.click('#rClose')
