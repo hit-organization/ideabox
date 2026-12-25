@@ -329,9 +329,12 @@ async function boot() {
   const mk = () => { const d = new Date(); const r = (LS.get('ideabox.adm', {}) || {}).reset || 0, q = new Date(r); return d.getFullYear() + '-' + (d.getMonth() + 1) + (r && q.getFullYear() === d.getFullYear() && q.getMonth() === d.getMonth() ? '-r' + r.toString(36) : '') };
   const el = { m: null, c: null, votes: [] };
   const watchMonth = m => {
-    if (el.m === m) return; el.m = m; el.c = null; el.votes = [];
+    if (el.m === m) return; el.m = m; el.c = null; el.votes = []; el.ok = false;
+    const vq = query(collection(db, 'votes'), where('m', '==', m)), got = s => { if (el.m !== m) return; el.votes = s.docs.map(d => sane(d.data())); if (!(s.metadata && s.metadata.fromCache)) el.ok = true; refresh() };
     onSnapshot(doc(db, 'elec', m), d => { el.c = d.exists() ? sane(d.data().c) : null; refresh() }, () => { });
-    onSnapshot(query(collection(db, 'votes'), where('m', '==', m)), s => { el.votes = s.docs.map(d => sane(d.data())); refresh() }, () => { });
+    onSnapshot(vq, got, () => { });
+    // 端末に残っていた古い票だけで1位を決めないように、本当の票を1回読みに行く
+    getDocs(vq).then(got).catch(() => { });
   };
   watchMonth(mk());
   const ex = { hof: {}, yaru: [], task: {} };
@@ -370,7 +373,10 @@ async function boot() {
   IBS.ensureElec = (m, c) => runTransaction(db, async tx => { const r = doc(db, 'elec', m), g = await tx.get(r); if (!g.exists()) tx.set(r, { c, t: Date.now() }) }).catch(() => { });
   IBS.vote = (m, p) => setDoc(doc(db, 'votes', m + '_' + PID), { m, pid: p, by: uid, t: Date.now() }).catch(e => console.warn(e));
   IBS.myVote = m => { const v = el.votes.find(x => x.m === m && ids.has(x.by)); return v ? v.pid : null };
-  IBS.voteCount = (m, pid) => el.votes.filter(v => v.m === m && v.pid === pid).length;
+  IBS.votesOK = m => el.m === m && !!el.ok;
+  // 25日12:00をすぎてからの票は数えない
+  const voteEnd = m => { const [y, k] = m.split('-').map(Number); return new Date(y, k - 1, 25, 12).getTime() };
+  IBS.voteCount = (m, pid) => el.votes.filter(v => v.m === m && v.pid === pid && !(v.t >= voteEnd(m))).length;
 
   /* ---------- AI部員の当番（みんなの中で1回だけ動く） ---------- */
   IBS.claimAI = () => runTransaction(db, async tx => {

@@ -23,12 +23,21 @@ async def main():
     await pg.evaluate("document.querySelectorAll('.vbtn')[1].click()");await pg.wait_for_timeout(700)
     y=await pg.evaluate("document.querySelector('#eCar').scrollLeft");print('scroll',x,y);assert abs(x-y)<4 and await pg.evaluate("!!document.querySelector('.cand.voted')")
     print('errors',errs);assert not errs;await ctx.close()
-    ctx,pg,errs=await go(b,'2027,0,25,12,30')
+    V=[['elec/2027-1',{'c':['b0','b1','b2','b3','b4'],'t':1}]]
+    K=[[f'chars/z{i}',{'id':f'z{i}','name':f'子{i}','by':'p9','t':1000+i,'likes':['trouble'],'p':'x','st':'x','freq':1,'tone':'hot'}] for i in range(20)]
+    # AI部員が20体「困りごと」を推しても、人の票が多い紙が1位。締め切り後の票は数えない
+    vt=lambda i,p,t=1:[f'votes/2027-1_q{i}',{'m':'2027-1','pid':p,'by':f'q{i}','t':t}]
+    ctx,pg,errs=await go(b,'2027,0,25,12,30',D+V+K+[vt(1,'b2'),vt(2,'b2'),vt(3,'b1')]+[vt(i,'b0',4102444800000) for i in range(4,8)])
     await pg.evaluate("document.querySelector('#ctabs [data-t=e]').click()");await pg.wait_for_timeout(700)
     assert not await pg.evaluate("!!document.querySelector('.yaru,.hofi')"),'開票前に1位が見えている'
-    await pg.evaluate("document.querySelector('#eOpen').click()");await pg.wait_for_selector('#eClose',timeout=90000)
+    await pg.evaluate("document.querySelector('#eOpen').click()");await pg.wait_for_selector('#eClose',timeout=90000);t=await pg.inner_text('.eshow');print(t.replace('\n',' ')[:200]);assert '推し' in t;await pg.wait_for_timeout(700);await pg.screenshot(path=OUT+'/elec_final.png')
     await pg.evaluate("document.querySelector('#eClose').click()");await pg.wait_for_timeout(1500)
     assert await pg.evaluate("!!document.querySelector('.yaru')&&!!document.querySelector('.hofi')")
+    h=await pg.evaluate("JSON.parse(localStorage['ideabox.hof'])[0]");print('1位',h['id'],h['votes']);assert (h['id'],h['votes'])==('b2',2)
+    await ctx.close();ctx,pg,errs=await go(b,'2027,0,25,12,30',D+V+K)
+    await pg.evaluate("document.querySelector('#ctabs [data-t=e]').click()");await pg.wait_for_timeout(700)
+    await pg.evaluate("document.querySelector('#eOpen').click()");await pg.wait_for_selector('#eClose',timeout=20000);t=await pg.inner_text('.eshow');print('票なし',t[:40]);assert '1位は、なし' in t and '推し' in t
+    await pg.screenshot(path=OUT+'/elec_none.png');assert not await pg.evaluate("JSON.parse(localStorage['ideabox.hof']||'[]').length")
     print('errors',errs);assert not errs;await ctx.close()
     H=[['elec/hof_2026-12',{'m':'2026-12','h':json.dumps({'m':'2026-12','id':'b1','idea':{'id':'k1','genre':'ideal','mode':'text','text':W[1]},'votes':5,'kw':'x','t':1}),'t':1}]]
     ctx,pg,errs=await go(b,'2027,0,3,12,0',D+H)

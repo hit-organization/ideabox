@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261225005101">
+<meta name="ib-build" content="20261225012359">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.4.0">
+<meta name="ib-version" content="2.4.1">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -1913,7 +1913,8 @@ function elec0(){let e=ls.get('ideabox.elec',null);if(SH()){const m=mkey(),sc=IB
  if(!e||e.m!==mkey()){const c=pick5(board()).map(p=>p.id);e={m:mkey(),c,v:null};ls.set('ideabox.elec',e);if(SH()&&e.c.length)IBS.ensureElec(e.m,e.c)}return e}
 function tally(e){const B=boardE(),r=e.c.map(id=>B.find(p=>p.id===id)).filter(Boolean).map(p=>({p,h:SH()?IBS.voteCount(e.m,p.id):(e.v===p.id?1:0),a:0,ai:[]}));
  chars().forEach(c=>{let best=null,bs=-1;r.forEach(x=>{const s=(c.likes.includes(x.p.idea.genre)?3:0)+score(x.p)*.3+(hash(c.id+x.p.id)%10)/10;if(s>bs){bs=s;best=x}});if(best){best.a++;best.ai.push(c.name)}});
- r.forEach(x=>x.t=x.h+x.a);r.sort((a,b)=>b.t-a.t||score(b.p)-score(a.p));return r}
+ /* 順位は人の票だけ。AI部員の票は「推し」として見せるだけ。同じ票なら反応と返信の多い方が上 */
+ r.forEach(x=>x.t=x.h);r.sort((a,b)=>b.t-a.t||score(b.p)-score(a.p)||(a.p.id<b.p.id?-1:1));return r}
 /* 総選挙のスケジュール：1日〜25日12:00が投票、25日12:00に開票 */
 const openAt=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),25,12,0,0)};
 const isOpen=()=>ePhase()==='open';
@@ -1921,7 +1922,7 @@ const hofList=()=>{const L=(ls.get('ideabox.hof',[])||[]).slice();try{if(SH())IB
 const hofKw=x=>String(x.title||x.text||'').split(/[×\n。、！？!?]/)[0].replace(/[「」]/g,'').trim().slice(0,10);
 const elecHide=()=>isOpen()&&ls.get('ideabox.elecSeen','')!==mkey()?mkey():'';
 const hofShow=()=>{const m=elecHide();return m?hofList().filter(h=>h.m!==m):hofList()};
-function hofSave(e){if(!isOpen()||!e||e.pick||!e.c||!e.c.length)return null;const L=hofList();let h=L.find(x=>x.m===e.m);if(h){try{if(SH()&&!IBS.hofs().some(x=>x.m===h.m))IBS.hofPut(h.m,h)}catch(e2){}return h}const r=tally(e);if(!r.length||!r[0].t)return null;
+function hofSave(e){if(!isOpen()||!e||e.pick||!e.c||!e.c.length)return null;const L=hofList();let h=L.find(x=>x.m===e.m);if(h){try{if(SH()&&!IBS.hofs().some(x=>x.m===h.m))IBS.hofPut(h.m,h)}catch(e2){}return h}if(SH()&&!IBS.votesOK(e.m))return null;const r=tally(e);if(!r.length||!r[0].t)return null;
  h={m:e.m,id:r[0].p.id,idea:snap(r[0].p.idea),votes:r[0].t,kw:hofKw(r[0].p.idea),t:now()};{const L0=ls.get('ideabox.hof',[])||[];L0.unshift(h);ls.set('ideabox.hof',L0.slice(0,36))}try{if(SH())IBS.hofPut(e.m,h)}catch(e2){}return h}
 function leftTxt(){if(ePhase()==='pick')return '投票は10日から';const ms=openAt().getTime()-Date.now();if(ms<=0)return '';const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`開票まで あと${d}日${h}時間`:`開票まで あと${h}時間${m}分`}
 const YK='ideabox.yaru';
@@ -1959,13 +1960,13 @@ function renderElec(){const e=elec(),ph=ePhase(),open=ph==='open',hof=hofSave(e)
  $('#eOpen').onclick=()=>{if(isOpen())reveal()};
  {const yb=$('#yaruB');if(yb)yb.onclick=async()=>{const h=hofList()[0];if(!h)return;if(!await ask('「やってみる」と宣言しますか？','部のみんなに「やってみる人」として表示されます（取り消せません）。','宣言する'))return;if(SH())IBS.yaru(h.m);else{const o=ls.get(YK,{});o[h.m]=1;ls.set(YK,o)}charin();try{medalAdd(10,null,yb)}catch(e){}toast('宣言しました！ 来月、進み具合を報告しよう');setTimeout(renderElec,600)};
   const tb=$('#yTask');if(tb)tb.onclick=async()=>{const h=hofList()[0];if(!h)return;tb.disabled=true;tb.textContent='考え中…';let T=null;try{if(SH())T=await IBS.aiTasks(h.m,(h.idea.title?h.idea.title+'：':'')+(h.idea.text||''))}catch(e){}if(!T){T=TASK0;if(!SH()){const o=ls.get('ideabox.tasks',{});o[h.m]=T;ls.set('ideabox.tasks',o)}else{IBS.taskPut(h.m,T);toast('AIが使えなかったので、基本の3つを出しました')}}const box=tb.parentElement;box.innerHTML='<h5>最初の3つのタスク</h5><ol>'+T.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>';pon()}}}
-async function reveal(){const r=tally(elec());lbegin();const sh=document.createElement('div');sh.className='eshow';document.body.appendChild(sh);
+async function reveal(){const e1=elec();if(SH()&&!IBS.votesOK(e1.m)){toast('票を集めています。少し待って、もう一度押してね');return}const r=tally(e1),none=!r.some(x=>x.t),fan=r.slice().sort((a,b)=>b.a-a.a)[0];lbegin();const sh=document.createElement('div');sh.className='eshow';document.body.appendChild(sh);
  sh.innerHTML='<i class="val"></i><i class="curt l"></i><i class="curt r"></i><i class="beam a"></i><i class="beam b"></i><i class="spot"></i><div class="ebody" id="ebody"></div>';
  const body=sh.querySelector('#ebody'),cnt=(el,to)=>new Promise(res=>{let v=0;const n=Math.max(1,to);if(lr&&lr.skip){el.textContent=to;return res()}const iv=setInterval(()=>{v++;el.textContent=Math.min(v,to);pon(700+v*90);if(v>=to){clearInterval(iv);res()}},Math.max(90,600/n));if(!to){clearInterval(iv);el.textContent=0;res()}});
  await LA(sh.querySelector('.curt.l'),[{transform:'translateX(0)'},{transform:'translateX(-92%)'}],{duration:900,easing:'cubic-bezier(.6,0,.3,1)'});LA(sh.querySelector('.curt.r'),[{transform:'translateX(0)'},{transform:'translateX(92%)'}],{duration:900,easing:'cubic-bezier(.6,0,.3,1)'});
  applause(1.6);body.innerHTML='<div class="sokuho">開票速報</div>';fanfare();await LA(body.firstChild,[{transform:'scale(2.6)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,1.4,.4,1)'});await lwait(700);
  /* 投票箱を開けて、票が飛び出し、棒グラフが競り合う */
- {const tot=r.reduce((k,x)=>k+x.t,0)||1,mx=Math.max(1,...r.map(x=>x.t)),order=r.slice().sort(()=>Math.random()-.5);
+ if(!none){const tot=r.reduce((k,x)=>k+x.t,0)||1,mx=Math.max(1,...r.map(x=>x.t)),order=r.slice().sort(()=>Math.random()-.5);
   body.innerHTML=`<div class="ebox"><i class="lid"></i><i class="bx"></i></div><div class="race">${order.map(x=>`<div class="rr" data-id="${esc(x.p.id)}"><span>${esc(snip(x.p.idea.title||x.p.idea.text,14))}</span><i><b></b></i><em>?</em></div>`).join('')}</div>`;
   const bx=body.querySelector('.ebox');drum(1.2);await LA(bx,[{transform:'rotate(0)'},{transform:'rotate(-4deg)'},{transform:'rotate(4deg)'},{transform:'rotate(-3deg)'},{transform:'rotate(0)'}],{duration:700});
   thud();await LA(bx.querySelector('.lid'),[{transform:'none'},{transform:'translate(40px,-120px) rotate(70deg)',opacity:0}],{duration:450,easing:'cubic-bezier(.3,.6,.4,1)'});
@@ -1974,15 +1975,15 @@ async function reveal(){const r=tally(elec());lbegin();const sh=document.createE
    const dur=lr&&lr.skip?1:Math.max(120,900/slips.length*3);LA(sl,[{transform:`translate(${br.left+br.width/2}px,${br.top+10}px) rotate(0)`},{transform:`translate(${rb.left+rb.width*vv[id]/mx}px,${rb.top}px) rotate(${(Math.random()-.5)*360}deg)`}],{duration:dur*2.2,easing:'cubic-bezier(.3,.7,.4,1)'}).then(()=>sl.remove());
    vv[id]++;setTimeout(()=>{row.querySelector('b').style.width=(vv[id]/mx*100)+'%';row.querySelector('em').textContent=vv[id];pon(600+vv[id]*80)},dur*2);await lwait(dur)}
   await lwait(1300);sh.classList.add('tense');await lwait(500);sh.classList.remove('tense')}
- for(let i=r.length-1;i>=0;i--){const x=r[i],top=i===0;
+ for(let i=none?-1:r.length-1;i>=0;i--){const x=r[i],top=i===0;
   if(top){body.innerHTML='<div class="drama">そして、栄えある第1位は……</div>';sh.classList.add('tense');drum(1.9);await LA(body.firstChild,[{opacity:0,letterSpacing:'.5em'},{opacity:1,letterSpacing:'.08em'}],{duration:900});await lwait(1100);sh.classList.remove('tense')}
-  body.innerHTML=`<div class="rank${top?' gold':''}">第<b>${i+1}</b>位</div><div class="rposter">${top?'<svg class="crown" viewBox="0 0 64 40"><path d="M4 36h56L54 8 42 22 32 4 22 22 10 8z" fill="#ffd34d" stroke="#7a4a00" stroke-width="2.5"/><circle cx="32" cy="4" r="3.5" fill="#ff5a46"/><circle cx="10" cy="8" r="3" fill="#4f93ff"/><circle cx="54" cy="8" r="3" fill="#62d14a"/></svg>':''}${mini(x.p.idea)}</div><div class="votes"><b class="vn">0</b>票<small>人 ${x.h} ・ AI ${x.a}${x.ai.length?'（'+esc(x.ai.join('・'))+'）':''}</small></div>`;
+  body.innerHTML=`<div class="rank${top?' gold':''}">第<b>${i+1}</b>位</div><div class="rposter">${top?'<svg class="crown" viewBox="0 0 64 40"><path d="M4 36h56L54 8 42 22 32 4 22 22 10 8z" fill="#ffd34d" stroke="#7a4a00" stroke-width="2.5"/><circle cx="32" cy="4" r="3.5" fill="#ff5a46"/><circle cx="10" cy="8" r="3" fill="#4f93ff"/><circle cx="54" cy="8" r="3" fill="#62d14a"/></svg>':''}${mini(x.p.idea)}</div><div class="votes"><b class="vn">0</b>票${x.a?`<small>AI部員の推し ${x.a}</small>`:''}</div>`;
   hydrate(body,findAny);if(top){gashan();fanfare();showerGold(sh);applause(3);cameraFlash(sh,9);fireworks(sh,5)}else{thud();applause(.8);cameraFlash(sh,2)}
   {const sp=sh.querySelector('.spot');sp&&LA(sp,[{opacity:0,transform:'translateX(-60%)'},{opacity:1,transform:'translateX(0)'}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1)'})}
   LA(body.querySelector('.rank'),[{transform:'scale(3) rotate(-8deg)',opacity:0},{transform:'scale(1) rotate(-4deg)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.5,.4,1)'});
   await LA(body.querySelector('.rposter'),[{transform:'translateY(60vh) rotate(8deg)'},{transform:'none'}],{duration:480,easing:'cubic-bezier(.2,1,.3,1.1)'});
   await cnt(body.querySelector('.vn'),x.t);await lwait(top?1400:700)}
- body.innerHTML=`<div class="sokuho small">最終結果</div><ol class="final">${r.map((x,i)=>`<li${i===0?' class="g"':''}><b>${i+1}</b><span>${esc(snip(x.p.idea.title||x.p.idea.text,24))}</span><em>${x.t}票</em></li>`).join('')}</ol><button class="goopen" id="eClose">幕を閉じる</button>`;
+ body.innerHTML=`<div class="sokuho small">${none?'今月の1位は、なし':'最終結果'}</div>${none?'<p class="fnone">部員の票がありませんでした</p>':''}<ol class="final">${r.map((x,i)=>`<li${i===0&&!none?' class="g"':''}><b>${none?'・':i+1}</b><span>${esc(snip(x.p.idea.title||x.p.idea.text,24))}</span><em>${x.t}票</em></li>`).join('')}</ol>${fan&&fan.a?`<p class="ffan">AI部員の推し「${esc(snip(fan.p.idea.title||fan.p.idea.text,16))}」<small>順位には入りません</small></p>`:''}<button class="goopen" id="eClose">幕を閉じる</button>`;
  lend();ls.set('ideabox.elecSeen',mkey());{const h=hofSave(elec()),o=medalGet(),e0=elec();if(h&&e0.v===h.id&&o.winBonus!==e0.m){o.winBonus=e0.m;ls.set(MK,o);setTimeout(()=>{medalAdd(15,null,body.querySelector('.final .g'));toast('1位に投票していたボーナス！')},600)}}
  $('#eClose').onclick=async()=>{click();sh.querySelectorAll('.curt').forEach((c,k)=>IB.A(c,[{transform:`translateX(${k?92:-92}%)`},{transform:'none'}],{duration:600,easing:'cubic-bezier(.6,0,.3,1)'}));await new Promise(z=>setTimeout(z,620));sh.remove();try{renderElec()}catch(e){}}}
 function applause(dur){const c=ac();if(!c)return;const t=c.currentTime,N=Math.floor(dur*70);for(let i=0;i<N;i++){const s=t+Math.random()*dur,n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*.03,c.sampleRate),d=b.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.exp(-j/(c.sampleRate*.006));n.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=1200+Math.random()*2200;const g=c.createGain();g.gain.value=.05*(1-Math.abs((s-t)/dur-.4));n.connect(f).connect(g).connect(c.destination);n.start(s)}}
