@@ -3,13 +3,14 @@ import asyncio
 from ibtest import *
 from playwright.async_api import async_playwright
 M=lambda u:[f'members/{u}',{'t':1}]
+W='memberonexyz' # でたらめな番号と偶然かぶらない長さ
 ON=['meta/admin',{'survey':{'on':True,'id':'s1'}}]
 DOCS="[...window.__MOCK.docs.entries()].filter(([k])=>k.startsWith('ask'))"
 HID="document.querySelector('#bxAsk').hidden"
 async def go(b,uid,docs,vp=(393,852)):
   ctx,pg,e=await mk(b,uid,docs=docs,vp=vp,box=True);await enter(pg);await pg.evaluate("document.querySelectorAll('.stc.on').forEach(e=>e.classList.remove('on'))");await pg.wait_for_timeout(500);return ctx,pg,e
 async def user(b,n,vp):
-  ctx,pg,e=await go(b,'u1',[M('u1'),ON],vp)
+  ctx,pg,e=await go(b,W,[M(W),ON],vp)
   assert not await pg.evaluate(HID) and await pg.evaluate("document.querySelector('.betc').classList.contains('new')")
   await pg.click('.betc');await pg.wait_for_timeout(400);await pg.click('#bxAsk');await pg.wait_for_timeout(400)
   for i in range(3):
@@ -18,7 +19,7 @@ async def user(b,n,vp):
     await pg.click(f'.svp .wdk button >> nth={i}');await pg.wait_for_timeout(500)
   await pg.fill('#svT','字が\n見やすい');await pg.screenshot(path=f'{OUT}/survey_{n}.png');await pg.click('#svGo');await pg.wait_for_selector('#svEnd')
   D=await pg.evaluate(DOCS);print(n,D);A=[d for k,d in D if k.startswith('ask/')];assert A==[{'r':'s1','a':['いまいち','紙を引く','動きが遅い'],'x':'字が 見やすい'}],A
-  assert [d for k,d in D if k=='askdone/s1_u1']==[{'r':'s1'}] and not any('u1' in k for k,_ in D if k.startswith('ask/'))
+  assert [d for k,d in D if k=='askdone/s1_'+W]==[{'r':'s1'}] and not any(W in k for k,_ in D if k.startswith('ask/'))
   await pg.click('#svEnd');assert await pg.evaluate(HID);print(n,'errors',e);assert not e;await ctx.close()
 async def rest(b):
   ctx,pg,e=await go(b,'u1',[M('u1')]);assert await pg.evaluate(HID);await ctx.close()
