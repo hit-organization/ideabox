@@ -383,6 +383,9 @@ html.sky .ngc .ngs{position:relative!important;width:min(300px,78%)!important;he
 html.sky .ngc .ngs i{position:absolute!important;left:var(--x)!important;top:var(--y)!important;width:13px!important;height:13px!important;margin:-6.5px!important;box-sizing:border-box!important;border-radius:50%!important;border:1.5px solid #fff6e499!important;background:#04050c!important}
 html.sky .ngc .ngs i.on{border:0!important;background:#fffaf0!important;box-shadow:0 0 10px 2px #ffe3a8,0 0 30px 6px #ffc66473!important}html.sky .ngc .ngs i.g{width:19px!important;height:19px!important;margin:-9.5px!important;border-color:var(--glow)!important}
 html.sky .ngc .ngs i.new{animation:ngon 1.1s .75s cubic-bezier(.2,.8,.3,1) backwards!important}
+/* 7日そろった日は、柄の先から順に光る */
+html.sky .ngc .ngs.full i{animation:ngon .9s calc(.75s + var(--i)*.16s) cubic-bezier(.2,.8,.3,1) backwards!important}
+@media (prefers-reduced-motion:reduce){html.sky .ngc .ngs i{animation:none!important}}
 html.sky .ngc .ngr{margin-top:min(3vh,24px)!important;font:600 18px/1.5 var(--ui)!important;letter-spacing:.06em!important}html.sky .ngc .ngf{flex:1!important}
 html.sky .ngc button{font-family:var(--ui)!important;cursor:pointer!important;border:0!important}html.sky .ngc .ngg{width:100%!important;min-height:66px!important;border-radius:99px!important;background:linear-gradient(#fff3d2,#f3cb80)!important;color:#1c1206!important;font:700 23px/1 var(--ui)!important;letter-spacing:.08em!important;box-shadow:0 0 34px #ffc66440!important}
 html.sky .ngc .ngg:disabled{background:none!important;box-shadow:none!important;color:#fff6e4cc!important;font:600 18px/1 var(--ui)!important}

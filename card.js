@@ -15,7 +15,7 @@
     star: () => $('.ngs .new'),
     paint: ({ o, st, p, fresh, rw, ymd }) => {
       rec(false); $('.ngn b').textContent = st;
-      $('.ngs').innerHTML = PT.map(([x, y], i) => `<i class="${i < p ? 'on' : ''}${fresh && i === p - 1 ? ' new' : ''}${i === 6 ? ' g' : ''}" style="--x:${x}%;--y:${y}%"></i>`).join(''); $('.ngs').setAttribute('aria-label', `7日のうち${p}日`);
+      $('.ngs').innerHTML = PT.map(([x, y], i) => `<i class="${i < p ? 'on' : ''}${fresh && i === p - 1 ? ' new' : ''}${i === 6 ? ' g' : ''}" style="--x:${x}%;--y:${y}%;--i:${i}"></i>`).join(''); $('.ngs').classList.toggle('full', !!fresh && p === 7); $('.ngs').setAttribute('aria-label', `7日のうち${p}日`);
       $('.ngr').textContent = fresh && rw ? `${got(rw)}をもらいました` : o.gold ? '次の1枚は、金の1枚です' : `あと${7 - p}日で、金の1枚`;
       const g = $('.ngg'), used = o.used === ymd(new Date()); g.disabled = used; g.textContent = used ? '今日の1枚は、また明日' : '今日の1枚を引く';
       const d = new Date(), y = d.getFullYear(), m = d.getMonth(), D = (n, k = '') => `<i class="${k}">${n}</i>`;
