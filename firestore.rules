@@ -14,12 +14,12 @@ service cloud.firestore {
     function mine(by) { return by == uid() || by in prevs() || by in pals(); }
     // 持ち主の印（own）：紙・部室・キャラには「だれの物か」を書かず、本人しか読めないここに置く（2026-12-25 匿名の守り）
     //   own/i_{紙}・own/c_{キャラ}・own/b_{部室の紙}_{仮の名}  p＝持ち主
-    // 「旧」と書いた行は、前の形（by に持ち主を書く）のための物。全部うつし終わったら消す
+    // 前の形（by に持ち主を書く）では、もう新しく書けない（2026-12-25 うつし終わり）。万一残っていた物を、本人が直す・消す、管理者がうつすことだけできる
     function ownp(k) { return get(/databases/$(database)/documents/own/$(k)).data.p; }
     function ownpAfter(k) { return getAfter(/databases/$(database)/documents/own/$(k)).data.p; }
     // 持ち主は自分か（旧の形なら by、新しい形なら own を見る）
     function holds(d, k) { return 'by' in d ? mine(d.by) : mine(ownp(k)); }
-    function marks(d, k) { return 'by' in d ? d.by == uid() : mine(ownpAfter(k)); }
+    function marks(d, k) { return !('by' in d) && mine(ownpAfter(k)); }
     match /own/{id} {
       allow read: if signedIn() && mine(resource.data.p);
       allow delete: if signedIn() && mine(resource.data.p);
@@ -88,15 +88,9 @@ service cloud.firestore {
       allow get, create: if signedIn() && id.matches('.*_' + pid());
     }
     // 引いた紙への一言。読めるのは紙を書いた人だけ。1枚に1人1回、40字まで。
-    // 旧：書いた人の番号の下に置いていた一言
+    // 前の形の一言：まだ開いていない物を、受け取った人が読む・片付けるだけ。もう新しくは書けない
     match /words/{to}/w/{id} {
       allow read: if signedIn() && mine(to);
-      allow create: if signedIn() && !mine(to)
-                    && request.resource.data.keys().hasOnly(['k', 'x', 't'])
-                    && request.resource.data.k is string && id == request.resource.data.k + '_' + pid()
-                    && request.resource.data.x is string && request.resource.data.x.size() > 0 && request.resource.data.x.size() <= 40
-                    && request.resource.data.t is int
-                    && get(/databases/$(database)/documents/ideas/$(request.resource.data.k)).data.by == to;
       allow delete: if signedIn() && mine(to);
     }
     // 掲示板。ステッカー・返信・AIの既読だけは誰でも足せる。紙を消せるのは貼った本人だけ。
@@ -110,10 +104,10 @@ service cloud.firestore {
       // 返信は1つずつ足す。書き手は「AI部員」か「自分の仮の名」だけ。段（g1〜g3）を進められるのは、貼った本人だけ
       function reply() { return request.resource.data.reps.size() == resource.data.reps.size() + 1 && request.resource.data.reps.size() <= 300
                                 && request.resource.data.reps.hasAll(resource.data.reps)
-                                && (last().by.matches('c:.*') ? !step() : ((told(last().by) || tafter(last().by)) && (!step() || last().by == resource.data.by || (told(last().by) && told(resource.data.by))))); }
+                                && (last().by.matches('c:.*') ? !step() : (((resource.data.by.matches('u:.*') && told(last().by)) || tafter(last().by)) && (!step() || last().by == resource.data.by || (told(last().by) && told(resource.data.by))))); }
       allow create: if signedIn() && small('ij', 300000)
-                    && (request.resource.data.by == 'u:' + uid() || (tafter(request.resource.data.by) && request.resource.data.reps.size() <= 1
-                        && (request.resource.data.reps.size() == 0 || last().by.matches('c:.*'))));
+                    && tafter(request.resource.data.by) && request.resource.data.reps.size() <= 1
+                    && (request.resource.data.reps.size() == 0 || last().by.matches('c:.*'));
       allow update: if isAdmin() || (signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx', 'reps', 'aiSeen'])
                     && (request.resource.data.reps == resource.data.reps || reply()));
       allow delete: if signedIn() && (isAdmin() || told(resource.data.by) || tnew(resource.data.by));
@@ -129,8 +123,8 @@ service cloud.firestore {
     match /elec/{m} {
       allow read: if signedIn();
       allow create: if signedIn() && (isAdmin() || (m.matches('yaru_.*')
-                        ? (('by' in request.resource.data && request.resource.data.by == uid() && m == 'yaru_' + request.resource.data.m + '_' + pid()) || onevote('yaru_' + request.resource.data.m, m))
-                        : !('by' in request.resource.data) || request.resource.data.by == uid()));
+                        ? !('by' in request.resource.data) && onevote('yaru_' + request.resource.data.m, m)
+                        : !('by' in request.resource.data)));
       allow update: if unby();
       allow delete: if isAdmin() && m.matches('yaru_.*'); // うつしかえのときだけ使う
     }
@@ -148,8 +142,7 @@ service cloud.firestore {
     match /votes/{vid} {
       allow read: if signedIn();
       allow create: if signedIn() && (isAdmin() || (voting(request.resource.data.m) && !exists(/databases/$(database)/documents/votes/$(request.resource.data.m + '_' + pid()))
-                    && ('by' in request.resource.data ? (request.resource.data.by == uid() && vid == request.resource.data.m + '_' + pid() && !exists(votedp(request.resource.data.m)))
-                                                      : (request.resource.data.keys().hasOnly(['m', 'pid']) && onevote(request.resource.data.m, vid)))));
+                    && request.resource.data.keys().hasOnly(['m', 'pid']) && onevote(request.resource.data.m, vid)));
       allow update: if signedIn() && voting(request.resource.data.m) && request.resource.data.m == resource.data.m
                     && ('by' in resource.data ? (request.resource.data.by == uid() && vid == request.resource.data.m + '_' + pid())
                                               : (request.resource.data.keys().hasOnly(['m', 'pid']) && get(votedp(resource.data.m)).data.v == vid));
@@ -209,7 +202,7 @@ service cloud.firestore {
     match /aifuse/{id} {
       allow read: if signedIn();
       allow update: if unby();
-      allow create: if signedIn() && (!('by' in request.resource.data) || request.resource.data.by == uid())
+      allow create: if signedIn() && !('by' in request.resource.data)
                     && request.resource.data.ideas is list && request.resource.data.ideas.size() <= 3;
     }
     // 引き継ぎコード（24時間だけ置く。コードを知っている部員だけが1件ずつ読める。一覧は見られない）

@@ -12,7 +12,7 @@ await c('ほかの人の印では送れない',F(send(a,'b','q0')));await c('ま
 await c('アプリと同じ送り方',K(runTransaction(a,async t=>{t.set(doc(a,'ask','q1'),{r:'s1',a:['まあまあ','工房','とくにない'],x:'よい'});t.set(doc(a,'askdone','s1_a'),{r:'s1'})})));await c('2回目は送れない',F(send(a,'a','q2')));await c('bも送れる',K(send(b,'b','q3')));
 await c('部員は読めない',F(getDocs(query(collection(a,'ask'),where('r','==','s1')))));await c('ほかの人の印は読めない',F(getDoc(doc(a,'askdone/s1_b'))));await c('管理者は読める',K(getDocs(query(collection(ad,'ask'),where('r','==','s1'))).then(s=>{if(s.size!==2)throw 1})));await c('部外者は送れない',F(send(z,'zz','q4')));
 await c('反応を足せる',K(updateDoc(doc(b,'board/p1'),{'rx.like':increment(1)})));await c('返信を足せる',K(updateDoc(doc(a,'board/p1'),{reps:arrayUnion({by:'u:a',text:'y',t:2})})));await c('返信は消せない',F(updateDoc(doc(a,'board/p1'),{reps:[]})));await c('返信は書きかえられない',F(updateDoc(doc(a,'board/p1'),{reps:[{by:'u:b',text:'うそ',t:1},{by:'u:a',text:'y',t:2}]})));
-await c('自分の紙は書き直せる',K(setDoc(doc(a,'ideas/i1'),{by:'a',ij:'{"text":"n"}',genre:'other',t:1})));await c('ほかの人の紙は書き直せない',F(setDoc(doc(b,'ideas/i1'),{by:'b',ij:'{}',t:1})));
+await c('前の形のままでは書き直せない（新しい形は rules_anon.mjs）',F(setDoc(doc(a,'ideas/i1'),{by:'a',ij:'{"text":"n"}',genre:'other',t:1})));await c('ほかの人の紙は書き直せない',F(setDoc(doc(b,'ideas/i1'),{by:'b',ij:'{}',t:1})));
 const n=new Date(Date.now()+9*36e5),M=n.getUTCFullYear()+'-'+(n.getUTCMonth()+1),open=n.getUTCDate()<25||(n.getUTCDate()===25&&n.getUTCHours()<12);console.log('今',n.toISOString(),'投票中',open);
 const v=m=>setDoc(doc(a,'votes',m+'_a'),{m,pid:'p1',by:'a',t:1});await c('今月の票',open?K(v(M)):F(v(M)));await c('リセット後の月の票',open?K(v(M+'-rabc')):F(v(M+'-rabc')));await c('先月の票は不可',F(v('2026-1')));
 console.log(ok,ng);await e.cleanup();process.exit(ng?1:0)
