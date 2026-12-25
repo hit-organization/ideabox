@@ -56,5 +56,10 @@ async def main():
     assert (await pg.evaluate(GET,'ideas/n1'))['by']=='memberone' and (await pg.evaluate(GET,'votes/2027-1_memberone'))['by']=='memberone'
     await pg.evaluate("()=>{const B=JSON.parse(localStorage['ideabox.board']);B.find(x=>x.id==='b2').reps.push({by:'me',text:'前',t:9});IBS.boardSaved(B)}");await pg.wait_for_timeout(300)
     assert any(r['text']=='前' for r in (await pg.evaluate(GET,'board/b2'))['reps']),'前のルールで返信が消えた'
+    await c.close()
+    # つながる前に管理画面を開いても、つながったら切り替わる
+    c,pg,er=await mk(b,'memberone',D('memberone')+[['admins/memberone',{'t':1}]])
+    async def slow(r): await asyncio.sleep(3);await r.fallback()
+    await c.route('**/firebase-firestore.js',slow);await pg.goto(U+'#kanri');await pg.wait_for_function("/つないでいます/.test(document.querySelector('#admw').textContent)");await pg.wait_for_selector('#axAN',timeout=15000)
     print('errors',er);await b.close()
 asyncio.run(main())

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261225060735">
+<meta name="ib-build" content="20261225062213">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.8.0">
+<meta name="ib-version" content="2.8.1">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -4591,7 +4591,7 @@ html:not([data-hm]) #decoFx{display:none}
  const force=async()=>{const f=A().minBuild;if(!f||!BUILD||String(BUILD)>=String(f))return;let k='';try{k=sessionStorage.getItem('ib.force')||''}catch(e){}if(k===String(f))return;try{sessionStorage.setItem('ib.force',String(f))}catch(e){}
   try{const R=await navigator.serviceWorker?.getRegistrations?.();for(const r of (R||[]))await r.update().catch(()=>{})}catch(e){}try{const K=await caches.keys();await Promise.all(K.map(x=>caches.delete(x)))}catch(e){}location.reload()};
  const apply=()=>{try{ann();maint();force();if(P.classList.contains('on'))paint()}catch(e){console.warn(e)}};
- addEventListener('ib-admin',apply);setTimeout(apply,1500);
+ addEventListener('ib-admin',apply);addEventListener('ib-ready',apply);setTimeout(apply,1500);
  // 管理画面（#kanri で開く）
  let tab='board',busy=false;
  const openAdm=()=>{P.classList.add('on');paint()};
@@ -4611,7 +4611,7 @@ html:not([data-hm]) #decoFx{display:none}
  const anOn=()=>{const b=$('#axAN');if(b)b.onclick=async()=>{if(busy)return;try{if(!anN){b.disabled=true;anN=(await IBS.anonLeft()).length;return paint()}
    if(!await ask('印をうつしますか？','全員の画面が一度読み直されます。終わるまで、この画面を閉じないでください。','うつす'))return;
    busy=true;b.disabled=true;await IBS.admSet({minBuild:BUILD,mbT:Date.now()});const r=await IBS.anonMove((i,n)=>{const e=$('#axAN');if(e){e.disabled=true;e.textContent=`${i} / ${n}`}});anN=r.ng;toast(r.ng?`${r.ng}件うつせませんでした。もう一度押してください`:'全部うつしました')}catch(e){console.warn(e);toast('できませんでした（ルールを確認）')}busy=false;paint()}};
- const paint=async()=>{if(!(window.IBS&&IBS.on)){W.innerHTML='<header><h2>管理</h2><button class="adx" id="axX">閉じる</button></header><section>共有につながってから開いてください。</section>';$('#axX').onclick=close;return}
+ const paint=async()=>{if(!(window.IBS&&IBS.on)){W.innerHTML='<header><h2>管理</h2><button class="adx" id="axX">閉じる</button></header><section>つないでいます。少しだけ待ってください。<br><small>合言葉を聞かれたら、部員の合言葉を入れてください。</small></section>';$('#axX').onclick=close;return}
   if(!ADM()){W.innerHTML=`<header><h2>管理者になる</h2><button class="adx" id="axX">閉じる</button></header><section><h3>管理者の合言葉</h3><small>部の合言葉とは別の、管理者だけの合言葉です。Firebaseのルールに書いたものと同じものを入れてください。</small><input type="password" id="axW" autocomplete="off"><div class="adrow"><button class="adb" id="axGo">入る</button></div></section>`;
    $('#axX').onclick=close;$('#axGo').onclick=async()=>{const ok=await IBS.adminJoin($('#axW').value.trim());if(ok){toast('管理者になりました');apply();paint()}else toast('合言葉がちがいます')};return}
   const a=A(),n=a.notice||{},m=a.maint||{};let left=null;try{left=await IBS.aiLeft()}catch(e){}
