@@ -133,7 +133,7 @@ function result(){
   <img class="nx-body" src="${GOD.bodies[g]}" alt="">
   <h1>${win?'勝利':'敗北'}</h1>
   <p class="nx-res-why">${win?(m.cleared?'12柱すべてを倒した。あなたこそ知王。':`${GN[g]}を打ち倒した`):r.why}</p>
-  ${win&&NXP?`<p class="nx-medal">メダル +5${r.first?'　初めて倒した神 +15':''}</p>`:''}
+  ${win&&NXP?`<p class="nx-medal">${[r.pay?`メダル +${r.pay}`:'',r.first?'初めて倒した神 +15':''].filter(Boolean).join('　')||'今日のメダルは上限です'}</p>`:''}
   ${win?`<div class="nx-oracle"><small>${GN[g]}の神託</small><p>${E(or)}</p>
    ${NXP?btn('このお題で投稿する<small>メダル +10</small>','nxOracle()','nx-go blue'):''}</div>`:''}
   <nav class="nx-res-btns">${win?btn(m.cleared?'2周目へ':'次の神へ','nxStart()',NXP?'nx-sub':'nx-go'):btn('もう一度','nxStart()','nx-go')}${btn('もどる',"nxHome()",'nx-text')}</nav>
@@ -352,7 +352,8 @@ function end(){
  clearT();const win=!!m.win;
  const why='綱を引きずりこまれた';
  const first=win&&(()=>{try{return !(NXP.IB.medal.get().chioBeat||[]).includes(m.god)}catch(e){return false}})();
- m.res={win,why,first,oracle:Math.floor(Math.random()*3)};
+ const pay=(()=>{try{return Math.min(5,NXP.IB.gameLeft())}catch(e){return 5}})();
+ m.res={win,why,first,pay,oracle:Math.floor(Math.random()*3)};
  const best=m.log.reduce((a,x)=>{a.c=x.correct?a.c+1:0;a.b=Math.max(a.b,a.c);return a},{c:0,b:0}).b;
  try{state.records.unshift({id:m.id,at:Date.now(),mode:'cpu',p:win?1:0,c:win?0:1,goal:1,total:m.log.length,best,player:state.p??0,opponent:m.god,cpu:Math.min(4,Math.floor(m.stage/3)+m.loop),time:QTIME,style:'nx',log:m.log.slice()});}catch(e){}
  try{checkAwards()}catch(e){}

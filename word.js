@@ -1,6 +1,6 @@
 /* 引いた紙に一言返す（2026-12-24 依頼者と決めた流れ）
    引く → 一言えらぶ・書く → 小さな紙が箱に入る → 書いた人のホームで投函口から紙が出る → 開くと一言が大きく出る
-   ・読めるのは紙を書いた人だけ、だれが返したかは出さない／1枚に1人1回／届いた人はその場で消せる／メダルは付けない
+   ・読めるのは紙を書いた人だけ、だれが返したかは出さない／1枚に1人1回／届いた人はその場で消せる／届いたら返した人にメダル+3（1日5回まで。2026-12-26 依頼者と決めた）
    ・はじまりの紙（SAMPLES）は書いた人がいないので返せない
    届いた一言は、開いたときに自分の紙の words に写して残す（保管庫と、つないだ端末にもそろう）。箱ホームのときだけ動く。 */
 (() => {
@@ -49,6 +49,7 @@
     let bad = false; const job = IBS.say(id, v).catch(e => { bad = true; console.warn('[IDEA BOX] say', e); const L = IB.ownOf(idea); if (L) IB.upd(L.id, x => { delete x.said }) });
     hide(); document.getElementById('rClose').click();
     await drop(v); await Promise.race([job, new Promise(z => setTimeout(z, 1500))]);
+    job.then(() => { if (!bad) try { IB.medal.add(3, 'word') } catch (e) { } });
     toast(bad ? '届けられませんでした。もう一度ためしてください。' : 'コトン。書いた人に届きます。');
   }
   /* 投函口のふちで切れる窓。中の紙を上下させると、箱に入る・出るように見える */

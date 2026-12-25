@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261225154016">
+<meta name="ib-build" content="20261225154404">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.11.0">
+<meta name="ib-version" content="2.12.0">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -2012,13 +2012,15 @@ addEventListener('resize',clubLayout);
 /* ===== メダル：毎日の出勤・投稿・引く・合成・投票でたまる。部品や衣装に使う ===== */
 const MK='ideabox.medal',todayS=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const medalGet=()=>{const o=ls.get(MK,null)||{n:30,total:30,first:1};o.day=o.day&&o.day.d===todayS()?o.day:{d:todayS()};return o};
-const MEDAL_RULE={post:[5,3],draw:[1,5],fuse:[2,5],react:[1,5],got:[3,5],game:[1,5],chio:[5,4],chiodai:[10,1]};
+/* [枚数, 1日の回数]。アイデアを出す・返すほうが、遊ぶより多くたまるようにする（2026-12-26）。ゲームは知王伝も合わせて1日 GAME_MAX 枚まで */
+const MEDAL_RULE={post:[10,3],word:[3,5],draw:[1,5],fuse:[2,5],react:[1,5],got:[3,5],chiodai:[10,1]},GAME_MAX=15,gameLeft=()=>Math.max(0,GAME_MAX-(medalGet().day.gp||0));
 const WK_M=[{k:'post',n:3,t:'紙を3枚投稿する'},{k:'draw',n:5,t:'箱から5回引く'},{k:'fuse',n:2,t:'工房で2回合成する'},{k:'react',n:5,t:'掲示板の紙に5回反応する'}];
 const wkGet=o=>{const k=window.weekKey?weekKey():'';if(!o.wk||o.wk.k!==k)o.wk={k,c:{},done:[]};return o.wk};
 function wkReward(M){medalAdd(20);toast(`今週のミッション「${M.t}」達成！ メダル+20`);const o=medalGet(),w=wkGet(o);if(WK_M.every(m=>w.done.includes(m.k))&&!w.done.includes('all')){w.done.push('all');ls.set(MK,o);setTimeout(()=>{medalAdd(30);toast('今週のミッションをぜんぶ達成！ ボーナス+30')},1600)}}
 function medalAdd(n,why,from){if(!n)return 0;const o=medalGet();let hit=null;
  if(why){const w=wkGet(o);w.c[why]=(w.c[why]||0)+1;const M=WK_M.find(m=>m.k===why);if(M&&w.c[why]>=M.n&&!w.done.includes(why)){w.done.push(why);hit=M}}
  if(why&&MEDAL_RULE[why]){const[,cap]=MEDAL_RULE[why];o.day[why]=(o.day[why]||0)+1;if(o.day[why]>cap){ls.set(MK,o);if(hit)setTimeout(()=>wkReward(hit),1000);return 0}}
+ if(why==='game'||why==='chio'){n=Math.min(n,GAME_MAX-(o.day.gp||0));if(n<=0){ls.set(MK,o);return 0}o.day.gp=(o.day.gp||0)+n}
  o.n=Math.max(0,(o.n||0)+n);if(n>0)o.total=(o.total||0)+n;ls.set(MK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}medalFx(n,from);if(hit)setTimeout(()=>wkReward(hit),1000);return n}
 /* 自分の紙に、だれかが反応してくれた（ステッカー・返信）→ 1件+3枚（1日5件まで） */
 function gotRx(){try{const o=medalGet();const first=!o.gs;o.gs=o.gs||{};let add=0;board().filter(p=>!p.sample&&isMe(p.by)).forEach(p=>{const st=STK.reduce((k,x)=>k+(p.rx[x.id]||0)-(p.mine[x.id]?1:0),0),rp=p.reps.filter(r=>!isMe(r.by)&&!isAI(r.by)).length,tot=st+rp,pv=o.gs[p.id];if(pv===undefined||first)o.gs[p.id]=tot;else if(tot>pv){add+=tot-pv;o.gs[p.id]=tot}});
@@ -2036,7 +2038,7 @@ function medalFx(n,from){const C=document.getElementById('mdc');medalPaint();if(
   const x0=r.left+r.width/2+(Math.random()-.5)*40,y0=r.top+r.height/2+(Math.random()-.5)*30,x1=vis?to.left+to.height*.5:x0,y1=vis?to.top+to.height/2:y0-80;
   c.animate([{transform:`translate(${x0}px,${y0}px) scale(.6)`,opacity:0},{transform:`translate(${x0}px,${y0-40}px) scale(1.1)`,opacity:1,offset:.3},{transform:`translate(${x1}px,${y1}px) scale(.7)`,opacity:vis?1:0}],{duration:700+i*70,easing:'cubic-bezier(.5,0,.4,1)'}).finished.then(()=>{c.remove();if(i===k-1){try{pon(1320)}catch(e){}C.animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:220})}})}
  const t=document.createElement('b');t.className='mplus';t.textContent='+'+n;t.style.left=(vis?to.right:r.left+r.width/2)+'px';t.style.top=(vis?to.top:r.top)+'px';document.body.appendChild(t);t.animate([{transform:'translateY(0)',opacity:0},{transform:'translateY(-14px)',opacity:1,offset:.3},{transform:'translateY(-30px)',opacity:0}],{duration:1400}).finished.then(()=>t.remove())}
-IB.medal={get:medalGet,add:medalAdd,spend:medalSpend,paint:medalPaint};IB.gamePay=n=>{n=Math.max(0,Math.min(10,n|0));if(!n)return 0;const r=medalAdd(n,'game');if(r)toast(`ゲームでメダル+${r}`);return r};IB.words=n=>{try{const M=new Map();pool().forEach(x=>{const t=String(x.title||x.text||'');const g=(x.parts&&x.parts[0])||x.genre||'other';(t.match(/[一-龠々]{2,6}|[ァ-ヴー]{3,8}/g)||[]).forEach(w=>{if(!KSTOP.has(w)&&!M.has(w))M.set(w,g)})});const L=[...M].map(([w,g])=>({w,g}));for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L.slice(0,n||120)}catch(e){return []}};IB.papers=n=>{try{const L=pool().map(x=>String(x.title||x.text||'').split('\n')[0].trim()).filter(t=>t&&t.length<=40);for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return [...new Set(L)].slice(0,n||60)}catch(e){return []}};
+IB.medal={get:medalGet,add:medalAdd,spend:medalSpend,paint:medalPaint};IB.gameLeft=gameLeft;IB.gamePay=n=>{n=Math.max(0,Math.min(10,n|0));if(!n)return 0;const r=medalAdd(n,'game');if(r)toast(`ゲームでメダル+${r}`);return r};IB.words=n=>{try{const M=new Map();pool().forEach(x=>{const t=String(x.title||x.text||'');const g=(x.parts&&x.parts[0])||x.genre||'other';(t.match(/[一-龠々]{2,6}|[ァ-ヴー]{3,8}/g)||[]).forEach(w=>{if(!KSTOP.has(w)&&!M.has(w))M.set(w,g)})});const L=[...M].map(([w,g])=>({w,g}));for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L.slice(0,n||120)}catch(e){return []}};IB.papers=n=>{try{const L=pool().map(x=>String(x.title||x.text||'').split('\n')[0].trim()).filter(t=>t&&t.length<=40);for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return [...new Set(L)].slice(0,n||60)}catch(e){return []}};
 const ago=t=>{const m=Math.max(0,Math.round((now()-t)/6e4));return m<1?'たった今':m<60?m+'分前':m<1440?Math.round(m/60)+'時間前':Math.round(m/1440)+'日前'};
 function ledText(){if($('#ledt')&&$('#ledt').dataset.busy)return;const sh=window.IBS&&IBS.on?IBS.pool():[];const mine=store.get().filter(x=>(x.kind||'mine')==='mine'&&!x.deleted).length;
  const n=stockN();const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),left=last-d.getDate();
@@ -2118,7 +2120,7 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
   const M=document.createElement('div');M.className='mdp';M.innerHTML=`<div class="mdpb"><h3><i class="mdi"></i>メダル帳</h3><p class="mdbig"><b>${o.n}</b>枚<small>これまでに ${o.total||o.n}枚</small></p>
    ${N.length?`<div class="mdnews">${N.map((n,i)=>`<button data-go="${i}"><i>!</i>${esc(n.t)}</button>`).join('')}</div>`:''}
    <h4>今週のミッション</h4><ul class="mdwk">${(()=>{const w=wkGet(o);return WK_M.map(m=>{const c=Math.min(w.c[m.k]||0,m.n),dn=w.done.includes(m.k);return `<li class="${dn?'dn':''}"><span>${m.t}</span><i><b style="width:${c/m.n*100}%"></b></i><em>${dn?'達成！':c+'/'+m.n}</em><b>+20</b></li>`}).join('')+`<li class="${w.done.includes('all')?'dn':''}"><span>ぜんぶ達成</span><i></i><em>${w.done.includes('all')?'達成！':''}</em><b>+30</b></li>`})()}</ul>
-   <details class="mdhow"><summary>メダルのためかた</summary><ul class="mdways">${row('出勤（タイムカード）','',10,0).replace('<em></em>','<em>毎日・日ごとに変わる</em>').replace('+10','+10〜')}${row('投稿する（お題つきは2倍）','post',5,3)}${row('紙を引く','draw',1,5)}${row('合成する','fuse',2,5)}${row('総選挙に投票','',10,0).replace('<em></em>','<em>月1回</em>')}${row('掲示板の部員の紙に反応する','react',1,5)}${row('自分の紙に反応がつく','got',3,5)}${row('自分の紙が総選挙の候補に入る','',50,0).replace('<em></em>','<em>1位なら+200</em>')}</ul></details>
+   <details class="mdhow"><summary>メダルのためかた</summary><ul class="mdways">${row('出勤（タイムカード）','',10,0).replace('<em></em>','<em>毎日・日ごとに変わる</em>').replace('+10','+10〜')}${row('投稿する（お題つきは2倍）','post',10,3)}${row('引いた紙に一言返す','word',3,5)}${row('紙を引く','draw',1,5)}${row('合成する','fuse',2,5)}${row('総選挙に投票','',10,0).replace('<em></em>','<em>月1回</em>')}${row('掲示板の部員の紙に反応する','react',1,5)}${row('自分の紙に反応がつく','got',3,5)}${row('自分の紙が総選挙の候補に入る','',50,0).replace('<em></em>','<em>1位なら+200</em>')}${row('ゲームで遊ぶ','',1,0).replace('+1<','+1〜<').replace('<em></em>',`<em>今日 ${Math.min(d.gp||0,GAME_MAX)}/${GAME_MAX}枚</em>`)}</ul></details>
    <button class="mdshop">部品屋で使う</button>
    <button class="mdx">とじる</button></div>`;
   document.body.appendChild(M);M.onclick=e=>{if(e.target.closest('.mdshop')){M.remove();openShop();return}const g=e.target.closest('[data-go]');if(g){const n=N[+g.dataset.go];M.remove();location.hash=n.go;return}if(e.target===M||e.target.closest('.mdx'))M.remove()}};
@@ -2242,7 +2244,7 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
 }
 /* 投稿したあとのホームの反応 */
 addEventListener('ib-led',()=>{try{ledText()}catch(e){}});
-addEventListener('ib-posted',()=>{try{medalAdd(window.__lastOdai?10:5,'post',$('#postBtn'))}catch(e){}if(window.__chioOdai&&Date.now()-window.__chioOdai<1800000){window.__chioOdai=0;setTimeout(()=>{try{const r=medalAdd(10,'chiodai',$('#postBtn'));toast(r?'神託のお題で投稿！ メダル+10':'神託のお題で投稿！（メダルは1日1回まで）')}catch(e){}},1600)}const L=$('#ledt');if(L){L.dataset.busy='1';L.textContent='★ 受付完了！ ありがとう ★ みんなの箱に入りました ★';setTimeout(()=>{delete L.dataset.busy;ledText()},5000)}
+addEventListener('ib-posted',()=>{try{medalAdd(window.__lastOdai?20:10,'post',$('#postBtn'))}catch(e){}if(window.__chioOdai&&Date.now()-window.__chioOdai<1800000){window.__chioOdai=0;setTimeout(()=>{try{const r=medalAdd(10,'chiodai',$('#postBtn'));toast(r?'神託のお題で投稿！ メダル+10':'神託のお題で投稿！（メダルは1日1回まで）')}catch(e){}},1600)}const L=$('#ledt');if(L){L.dataset.busy='1';L.textContent='★ 受付完了！ ありがとう ★ みんなの箱に入りました ★';setTimeout(()=>{delete L.dataset.busy;ledText()},5000)}
  const P=$('#panel');P&&P.classList.add('thanks');setTimeout(()=>P&&P.classList.remove('thanks'),2600);IB.say&&IB.say(rnd(['ナイス投稿！','受け取ったよ！','いいね、それ！','みんなの箱に入ったよ']));
  setTimeout(()=>IB.shoot&&IB.shoot(),900)});
 /* 箱の紙をぜんぶ引いたとき */

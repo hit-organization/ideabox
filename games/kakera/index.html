@@ -225,8 +225,8 @@ function fit(){setVH();const pad=document.querySelector('.pad').offsetHeight+16,
 addEventListener('resize',fit);fit();
 /* ---------- 流れ ---------- */
 $('#start').onclick=()=>{$('#o0').classList.remove('on');reset();state='play';run();tone('triangle',523,784,.2,.06)};
-function goal(){state='end';stop();const medals=Math.min(6,1+Math.floor(coins/8));try{P&&P.IB.medal&&P.IB.medal.add(medals,'game')}catch(e){}
- $('#rs').textContent=`コイン ${coins}枚 ・ メダル +${medals}`;
+function goal(){state='end';stop();let medals=0;try{medals=P&&P.IB.medal?P.IB.medal.add(Math.min(6,1+Math.floor(coins/8)),'game'):0}catch(e){}
+ $('#rs').textContent=`コイン ${coins}枚 ・ ${medals?`メダル +${medals}`:'今日のメダルは上限です'}`;
  const opt=(id,ty)=>{const L=got[ty].length?got[ty]:[rnd(WORDS[ty])];$(id).innerHTML=L.map((w,i)=>`<button data-w="${esc(w)}" aria-pressed="${i===0}">${esc(w)}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));compose()}};
  opt('#cW','who');opt('#cP','where');opt('#cT','what');compose();$('#o1').classList.add('on')}
 const sel=id=>{const b=$(id+' [aria-pressed=true]');return b?b.dataset.w:''};
