@@ -21,7 +21,7 @@ def serve():
       socket.create_connection(('127.0.0.1',PORT),timeout=.2).close();return
     except Exception:time.sleep(.1)
 serve()
-async def mk(b,uid,docs=None,vp=(390,844),box=False):
+async def mk(b,uid,docs=None,vp=(390,844),box=False,guide=False):
   ctx=await b.new_context(viewport={'width':vp[0],'height':vp[1]},device_scale_factor=2)
   async def route_fb(route):
     await route.fulfill(path=MOCK+route.request.url.split('/')[-1].split('?')[0],content_type='text/javascript')
@@ -38,6 +38,8 @@ async def mk(b,uid,docs=None,vp=(390,844),box=False):
   init=f"window.__UID={json.dumps(uid)};"
   # ふだんのテストは昔の機械の画面のボタンを直接押す。箱のホームは test_boxhome.py で確かめる
   if not box: init+="try{localStorage.setItem('ideabox.machine','1')}catch(e){};"
+  # はじめての案内は test_guide.py で確かめる。ほかのテストでは、もう見た人として始める
+  if not guide: init+="try{localStorage.setItem('ideabox.guide','done')}catch(e){};"
   if docs: init+=f"window.__MOCK={{docs:new Map({json.dumps(docs)}),ls:[],writes:0}};"
   await ctx.add_init_script(init)
   pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))

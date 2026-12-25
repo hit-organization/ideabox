@@ -58,9 +58,12 @@ async function boot() {
   if (!member) await askWord(async w => {
     try { await setDoc(doc(db, 'members', uid), { code: w, t: Date.now() }); return true } catch (e) { return false }
   });
+  // 新しく入った人にだけ、はじめての案内を出す（前から使っている端末には出さない）
+  if (!member) try { if (!localStorage.getItem('ideabox.stamp') && !localStorage.getItem('ideabox.guide')) localStorage.setItem('ideabox.guide', 'want') } catch (e) { }
   try { localStorage.setItem('ib.member', '1') } catch (e) { }
   // ブラウザに「このサイトのデータは消さないで」と頼む（対応しているブラウザだけ）
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist() } catch (e) { }
+  if (!member) try { dispatchEvent(new Event('ib-newbie')) } catch (e) { } // 幕が消える前に知らせる（すき間に出勤カードが割り込まないように）
   ungate();
 
   // 自分の印：この端末のuidと、引き継ぎ前の端末のuid（引き継ぎコードで移ってきたとき）
@@ -586,7 +589,7 @@ function askWord(tryWord) {
   return new Promise(done => {
     const st = gateCss();
     const g = document.createElement('div'); g.className = 'gate';
-    g.innerHTML = '<form class="gbox"><h2>合言葉は？</h2><p>IDEA BOXは部員だけの場所です。<br>Discordのチャンネルに書いてある合言葉を入れてください。</p><input name="w" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="合言葉" maxlength="40"><div class="ng" role="status"></div><button type="submit">入る</button></form>';
+    g.innerHTML = '<form class="gbox"><h2>合言葉は？</h2><p>部員だけの場所です。<br>合言葉は、Discordにあります。</p><input name="w" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="合言葉" maxlength="40"><div class="ng" role="status"></div><button type="submit">入る</button></form>';
     document.body.appendChild(g);
     const f = g.querySelector('form'), inp = g.querySelector('input'), ng = g.querySelector('.ng'), bt = g.querySelector('button');
     setTimeout(() => inp.focus(), 100);

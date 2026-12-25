@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261225030604">
+<meta name="ib-build" content="20261225040043">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.5.0">
+<meta name="ib-version" content="2.6.0">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -1827,7 +1827,7 @@ function openShop(){if(document.querySelector('.shop2'))return;const D=document.
 /* 棚から下げた品物のメダルを返す（2026-12-24 依頼者と決定）。返した品物の記録 rf は、残高 n と同じ保存データに一緒に書く（ほかの端末と同期しても二重に返さない）。
    あずけ先との同期が済む前（pvReady でない間）は返さない。ガチャの当たり・無料の品は対象外 */
 {const back=()=>{const rf=medalGet().rf||[];return shopGet().own.map(id=>SHOP.find(x=>x.id===id)).filter(x=>x&&x.p>0&&!x.rare&&offSale(x)&&!rf.includes(x.id))};
- const refund=()=>{if(!BOXM()||document.hidden||(window.IB_FB&&window.IB_FB.apiKey&&!(window.IBS&&IBS.pvReady)))return;if(location.hash.length>1||document.querySelector('.stc.on,.modal.on,.gsheet.on,#reader.on,.shop2,.thpv,.mdp')||$('#postBtn').disabled||/TEXTAREA|INPUT/.test((document.activeElement||{}).tagName||''))return;
+ const refund=()=>{if(!BOXM()||document.hidden||(window.IB_FB&&window.IB_FB.apiKey&&!(window.IBS&&IBS.pvReady)))return;if(location.hash.length>1||document.querySelector('.gde,.stc.on,.modal.on,.gsheet.on,#reader.on,.shop2,.thpv,.mdp')||$('#postBtn').disabled||/TEXTAREA|INPUT/.test((document.activeElement||{}).tagName||''))return;
   const L=back();if(!L.length)return;const n=L.reduce((a,x)=>a+x.p,0),o=medalGet();o.n=(o.n||0)+n;o.rf=[...(o.rf||[]),...L.map(x=>x.id)];ls.set(MK,o);try{dispatchEvent(new Event('ib-store'))}catch(e){}medalPaint();
   const M=document.createElement('div');M.className='thpv';M.setAttribute('role','dialog');M.setAttribute('aria-label','メダルをお返しします');
   M.innerHTML=`<div class="thpb"><h3>メダルをお返しします</h3><p>新しいホームで見えなくなった品物の分</p><p class="rfn"><i class="mdi"></i>+${n}</p><p>${L.slice(0,3).map(x=>esc(x.n)).join('、')}${L.length>3?`　ほか${L.length-3}点`:''}</p><div class="thpr"><button class="xgo">受け取る</button></div></div>`;
@@ -2221,7 +2221,7 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
   if(!stockN()){C.classList.remove('on');toast('箱が空っぽ。今週のお題で書いてみよう');window.__odai=true;setTimeout(()=>{location.hash='';openPad();$('#odai').setAttribute('aria-pressed','true')},300);return}
   o.used=today();const gold=o.gold>0;if(gold)o.gold--;ls.set(K,o);dash();C.classList.remove('on');window.__forceCat=gold?3:2;window.__today=true;if(cur)location.hash='';setTimeout(()=>window.drawIB(),cur?700:200)};
  // その日はじめて開いたらハンコを押す
- const check=()=>{if(document.documentElement.classList.contains('gating')||cur||$('#skip').classList.contains('on'))return setTimeout(check,1500);const o=get(),t=today();if(o.days.includes(t))return;
+ const check=()=>{if(document.documentElement.matches('.gating,.guiding')||$('#pad').classList.contains('on')||cur||$('#skip').classList.contains('on'))return setTimeout(check,1500);const o=get(),t=today();if(o.days.includes(t))return;
   /* 休み券：きのうだけ休んで、おとといは出勤していたら、週1回まで自動でつなぐ */
   {const y=new Date();y.setDate(y.getDate()-1);const y2=new Date();y2.setDate(y2.getDate()-2);const wk=window.weekKey?window.weekKey():'';if(!o.days.includes(ymd(y))&&o.days.includes(ymd(y2))&&o.restW!==wk){o.days.push(ymd(y));o.rest.push(ymd(y));o.restW=wk;setTimeout(()=>toast('休み券をつかって、連続出勤をつなぎました'),2600)}}
   o.days.push(t);o.days=[...new Set(o.days)].sort().slice(-400);const p=pos(o),rw=RW[p-1];
@@ -4677,6 +4677,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   <button data-go="#mdc" data-new="#mdB">メダル・お知らせ<i data-from="#mdN"></i></button>
   <button data-go="#shopB" data-new="#shopN">部品屋</button>
   <button data-go="#xfh">端末をつなぐ</button>
+  <button id="bxGd" hidden>はじめての案内</button>
   <a class="bcr" href="credits.html">素材クレジット</a>
  </nav>
 </div>
@@ -4690,7 +4691,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  const fill=()=>{od();H.querySelectorAll('[data-from]').forEach(i=>{const e=document.querySelector(i.dataset.from);i.textContent=e?(i.dataset.from==='#mdN'?e.textContent+'枚':e.textContent):''});
   let nw=!q('#bxAsk').hidden;H.querySelectorAll('[data-new]').forEach(b=>{const e=document.querySelector(b.dataset.new),v=!!(e&&!e.hidden);b.classList.toggle('nw',v);nw=nw||v});q('.betc').classList.toggle('new',nw)};
  const menu=v=>{if(v)fill();H.classList.toggle('open',v);q('.betc').setAttribute('aria-expanded',String(v))};
- addEventListener('ib-menu',fill);q('#bxAsk').addEventListener('click',()=>menu(false));q('.betc').onclick=()=>menu(true);q('.bclose').onclick=q('.bdim').onclick=()=>menu(false);
+ addEventListener('ib-menu',fill);['#bxAsk','#bxGd'].forEach(s=>q(s).addEventListener('click',()=>menu(false)));q('.betc').onclick=()=>menu(true);q('.bclose').onclick=q('.bdim').onclick=()=>menu(false);
  H.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-put]');if(!b)return;menu(false);
   if(b.dataset.go){const t=document.querySelector(b.dataset.go);t&&t.click()}
   else if(b.dataset.put){window.IB&&IB.openPost&&IB.openPost(b.dataset.put)}else document.getElementById('postBtn').click()});
@@ -4701,6 +4702,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 <script src="answers.js"></script>
 <script src="angles.js"></script>
 <script src="survey.js"></script>
+<script src="guide.js"></script>
 <script>if(document.documentElement.classList.contains('sky'))document.write('<script src="sky.js"><\/script>')</script>
 </body>
 </html>
