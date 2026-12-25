@@ -42,15 +42,18 @@ async function boot() {
   const [A, AU, F] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')]);
   const app = A.initializeApp(CONF), auth = AU.getAuth(app);
   // 端末にデータを残す：開き直したときの読み込みが速く・少なくなり、電波が切れているあいだの書き込みも消えない
-  let db;
-  try { db = F.initializeFirestore && F.persistentLocalCache ? F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }) : F.getFirestore(app) }
+  let db, KEEP = false;
+  try { if (F.initializeFirestore && F.persistentLocalCache) { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ cacheSizeBytes: 100 * 1048576, tabManager: F.persistentMultipleTabManager() }) }); KEEP = true } else db = F.getFirestore(app) }
   catch (e) { db = F.getFirestore(app) }
   const user = await new Promise((res, rej) => {
     const un = AU.onAuthStateChanged(auth, u => { if (u) { un(); res(u) } });
     AU.signInAnonymously(auth).catch(rej);
   });
   const uid = user.uid, me = 'u:' + uid;
-  const { collection, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, where, increment, arrayUnion, runTransaction, writeBatch } = F;
+  const { collection, doc, setDoc, getDocs, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, where, increment, arrayUnion, runTransaction, writeBatch } = F;
+
+  // ほかのタブが見張っている「無い物」（お知らせなど）を読むと、返事が来ないことがある（Firebaseの部品のくせ）。4秒来なければ、直接サーバーに聞く読み方でもう一度聞く
+  const getDoc = r => new Promise((ok, ng) => { let end = 0; const T = setTimeout(() => { if (!end) runTransaction(db, tx => tx.get(r)).then(ok, () => { }) }, 4000); F.getDoc(r).then(ok, ng).finally(() => { end = 1; clearTimeout(T) }) });
 
   /* ---------- 部の合言葉（部員だけがデータを見られる） ---------- */
   // 合言葉の正解は Firestore のルールの中だけにあり、このコードには書かない。
@@ -72,6 +75,52 @@ async function boot() {
   const isMe = b => b === 'me' || b === me || (typeof b === 'string' && (ids.has(b) || (b.startsWith('u:') && ids.has(b.slice(2)))));
   IBS.isMe = isMe;
 
+  /* ---------- 読む量を減らす（2026-12-26。無料の枠は1日5万件） ---------- */
+  // 前に読んだ物は端末に残っているので、それを出し、サーバーには「新しい物（t）・変わった物（opt.u の時刻）・枚数」だけを聞く。
+  // 枚数が合わなければ（だれかが消したなど）、そのときだけ全部読み直す。端末に残せないブラウザでは、前と同じ読み方（plain）にもどる。
+  // cb に渡す metadata.fromCache は「サーバーと同じだと確かめる前か」。端末の時計のずれを見こんで、1時間ぶん重ねて聞く
+  const LAG = 36e5, WEEK = 7 * 864e5, checks = []; IBS.reads = { full: [], part: [], plain: [] };
+  // 返事が来ないまま待ちつづけない
+  const wait = (p, ms) => Promise.race([p, new Promise((_, ng) => setTimeout(() => ng(new Error('slow')), ms))]);
+  const mark = (k, v) => { const o = LS.get('ideabox.sync', {}) || {}; o[k] = { ...o[k], ...v }; LS.set('ideabox.sync', o) };
+  function live(name, base, q, opt, cb, er) {
+    const fail = er || (() => { });
+    if (!KEEP || !F.getCountFromServer || !F.getDocsFromServer) { IBS.reads.plain.push(name); onSnapshot(q, { includeMetadataChanges: true }, once(cb), fail); return }
+    let last = null, fresh = false, busy = 0, dead = 0, off = [], fullT = 0, st = (LS.get('ideabox.sync', {}) || {})[name] || {}; const key = uid.slice(0, 8); if (st.k !== key) st = {};
+    const emit = () => { if (last && !dead && (fresh || last.docs.length)) cb({ docs: last.docs, metadata: { fromCache: !fresh } }) };
+    const plain = () => { if (dead) return; dead = 1; off.forEach(f => f()); IBS.reads.plain.push(name); onSnapshot(q, { includeMetadataChanges: true }, once(cb), fail) };
+    const sure = () => { const first = !fresh; fresh = true; mark(name, { t: Date.now(), k: key }); if (first) emit() };
+    const same = async () => {
+      if (F.waitForPendingWrites) await F.waitForPendingWrites(db); const D = last ? last.docs : [], lo = opt.n && D.length >= opt.n ? D[D.length - 1].data().t || 0 : 0;
+      const c = await F.getCountFromServer(lo ? query(base, where('t', '>', lo)) : base); return c.data().count === (lo ? D.filter(d => (d.data().t || 0) > lo).length : last ? last.docs.length : 0);
+    };
+    const full = async () => { fullT = Date.now(); IBS.reads.full.push(name); const s = await wait(F.getDocsFromServer(q), 3e4); mark(name, { f: Date.now(), k: key }); for (let i = 0; i < 20 && (!last || last.docs.length !== s.docs.length); i++) await new Promise(r => setTimeout(r, 100)); if (!last || last.docs.length !== s.docs.length) { if (!(await same())) return plain() } sure() };
+    // 1枚消えただけで300枚読み直さないように、30枚ずつ枚数を聞いて、合わない所だけ読み直す
+    const patch = async () => {
+      const T = (last ? last.docs : []).map(d => d.data().t || 0).sort((a, b) => b - a); if (!opt.n || T.length < 60) return false; IBS.reads.part.push(name);
+      const low = T[T.length - 1], cut = []; for (let i = 0; i < T.length; i += 30) cut.push(T[i]);
+      await Promise.all(cut.map(async (hi, i) => { const lo = cut[i + 1], w = [...(i ? [where('t', '<=', hi)] : []), lo ? where('t', '>', lo) : where('t', '>=', low)], c = await F.getCountFromServer(query(base, ...w)); if (c.data().count !== T.filter(t => (!i || t <= hi) && (lo ? t > lo : t >= low)).length) await wait(F.getDocsFromServer(query(base, ...w)), 1e4).catch(() => { }) }));
+      await new Promise(r => setTimeout(r, 400)); const n = last.docs.length; if (n < opt.n) { await wait(F.getDocsFromServer(query(base, where('t', '<', low), orderBy('t', 'desc'), limit(opt.n - n))), 1e4).catch(() => { }); await new Promise(r => setTimeout(r, 400)) }
+      return same();
+    };
+    const check = async () => {
+      if (busy || dead) return; busy = 1;
+      try { if (await same()) sure(); else { await new Promise(r => setTimeout(r, 1500)); if (await same()) sure(); else if (await patch()) sure(); else if (Date.now() - fullT > 3e5) await full() } }
+      catch (e) { if (/permission/.test(String(e && (e.code || e.message)))) { dead = 1; off.forEach(f => f()); fail(e) } else console.info('[IDEA BOX] sync', name, e && e.code) } finally { busy = 0 }
+    };
+    off.push(onSnapshot(q, { source: 'cache', includeMetadataChanges: false }, s => { last = s; emit() }, plain));
+    const watch = from => { const L = [opt.t && 't', opt.u].filter(Boolean), ok = new Set(); if (!L.length) return check(); let done = 0; setTimeout(() => { if (!done) { done = 1; check() } }, 8000);
+      L.forEach(f => off.push(onSnapshot(query(base, where(f, '>', from)), { includeMetadataChanges: true }, s => { if (s.metadata.fromCache) return; ok.add(f); if (ok.size === L.length && !done) { done = 1; check() } }, plain))) };
+    if (st.t && Date.now() - (st.f || 0) < WEEK) watch(st.t - LAG);
+    else { const go = () => { if (busy || dead) return; busy = 1; const t0 = Date.now(); full().then(() => { if (!dead) watch(t0 - LAG) }, e => { if (/permission/.test(String(e && (e.code || e.message)))) { dead = 1; off.forEach(f => f()); fail(e) } else { console.info('[IDEA BOX] sync', name, e && e.code); setTimeout(go, 15000) } }).finally(() => { busy = 0 }) }; go() }
+    checks.push(check);
+  }
+  // 中身も確かめ具合も変わらない知らせは、くり返さない
+  function once(cb) { let c = null; return s => { const f = !!s.metadata.fromCache; if (c === f && !s.docChanges().length) return; c = f; cb(s) } }
+  // 開いたままの画面でも、消された紙に気づけるように：10分ごとと、画面にもどったとき（前から5分たっていれば）に枚数を聞く
+  let ckT = Date.now(); const recheck = gap => { if (document.hidden || Date.now() - ckT < gap) return; ckT = Date.now(); checks.forEach(f => f()) };
+  setInterval(() => recheck(595e3), 6e4); document.addEventListener('visibilitychange', () => recheck(3e5)); IBS.recheck = () => recheck(0);
+
   /* ---------- 匿名の守り（2026-12-25 依頼者と決定） ---------- */
   // 紙・部室・キャラ・票には「だれの物か」を書かない。持ち主の印は own/ に置き、本人しか読めない（管理者にも見えない）。
   //   own/i_{紙}・own/c_{キャラ}・own/b_{部室の紙}_{仮の名} ＝ { p: 持ち主のuid, c, k, w }
@@ -90,11 +139,13 @@ async function boot() {
   function watchOwn() {
     ids.forEach(u => {
       if (ownOn.has(u)) return; ownOn.add(u);
-      onSnapshot(query(collection(db, 'own'), where('p', '==', u)), s => {
+      const oq = query(collection(db, 'own'), where('p', '==', u)), got = s => {
         let add = false; s.docs.forEach(d => { const x = d.data(), k = String(x.k || ''); if (!'ibc'.includes(x.c) || !k) return; const had = x.c === 'b' ? OWN.b.has(k) && OWN.b.get(k).has(x.w) : OWN[x.c].has(k); if (!had) { ownAdd(x.c, k, x.w); add = true } });
         if (u === uid) { V2 = true; ownGot() }
         if (add) Object.values(redo).forEach(f => { try { f() } catch (e) { console.warn(e) } });
-      }, e => { ownOn.delete(u); if (u === uid) { V2 = false; ownGot(); console.info('[IDEA BOX] own', e && e.code) } });
+      }, ng = e => { ownOn.delete(u); if (u === uid) { V2 = false; ownGot(); console.info('[IDEA BOX] own', e && e.code) } };
+      // この端末の印を作れるのはこの端末だけなので、枚数が合えば同じ。つないだ端末の印は、前と同じに読む
+      if (u === uid) live('own', oq, oq, {}, got, ng); else onSnapshot(oq, got, ng);
     });
   }
   watchOwn(); window.addEventListener('ib-linked', watchOwn);
@@ -250,12 +301,16 @@ async function boot() {
   /* 箱の底：新しい300枚より前の紙。いつも読むと無料の枠を使うので、1日に20枚ずつ、場所をずらして読む（最後まで行ったら、また新しい方から）。
      その日の20枚を引き終わった人には、続きの20枚を出す（1回開くあいだに5回まで） */
   const BOXN = 300, DIG = 20; let digEnd = 0, digOn = 0, digN = 0, oldDocs = [];
+  // 今日もう読んだ20枚は端末から出す（枚数だけ確かめて、合わなければ読み直す）
+  const kept = async t => { const c = LS.get('ideabox.dig', {}) || {}; if (!KEEP || !F.getDocsFromCache || !F.getCountFromServer || c.d !== new Date().toDateString() || c.s !== t) return null;
+    try { const s = await F.getDocsFromCache(query(collection(db, 'ideas'), where('t', '<', t), orderBy('t', 'desc'), limit(DIG))); if (s.docs.length < DIG) return null;
+      const n = await F.getCountFromServer(query(collection(db, 'ideas'), where('t', '<', t), where('t', '>=', s.docs[DIG - 1].data().t))); return n.data().count === DIG ? s : null } catch (e) { return null } };
   const dig = async more => {
     if (!digEnd || digOn || digN >= 5 || (digN && !more)) return; digOn = 1; digN++;
     try {
       const day = new Date().toDateString(), c = LS.get('ideabox.dig', {}) || {}, nx = c.n && c.n < digEnd ? c.n : 0;
       let from = !more && c.d === day && c.s ? Math.min(c.s, digEnd) : nx || (more ? 0 : digEnd); if (!from) { digN = 9; return }
-      const read = t => getDocs(query(collection(db, 'ideas'), where('t', '<', t), orderBy('t', 'desc'), limit(DIG))); let s = await read(from);
+      const read = t => getDocs(query(collection(db, 'ideas'), where('t', '<', t), orderBy('t', 'desc'), limit(DIG))); let s = await kept(from) || await read(from);
       if (!s.docs.length && !more && from !== digEnd) s = await read(from = digEnd);
       const have = new Set(oldDocs.map(d => d.id)); oldDocs = oldDocs.concat(s.docs.filter(d => !have.has(d.id)).map(d => ({ id: d.id, x: d.data() })));
       LS.set('ideabox.dig', { d: day, s: more && c.d === day ? c.s : from, n: s.docs.length < DIG ? 0 : s.docs[s.docs.length - 1].data().t || 0 });
@@ -263,7 +318,7 @@ async function boot() {
   };
   IBS.old = () => oldDocs.filter(d => !isMine('i', d.id, d.x.by) && !ideaDocs.some(z => z.id === d.id)).map(d => sdec(d.x.ij)).filter(Boolean).map(x => { delete x.kind; delete x.deleted; delete x.fav; return x });
   IBS.digMore = () => dig(1);
-  onSnapshot(query(collection(db, 'ideas'), orderBy('t', 'desc'), limit(BOXN)), mineFirst('i', s => {
+  live('ideas', collection(db, 'ideas'), query(collection(db, 'ideas'), orderBy('t', 'desc'), limit(BOXN)), { n: BOXN, t: 1, u: 'u' }, mineFirst('i', s => {
     mineShared = new Set(s.docs.filter(d => isMine('i', d.id, d.data().by)).map(d => d.id));
     if (!(s.metadata && s.metadata.fromCache)) flushUnpost();
     { const D = s.docs.map(d => d.data()), t0 = new Date(); t0.setHours(0, 0, 0, 0);
@@ -287,7 +342,7 @@ async function boot() {
   const pub = ({ memo, words, said, fav, u, ...x }) => x;
   // 紙を置く。持ち主の印は、まだ無いときだけ一緒に置く
   const putIdea = (idea, t) => {
-    const r = doc(db, 'ideas', idea.id), x = { ij: JSON.stringify(pub(idea)), genre: idea.genre || 'other', t };
+    const r = doc(db, 'ideas', idea.id), x = { ij: JSON.stringify(pub(idea)), genre: idea.genre || 'other', t, ...(Date.now() - t > 6e4 ? { u: Date.now() } : {}) }; // u＝書き直した時刻（変わった紙だけを読むため）
     if (!V2) return setDoc(r, { ...x, by: uid });
     if (OWN.i.has(idea.id)) return batch([['set', r, x]]);
     ownAdd('i', idea.id);
@@ -334,12 +389,14 @@ async function boot() {
     });
   }
   watchWords(); window.addEventListener('ib-linked', watchWords);
-  // 新しい置き場：wd/{紙}/w/{でたらめ}。だれが返したかは、受け取った人にも分からない。新しい30枚はいつも、それより前の紙は1日1回見る
-  const wdOn = new Set(), wdGot = (k, docs) => { wDocs.set('@' + k, docs.map(d => { const x = sane(d.data()) || {}; return { id: d.id, to: '@', k, x: String(x.x || '').slice(0, 40), t: +x.t || 0 } })); try { window.dispatchEvent(new Event('ib-words')) } catch (e) { } };
+  // 新しい置き場：wd/{紙}/w/{でたらめ}。だれが返したかは、受け取った人にも分からない。新しい8枚はいつも、30枚目までは4時間に1回、それより前の紙は1日1回見る（1枚見るのに約4件かかる）。あいだは端末に残った物を出す
+  const wdOn = new Set(), wdGotOnce = new Set(), wdGot = (k, docs) => { wDocs.set('@' + k, docs.map(d => { const x = sane(d.data()) || {}; return { id: d.id, to: '@', k, x: String(x.x || '').slice(0, 40), t: +x.t || 0 } })); try { window.dispatchEvent(new Event('ib-words')) } catch (e) { } };
   function watchWd() {
     if (!V2) return; const L = rawIdeas.filter(x => x.me), day = new Date().toDateString(), old = LS.get('ideabox.wdDay', '') !== day; if (!L.length && !OWN.i.size) return;
-    L.slice(0, 30).forEach(x => { if (wdOn.has(x.id)) return; wdOn.add(x.id); onSnapshot(collection(db, 'wd', x.id, 'w'), s => wdGot(x.id, s.docs), () => wdOn.delete(x.id)) });
-    if (old) { LS.set('ideabox.wdDay', day); L.slice(30).concat([...OWN.i.keys()].filter(k => !L.some(x => x.id === k)).slice(0, 60).map(id => ({ id }))).forEach(x => { if (!wdOn.has(x.id)) getDocs(collection(db, 'wd', x.id, 'w')).then(s => wdGot(x.id, s.docs)).catch(() => { }) }) }
+    L.slice(0, 8).forEach(x => { if (wdOn.has(x.id)) return; wdOn.add(x.id); onSnapshot(collection(db, 'wd', x.id, 'w'), s => wdGot(x.id, s.docs), () => wdOn.delete(x.id)) });
+    const mid = L.slice(8, 30), rest = L.slice(30).concat([...OWN.i.keys()].filter(k => !L.some(x => x.id === k)).slice(0, 60).map(id => ({ id }))), late = Date.now() - (LS.get('ideabox.wdMid', 0) || 0) > 4 * 36e5;
+    if (old) LS.set('ideabox.wdDay', day); if (late && mid.length) LS.set('ideabox.wdMid', Date.now());
+    [[mid, late], [rest, old]].forEach(([M, go]) => M.forEach(x => { if (wdOn.has(x.id) || (!go && wdGotOnce.has(x.id))) return; wdGotOnce.add(x.id); const c = collection(db, 'wd', x.id, 'w'); (go || !F.getDocsFromCache ? getDocs(c) : F.getDocsFromCache(c)).then(s => wdGot(x.id, s.docs)).catch(() => { }) }))
   }
   IBS.words = () => [...wDocs.values()].flat().filter(w => w.k && w.x).sort((a, b) => a.t - b.t);
   const author = id => { const d = ideaDocs.find(x => x.id === id) || oldDocs.find(x => x.id === id && !isMine('i', id, x.x.by)); return d && !mineShared.has(id) ? d.x.by || '@' : null };
@@ -354,20 +411,23 @@ async function boot() {
     // 前の形の紙も、あだ名が紙ごとに変わるように、書き手の番号を紙ごとの別の名に置きかえる
     const nm = b => inPost(d.id, b) ? me : /^u:/.test(b) ? 'u:' + mask(d.id + b) : b; by0.set(d.id, String(raw.by || ''));
     const by = nm(x.by), reps = (x.reps || []).map(r => ({ ...r, by: nm(r.by) }));
-    return { id: d.id, key: x.key, idea: sdec(String(x.ij || '')) || {}, by, t: x.t || 0, rx: x.rx || {}, reps, aiSeen: x.aiSeen || {} };
+    return { id: d.id, key: x.key, idea: sdec(String(x.ij || '')) || {}, by, t: x.t || 0, rx: x.rx || {}, reps, aiSeen: (({ u, ...a }) => a)(x.aiSeen || {}) };
   };
   let boardReady;
   const boardFirst = new Promise(r => boardReady = r);
   /* 「できた」まで行った紙は、部室の新しい150枚から外れても残す。外れた紙は1枚につき1回だけ読んで、できた紙の番号を端末に覚える */
   const BDN = 150, finX = new Map(), finOn = new Set(), isFin = x => (x.reps || []).some(r => r.k === 'g3' && !/^c:/.test(String(r.by))); let finBusy = 0;
+  // 変わったことは部室の「変わった紙」の知らせで端末に届くので、ここは端末の物を見るだけ。消されていないかは1日1回聞く
+  const finKeep = KEEP && !!F.getCountFromServer; let finDay = finKeep && LS.get('ideabox.finDay', '') === new Date().toDateString();
   const finWatch = () => ((LS.get('ideabox.fin', {}) || {}).ids || []).slice(-40).forEach(id => { if (finOn.has(id)) return; finOn.add(id);
-    onSnapshot(doc(db, 'board', id), d => { if (d.exists()) finX.set(id, { id, data: () => d.data() }); else { if (!finX.delete(id) && d.metadata && d.metadata.fromCache) return; const c = LS.get('ideabox.fin', {}) || {}; if (!(d.metadata && d.metadata.fromCache)) LS.set('ideabox.fin', { ...c, ids: (c.ids || []).filter(k => k !== id) }) } if (redo.b) redo.b() }, () => finOn.delete(id)) });
+    let busy = 0; const ask = () => { if (busy) return; busy = 1; getDoc(doc(db, 'board', id)).then(d => { LS.set('ideabox.finDay', new Date().toDateString()); got(d) }).catch(() => { }).finally(() => { busy = 0 }) }, got = d => { if (d.exists()) finX.set(id, { id, data: () => d.data() }); else { if (!finX.delete(id) && d.metadata && d.metadata.fromCache) return; const c = LS.get('ideabox.fin', {}) || {}; if (!(d.metadata && d.metadata.fromCache)) LS.set('ideabox.fin', { ...c, ids: (c.ids || []).filter(k => k !== id) }) } if (redo.b) redo.b() };
+    if (finKeep) { if (!finDay) ask(); onSnapshot(doc(db, 'board', id), { source: 'cache' }, d => { if (d.exists()) got(d); else ask() }, () => finOn.delete(id)) } else onSnapshot(doc(db, 'board', id), got, () => finOn.delete(id)) });
   const finScan = async lo => {
     if (finBusy) return; finBusy = 1;
     try { for (let i = 0; i < 3; i++) { const c = LS.get('ideabox.fin', {}) || {}, s = await getDocs(query(collection(db, 'board'), where('t', '>', c.t || 0), where('t', '<', lo), orderBy('t'), limit(100))); if (!s.docs.length) break;
       LS.set('ideabox.fin', { t: s.docs[s.docs.length - 1].data().t, ids: [...new Set([...(c.ids || []), ...s.docs.filter(d => isFin(d.data())).map(d => d.id)])] }); finWatch(); if (s.docs.length < 100) break } } catch (e) { console.info('[IDEA BOX] fin', e && e.code) }
   };
-  onSnapshot(query(collection(db, 'board'), orderBy('t', 'desc'), limit(BDN)), mineFirst('b', s => {
+  live('board', collection(db, 'board'), query(collection(db, 'board'), orderBy('t', 'desc'), limit(BDN)), { n: BDN, t: 1, u: 'aiSeen.u' }, mineFirst('b', s => {
     const prev = LS.get('ideabox.board', []) || [];
     const mine = Object.fromEntries(prev.map(p => [p.id, p.mine || {}]));
     base.clear();
@@ -380,7 +440,10 @@ async function boot() {
   // その紙での自分の仮の名（無ければ作る。L は一緒に置く印）
   const tok = k => { const S = OWN.b.get(k); if (S && S.size) return { w: [...S][0], L: [] }; const w = 'n:' + rid(); ownAdd('b', k, w); return { w, L: [['set', ownRef('b', k, w), { p: uid, c: 'b', k, w }]] } };
   // 返信は1つずつ足す（ルールが、1つずつ書き手を確かめる）。前の形のままの紙には、前の形で書く
+  // aiSeen.u＝最後に何か足された時刻（変わった紙だけを読むため。10分きざみにして、細かい時刻は残さない）
+  const stamp = () => Math.floor(Date.now() / 6e5) * 6e5;
   const addReps = async (k, add, up) => {
+    up = add.length || Object.keys(up).length ? { ...up, 'aiSeen.u': stamp() } : up;
     const r = doc(db, 'board', k), anon = V2 && !/^u:/.test(by0.get(k) || '');
     if (!add.length) return Object.keys(up).length ? updateDoc(r, up) : null;
     for (let i = 0; i < add.length; i++) { let q = add[i], L = []; if (anon && q.by === me) { const n = mineTok(k, q); q = { ...q, by: n.w }; L = n.L } const d = { ...(i ? {} : up), reps: arrayUnion(q) }; try { await (L.length ? batch([...L, ['update', r, d]]) : updateDoc(r, d)) } catch (e) { if (L.length) OWN.b.get(k).delete(q.by); throw e } }
@@ -414,7 +477,7 @@ async function boot() {
   let charsReady;
   const charsFirst = new Promise(r => charsReady = r);
   let allChars = [];
-  onSnapshot(query(collection(db, 'chars'), orderBy('t', 'desc'), limit(250)), mineFirst('c', s => {
+  live('chars', collection(db, 'chars'), query(collection(db, 'chars'), orderBy('t', 'desc'), limit(250)), { n: 250, t: 1 }, mineFirst('c', s => {
     allChars = s.docs.slice().reverse().map(d => { const c = { ...sane(d.data()), id: d.id }; c.by = isMine('c', d.id, d.data().by) ? uid : ''; return c });
     LS.set('ideabox.chars.all', allChars);
     charsReady(); refresh();
@@ -436,14 +499,12 @@ async function boot() {
     if (el.m === m) return; el.m = m; el.c = null; el.votes = []; el.ok = false;
     const vq = query(collection(db, 'votes'), where('m', '==', m)), got = s => { if (el.m !== m) return; el.votes = s.docs.map(d => ({ ...sane(d.data()), id: d.id })); if (!(s.metadata && s.metadata.fromCache)) el.ok = true; refresh() };
     onSnapshot(doc(db, 'elec', m), d => { el.c = d.exists() ? sane(d.data().c) : null; refresh() }, () => { });
-    onSnapshot(vq, got, () => { });
+    onSnapshot(vq, { includeMetadataChanges: true }, got, () => { }); // 端末に残っていた古い票だけで1位を決めないように、確かめ終わったか（fromCache）も受け取る
     seeVoted(m); // 自分の票はどれか（本人しか読めない）
-    // 端末に残っていた古い票だけで1位を決めないように、本当の票を1回読みに行く
-    getDocs(vq).then(got).catch(() => { });
   };
   watchMonth(mk());
   const ex = { hof: {}, yaru: [], task: {} };
-  onSnapshot(collection(db, 'elec'), s => {
+  live('elec', collection(db, 'elec'), collection(db, 'elec'), { t: 1 }, s => {
     ex.hof = {}; ex.yaru = []; ex.task = {}; odDocs = {}; odPicks = {};
     s.docs.forEach(d => { const id = d.id, x = d.data();
       if (id.startsWith('hof_')) { try { ex.hof[x.m] = sane(JSON.parse(x.h)) } catch (e) { } }
@@ -689,7 +750,7 @@ async function boot() {
     return L.filter(Boolean).sort((a, b) => b.ids.length - a.ids.length);
   };
   IBS.flagDo = async (f, a, r) => {
-    if (a === 'rep') return runTransaction(db, async tx => { const q = doc(db, 'board', f.k), g = await tx.get(q); if (g.exists()) tx.update(q, { reps: (g.data().reps || []).filter(z => !(String(z.text || '') === r.text && (z.t || 0) === r.t)) }) });
+    if (a === 'rep') return runTransaction(db, async tx => { const q = doc(db, 'board', f.k), g = await tx.get(q); if (g.exists()) tx.update(q, { 'aiSeen.u': stamp(), reps: (g.data().reps || []).filter(z => !(String(z.text || '') === r.text && (z.t || 0) === r.t)) }) });
     if (a === 'del') { // 同じ紙が、箱と部室の両方にあれば、どちらも消す
       const twin = f.c === 'i' ? (await getDocs(query(collection(db, 'board'), where('key', '==', f.k)))).docs.map(d => ['board', d.id]) : [['ideas', f.key]];
       await deleteDoc(doc(db, fCol[f.c], f.k)); await Promise.all(twin.map(([c, k]) => deleteDoc(doc(db, c, k)))) }

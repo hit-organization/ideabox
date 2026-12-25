@@ -42,7 +42,7 @@ async def main():
     nm=await pg.evaluate("JSON.parse(localStorage['ideabox.board']).map(p=>p.id+p.by+p.reps.map(r=>r.by))");assert 'membertwo' not in str(nm),nm
     await pg.evaluate("location.hash='#kanri'");await pg.wait_for_selector('#axAN');await pg.click('#axAN');await pg.wait_for_function("/件をうつす/.test(document.querySelector('#axAN').textContent)")
     n=await pg.inner_text('#axAN');assert n.startswith('9件'),n
-    await pg.locator('#axAN').scroll_into_view_if_needed();await pg.screenshot(path=OUT+'/anon_admin.png')
+    await pg.evaluate("document.querySelector('#axAN').scrollIntoView({block:'center'})");await pg.screenshot(path=OUT+'/anon_admin.png')
     await pg.click('#axAN');await pg.get_by_role('button',name='うつす',exact=True).click();await pg.wait_for_function("/うつし終わって/.test(document.querySelector('#admw').textContent)")
     o=await pg.evaluate(OPEN);assert 'memberone' not in o and 'membertwo' not in o,o
     B=await pg.evaluate(GET,'board/b1');R=B['reps'];assert [r['text'] for r in R]==['返信1','AI','返信2','試した'] and R[0]['by']==R[2]['by']!=R[3]['by']==B['by'] and R[1]['by']=='c:g' and R[3]['k']=='g1' and B['rx']=={'like':2},B

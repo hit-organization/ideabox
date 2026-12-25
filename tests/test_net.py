@@ -27,7 +27,7 @@ async def opened(b,vp,n): # つながらずに開く
   if await pg.locator('#tpage.on').count():
     await pg.fill('#rin','返したいこと');k=await pg.evaluate("JSON.stringify(IB.club.board())");await pg.click('#rgo');assert await pg.input_value('#rin')=='返したいこと' and '電波がない' in await pg.evaluate(T);assert k==await pg.evaluate("JSON.stringify(IB.club.board())");await pg.click('#tClose')
   # 電波が戻る：ホームで何もしていなければ、自分でつなぎ直して1枚だけ入る
-  await join(c);await pg.evaluate("location.hash=''");await pg.wait_for_timeout(1200);await pg.evaluate("dispatchEvent(new Event('online'))");await pg.wait_for_function("window.IBS&&IBS.on",timeout=20000);await pg.wait_for_function(UN+"===0")
+  await join(c);await pg.evaluate("location.hash=''");await pg.wait_for_timeout(1200);await pg.evaluate("setTimeout(()=>dispatchEvent(new Event('online')),50);0");await pg.wait_for_function("window.IBS&&IBS.on",timeout=20000);await pg.wait_for_function(UN+"===0")
   assert await pg.evaluate(I)==['届かない所の紙'],await pg.evaluate(I);await pg.wait_for_function(T+".includes('箱に届きました')");assert await pg.evaluate(SG)==''
   print(n,'errors',[x for x in e if 'ERR_' not in x]);await c.close()
 async def live(b): # 使っている途中で切れる

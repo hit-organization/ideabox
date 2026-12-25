@@ -20,7 +20,7 @@ async def ctx(b,uid,**k):
     if n=='firebase-auth.js':return await r.fulfill(path=ibtest.MOCK+n,content_type='text/javascript')
     if n=='firebase-firestore.js':
       v=r.request.url.replace('firebase-firestore.js','real-firestore.js')
-      return await r.fulfill(content_type='text/javascript',body=f"export * from '{v}';import{{initializeFirestore as I,connectFirestoreEmulator as C}} from '{v}';export const initializeFirestore=(a,o)=>{{const d=I(a,{{...o}});C(d,'127.0.0.1',8099,{{mockUserToken:{{user_id:window.__UID}}}});window.__DB=d;return d}}")
+      return await r.fulfill(content_type='text/javascript',body=f"export * from '{v}';import{{initializeFirestore as I,connectFirestoreEmulator as C}} from '{v}';export const initializeFirestore=(a,o)=>{{const d=I(a,{{...o}});C(d,window.__EMU||'127.0.0.1',8099,{{mockUserToken:{{user_id:window.__UID}}}});window.__DB=d;return d}}")
     if n=='real-firestore.js':n='firebase-firestore.js'
     import re;await r.fulfill(body=re.sub(r'firebasejs/[0-9.]+/','firebasejs/10.12.2/',open(FB+n).read()),content_type='text/javascript')
   await c.route('https://www.gstatic.com/firebasejs/**',rt)
@@ -40,4 +40,4 @@ async def main():
     await pg.evaluate("document.querySelectorAll('.stc.on').forEach(e=>e.classList.remove('on'))");await post(pg,'切れたまま開いた');await pg.wait_for_timeout(4500);print('   案内:',await pg.inner_text('#toast'))
     st['cdn']=True;await pg.goto(ibtest.U);await pg.wait_for_timeout(9000);print('5 つながって開き直した',await pg.evaluate("[IBS.on,JSON.parse(localStorage['ideabox.v1']).map(x=>x.text)]"),texts());assert texts()==['切れたまま開いた','途中で切れた','電波あり'];print('errors',[x for x in e if 'ERR_' not in x][:3])
     await b.close()
-asyncio.run(main())
+if __name__=="__main__":asyncio.run(main())
