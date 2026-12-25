@@ -30,9 +30,9 @@ if (CONF && CONF.apiKey) {
   boot().then(() => clearTimeout(slow)).catch(e => { clearTimeout(slow); IBS.failed = true; try { window.dispatchEvent(new Event('ib-ready')) } catch (_) { } console.warn('[IDEA BOX] 共有につながりませんでした。', e); if (document.documentElement.classList.contains('gating')) failGate(); else ungate() });
 }
 function failGate() {
+  gateCss(); document.querySelectorAll('.gate').forEach(e => e.remove());
   const g = document.createElement('div'); g.className = 'gate';
-  g.style.cssText = 'position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#0b0806;color:#f6e2b4;font:400 15px/1.7 sans-serif;text-align:center;padding:24px';
-  g.innerHTML = '<div>うまくつながりませんでした。<br>電波のよい所で、もう一度開いてください。<br><br><button style="padding:12px 26px;border-radius:22px;border:0;background:#c8261c;color:#fff;font:inherit">もう一度</button></div>';
+  g.innerHTML = '<div class="gbox" role="alert"><h2>つながりません</h2><p>電波のよい所で、<br>もう一度ためしてください。</p><button type="button">もう一度</button></div>';
   g.querySelector('button').onclick = () => location.reload();
   document.body.appendChild(g);
 }
@@ -249,7 +249,8 @@ async function boot() {
     q.forEach(id => { if (mineShared.has(id)) { left.push(id); deleteDoc(doc(db, 'ideas', id)).catch(() => { }) } });
     LS.set('ideabox.unpost', left);
   }
-  IBS.repost = async idea => { try { await deleteDoc(doc(db, 'ideas', idea.id)) } catch (e) { } return IBS.postIdea(idea) };
+  // そのまま上書きする（途中で電波が切れても、箱から紙が消えない）。ルールが前のままのときだけ、消してから入れ直す
+  IBS.repost = async idea => { const old = rawIdeas.find(x => x.id === idea.id); try { await setDoc(doc(db, 'ideas', idea.id), { ij: JSON.stringify(pub(idea)), genre: idea.genre || 'other', by: uid, t: old && old.t || Date.now() }) } catch (e) { if (!/permission/.test(String(e && (e.code || e.message)))) return; try { await deleteDoc(doc(db, 'ideas', idea.id)) } catch (_) { } return IBS.postIdea(idea) } };
 
   /* ---------- 引いた紙への一言（書いた人だけが読める） ---------- */
   // words/{書いた人のuid}/w/{紙のid}_{返した人} に置く。開いたら自分の紙に写して、ここからは消す（word.js）
@@ -552,17 +553,24 @@ async function boot() {
   IBS.admChars = () => allChars.slice();
   IBS.admDel = (col, id) => deleteDoc(doc(db, col, id));
 
+  /* ---------- アプリの感想（だれの答えかは残さない。読めるのは管理者だけ） ---------- */
+  const askMark = r => doc(db, 'askdone', r + '_' + PID);
+  IBS.surveyDone = async r => (await getDoc(askMark(r))).exists();
+  IBS.surveySend = (r, a, x) => runTransaction(db, async tx => {
+    const id = [...crypto.getRandomValues(new Uint8Array(12))].map(n => (n % 36).toString(36)).join('');
+    tx.set(doc(db, 'ask', id), { r, a, x }); tx.set(askMark(r), { r }) });
+  IBS.surveyRead = async r => (await getDocs(query(collection(db, 'ask'), where('r', '==', r)))).docs.map(d => ({ id: d.id, ...sane(d.data()) })).sort((a, b) => a.id < b.id ? -1 : 1);
+
   await Promise.race([Promise.all([boardFirst, charsFirst]), new Promise(r => setTimeout(r, 8000))]);
   IBS.uid = uid; IBS.me = me; IBS.on = true; try { window.dispatchEvent(new Event('ib-ready')) } catch (e) { }
   document.documentElement.dataset.shared = '1';
   refresh();
 }
 
-/* 合言葉の画面 */
-function askWord(tryWord) {
-  return new Promise(done => {
-    const st = document.createElement('style');
-    st.textContent = `.gate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,rgba(30,22,14,.86),rgba(4,3,2,.97));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px}
+/* 合言葉の画面と、つながらないときの画面の見た目 */
+function gateCss() {
+  const st = document.createElement('style');
+  st.textContent = `.gate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,rgba(30,22,14,.86),rgba(4,3,2,.97));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px}
 .gate .gbox{width:min(340px,100%);display:grid;gap:14px;justify-items:center;padding:26px 22px 22px;border-radius:14px;background:linear-gradient(#3a2a1a,#22180e);box-shadow:inset 0 0 0 3px #c9a45e,inset 0 0 0 5px #22180e,0 18px 40px rgba(0,0,0,.6);color:#f6e2b4;text-align:center}
 .gate h2{margin:0;font:400 26px/1.1 var(--f-sign,sans-serif);color:#ffe9b0;letter-spacing:.04em}
 .gate p{margin:0;font:400 13px/1.6 var(--f-ui,sans-serif);opacity:.85}
@@ -570,7 +578,13 @@ function askWord(tryWord) {
 .gate button{width:100%;min-height:50px;border-radius:25px;border:0;font:400 17px/1 var(--f-ui,sans-serif);color:#fff;background:radial-gradient(circle at 40% 30%,#ff8a70,#c8261c 60%,#6e0c08);box-shadow:0 5px 0 #4a0805;cursor:pointer}
 .gate button:active{transform:translateY(4px);box-shadow:0 1px 0 #4a0805}
 .gate .ng{min-height:18px;font:400 13px/1.4 var(--f-ui,sans-serif);color:#ff9b8a}`;
-    document.head.appendChild(st);
+  document.head.appendChild(st);
+  return st;
+}
+/* 合言葉の画面 */
+function askWord(tryWord) {
+  return new Promise(done => {
+    const st = gateCss();
     const g = document.createElement('div'); g.className = 'gate';
     g.innerHTML = '<form class="gbox"><h2>合言葉は？</h2><p>IDEA BOXは部員だけの場所です。<br>Discordのチャンネルに書いてある合言葉を入れてください。</p><input name="w" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="合言葉" maxlength="40"><div class="ng" role="status"></div><button type="submit">入る</button></form>';
     document.body.appendChild(g);

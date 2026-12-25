@@ -71,6 +71,9 @@
   `people`/`xlink`/`pv`（端末つなぎ・保管庫の預け先）、`xfer`（引き継ぎ番号）、`aifuse`（AI合成の結果）、`meta/ai`、`meta/aiday`、`meta/admin`（お知らせ・整備中・AI停止・全員更新 `minBuild`・全部リセット `reset`）、`admins`。
 - 端末の保存（localStorage、キーは `ideabox.*`）：保管庫 `ideabox.v1`、メダル、部品屋 `ideabox.shop`、引いた履歴 `ideabox.gotx` など。
 - 端末をつなぐ：つなぎ番号で同じ `pid` を共有し、保管庫を `pv/{pid}` 経由で同期。「保管庫をそろえ直す」ボタンあり。
+- アプリの感想（`survey.js`）：`meta/admin.survey {on,id}` が今の回。答えは `ask/{でたらめな番号}`（回・えらんだ3つ・一言だけ。番号も時刻も入れない）、1人1回の印は `askdone/{回}_{人}`。**答えと人をつなぐ物を足さない。** 質問は `survey.js` の先頭。
+- 総選挙の順位は人の票だけ（`tally` の `h`）。AI部員の票は「推し」として見せるだけで、順位に足さない。
+- ルールの確かめ：`tests/rules_check.mjs`（Firestoreエミュレータが要る。ふだんのテストには入らない）。
 - 全部リセット（管理画面）：ideas と board を消し、`meta/admin.reset` を立てる → 各端末が保管庫と預け先を空にする。今月の総選挙はキー `年-月-r…` で作り直し。
 - はじまりの紙：`SAMPLES`（ジャンルごとに5枚、計25枚、「起業部」の札）はいつも箱に入っている。
 - AI：Firebase AI Logic（Gemini）。合成は1端末1日6回・部全体1日40回。管理画面で止められる。

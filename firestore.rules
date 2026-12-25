@@ -49,6 +49,8 @@ service cloud.firestore {
     match /ideas/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && request.resource.data.by == uid() && small('ij', 300000);
+      // 書き直し：書いた本人だけ。持ち主は変えられない
+      allow update: if signedIn() && mine(resource.data.by) && request.resource.data.by == uid() && small('ij', 300000);
       allow delete: if signedIn() && (mine(resource.data.by) || isAdmin());
     }
     // 引いた紙への一言。読めるのは紙を書いた人だけ。1枚に1人1回、40字まで。
@@ -67,7 +69,8 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if signedIn() && request.resource.data.by == 'u:' + uid() && small('ij', 300000);
       allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx', 'reps', 'aiSeen'])
-                    && request.resource.data.reps.size() <= 300;
+                    // 返信は足すだけ。ほかの人の返信を消したり書きかえたりはできない
+                    && request.resource.data.reps.hasAll(resource.data.reps) && request.resource.data.reps.size() <= 300;
       allow delete: if signedIn() && (isAdmin() || resource.data.by == 'u:' + uid() || resource.data.by.split(':')[1] in prevs() || resource.data.by.split(':')[1] in pals());
     }
     // 工房で生まれたキャラ。
@@ -81,10 +84,33 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if signedIn();
     }
+    // 票を入れられるのは、その月の25日12:00（日本時間）まで
+    function jst() { return request.time + duration.value(9, 'h'); }
+    function voting(m) { return m.matches(string(jst().year()) + '-' + string(jst().month()) + '(-r.*)?')
+                                && (jst().day() < 25 || (jst().day() == 25 && jst().hours() < 12)); }
     match /votes/{vid} {
       allow read: if signedIn();
-      allow create, update: if signedIn() && request.resource.data.by == uid()
+      allow create, update: if signedIn() && voting(request.resource.data.m) && request.resource.data.by == uid()
                             && vid == request.resource.data.m + '_' + pid();
+    }
+    // アプリの感想。だれの答えかは残さない（番号も時刻も書けない）。読めるのは管理者だけ。
+    // 1人1回：答えと一緒に「答えた印」（askdone）を置く。印は、答えとはつながらない。
+    function askmark(r) { return /databases/$(database)/documents/askdone/$(r + '_' + pid()); }
+    match /ask/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['r', 'a', 'x'])
+                    && request.resource.data.r == get(/databases/$(database)/documents/meta/admin).data.survey.id
+                    && get(/databases/$(database)/documents/meta/admin).data.survey.on == true
+                    && request.resource.data.a is list && request.resource.data.a.size() == 3
+                    && request.resource.data.a[0] is string && request.resource.data.a[0].size() <= 30
+                    && request.resource.data.a[1] is string && request.resource.data.a[1].size() <= 30
+                    && request.resource.data.a[2] is string && request.resource.data.a[2].size() <= 30
+                    && request.resource.data.x is string && request.resource.data.x.size() <= 200
+                    && !exists(askmark(request.resource.data.r)) && existsAfter(askmark(request.resource.data.r));
+    }
+    match /askdone/{id} {
+      allow get: if signedIn() && id.matches('.*_' + pid());
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['r']) && id == request.resource.data.r + '_' + pid();
     }
     // AI部員が動く順番の記録
     match /meta/ai {

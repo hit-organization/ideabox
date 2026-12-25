@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261225012359">
+<meta name="ib-build" content="20261225014736">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.4.1">
+<meta name="ib-version" content="2.5.0">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -1326,7 +1326,7 @@ function saveAll(L){const before=store.get();if(!store.set(L))return;{const keep
   if(b.deleted)IBS.postIdea(x);else if(IBS.isShared&&IBS.isShared(x.id)&&(b.text!==x.text||b.genre!==x.genre))IBS.repost(x)})}}
 function upd(id,fn){const L=all(),x=L.find(y=>y.id===id);if(x){fn(x);saveAll(L)}return x}
 window.ask=(t,p,ok,danger)=>new Promise(res=>{const a=document.getElementById('ask');document.getElementById('askT').textContent=t;document.getElementById('askP').textContent=p;const y=document.getElementById('askY'),n=document.getElementById('askN');y.textContent=ok;y.classList.toggle('red',!!danger);a.classList.add('on');const done=v=>{a.classList.remove('on');y.onclick=n.onclick=a.onclick=null;res(v)};y.onclick=e=>{e.stopPropagation();done(true)};n.onclick=e=>{e.stopPropagation();done(false)};a.onclick=e=>{if(e.target===a)done(false)}});
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,1800)}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);/* 長い文ほど長く出す（2.4〜6秒） */tt=setTimeout(()=>t.style.opacity=0,Math.min(6000,Math.max(2400,1300+String(m).length*95)))}
 
 /* ---- 追加の音 ---- */
 function thud(){const c=ac();if(!c)return;const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(45,t+.18);env(c,g,t,.004,.7,.22);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.3);const n=noise(c,.2),f=c.createBiquadFilter(),g2=c.createGain();f.type='bandpass';f.frequency.value=1600;env(c,g2,t,.002,.25,.15);n.connect(f).connect(g2).connect(c.destination);n.start(t)}
@@ -1764,8 +1764,8 @@ var gp=()=>document.documentElement.classList.contains('boxmode')?'img/craft/':'
 const TOOLS=[{id:'t_gift',img:'tl_gift',n:'AI部員の好物',ic:'🍬',p:25,have:()=>medalGet().gifts||0,buy:()=>{const M=medalGet();M.gifts=(M.gifts||0)+1;ls.set(MK,M);toast('好物を1つ買いました（AI部員の「あげる」から渡せる）')}},
  {id:'t_ticket',img:'tl_ticket',n:'部品ガチャ券',ic:'🎟',p:90,have:()=>medalGet().tickets||0,buy:()=>{const M=medalGet();M.tickets=(M.tickets||0)+1;ls.set(MK,M);toast('ガチャ券を1枚買いました')}},
  {id:'t_redraw',img:'tl_redraw',n:'今日の1枚 引き直し',ic:'🔁',p:40,can:()=>{const s=ls.get('ideabox.stamp',{})||{};return s.used===todayS()},why:'今日の1枚をまだ引いていません',buy:()=>{const s=ls.get('ideabox.stamp',{})||{};s.used='';ls.set('ideabox.stamp',s);try{dispatchEvent(new Event('ib-store'))}catch(e){}toast('今日の1枚がもう一度引けます')}}];
-const TOOLS2=[{id:'t_odai',img:'tl_odai',n:'次のお題の候補を見る',ic:'📜',p:30,buy:()=>{toast(window.__nextTheme());}},
- {id:'t_aff',img:'tl_aff',n:'みんなにおやつ',ic:'🍪',p:60,buy:()=>{chars().forEach(c=>affAdd(c.id,10));toast('AI部員みんなが喜んでいます')}},
+const TOOLS2=[{id:'t_odai',img:'tl_odai',n:'お題の下見',ic:'📜',p:30,buy:()=>{toast(window.__nextTheme());}},
+ {id:'t_aff',img:'tl_aff',n:'みんなのおやつ',ic:'🍪',p:60,buy:()=>{chars().forEach(c=>affAdd(c.id,10));toast('AI部員みんなが喜んでいます')}},
  {id:'t_gold',img:'tl_gold',n:'今日だけ金のネオン',ic:'✨',p:40,buy:()=>{ls.set('ideabox.goldday',todayS());shopApply();toast('今日はホームのネオン管が金色！')}}];
 
 function openShop(){if(document.querySelector('.shop2'))return;const D=document.createElement('div');D.className='shop2';D.setAttribute('role','dialog');D.setAttribute('aria-label','部品屋');
@@ -1787,7 +1787,7 @@ function openShop(){if(document.querySelector('.shop2'))return;const D=document.
  const BX=document.documentElement.classList.contains('boxmode')&&window.IBBox&&IBBox.garland;const TABS=[['deal','今日の掛け値'],['theme',BX?'季節の飾り':'ホームの飾り'],['tool','道具'],['furn','部屋の家具'],['paper','紙の柄'],['ink','インク'],['seal','封ろう'],['plate','ネオン管'],['glass','替えガラス'],['win','窓の電球'],['emb','看板の飾り'],['hat','部員の帽子'],['masc','看板の部員'],['cat','路地の猫'],['gacha','ガチャ']].filter(([k])=>!offSale({k}));let tab='deal';
  const icon=x=>x.k==='theme'?(x.v?`<img class="sic" src="img/craft/d_${x.v}0.webp" alt="">`:'<i class="sic none">なし</i>'):x.k==='furn'?`<img class="sic" src="${gp()}fu_${x.v}.webp" alt="">`:(x.k==='paper'||x.k==='ink'||x.k==='seal')?`<i class="sic sw sw-${x.k} v-${x.v||'std'}">${x.k==='ink'?'あ':x.k==='paper'?'<b>紙</b>':''}</i>`:x.ic?`<img class="sic" src="img/it_${x.ic}.webp" alt=""${x.f?` style="--sf:${x.f};filter:${x.f}"`:''}>`:x.k==='hat'?(x.v?`<img class="sic px" src="img/hat_${x.v}.webp" alt="">`:'<i class="sic none">なし</i>'):x.k==='cat'?`<svg class="sic" viewBox="0 0 64 40"><g fill="${x.v}"><path d="M8 22c0-7 8-11 18-11h14c6 0 9-3 11-6l2-4 3 6 3-5 1 8c2 3 2 8-1 11-2 2-5 3-8 3H22c-7 0-14-1-14-2z"/><path d="M9 21C3 19 1 13 3 7c1-3 4-3 4 0-1 5 0 9 4 11z"/><rect x="14" y="26" width="4" height="12" rx="2"/><rect x="40" y="26" width="4" height="12" rx="2"/><rect x="20" y="26" width="4" height="12" rx="2"/><rect x="46" y="26" width="4" height="12" rx="2"/></g><circle cx="56" cy="13" r="1.4" fill="#ffd34d"/></svg>`:'<i class="sic none">なし</i>';
  /* 札の名前は、ことばの切れ目でだけ折り返す */
- const tagN=n=>esc(n.replace(/一式$/,'').replace('部品ガチャ券','ガチャ券')).replace(/(黄色い|歯車の|本の|大きな|観葉|小さな|ゲーム|星の|古い|AI部員の|今日の1枚|次のお題を|みんなに|ピンクの)(?=.)/g,'$1<wbr>').replace(/（(\d+)）$/,'<wbr>（$1）');
+ const tagN=n=>esc(n.replace(/一式$/,'').replace('部品ガチャ券','ガチャ券')).replace(/(黄色い|歯車の|本の|大きな|観葉|小さな|ゲーム|星の|古い|AI部員の|今日の1枚|次のお題を|みんなの|ピンクの)(?=.)/g,'$1<wbr>').replace(/（(\d+)）$/,'<wbr>（$1）');
  const tagOf=(x,o)=>{if(x.k==='theme'&&x.v&&!o.own.includes(x.id)&&!decoSeason(x.v)){const D=DECO[x.v];return `<span class="shtag"><small>${tagN(x.n.split('：')[1])}</small><b class="soon">${D.mon[0][0]}月に入荷</b></span>`}if(x.k==='furn'){const own=o.own.includes(x.id),on=(o.furn||[]).includes(x.id),pr=priceOf(x);return `<span class="shtag${on?' eq':''}"><small>${tagN(x.n.split('：')[1])}</small><b>${own?(on?'部屋にある':'部屋に置く'):x.rare?'ガチャ限定':(pr!==x.p?`<s>${x.p}</s>`:'')+`<i class="mdi"></i>${pr}`}</b></span>`}const own=o.own.includes(x.id),eq=(o.eq[x.k]||(SHOP.find(y=>y.k===x.k)||{}).id)===x.id,pr=priceOf(x),deal=pr!==x.p;
   return `<span class="shtag${eq?' eq':''}"><small>${tagN(x.n.split('：')[1]||x.n)}</small><b>${own?(eq?'つけている':'つける'):x.rare?'ガチャ限定':(deal?`<s>${x.p}</s>`:'')+`<i class="mdi"></i>${pr}`}</b></span>`};
  const shelf=(L,o,cush)=>{const rows=[];for(let i=0;i<L.length;i+=3)rows.push(L.slice(i,i+3));return rows.map(r=>`<div class="shf">${r.map(x=>`<button class="si${x.rare?' rare':''}${o.own.includes(x.id)?' own':''}" data-id="${x.id}">${cush?'<img class="cush" src="img/shop_cushion.webp" alt="">':''}${icon(x)}${tagOf(x,o)}</button>`).join('')}<img class="shboard" src="img/shop_shelf.webp" alt=""></div>`).join('')};
@@ -4375,6 +4375,7 @@ html.stb #bgblur{filter:none!important;background:#120b07!important;opacity:1!im
 @keyframes bbtn{50%{filter:drop-shadow(0 0 14px rgba(255,60,60,.8))}}
 
 /* ===== 管理者：お知らせ・メンテナンス・管理画面 ===== */
+.svb{display:grid;grid-template-columns:minmax(0,1fr) 34% 2em;gap:10px;align-items:center;font-size:16px;line-height:1.5;padding:5px 0}.svb i{height:8px;border-radius:4px;background:linear-gradient(90deg,#e0b45c var(--w),#ffffff1c 0)}.svb b{text-align:right}.svx{margin:8px 0;padding:12px 14px;border-radius:4px;background:#ffffff12;font-size:16px;line-height:1.6;overflow-wrap:anywhere}#admw h4{margin:18px 0 4px;font-size:16px}
 .annb{position:fixed;z-index:58;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 54px);translate:-50% 0;width:min(520px,calc(100vw - 20px));box-sizing:border-box;display:flex;align-items:flex-start;gap:10px;padding:10px 12px 10px 14px;border-radius:10px;background:linear-gradient(#1c1712,#100c09);box-shadow:inset 0 0 0 1.5px #c9a45e,0 8px 18px rgba(0,0,0,.6);color:#fff1d6;font:400 13px/1.55 var(--f-ui)}
 .annb b{flex:none;padding:3px 8px;border-radius:99px;background:#c8261c;color:#fff;font:400 11px/1.3 var(--f-ui)}
 .annb p{margin:0;flex:1;white-space:pre-wrap;word-break:break-word}
@@ -4594,6 +4595,15 @@ html:not([data-hm]) #decoFx{display:none}
  let tab='board',busy=false;
  const openAdm=()=>{P.classList.add('on');paint()};
  const close=()=>{P.classList.remove('on')};
+ /* アプリの感想：はじめる・終わる・結果を見る。だれの答えかは、ここにも出ない */
+ let svR=null;
+ const svy=a=>{const s=a.survey||{},Q=window.IBQ||[],R=svR&&svR.id===s.id?svR.L:null;
+  const res=R?(R.length?Q.map((q,i)=>{const o=q.o.map(t=>[t,R.filter(r=>r.a&&r.a[i]===t).length]);return `<h4>${esc(q.t)}</h4>${o.map(([t,n])=>`<div class="svb"><span>${esc(t)}</span><i style="--w:${n/R.length*100}%"></i><b>${n}</b></div>`).join('')}`}).join('')+`<h4>ひとこと</h4>${R.filter(r=>r.x).map(r=>`<p class="svx">${esc(r.x)}</p>`).join('')||'<small>まだありません</small>'}`:'<small>まだ答えがありません</small>'):'';
+  return `<section><h3>アプリの感想</h3><small>左上のメニューに出ます。1人1回。だれの答えかは、ここにも出ません。</small><div class="adrow">${s.on?'<button class="adb gray" id="axSOff">終わる</button>':'<button class="adb" id="axSOn">はじめる</button>'}${s.id?`<button class="adb" id="axSR">${R?`読み直す（${R.length}人）`:'結果を見る'}</button>`:''}${s.on?'<i class="adst on">受付中</i>':''}</div>${res}</section>`};
+ const svyOn=()=>{const s=A().survey||{},on=(i,f)=>{const b=$(i);if(b)b.onclick=async()=>{b.disabled=true;try{await f()}catch(e){console.warn(e);toast('できませんでした（ルールを確認）')}paint()}};
+  on('#axSOn',async()=>{if(!await ask('感想を集めますか？',s.id?'新しい回として始めます。前の回の結果は、この画面では見られなくなります。':'全員のメニューに「感想を聞かせて」が出ます。','はじめる'))return;await IBS.surveyRead('test');await IBS.admSet({survey:{on:true,id:'s'+Date.now().toString(36)}});svR=null;toast('はじめました')});
+  on('#axSOff',async()=>{await IBS.admSet({survey:{on:false,id:s.id}});toast('終わりました。結果はここで見られます')});
+  on('#axSR',async()=>{svR={id:s.id,L:await IBS.surveyRead(s.id)}})};
  const paint=async()=>{if(!(window.IBS&&IBS.on)){W.innerHTML='<header><h2>管理</h2><button class="adx" id="axX">閉じる</button></header><section>共有につながってから開いてください。</section>';$('#axX').onclick=close;return}
   if(!ADM()){W.innerHTML=`<header><h2>管理者になる</h2><button class="adx" id="axX">閉じる</button></header><section><h3>管理者の合言葉</h3><small>部の合言葉とは別の、管理者だけの合言葉です。Firebaseのルールに書いたものと同じものを入れてください。</small><input type="password" id="axW" autocomplete="off"><div class="adrow"><button class="adb" id="axGo">入る</button></div></section>`;
    $('#axX').onclick=close;$('#axGo').onclick=async()=>{const ok=await IBS.adminJoin($('#axW').value.trim());if(ok){toast('管理者になりました');apply();paint()}else toast('合言葉がちがいます')};return}
@@ -4603,13 +4613,14 @@ html:not([data-hm]) #decoFx{display:none}
   W.innerHTML=`<header><h2>管理</h2><button class="adx" id="axX">閉じる</button></header>
   <section><h3>いまの状態</h3><div class="adkv"><b>この端末の版</b><span>${esc(BUILD)}</span><b>メンテナンス</b><span><i class="adst${m.on?' on':''}">${m.on?'整備中':'ふつう'}</i></span><b>合成AI</b><span><i class="adst${a.aiOff?' on':''}">${a.aiOff?'停止中':'動いている'}</i>${left!=null?`　今日あと${left}回`:''}</span><b>箱の紙</b><span>${I.length}枚</span><b>掲示板</b><span>${B.length}枚</span><b>誕生キャラ</b><span>${C.length}体</span></div></section>
   <section><h3>お知らせ</h3><small>全員のホーム上部に出ます。×で閉じた人には、内容を変えるまで出ません。</small><textarea id="axN" maxlength="300" placeholder="例：12/20の部会で総選挙の結果を発表します">${esc(n.text||'')}</textarea><div class="adrow"><button class="adb" id="axNOn">出す</button><button class="adb gray" id="axNOff">消す</button>${n.on?'<i class="st on">表示中</i>':''}</div></section>
+  ${svy(a)}
   <section><h3>メンテナンス（緊急停止）</h3><small>オンにすると、管理者以外は「整備中」の画面だけになります。データは消えません。</small><input type="text" id="axM" maxlength="200" placeholder="表示する文（空なら決まった文）" value="${esc(m.msg||'')}"><div class="adrow"><button class="adb red" id="axMOn">止める</button><button class="adb gray" id="axMOff">再開する</button></div></section>
   <section><h3>合成AI</h3><small>無料枠が心配なときや、変な答えが出るときに止められます。止めている間は決まった文が出ます。</small><div class="adrow"><button class="adb ${a.aiOff?'gray':'red'}" id="axAI">${a.aiOff?'AIを再開する':'AIを止める'}</button></div></section>
   <section><h3>全員を最新版にする</h3><small>不具合を直したあとに押すと、古い版を開いている全員の画面が自動で読み直されます（この端末の版が基準）。</small><div class="adrow"><button class="adb" id="axUp">全員を更新</button>${a.minBuild?`<small style="margin:0">前回：${esc(a.minBuild)}</small>`:''}</div></section>
   <section><h3>全部リセット</h3><small>みんなの投稿・掲示板・全員の保管庫（引いた紙と自分の紙）を消して、はじめの状態にします。メダル・部品・AI部員・キャラは残ります。戻せません。</small><div class="adrow"><button class="adb red" id="axRs">全部リセット</button>${a.reset?`<small style="margin:0">前回：${new Date(a.reset).toLocaleString('ja-JP')}</small>`:''}</div></section>
   <section><h3>紙の管理</h3><small>不適切なものを消せます。消すと全員の画面から消え、戻せません。</small><div class="adtabs"><button data-t="board" aria-pressed="${tab==='board'}">掲示板 ${B.length}</button><button data-t="ideas" aria-pressed="${tab==='ideas'}">箱の紙 ${I.length}</button><button data-t="chars" aria-pressed="${tab==='chars'}">キャラ ${C.length}</button></div>
    <div id="axL">${list.length?list.map(x=>`<div class="adli"><div><p>${x.txt}</p><small>${x.sub}</small></div><button class="adb red" data-del="${esc(x.col)}|${esc(x.id)}">消す</button></div>`).join(''):'<small>ありません</small>'}</div></section>`;
-  $('#axX').onclick=close;
+  $('#axX').onclick=close;svyOn();
   const set=async(patch,msg)=>{if(busy)return;busy=true;try{await IBS.admSet(patch);toast(msg)}catch(e){toast('保存できませんでした（ルールを確認）')}busy=false;paint()};
   $('#axNOn').onclick=()=>{const v=$('#axN').value.trim();if(!v){toast('文を入れてください');return}set({notice:{on:true,text:v,t:Date.now()}},'お知らせを出しました')};
   $('#axNOff').onclick=()=>set({notice:{on:false,text:'',t:Date.now()}},'お知らせを消しました');
@@ -4655,12 +4666,16 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  <div class="bmenu"><button data-go="[data-room=vault]"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 7c9-1 19-1 28 0l-1 27c-9 1-18 1-26 0zM6 16c9 1 19 0 28 0M7 25c9 0 18 1 26 0M17 11.500h7M17 20.500h7M17 29.500h6"/></svg>保管庫</button><button data-go="[data-room=lab]"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 6h11M17 6v10L8 32c-1 2 0 3 2 3h21c2 0 3-1 2-3l-9-16V6M13 25c5-2 9 2 15 0"/><circle cx="18" cy="30" r="1.400"/></svg>工房</button><button data-go="[data-room=arcade]"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 13c6-1 12-1 18 0 6 1 9 17 5 19-3 1-6-5-8-6h-11c-2 1-5 7-8 6-4-2-2-18 4-19zM13 17v7M9.500 20.500h7"/><circle cx="27" cy="19" r="1.500"/><circle cx="30" cy="23" r="1.500"/></svg>ゲーム広場</button><button data-go="[data-room=club]"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 35V6c7-1 15-1 22 0v29M5 35c10-1 20 0 30 0M15 10c4 0 8 0 11 1v24M25 22v2"/></svg>部室</button></div>
  <div class="bdim"></div>
  <nav class="bside" aria-label="そのほか"><button class="bclose" aria-label="閉じる">✕</button>
-  <button data-go="#hofc">総選挙<i data-from="#hofS"></i></button>
-  <button data-go="#dkOd">今週のお題<i data-from="#dkOdT"></i></button>
+  <button id="bxAsk" class="nw" hidden>感想を聞かせて<i>1分</i></button>
+  <h3>今日</h3>
   <button data-go="#dkTd">今日の1枚<i data-from="#dkTdN"></i></button>
   <button data-go="#dkSt">出勤カード<i data-from="#dkStN"></i></button>
-  <button data-go="#mdc">メダル・お知らせ<i data-from="#mdN"></i></button>
-  <button data-go="#shopB">部品屋</button>
+  <h3>部</h3>
+  <button data-go="#dkOd">今週のお題<i data-from="#dkOdT"></i></button>
+  <button data-go="#hofc">総選挙<i data-from="#hofS"></i></button>
+  <h3>自分</h3>
+  <button data-go="#mdc" data-new="#mdB">メダル・お知らせ<i data-from="#mdN"></i></button>
+  <button data-go="#shopB" data-new="#shopN">部品屋</button>
   <button data-go="#xfh">端末をつなぐ</button>
   <a class="bcr" href="credits.html">素材クレジット</a>
  </nav>
@@ -4673,9 +4688,9 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  window.IBBox={on:()=>on,slot:()=>q('.bslot'),rattle:()=>{const b=q('.bbox');b.classList.remove('rattle');void b.offsetWidth;b.classList.add('rattle')}};
  const od=()=>{const L=odLines(window.odRaw||''),b=q('#bxTheme');if(b.textContent!==L.join('')){b.replaceChildren(...L.map(x=>{const s=document.createElement('span');s.textContent=x;return s}));b.animate([{opacity:0},{opacity:1}],{duration:500})}q('.bnote').style.setProperty('--n',Math.max(3,...L.map(x=>x.length)));q('.bnote small').textContent=window.odMine?'みんなで解く困りごと':'今週のお題'};addEventListener('ib-odai',od);
  const fill=()=>{od();H.querySelectorAll('[data-from]').forEach(i=>{const e=document.querySelector(i.dataset.from);i.textContent=e?(i.dataset.from==='#mdN'?e.textContent+'枚':e.textContent):''});
-  const nw=['#mdB','#shopN'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});q('.betc').classList.toggle('new',nw)};
+  let nw=!q('#bxAsk').hidden;H.querySelectorAll('[data-new]').forEach(b=>{const e=document.querySelector(b.dataset.new),v=!!(e&&!e.hidden);b.classList.toggle('nw',v);nw=nw||v});q('.betc').classList.toggle('new',nw)};
  const menu=v=>{if(v)fill();H.classList.toggle('open',v);q('.betc').setAttribute('aria-expanded',String(v))};
- q('.betc').onclick=()=>menu(true);q('.bclose').onclick=q('.bdim').onclick=()=>menu(false);
+ addEventListener('ib-menu',fill);q('#bxAsk').addEventListener('click',()=>menu(false));q('.betc').onclick=()=>menu(true);q('.bclose').onclick=q('.bdim').onclick=()=>menu(false);
  H.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-put]');if(!b)return;menu(false);
   if(b.dataset.go){const t=document.querySelector(b.dataset.go);t&&t.click()}
   else if(b.dataset.put){window.IB&&IB.openPost&&IB.openPost(b.dataset.put)}else document.getElementById('postBtn').click()});
@@ -4685,6 +4700,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 <script src="word.js"></script>
 <script src="answers.js"></script>
 <script src="angles.js"></script>
+<script src="survey.js"></script>
 <script>if(document.documentElement.classList.contains('sky'))document.write('<script src="sky.js"><\/script>')</script>
 </body>
 </html>
