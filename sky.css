@@ -344,7 +344,7 @@ html.sky #lab .ph2:has(.hpl){font-size:0!important}html.sky #lab .ph2 .hpl{font:
 html.sky #reader.nosay .ract,html.sky #reader.nosay .rsub{justify-content:center!important}
 /* ジャンルの点は、どの画面でも同じ色 */
 html.sky .pp .ml i{background:var(--sc)!important}
-html.sky #tpage .stkb{background:var(--paperbg)!important;border-radius:4px!important;box-shadow:none!important}
+html.sky .split i+i{box-shadow:none!important}html.sky #tpage .stkb{background:var(--paperbg)!important;border-radius:4px!important;box-shadow:none!important}
 html.sky #club :is(.pxreq,.mrow){background:var(--paperbg)!important;border-radius:4px!important}html.sky #club .pxreq em,html.sky #club .pxreq b{word-break:auto-phrase!important}
 html.sky #club .cnav{background:#0b1230!important;border:1.5px solid var(--glow)!important;border-radius:50%!important;display:grid!important;place-items:center!important;filter:none!important}html.sky #club .cnav::before{display:none!important}html.sky #club .cnav::after{content:""!important;width:0!important;height:0!important;border:8px solid #0000!important;border-right:12px solid var(--glow)!important;border-left:0!important;margin-right:3px!important}
 /* 届いた一言：投函口から手紙がのぞいて、中から光がもれる。字は紙に書かず、上に1行 */

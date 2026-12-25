@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261225200329">
+<meta name="ib-build" content="20261225213753">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.16.0">
+<meta name="ib-version" content="2.16.1">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -179,7 +179,8 @@ const Z={v:{img:oldImg('img/home_v.webp'),W:982,H:1602,req:[150,10,830,1470],top
   plates:[[845,505,995,605],[1010,505,1160,605],[1175,505,1328,605],[1343,505,1500,605]],mdc:[40,22,250,82],dash:[212,724,802,838],wall:[22,455,182,775],lan:[[100,370],[1570,370]],pipe:892,flap:[1035,648,1305,808],vents:[[1352,630,1487,830],[0,0,0,0]],shop:[716,860,956,930]}};
 const $=s=>document.querySelector(s);let mode='';
 function place(el,x0,y0,x1,y1,z){Object.assign(el.style,{left:x0/z.W*100+'%',top:y0/z.H*100+'%',width:(x1-x0)/z.W*100+'%',height:(y1-y0)/z.H*100+'%'})}
-const FFX={};function fullFix(){const de=document.documentElement,sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(!sa)return;const port=innerWidth<=innerHeight||(screen.orientation?screen.orientation.type.startsWith('portrait'):Math.abs(window.orientation||0)!==90),k=port?'p':'l',full=port?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
+const FFX={};function fullFix(){const de=document.documentElement,sa=navigator.standalone===true;if(!sa)return; /* iPhone・iPad のホーム画面から開いたときだけ。パソコンや Android に入れたアプリで動かすと、タスクバーなどの分だけ下が画面の外に出る */
+ const port=innerWidth<=innerHeight||(screen.orientation?screen.orientation.type.startsWith('portrait'):Math.abs(window.orientation||0)!==90),k=port?'p':'l',full=port?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
  /* 向きごとに1回だけ決める（毎回測り直すと、高さが変わる→また測る、をくり返して画面がちらつく） */
  if(!(k in FFX)){const h=de.classList.contains('fullfix')?FFX.h0||innerHeight:innerHeight;FFX[k]=full>h+8&&full<h+120?full:0}
  if(FFX[k]){if(!de.classList.contains('fullfix')||de.style.getPropertyValue('--fullh')!==FFX[k]+'px'){de.classList.add('fullfix');de.style.setProperty('--fullh',FFX[k]+'px')}}else if(de.classList.contains('fullfix'))de.classList.remove('fullfix')}
