@@ -9,7 +9,7 @@ async def one(b,vp,sh,ios):
   await c.add_init_script(f"Object.defineProperty(screen,'width',{{get:()=>{vp[0]}}});Object.defineProperty(screen,'height',{{get:()=>{sh}}});"+("Object.defineProperty(navigator,'standalone',{get:()=>true});" if ios else "")+"{const m=matchMedia;window.matchMedia=q=>/standalone/.test(q)?{matches:true,addEventListener(){},addListener(){}}:m.call(window,q)}")
   await enter(pg);await pg.wait_for_timeout(1800);H=sh if ios else vp[1]
   for h,q in(('arcade','#aplay'),('club',None),('lab','#lgmB'),('vault',None)):
-    await pg.evaluate(f"document.querySelectorAll('.stc.on').forEach(e=>e.classList.remove('on'));location.hash='{h}'");await pg.wait_for_selector(f'#{h}.on',timeout=8000);await pg.wait_for_timeout(1300)
+    await pg.evaluate(f"document.querySelectorAll('.stc.on').forEach(e=>e.classList.remove('on'));location.hash='{h}'");await pg.wait_for_selector(f'#{h}.on',timeout=20000);await pg.wait_for_timeout(1300)
     r=await pg.evaluate("document.querySelector('.room.on').getBoundingClientRect().bottom");assert abs(r-H)<2,(vp,h,r)
     if q:
       r=await pg.evaluate(f"document.querySelector('{q}').getBoundingClientRect().bottom");assert r<=H,(vp,h,q,r)

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261225220845">
+<meta name="ib-build" content="20261226154514">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.16.1">
+<meta name="ib-version" content="2.17.0">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -626,7 +626,7 @@ window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeou
 <div class="tpage" id="tpage" role="dialog" aria-label="掲示板の紙">
  <header class="rhead"><button class="backb" id="tClose"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>掲示板</button><h2 id="tTitle"></h2></header>
  <div class="tbody"><div class="tin" id="tin"></div></div>
- <div class="tfoot"><input class="inp" id="rin" maxlength="140" placeholder="ひとこと返す（なくても大丈夫）"><button class="key blue" id="rgo" style="min-width:76px">送る</button></div>
+ <div class="tfoot"><input class="inp" id="rin" maxlength="140" placeholder="ひとこと返す"><button class="key blue" id="rgo" style="min-width:76px">送る</button></div>
 </div>
 
 <style>
@@ -1150,7 +1150,7 @@ async function draw(){if(running)return;const idea=pick();if(!idea){press($('#dr
  const fx=pickFx();window.IB&&(IB.lastFx=fx.id);curCat=fx.cat;const td=window.__today;window.__today=false;let q;if(window.IBBox&&IBBox.on())q=await boxDraw(idea);else{await prelude(fx.cat);q=await fx.run(idea)}await revealStd(idea,q,fx.cat);window.IBBox&&IBBox.on()&&IBBox.burst&&IBBox.burst(idea.genre,fx.cat);
  if(td){const sh=$('#sheet');sh.insertAdjacentHTML('beforeend','<span class="tdy">今日の1枚</span>');sh.querySelector('.tdy').animate([{transform:'scale(2) rotate(-20deg)',opacity:0},{transform:'rotate(-8deg)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.4,.4,1)',fill:'both'})}
  {const on=window.IBS&&IBS.on,n=on?boxNow().filter(x=>!x.sample).length:stockN(),dp=deep;
-  setTimeout(()=>toast(on&&idea.sample?'見本の紙です':dp?'箱の底から、前の紙が出てきました':n?(on?`まだ引いていない部員の紙は あと${n}枚`:`箱の中、あなたがまだ引いていない紙は あと${n}枚`):on?'部員の紙は、ぜんぶ引きました':'これで箱の紙はぜんぶ引きました！'),900)}
+  if(!(on&&idea.sample))setTimeout(()=>toast(dp?'箱の底から、前の紙が出てきました':n?(on?`まだ引いていない部員の紙は あと${n}枚`:`箱の中、あなたがまだ引いていない紙は あと${n}枚`):on?'部員の紙は、ぜんぶ引きました':'これで箱の紙はぜんぶ引きました！'),900)}
  end()}
 /* 合成のヒント：AIの案（あれば）／手作りの型 */
 function faiWords(idea){const t=String(idea.title||''),w=t.split(/[×✕x]/).map(x=>x.trim()).filter(Boolean);const S=idea.src||[];const k=i=>w[i]||String((S[i]||{}).text||'').replace(/[。、！？!?].*$/,'').slice(0,12)||'それ';return[k(0),k(1)]}
@@ -1161,7 +1161,7 @@ function faiTpl(idea){const[a,b]=faiWords(idea),h=[...String(idea.id||'')].reduc
   [`「${b}」の人たちが本気で「${a}」をやったら、どうなるんだろう。`,`学祭の出し物にしたら、行列ができる気がする。`]];
  return{catch:`${a}×${b}の可能性`,pitch:T[h%T.length].join('')}}
 function paintFai(box,idea,mode){if(!box)return;const ai=idea.ai;
- if(mode==='ai'&&ai&&ai.pitch){box.className='fai on';const D=ai.detail,DL=[['who','だれに刺さる？'],['scene','こんな場面で'],['how','しくみ'],['twist','ひとひねり'],['risk','つまずきそうな所'],['first','今週ためすなら']];box.innerHTML=`<h4><i class="aib">AI</i>ひらめき</h4>${ai.catch?`<p class="fcatch">${esc(ai.catch)}</p>`:''}<p class="fpitch">${esc(ai.pitch)}</p>${D?`<details class="fdet"><summary>AIがじっくり考えた中身を読む</summary>${DL.filter(([k])=>D[k]).map(([k,n])=>`<div class="fdi"><b>${n}</b><p>${esc(D[k])}</p></div>`).join('')}</details>`:''}<p class="faicap">AI（Gemini）の思いつきです。もっと合成して、どこまで化けるか試してみよう</p>`;return}
+ if(mode==='ai'&&ai&&ai.pitch){box.className='fai on';const D=ai.detail,DL=[['who','だれに刺さる？'],['scene','こんな場面で'],['how','しくみ'],['twist','ひとひねり'],['risk','つまずきそうな所'],['first','今週ためすなら']];box.innerHTML=`<h4><i class="aib">AI</i>ひらめき</h4>${ai.catch?`<p class="fcatch">${esc(ai.catch)}</p>`:''}<p class="fpitch">${esc(ai.pitch)}</p>${D?`<details class="fdet"><summary>AIがじっくり考えた中身を読む</summary>${DL.filter(([k])=>D[k]).map(([k,n])=>`<div class="fdi"><b>${n}</b><p>${esc(D[k])}</p></div>`).join('')}</details>`:''}<p class="faicap">AI（Gemini）の思いつきです</p>`;return}
  if(mode==='ai'&&ai&&ai.ideas){box.className='fai on';box.innerHTML=`<h4><i class="aib">AI</i>ひらめき</h4><p class="fpitch">${ai.ideas.map(esc).join(' ')}</p>`;return}
  const t=faiTpl(idea);box.className='fai tpl'+(mode==='wait'?' wait':'');
  box.innerHTML=`<h4>ひらめき</h4><p class="fcatch">${esc(t.catch)}</p><p class="fpitch">${esc(t.pitch)}</p>`+(mode==='wait'?`<p class="faiwait"><i></i><i></i><i></i>AIが、もっと面白い見方を考え中…</p>`:'')}
@@ -1321,7 +1321,9 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const snip=(t,n=24)=>{if(!t)return '手書きのメモ';const s=t.replace(/\s+/g,' ').split(/[。！？!?\n]/)[0]||t;return s.length>n?s.slice(0,n)+'…':s};
 const KSTOP=new Set(['自分','今日','最近','毎回','以外','場合','感じ','一緒','本当','全部','絶対','普通','時間','毎日','部分','方法','必要','これ','それ']);
 function kw(t){if(!t)return '手書きメモ';t=String(t).trim().replace(/^[「『（(]/,'');
- {const q=t.match(/[一-龠々ァ-ヴーA-Za-z]{2,}(?:の[一-龠々ァ-ヴーA-Za-z]{2,})?/);if(q&&q[0].length<=10&&!KSTOP.has(q[0])&&t.indexOf(q[0])<6)return q[0]}
+ /* 送りがなの入った名前（一人暮らし・忘れ物・引っ越し・混み具合）を、途中で切らずに取り出す */
+ {const K='[一-龠々ァ-ヴーA-Za-z0-9]',O='(?:っ越し|らし|わり|がり|まり|わせ|[きしちりみいけれえび])',m=t.match(new RegExp('^'+K+'+(?:'+O+K+'+)*(?:'+O+')?(?=[をがはもでにとの、。]|だけ|$)'));if(m&&m[0].length>2&&m[0].length<=10&&/[ぁ-ん]/.test(m[0])&&/[一-龠々]/.test(m[0]))return m[0]}
+ {const q=t.match(/[0-9０-９]*[一-龠々ァ-ヴーA-Za-z]{2,}(?:の[一-龠々ァ-ヴーA-Za-z]{2,})?/);if(q&&q[0].length<=10&&!KSTOP.has(q[0])&&t.indexOf(q[0])<6)return q[0]}
  const m=t.match(/^([一-龠々ァ-ヴー][一-龠々ァ-ヴーぁ-んA-Za-z0-9]{0,6}?)(?=[をがはもでにと、])/);if(m&&!KSTOP.has(m[1]))return m[1];
  const w=(t.match(/[一-龠々]{2,}|[ァ-ヴー]{3,}/g)||[]).filter(x=>!KSTOP.has(x));return w.length?w[0].slice(0,8):snip(t,8)}
 const dstr=()=>{const d=new Date();return `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`};
@@ -1556,7 +1558,8 @@ function renderClub(){segSet($('#ctabs'),'t',ctab);$('#club').classList.toggle('
  $('#posts').innerHTML=B.length?B.map((p,i)=>{const top=Object.entries(p.rx).filter(e=>e[1]&&STK.some(x=>x.id===e[0])).sort((a,b)=>b[1]-a[1]).slice(0,3),gs=window.IBGrow?IBGrow.of(p):0,talk=gs?p.reps.filter(r=>!IBGrow.isG(r)):p.reps,last=talk[talk.length-1],w=last&&whoOf(last.by);if(gs)top.length=Math.min(1,top.length);
   const foot=`<div class="pfoot">${gs?`<b class="gws">${IBGrow.name(gs)}</b>`:''}${top.map(([k,v])=>`<span class="rxs">${SKI(k)}${v}</span>`).join('')}${talk.length?`<span class="rcount">返信 ${talk.length}</span>`:''}</div>`;
   return `<article class="post${gs===3?' gdone':''}" data-p="${esc(p.id)}" style="--rt:${[-1.2,.8,-.4,1.4,-1.6,.4][i%6]}deg">${mini(p.idea,'',(isMe(p.by)?'<span class="me">あなた</span>':'')+foot)}${isMe(p.by)?'<button class="pdel" data-pdel aria-label="掲示板から取り下げる"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button>':''}${last?`<div class="voice">${av(w,30)}<div><b>${esc(w.name)}${talk.length>1?`<small>ほか${talk.length-1}件</small>`:''}</b><p>${esc(last.text)}</p></div></div>`:''}<div class="qbar">${STK.map(st=>`<button class="qs" data-qs="${st.id}" aria-pressed="${!!p.mine[st.id]}" aria-label="${st.n}"><img src="${st.img}" alt=""></button>`).join('')}<button class="qc" data-qc aria-label="ひとこと返す"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div></article>`}).join('')
-  :'<div class="empty" style="color:#2a1a0c;column-span:all">まだ貼られていません。<br>紙を開いて「部室に貼る」を押すと、ここに貼られます。</div>';
+  :'<div class="empty" style="color:#2a1a0c;column-span:all">まだ貼られていません。<br>保管庫で紙を開いて、「部室に貼る」を押してね。<br><button class="egoV" id="egoV">保管庫から選ぶ</button></div>';
+ {const e=$('#egoV');if(e)e.onclick=()=>{click();vt='mine';location.hash='vault'}}
  $('#cnote').textContent='この掲示板には、部員とAI部員がまざって書き込んでいます。名前はみんな匿名です。';
  hydrate($('#posts'),findAny)}
 $('#ctabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){ctab=b.dataset.t;click();renderClub();$('#club .rbody').scrollTop=0}};
@@ -2237,12 +2240,12 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
   if(!stockN()){C.classList.remove('on');toast('箱が空っぽ。今週のお題で書いてみよう');window.__odai=true;setTimeout(()=>{location.hash='';openPad();$('#odai').setAttribute('aria-pressed','true')},300);return}
   o.used=today();const gold=o.gold>0;if(gold)o.gold--;ls.set(K,o);dash();C.classList.remove('on');window.__forceCat=gold?3:2;window.__today=true;if(cur)location.hash='';setTimeout(()=>window.drawIB(),cur?700:200)};
  // その日はじめて開いたらハンコを押す
- const check=()=>{if(document.documentElement.matches('.gating,.guiding')||$('#pad').classList.contains('on')||cur||$('#skip').classList.contains('on'))return setTimeout(check,1500);const o=get(),t=today();if(o.days.includes(t))return;
+ const check=()=>{if(document.documentElement.matches('.gating,.guiding')||$('#pad').classList.contains('on')||cur||location.hash.length>1||$('#skip').classList.contains('on'))return setTimeout(check,1500);const o=get(),t=today();if(o.days.includes(t))return;
   /* 休み券：きのうだけ休んで、おとといは出勤していたら、週1回まで自動でつなぐ */
   {const y=new Date();y.setDate(y.getDate()-1);const y2=new Date();y2.setDate(y2.getDate()-2);const wk=window.weekKey?window.weekKey():'';if(!o.days.includes(ymd(y))&&o.days.includes(ymd(y2))&&o.restW!==wk){o.days.push(ymd(y));o.rest.push(ymd(y));o.restW=wk;setTimeout(()=>toast('休み券をつかって、連続出勤をつなぎました'),2600)}}
   o.days.push(t);o.days=[...new Set(o.days)].sort().slice(-400);const p=pos(o),rw=RW[p-1];
   const M=medalGet();if(rw.tk)M.tickets=(M.tickets||0)+rw.tk;if(rw.gf)M.gifts=(M.gifts||0)+rw.gf;ls.set(MK,M);if(rw.gold)o.gold++;ls.set(K,o);dash();
-  if(navigator.webdriver&&!localStorage.getItem('ideabox.stamptest')){if(rw.m)medalAdd(rw.m);return}setTimeout(()=>open(true,rw),600)};
+  if(navigator.webdriver&&!localStorage.getItem('ideabox.stamptest')){if(rw.m)medalAdd(rw.m);return}open(true,rw)}; /* 待たせると、その間に部屋へ移った人の上にかぶさる */
  setTimeout(check,1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(check,1200)});
 }
 /* 投稿したあとのホームの反応 */
@@ -2317,9 +2320,9 @@ const DISP={free:'左右に1枚ずつ入れて、レバーを引く',half:'左�
 let justIns=null;function modeTag(m){const t=$('#mtags');if(!t)return;t.querySelectorAll('span').forEach((x,i)=>{const on=m?['free','half','rand'][i]===m:true;if(on)IB.A(x,[{transform:'translate(-50%,8px) scale(.6)',opacity:0},{transform:'translate(-50%,0)',opacity:1,offset:.2},{transform:'translate(-50%,0)',opacity:1,offset:.85},{transform:'translate(-50%,-4px)',opacity:0}],{duration:m?1500:2600,delay:m?0:i*180,fill:'none'})})}
 function renderLab(){drawLabGears();segSet($('#ltabs'),'t',ltab);$('#lF').hidden=ltab!=='f';$('#lB').hidden=ltab!=='b';
  segSet($('#modes'),'m',lMode);$$('#llamps i[data-m]').forEach(x=>x.classList.toggle('sel',x.dataset.m===lMode));$('#hopL').innerHTML=hopHTML(labL,'L');$('#hopR').innerHTML=hopHTML(labR,'R');
- const gw=(s,g)=>lMode==='free'?'':isRand(s)?`<button class="gbtn" data-side="${s}"></button>`:'<div class="gbtn" style="justify-content:center;opacity:.55">自分で選ぶ</div>';
+ const gw=(s,g)=>lMode==='free'?'':isRand(s)?`<button class="gbtn" data-side="${s}"></button>`:'';
  $('#gLw').innerHTML=gw('L',gL);$('#gRw').innerHTML=gw('R',gR);
- $$('#lF [data-side]').forEach(b=>{const L=b.dataset.side==='L';gbtn(b,L?gL:gR);b.onclick=()=>genreSheet(L?gL:gR,g=>{if(L)gL=g;else gR=g;renderLab()})});
+ $$('#lF [data-side]').forEach(b=>{const L=b.dataset.side==='L';gbtn(b,L?gL:gR,L?'左の紙':'右の紙');b.onclick=()=>genreSheet(L?gL:gR,g=>{if(L)gL=g;else gR=g;renderLab()})});
  labGuide();hydrate($('#mach'),findAny);if(justIns){const m=$('#hop'+justIns+' .mini');if(m){shh(.25);IB.A(m,[{transform:'translateY(-160%) rotate(-6deg)'},{transform:'translateY(6%)',offset:.75},{transform:'none'}],{duration:520,easing:'cubic-bezier(.3,.8,.3,1)',fill:'none'})}justIns=null}renderBirth()}
 $('#ltabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){ltab=b.dataset.t;click();renderLab()}};
 setInterval(()=>{const m=$('#mach');if(!m||document.hidden||window.__idle||cur!=='lab'||m.classList.contains('lab-run'))return;if(Math.random()<.5){m.classList.remove('zap');void m.offsetWidth;m.classList.add('zap');try{IB.tone('sawtooth',1800,300,.25,.03,4000)}catch(e){}setTimeout(()=>m.classList.remove('zap'),700)}},9000);
@@ -2336,13 +2339,13 @@ const hopClick=s=>()=>{if(isRand(s))return;openPicker(s,(s==='L'?'左':'右')+'�
 $('#hopL').onclick=hopClick('L');$('#hopR').onclick=hopClick('R');
 function drawFrom(g,not){const L=pool().filter(x=>gmatch(x,g)&&(!not||x.id!==not.id));return L.length?rnd(L):null}
 
-const LMN={free:'2枚とも自分で選ぶ',half:'1枚だけ選んで、もう1枚は機械',rand:'2枚とも機械にまかせる'};
+const LMN={free:'2枚とも自分で選ぶ',half:'1枚だけ自分で選ぶ',rand:'2枚とも機械にまかせる'};
 function labGuide(){const g=$('#lguide');if(!g)return;const need=['L','R'].filter(k=>!isRand(k)&&!(k==='L'?labL:labR));
  const s1=g.querySelector('[data-s="1"]'),s2=g.querySelector('[data-s="2"]');
  $('#lg1').textContent=lMode==='rand'?'紙は機械がえらぶ':need.length===2?'投入口に紙を入れる':need.length?(need[0]==='L'?'左':'右')+'にも紙を入れる':'紙をセットした';
  s1.className='lst '+(need.length?'on':'ok');s2.className='lst '+(need.length?'':'on');
  $('#hopL').classList.toggle('nx',need.includes('L'));$('#hopR').classList.toggle('nx',need.includes('R'));$('#lever').classList.toggle('nx',!need.length&&!fusing);
- $('#lgm').innerHTML='<button id="lgmB">'+LMN[lMode]+'<i></i></button>';$('#lgmB').onclick=()=>{if(!fusing)IB.moreSheet('紙の選び方',Object.entries(LMN),k=>{lMode=k;pon(700);renderLab()})}}
+ $('#lgm').innerHTML='<button id="lgmB" data-m="'+lMode+'">'+LMN[lMode]+'<i></i></button>';$('#lgmB').onclick=()=>{if(!fusing)IB.moreSheet('紙の選び方',Object.entries(LMN),k=>{lMode=k;pon(700);renderLab()})}}
 // 合成の演出：暗転→投入口から球へ稲妻→充電→白い閃光→衝撃波
 function labFX(mr,dur){const cv=document.createElement('canvas'),dpr=Math.min(2,devicePixelRatio||1);cv.className='lfx';cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;document.body.appendChild(cv);const x=cv.getContext('2d');x.scale(dpr,dpr);
  const P=(fx,fy)=>[mr.left+mr.width*fx,mr.top+mr.height*fy],G=P(.5,.1),HL=P(.185,.33),HR=P(.81,.33),O=P(.5,.83);

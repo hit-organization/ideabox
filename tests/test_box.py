@@ -14,7 +14,7 @@ async def one(b):
   await pg.evaluate("document.querySelector('#drawBtn').click()");await pg.wait_for_selector('#reader.on',timeout=20000);await pg.wait_for_function("/部員の紙は あと4枚/.test(document.body.innerText)",timeout=15000);assert not await pg.locator('#sheet .smp').count()
   await pg.click('#rClose');await pg.wait_for_timeout(1200);await pg.evaluate(GOT,[f'i{k:04}' for k in range(5)])
   assert await pg.evaluate(PK+'(200)')=={'m':0,'s':200,'o':0}
-  await pg.evaluate("document.querySelector('#drawBtn').click()");await pg.wait_for_selector('#reader.on',timeout=20000);await pg.wait_for_function("/見本の紙です/.test(document.body.innerText)",timeout=15000)
+  await pg.evaluate("document.querySelector('#drawBtn').click()");await pg.wait_for_selector('#reader.on',timeout=20000);await pg.wait_for_timeout(1500);assert "見本の紙です" not in await pg.inner_text("body") # 見本の印は紙に付いている。同じことを二重に出さない
   assert await pg.inner_text('#sheet .smp')=='見本';await pg.screenshot(path=f'{OUT}/box_sample.png');print('sample errors',e);assert not e;await c.close()
 async def deep(b):
   c,pg,e=await mk(b,'u1',[M,['own/i_i0305',{'p':'u1','c':'i','k':'i0305'}]]+I(345),box=True);await enter(pg);await pg.wait_for_function("IBS.old().length>10")
