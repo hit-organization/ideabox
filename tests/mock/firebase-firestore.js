@@ -27,7 +27,7 @@ export const writeBatch=()=>{const L=[];return{set:(r,d)=>L.push(()=>setDoc(r,d)
 export const getDocs=async q=>{S.reads=(S.reads||0)+Math.max(1,run(q).docs.length);return run(q)};
 // 端末に残す読み方（sync.js の live）。にせ物では、端末の物とサーバーの物はいつも同じ
 export const persistentLocalCache=o=>o,persistentMultipleTabManager=()=>({}),initializeFirestore=()=>({});
-export const waitForPendingWrites=async()=>{};
+export const waitForPendingWrites=async()=>{};export const terminate=async()=>{},clearIndexedDbPersistence=async()=>{};
 export const getDocsFromCache=async q=>run(q);
 export const getDocsFromServer=async q=>{if(window.__OLDRULES&&q.col==='own')throw{code:'permission-denied'};return getDocs(q)};
 export const getCountFromServer=async q=>{if(window.__OLDRULES&&q.col==='own')throw{code:'permission-denied'};const n=run({...q,cons:q.cons||[]}).docs.length;return{data:()=>({count:n})}};

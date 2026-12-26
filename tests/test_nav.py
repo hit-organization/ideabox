@@ -12,7 +12,7 @@ async def main():
     await ctx.route('https://www.gstatic.com/firebasejs/**',route_fb)
     await ctx.route('**/config.js',lambda r:r.fulfill(body="window.IB_FB={apiKey:'test',projectId:'test'};",content_type='text/javascript'))
     pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
-    await pg.goto('http://localhost:8765/index.html');await pg.wait_for_selector('.gate input',timeout=15000)
+    await pg.goto('http://localhost:8765/index.html');await pg.click('.gate.way .sub',timeout=15000);await pg.wait_for_selector('.gate input',timeout=15000)
     await pg.fill('.gate input',xfertest.WORD)
     # 「入る」を押して、すぐに同じ場所と保管庫の札をタップ（連打のまね）
     bb=await pg.locator('.gate button').bounding_box()

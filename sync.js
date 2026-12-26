@@ -63,7 +63,7 @@ async function boot() {
     try { await setDoc(doc(db, 'members', uid), { code: w, t: Date.now() }); return true } catch (e) { return false }
   });
   // 新しく入った人にだけ、はじめての案内を出す（前から使っている端末には出さない）
-  if (!member) try { if (!localStorage.getItem('ideabox.stamp') && !localStorage.getItem('ideabox.guide')) localStorage.setItem('ideabox.guide', 'want') } catch (e) { }
+  if (!member) try { if (localStorage.getItem('ib.shared') !== '1' && !localStorage.getItem('ideabox.stamp') && !localStorage.getItem('ideabox.guide')) localStorage.setItem('ideabox.guide', 'want') } catch (e) { }
   try { localStorage.setItem('ib.member', '1') } catch (e) { }
   // ブラウザに「このサイトのデータは消さないで」と頼む（対応しているブラウザだけ）
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist() } catch (e) { }
@@ -169,6 +169,20 @@ async function boot() {
     }
     throw new Error('code');
   };
+  // つないだとき、メダル・部品・なかよし度は、これまでに集めたメダルが多いほうの端末に合わせる（新しい端末の少ない分で、貯めた分を上書きしない）。買った部品は両方とも残す
+  const joinMedal = async pid => {
+    try {
+      const at = id => doc(db, 'pv', pid, 'i', id), K = { _medal: 'ideabox.medal', _shop: 'ideabox.shop', _aff: 'ideabox.aff' }, R = {};
+      for (const id in K) { const g = await getDoc(at(id)); R[id] = g.exists() ? { u: g.data().u || 0, o: dec(g.data().ij) } : null }
+      const sum = o => (o && (o.total || o.n)) || 0, far = !!(R._medal && R._medal.o) && sum(R._medal.o) >= sum(LS.get(K._medal, null)), now = Date.now();
+      for (const id in K) {
+        const r = R[id] && R[id].o, l = LS.get(K[id], null); let o = far ? r || l : l || r; if (!o) continue;
+        o = clone(o); let add = !(far && r); if (id === '_shop' && r && l) { const own = [...new Set([...(o.own || []), ...(r.own || []), ...(l.own || [])])]; if (own.length !== (o.own || []).length) { o.own = own; add = true } }
+        o.u = add ? now : R[id].u; LS.set(K[id], o); if (add) await setDoc(at(id), { ij: JSON.stringify(o), u: now });
+      }
+      if (far) { const s = LS.get('ideabox.stamp', null); if (s) { s.u = 0; LS.set('ideabox.stamp', s) } }
+    } catch (e) { console.warn('[IDEA BOX] medal', e) }
+  };
   IBS.linkTake = async (input) => {
     const code = fmt(input); if (!code) return { ng: 'form' };
     let g; try { g = await getDoc(doc(db, 'xlink', code)) } catch (e) { return { ng: 'none' } }
@@ -177,7 +191,9 @@ async function boot() {
     if (!(x.exp > Date.now())) return { ng: 'old' };
     if (x.pid === PID) return { ng: 'self' };
     try { await updateDoc(doc(db, 'members', uid), { pid: x.pid, lc: code }) } catch (e) { console.warn('[IDEA BOX] link', e); return { ng: 'perm' } }
-    await updateDoc(doc(db, 'people', x.pid), { uids: arrayUnion(uid) });
+    // 1人につき10台まで。いっぱいでも、保管庫とメダルは同じになる
+    try { await updateDoc(doc(db, 'people', x.pid), { uids: arrayUnion(uid) }) } catch (e) { console.info('[IDEA BOX] people', e && e.code) }
+    await joinMedal(x.pid);
     LS.set('ideabox.pvh', { pid: x.pid, h: {} });   // この端末の紙を、つないだ先へ全部あずけ直す
     deleteDoc(doc(db, 'xlink', code)).catch(() => { });
     return { ok: true };
@@ -234,7 +250,7 @@ async function boot() {
       if (!ready && !(snap.metadata && snap.metadata.fromCache)) { ready = true; IBS.pvReady = true; push() }
     }, e => console.warn('[IDEA BOX] pv', e));
     async function push() {
-      if (!ready) return;
+      if (!ready || LS.get('ib.member', null) === null) return; // 端末の記録が消えたあとに「全部消した」とあずけ先へ伝えないように
       const L = LS.get(VK, []) || [], now = Date.now(), seen = new Set(), ups = [];
       let touched = false;
       L.forEach(x => {
@@ -256,6 +272,16 @@ async function boot() {
     document.addEventListener('visibilitychange', () => { if (document.hidden) push(); });
     setInterval(push, 60000);
     IBS.pvPush = push;
+    // みんなで使う端末を使い終わる：あずけ先に届いたのを確かめてから、この端末の記録だけを消し、次の人が合言葉から始められるようにする
+    IBS.leave = async () => {
+      if (!ready) throw new Error('not ready');
+      await push(); if (F.waitForPendingWrites) await wait(F.waitForPendingWrites(db), 12000);
+      ready = false; clearTimeout(pt); await AU.signOut(auth);
+      const drop = s => { try { Object.keys(s).filter(k => /^(ib\.|ideabox|chiouden)/.test(k) && k !== 'ib.shared').forEach(k => s.removeItem(k)) } catch (e) { } };
+      drop(localStorage); drop(sessionStorage);
+      try { await wait((async () => { await F.terminate(db); await F.clearIndexedDbPersistence(db) })(), 4000) } catch (e) { console.info('[IDEA BOX] leave', e && e.code) }
+      drop(localStorage);
+    };
     // 「保管庫をそろえ直す」：あずけ先の全部を読み直して合わせ、この端末の紙も全部あずけ直す
     IBS.pvResync = async () => {
       const sn = await getDocs(col);
@@ -649,7 +675,7 @@ async function boot() {
 
   /* ---------- 引き継ぎコード（機種変更・別のブラウザへ） ---------- */
   // この端末の記録（保管庫・履歴・ゲームの記録など）を固めて、24時間だけ置いておく。コードを知っている部員の端末だけが1回受け取れる。
-  const SKIP = new Set(['ib.member', 'ideabox.board', 'ideabox.chars.all']);
+  const SKIP = new Set(['ib.member', 'ib.shared', 'ib.act', 'ideabox.board', 'ideabox.chars.all']);
   const AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const newCode = () => { const a = new Uint8Array(8); crypto.getRandomValues(a); const c = [...a].map(x => AB[x % 32]).join(''); return c.slice(0, 4) + '-' + c.slice(4) };
   const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s) };
@@ -782,19 +808,55 @@ function gateCss() {
 .gate input{width:100%;min-height:48px;padding:0 14px;border-radius:10px;border:0;background:#fff8e6;color:#2b1d0a;font:400 18px/1 var(--f-led,monospace);text-align:center;letter-spacing:.12em}
 .gate button{width:100%;min-height:50px;border-radius:25px;border:0;font:400 17px/1 var(--f-ui,sans-serif);color:#fff;background:radial-gradient(circle at 40% 30%,#ff8a70,#c8261c 60%,#6e0c08);box-shadow:0 5px 0 #4a0805;cursor:pointer}
 .gate button:active{transform:translateY(4px);box-shadow:0 1px 0 #4a0805}
+.gate .gbox button.sub{min-height:44px!important;background:none!important;box-shadow:none!important;color:#fff6e4cc!important;font-size:15px!important;text-decoration:underline;text-underline-offset:5px}
+.gate button.shr{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none!important}
+.gate button.shr i{flex:none;width:20px;height:20px;border-radius:5px;box-shadow:inset 0 0 0 2px #fff6e4aa;display:grid;place-items:center;font:700 15px/1 sans-serif;color:#1c1206}
+.gate button.shr[aria-pressed=true]{color:#ffd98f!important}.gate button.shr[aria-pressed=true] i{background:#ffd98f;box-shadow:none}.gate button.shr[aria-pressed=true] i::before{content:"✓"}
+.gate .gbox p[hidden]{display:none!important}
+.gate ol{margin:0;padding:0;list-style:none;width:100%;display:grid;gap:4px;counter-reset:n;text-align:left}
+.gate li{counter-increment:n;display:grid;grid-template-columns:34px 1fr;align-items:center;min-height:46px;font:700 17px/1.5 var(--f-ui,sans-serif);color:#fff6e4}
+.gate li::before{content:counter(n);font:700 24px/1 var(--f-ui,sans-serif);color:#ffd98f}
+.gate li small{display:block;font:500 13px/1.3 var(--f-ui,sans-serif);opacity:.75}
+.gate li svg{width:22px;height:22px;vertical-align:-4px;margin:0 3px;fill:none;stroke:#ffd98f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .gate .ng{min-height:18px;font:400 13px/1.4 var(--f-ui,sans-serif);color:#ff9b8a}`;
   document.head.appendChild(st);
   return st;
 }
+/* はじめる場所の案内（2026-12-27）：iPhoneでは、Safari・ホーム画面のアプリ・LINEなどの中の画面が、それぞれ別の人になる。合言葉を入れる前に、いつも使う場所へ案内する */
+const PLACE = (() => {
+  const u = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1), app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const line = /\bLine\//i.test(u), inn = !app && (line || /Instagram|FBAN|FBAV|Twitter|Discord|; wv\)/.test(u) || (ios && !/Safari\//.test(u)));
+  return { ios, app, line, inn, pc: !ios && !/Android|Mobile/.test(u) };
+})();
+function guidePlace() {
+  if (PLACE.app || !(PLACE.inn || PLACE.ios)) return Promise.resolve();
+  return new Promise(done => {
+    const st = gateCss(), g = document.createElement('div'); g.className = 'gate way';
+    const sh = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+    g.innerHTML = '<div class="gbox" role="dialog" aria-label="はじめる場所">' + (PLACE.inn
+      ? `<h2>ブラウザで<br>開いてね</h2><p>ここで始めると、次に開いたとき<br>別の人になってしまいます。</p><button type="button" class="go">${PLACE.line ? 'ブラウザで開く' : 'リンクをコピー'}</button>`
+      : `<h2>先に、アプリにする</h2><ol><li><span>共有${sh}を押す<small>ないときは「…」の中</small></span></li><li><span>「ホーム画面に追加」</span></li><li><span>増えたアイコンから開く</span></li></ol><p>ここで始めると、あとでアプリにしたとき<br>別の人になってしまいます。</p>`) + '<button type="button" class="sub">このまま始める</button></div>';
+    document.body.appendChild(g);
+    const go = g.querySelector('.go');
+    if (go) go.onclick = async () => {
+      const url = location.origin + location.pathname;
+      if (PLACE.line) { location.href = url + '?openExternalBrowser=1'; return }
+      try { await navigator.clipboard.writeText(url); go.textContent = 'コピーしました' } catch (e) { go.textContent = 'メニューから開いてね' }
+    };
+    g.querySelector('.sub').onclick = () => { g.remove(); st.remove(); done() };
+  });
+}
 /* 合言葉の画面 */
-function askWord(tryWord) {
+async function askWord(tryWord) {
+  await guidePlace();
   return new Promise(done => {
     const st = gateCss();
     const g = document.createElement('div'); g.className = 'gate';
-    g.innerHTML = '<form class="gbox"><h2>合言葉は？</h2><p>部員だけの場所です。<br>合言葉は、Discordにあります。</p><input name="w" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="合言葉" maxlength="40"><div class="ng" role="status"></div><button type="submit">入る</button></form>';
+    g.innerHTML = '<form class="gbox"><h2>合言葉は？</h2><p>部員だけの場所です。<br>合言葉は、Discordにあります。</p><input name="w" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="合言葉" maxlength="40"><div class="ng" role="status"></div><button type="submit">入る</button>' + (PLACE.pc ? '<button type="button" class="sub shr" aria-pressed="false"><i></i>部のPCなど、みんなで使う端末</button><p class="shp" hidden>帰るときに、ホームの「使い終わる」を押してね。スマホの自分で使うなら、入ったあとに「端末をつなぐ」へ。</p>' : PLACE.ios && PLACE.app ? '<p>前にSafariで使っていた人は、入ったあとに<br>「端末をつなぐ」で同じ人になれます。</p>' : '') + '</form>';
     document.body.appendChild(g);
     const f = g.querySelector('form'), inp = g.querySelector('input'), ng = g.querySelector('.ng'), bt = g.querySelector('button');
     setTimeout(() => inp.focus(), 100);
+    const sb = g.querySelector('.shr'); if (sb) { const set = v => { sb.setAttribute('aria-pressed', v); g.querySelector('.shp').hidden = !v; try { v ? localStorage.setItem('ib.shared', '1') : localStorage.removeItem('ib.shared') } catch (e) { } }; let v = false; try { v = localStorage.getItem('ib.shared') === '1' } catch (e) { } set(v); sb.onclick = () => set(v = !v) }
     f.onsubmit = async e => {
       e.preventDefault(); const w = inp.value.trim(); if (!w) return;
       bt.disabled = true; ng.textContent = ''; bt.textContent = '確認中…'; inp.blur();
