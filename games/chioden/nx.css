@@ -283,3 +283,4 @@ body.nx-mode #shell{padding:0;min-height:100dvh}
 @keyframes nxPx{from{background-position:0 0}to{background-position:100% 0}}
 @media (prefers-reduced-motion:reduce){.nx-home .nx-hero .nx-px{animation:none}}
 .nx-tug .nx-flag{z-index:2}   /* 旗は神の服の後ろに隠れない */
+.nx-oracle p{text-wrap:balance;word-break:auto-phrase}   /* 最後の1字だけ次の行に落ちないように */
