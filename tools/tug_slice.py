@@ -12,6 +12,7 @@
 #          → 綱の端（一番左）の位置をコマごとに記録（ゲームの綱をそこにつなぐ）
 import sys,os,json,glob,time
 import numpy as np
+import tug_color as TC
 from PIL import Image,ImageEnhance,ImageFilter
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW=os.path.join(ROOT,'tools','tug_raw');OUT=os.path.join(ROOT,'games','chioden','tug')
@@ -63,7 +64,7 @@ def find(gid,s):
     p=os.path.join(RAW,f'{gid}_{s}.{ext}')
     if os.path.exists(p):return p
 
-GROWS,GCOLS=72,24      # 神はドット絵にする：1コマの高さ72ドット・全コマ共通の24色（2026-12-23 依頼者が選んだ見た目）
+GROWS,GCOLS=72,32      # 神はドット絵にする：1コマの高さ72ドット・全コマ共通の32色（2026-12-23 依頼者が選んだ見た目）
 OL=(26,18,16,255)
 
 def small(im,w):
@@ -72,31 +73,19 @@ def small(im,w):
   ch=[np.asarray(Image.fromarray(c).resize((w,GROWS),Image.BOX)) for c in (*np.moveaxis(a[...,:3]*k,-1,0),k[...,0])]
   al=ch[3];rgb=np.stack(ch[:3],-1)/np.maximum(al,.01)[...,None]
   o=Image.fromarray(np.dstack([rgb.clip(0,255),al*255]).astype(np.uint8),'RGBA');r=o.convert('RGB')
-  r=ImageEnhance.Color(r.filter(ImageFilter.UnsharpMask(1,70,0))).enhance(1.1);r.putalpha(o.getchannel('A'));return r
-
-def palette(fs):
-  """全コマ共通の色を決める。体の色だけで数え、金の帯のような小さいけれど目立つ色も残す"""
-  px=np.concatenate([np.asarray(f)[np.asarray(f)[...,3]>120][:,:3] for f in fs]);q,n=np.unique(px//8,axis=0,return_counts=True)
-  q=q*8+4.;W3=np.array([.55,.77,.33]);sat=q.max(1)-q.min(1);wt=n**.6*(1+sat/128);X=q*W3;C=[X[np.argmax(wt)]]
-  for _ in range(GCOLS-1):C.append(X[np.argmax(np.min([((X-c)**2).sum(1) for c in C],0)*wt)])
-  C=np.array(C)
-  for _ in range(25):
-    k=((X[:,None]-C[None])**2).sum(-1).argmin(1)
-    for i in range(GCOLS):
-      if (k==i).any():C[i]=np.average(X[k==i],axis=0,weights=wt[k==i])
-  p=Image.new('P',(1,1));c=(C/W3).clip(0,255).astype(np.uint8).reshape(-1).tolist();p.putpalette(c+c[:3]*(256-GCOLS));return p
+  r=ImageEnhance.Color(r.filter(ImageFilter.UnsharpMask(1,45,0))).enhance(1.1);r.putalpha(o.getchannel('A'));return r
 
 def pixelize(strips,W,H):
   """神の全コマを、本物のドット絵（高さ GROWS ドット・共通 GCOLS 色・1ドットのふちどり）にして、8倍で返す"""
   w=max(1,round(W*GROWS/H));sm={}
   for s,(st,n) in strips.items():sm[s]=[small(st.crop((i*W,0,(i+1)*W,H)),w) for i in range(n)]
   allf=[f for v in sm.values() for f in v]
-  pal=palette(allf)
+  pal=TC.palette(np.concatenate([np.asarray(f)[np.asarray(f)[...,3]>120][:,:3] for f in allf]),GCOLS)
   out={}
   for s,v in sm.items():
     fs=[]
     for f in v:
-      a=np.asarray(f);q=np.asarray(f.convert('RGB').quantize(palette=pal,dither=Image.Dither.NONE).convert('RGB'))
+      a=np.asarray(f);q=TC.paint(a[...,:3],pal)
       al=a[...,3]>120;o=np.zeros((GROWS,w,4),np.uint8);o[al,:3]=q[al];o[al,3]=255
       sol=np.zeros_like(al);sol[1:]|=al[:-1];sol[:-1]|=al[1:];sol[:,1:]|=al[:,:-1];sol[:,:-1]|=al[:,1:]
       o[sol&~al]=OL;fs.append(o)

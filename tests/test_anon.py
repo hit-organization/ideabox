@@ -48,7 +48,7 @@ async def main():
     B=await pg.evaluate(GET,'board/b1');R=B['reps'];assert [r['text'] for r in R]==['返信1','AI','返信2','試した'] and R[0]['by']==R[2]['by']!=R[3]['by']==B['by'] and R[1]['by']=='c:g' and R[3]['k']=='g1' and B['rx']=={'like':2},B
     await pg.evaluate("IBS.yaruMe('2026-1')");await pg.wait_for_timeout(200)
     assert await pg.evaluate("IBS.isShared('i1')&&!IBS.isShared('i2')&&IBS.yaruMe('2026-1')&&IBS.yaruN('2026-1')===1&&[...__MOCK.docs.keys()].filter(k=>k.startsWith('votes/')).length===2&&(IBS.elecC('2026-1'),true)");await pg.wait_for_timeout(400)
-    assert await pg.evaluate("IBS.voteCount('2026-1','b1')===2&&IBS.myVote('2026-1')==='b1'&&(await_=>JSON.parse(localStorage['ideabox.board']).find(x=>x.id==='b1').by==='u:memberone')()")
+    await pg.wait_for_function("IBS.voteCount('2026-1','b1')===2&&IBS.myVote('2026-1')==='b1'&&(await_=>JSON.parse(localStorage['ideabox.board']).find(x=>x.id==='b1').by==='u:memberone')()")
     assert await pg.evaluate("async()=>(await IBS.anonLeft()).length")==0;assert not er,er;await c.close()
     # コンソールのルールが前のままでも、前の形で動く
     c,pg,er=await mk(b,'memberone',D('memberone')+OLD);await c.add_init_script("window.__OLDRULES=1");await ready(pg);assert not await pg.evaluate("IBS.anonOK()")
