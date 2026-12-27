@@ -14,7 +14,8 @@ W, H = 384, round(384 * im.height / im.width)
 import numpy as np
 sm = im.resize((W, H), Image.LANCZOS); a = np.asarray(sm).astype(int)
 import tug_color as TC
-out = TC.paint(a, TC.palette(a.reshape(-1, 3), 72, .5))     # 数の少ない金の線や稲妻の色も残る選び方
+N = {'03': 128}.get(gid, 72)     # 色の数。なだらかな空が広い舞台は、しま模様に見えないように増やす
+out = TC.paint(a, TC.palette(a.reshape(-1, 3), N, .5))     # 数の少ない金の線や稲妻の色も残る選び方
 Image.fromarray(out).resize((W * 4, H * 4), Image.NEAREST).save(OUT / f'stage_{gid}.webp', lossless=True)
 # はじめの画面・結果用：字やボタンの後ろを通らないように、まん中の金の線をまわりの床で消した絵
 c, y0, n = W // 2, int(H * .64), 5

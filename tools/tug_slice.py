@@ -67,7 +67,7 @@ def find(gid,s):
 GROWS,GCOLS=72,32      # 神はドット絵にする：1コマの高さ72ドット・全コマ共通の32色（2026-12-23 依頼者が選んだ見た目）
 OL=(26,18,16,255)
 SHARP=(45,1.1)             # くっきりさせる強さと、鮮やかさ
-SOFT={'11':(20,1.0)}       # 肌と金の飾りの色が近い神は弱めにする（強いと混ざって見える）
+SOFT={'11':(20,1.0),'03':(20,1.0)}       # 肌と金の飾りの色が近い神は弱めにする（強いと混ざって見える）
 
 def small(im,w):
   """透明な所の色がふちに混ざらないように縮め、くすむ分だけ、はっきりと鮮やかにする"""
@@ -77,7 +77,12 @@ def small(im,w):
   o=Image.fromarray(np.dstack([rgb.clip(0,255),al*255]).astype(np.uint8),'RGBA');r=o.convert('RGB')
   r=ImageEnhance.Color(r.filter(ImageFilter.UnsharpMask(1,SHARP[0],0))).enhance(SHARP[1]);r.putalpha(o.getchannel('A'));return r
 
-def pixelize(strips,W,H):
+# 縮めると消える目などを、手で打つ（帯の左上からのドットの位置 x,y と色）。絵を取りこみ直したら、位置を見直す
+EYE=(38,20,26);BROW=(110,62,40)
+DOTS={'03':{'pull':[(30,18,EYE),(31,17,BROW),(23,19,EYE),(25,19,EYE), (85,16,EYE),(86,15,BROW),(79,18,EYE),(81,18,EYE),
+                    (146,20,EYE),(147,19,BROW),(139,22,EYE),(141,22,EYE), (197,18,EYE),(198,17,BROW),(191,20,EYE),(193,20,EYE)]}}
+
+def pixelize(strips,W,H,gid=''):
   """神の全コマを、本物のドット絵（高さ GROWS ドット・共通 GCOLS 色・1ドットのふちどり）にして、8倍で返す"""
   w=max(1,round(W*GROWS/H));sm={}
   for s,(st,n) in strips.items():sm[s]=[small(st.crop((i*W,0,(i+1)*W,H)),w) for i in range(n)]
@@ -91,7 +96,9 @@ def pixelize(strips,W,H):
       al=a[...,3]>120;o=np.zeros((GROWS,w,4),np.uint8);o[al,:3]=q[al];o[al,3]=255
       sol=np.zeros_like(al);sol[1:]|=al[:-1];sol[:-1]|=al[1:];sol[:,1:]|=al[:,:-1];sol[:,:-1]|=al[:,1:]
       o[sol&~al]=OL;fs.append(o)
-    out[s]=Image.fromarray(np.concatenate(fs,1)).resize((w*8*len(fs),GROWS*8),Image.NEAREST)
+    st=np.concatenate(fs,1)
+    for x,y,c in DOTS.get(gid,{}).get(s,[]):st[y,x,:3]=c
+    out[s]=Image.fromarray(st).resize((w*8*len(fs),GROWS*8),Image.NEAREST)
   return out,w*8,GROWS*8
 
 def main(gid,grid=(2,2)):
@@ -126,7 +133,7 @@ def main(gid,grid=(2,2)):
   if crew:
     for s,(st,n) in strips.items():st.save(os.path.join(OUT,f'{gid}_{s}.webp'),quality=90,method=6)
   else:
-    px,meta['w'],meta['h']=pixelize(strips,W,H);meta['rows']=GROWS
+    px,meta['w'],meta['h']=pixelize(strips,W,H,gid);meta['rows']=GROWS
     for s,st in px.items():st.save(os.path.join(OUT,f'{gid}_{s}.webp'),lossless=True)
   jp=os.path.join(OUT,'tug.json');j=json.load(open(jp)) if os.path.exists(jp) else {}
   key=gid if crew else str(int(gid));old=j.get(key,{})
