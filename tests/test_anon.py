@@ -60,6 +60,6 @@ async def main():
     # つながる前に管理画面を開いても、つながったら切り替わる
     c,pg,er=await mk(b,'memberone',D('memberone')+[['admins/memberone',{'t':1}]])
     async def slow(r): await asyncio.sleep(3);await r.fallback()
-    await c.route('**/firebase-firestore.js',slow);await pg.goto(U+'#kanri');await pg.wait_for_function("/つないでいます/.test(document.querySelector('#admw').textContent)");await pg.wait_for_selector('#axAN',timeout=15000)
+    await c.route('**/firebase-firestore.js',slow);await pg.goto(U+'#kanri',wait_until='commit');await pg.wait_for_function("/つないでいます/.test(document.querySelector('#admw')?.textContent)");await pg.wait_for_selector('#axAN',timeout=15000)
     print('errors',er);await b.close()
 asyncio.run(main())
