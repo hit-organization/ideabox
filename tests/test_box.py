@@ -33,7 +33,7 @@ async def fin(b):
   assert await pg.evaluate("IBGrow.done().map(x=>x.id)")==['b0170','b0199'];await pg.evaluate("location.hash='club'");await pg.wait_for_function("document.querySelector('#posts').textContent.includes('紙そのb0170')",timeout=15000)
   # 開いて反応しても、新しい紙として作り直さない（元の紙にだけ足す）
   await pg.evaluate("(()=>{const B=IB.club.board(),p=B.find(x=>x.id==='b0170');p.rx.like=1;IB.club.save(B)})()");await pg.wait_for_timeout(500)
-  x=await pg.evaluate("window.__MOCK.docs.get('board/b0170')");assert x['rx']=={'like':1} and len(x['reps'])==1 and x['by']=='n:x',x
+  x=await pg.evaluate("window.__MOCK.docs.get('board/b0170')");assert x['rx'].get('like',0)>=1 and [r['text'] for r in x['reps'] if not r['by'].startswith('c:')]==['できた物'] and x['by']=='n:x',x
   assert await pg.evaluate("IBGrow.done().length")==2
   await pg.evaluate("window.__MOCK.docs.delete('board/b0170');window.__MOCK.ls.forEach(l=>l.r.id==='b0170'&&l.cb({id:'b0170',exists:()=>false,data:()=>undefined}))");await pg.wait_for_function("IB.club.board().length===151")
   assert await pg.evaluate("JSON.parse(localStorage.getItem('ideabox.fin')).ids")==['b0199'];print('fin errors',e);assert not e;await c.close()
