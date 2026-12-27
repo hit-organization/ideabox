@@ -40,7 +40,8 @@ const cName=i=>MOV[i][1];
          heave 不正解で神が大きく引いた / special 妨害の技 / down 負けて倒れる / gloat 勝ち誇る */
 let TUG={};
 document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&display=swap">');
-try{fetch('tug/tug.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{TUG=j||{};if(state.screen==='nxHome')render();Object.values(TUG).forEach(t=>Object.keys(t.s||{}).forEach(k=>{const i=new Image();i.src=`tug/${t.id}_${k}.webp?v=${t.v||0}`}))}).catch(()=>{})}catch(e){}
+const TUGIMG=[];   /* 読みこんだ絵を持っておく（手放すと、読み直しで遅れることがある） */
+try{fetch('tug/tug.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{TUG=j||{};if(state.screen==='nxHome')render();Object.values(TUG).forEach(t=>Object.keys(t.s||{}).forEach(k=>{const i=new Image();TUGIMG.push(i);i.src=`tug/${t.id}_${k}.webp?v=${t.v||0}`}))}).catch(()=>{})}catch(e){}
 const TUGS={pull:{fps:7,loop:1},push:{fps:8,loop:1},strain:{fps:11,loop:1},yanked:{fps:12},heave:{fps:11},special:{fps:9},down:{fps:8},gloat:{fps:6,loop:1}};
 const TUGALT={push:['pull'],strain:['pull'],yanked:['strain','pull'],heave:['push','pull'],special:['heave','push','pull'],down:['yanked','strain','pull'],gloat:['push','pull']};
 /* 神ごとのクセ：引く速さ（テンポ）。キャラの性格はチャッピーへの頼み方（docs/tug_prompts.md）で絵に入れる */
@@ -333,7 +334,7 @@ function sprite(el,t,st,now,effort,tempo){
  if(!sp.loop&&!m.over){const S=t.s[a];if(now-st.t0>S.n/sp.fps*1000){k=st.base||'pull';a=has(t,k,AL);sp=SP[k]||SP.pull}}
  const S=t.s[a];let i;
  if(sp.loop){const fps=sp.fps*tempo*(k==='pull'?(.8+effort*.25):1);i=Math.floor(now/1000*fps)%S.n}
- else i=Math.min(S.n-1,Math.floor((now-st.t0)/1000*sp.fps));
+ else i=Math.max(0,Math.min(S.n-1,Math.floor((now-st.t0)/1000*sp.fps)));   /* 画面の時刻は少し前のことがあり、-1 になると神が一瞬消える */
  const key=a+i,h=el.parentElement.clientHeight,w=h*t.w/t.h;
  if(el.dataset.k!==key){el.dataset.k=key;
   el.style.backgroundImage=`url(tug/${t.id}_${a}.webp?v=${t.v||0})`;

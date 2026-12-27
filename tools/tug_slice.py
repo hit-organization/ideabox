@@ -78,12 +78,14 @@ def small(im,w):
   r=ImageEnhance.Color(r.filter(ImageFilter.UnsharpMask(1,SHARP[0],0))).enhance(SHARP[1]);r.putalpha(o.getchannel('A'));return r
 
 # 縮めると消える目などを、手で打つ（帯の左上からのドットの位置 x,y と色）。絵を取りこみ直したら、位置を見直す
-EYE=(38,20,26);BROW=(110,62,40)
+EYE=(38,20,26);BROW=(110,62,40);LASH=(74,30,28)
 DOTS={'03':{'pull':[(30,18,EYE),(31,17,BROW),(23,19,EYE),(25,19,EYE), (85,16,EYE),(86,15,BROW),(79,18,EYE),(81,18,EYE),
-                    (146,20,EYE),(147,19,BROW),(139,22,EYE),(141,22,EYE), (197,18,EYE),(198,17,BROW),(191,20,EYE),(193,20,EYE)]}}
+                    (146,20,EYE),(147,19,BROW),(139,22,EYE),(141,22,EYE), (197,18,EYE),(198,17,BROW),(191,20,EYE),(193,20,EYE)]},
+      # アマテラスは目を閉じている（まつげの線2ドット）
+      '07':{'pull':[(28,14,LASH),(29,14,LASH), (75,15,LASH),(76,15,LASH), (128,13,LASH),(129,13,LASH), (175,15,LASH),(176,15,LASH)]}}
 
 def pixelize(strips,W,H,gid=''):
-  """神の全コマを、本物のドット絵（高さ GROWS ドット・共通 GCOLS 色・1ドットのふちどり）にして、8倍で返す"""
+  """神の全コマを、本物のドット絵（高さ GROWS ドット・共通 GCOLS 色・1ドットのふちどり）にして返す。引きのばすのは画面の側（image-rendering:pixelated）。大きくして保存すると読み出しが重い"""
   w=max(1,round(W*GROWS/H));sm={}
   for s,(st,n) in strips.items():sm[s]=[small(st.crop((i*W,0,(i+1)*W,H)),w) for i in range(n)]
   allf=[f for v in sm.values() for f in v]
@@ -98,7 +100,7 @@ def pixelize(strips,W,H,gid=''):
       o[sol&~al]=OL;fs.append(o)
     st=np.concatenate(fs,1)
     for x,y,c in DOTS.get(gid,{}).get(s,[]):st[y,x,:3]=c
-    out[s]=Image.fromarray(st).resize((w*8*len(fs),GROWS*8),Image.NEAREST)
+    out[s]=Image.fromarray(st)
   return out,w*8,GROWS*8
 
 def main(gid,grid=(2,2)):
@@ -140,7 +142,7 @@ def main(gid,grid=(2,2)):
   for k in ('stage','head'):                 # 舞台・頭の位置は取りこみ直しても残す
     if k in old:meta[k]=old[k]
   if not crew and 'head' not in meta:        # 頭の位置（マンガの記号を出す所）を、1コマ目から目安で決める
-    f0=np.asarray(px['pull'].crop((0,0,meta['w'],meta['h'])))[...,3]>0;wid=f0.sum(1);mx=wid.max()
+    f0=np.asarray(px['pull'].resize((px['pull'].width*8,px['pull'].height*8),Image.NEAREST).crop((0,0,meta['w'],meta['h'])))[...,3]>0;wid=f0.sum(1);mx=wid.max()
     best=None                               # 上のほう（高さの12〜35%）で、いちばん幅の広いかたまり＝頭と髪（槍などの細い棒はよける）
     for y in range(int(meta['h']*.12),int(meta['h']*.35)):
       xs=np.where(f0[y])[0]
