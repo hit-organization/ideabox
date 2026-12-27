@@ -66,6 +66,8 @@ def find(gid,s):
 
 GROWS,GCOLS=72,32      # 神はドット絵にする：1コマの高さ72ドット・全コマ共通の32色（2026-12-23 依頼者が選んだ見た目）
 OL=(26,18,16,255)
+SHARP=(45,1.1)             # くっきりさせる強さと、鮮やかさ
+SOFT={'11':(20,1.0)}       # 肌と金の飾りの色が近い神は弱めにする（強いと混ざって見える）
 
 def small(im,w):
   """透明な所の色がふちに混ざらないように縮め、くすむ分だけ、はっきりと鮮やかにする"""
@@ -73,7 +75,7 @@ def small(im,w):
   ch=[np.asarray(Image.fromarray(c).resize((w,GROWS),Image.BOX)) for c in (*np.moveaxis(a[...,:3]*k,-1,0),k[...,0])]
   al=ch[3];rgb=np.stack(ch[:3],-1)/np.maximum(al,.01)[...,None]
   o=Image.fromarray(np.dstack([rgb.clip(0,255),al*255]).astype(np.uint8),'RGBA');r=o.convert('RGB')
-  r=ImageEnhance.Color(r.filter(ImageFilter.UnsharpMask(1,45,0))).enhance(1.1);r.putalpha(o.getchannel('A'));return r
+  r=ImageEnhance.Color(r.filter(ImageFilter.UnsharpMask(1,SHARP[0],0))).enhance(SHARP[1]);r.putalpha(o.getchannel('A'));return r
 
 def pixelize(strips,W,H):
   """神の全コマを、本物のドット絵（高さ GROWS ドット・共通 GCOLS 色・1ドットのふちどり）にして、8倍で返す"""
@@ -93,7 +95,8 @@ def pixelize(strips,W,H):
   return out,w*8,GROWS*8
 
 def main(gid,grid=(2,2)):
-  crew=gid in CREW
+  global SHARP
+  SHARP=SOFT.get(gid,SHARP);crew=gid in CREW
   files={s:find(gid,s) for s in (CREW_STATES if crew else STATES)}
   files={s:p for s,p in files.items() if p}
   if 'pull' not in files:raise SystemExit(f'{gid}_pull.png がありません（最低限 pull は必要）')
