@@ -40,7 +40,7 @@ const cName=i=>MOV[i][1];
          heave 不正解で神が大きく引いた / special 妨害の技 / down 負けて倒れる / gloat 勝ち誇る */
 let TUG={};
 document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&display=swap">');
-try{fetch('tug/tug.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{TUG=j||{};Object.values(TUG).forEach(t=>Object.keys(t.s||{}).forEach(k=>{const i=new Image();i.src=`tug/${t.id}_${k}.webp?v=${t.v||0}`}))}).catch(()=>{})}catch(e){}
+try{fetch('tug/tug.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{TUG=j||{};if(state.screen==='nxHome')render();Object.values(TUG).forEach(t=>Object.keys(t.s||{}).forEach(k=>{const i=new Image();i.src=`tug/${t.id}_${k}.webp?v=${t.v||0}`}))}).catch(()=>{})}catch(e){}
 const TUGS={pull:{fps:7,loop:1},push:{fps:8,loop:1},strain:{fps:11,loop:1},yanked:{fps:12},heave:{fps:11},special:{fps:9},down:{fps:8},gloat:{fps:6,loop:1}};
 const TUGALT={push:['pull'],strain:['pull'],yanked:['strain','pull'],heave:['push','pull'],special:['heave','push','pull'],down:['yanked','strain','pull'],gloat:['push','pull']};
 /* 神ごとのクセ：引く速さ（テンポ）。キャラの性格はチャッピーへの頼み方（docs/tug_prompts.md）で絵に入れる */
@@ -85,13 +85,16 @@ function pickQs(stage,loop,n=TURNS){
 const btn=(t,a,c='')=>`<button class="${c}" onclick="${a}">${t}</button>`;
 const bar=(v,max,c)=>`<div class="nx-hp ${c}"><i style="width:${Math.max(0,v/max*100)}%"></i></div>`;
 function ladder(){return `<ol class="nx-ladder" aria-label="12柱の進み具合">${ORDER.map((g,s)=>{const done=nx.loop>0||s<nx.stage,cur=s===nx.stage;return `<li class="${done?'done':''}${cur?' cur':''}" title="${GN[g]}"><img src="${GOD.portraits[g]}" alt=""></li>`}).join('')}</ol>`}
+/* はじめの画面と結果：戦いの絵がある神は、同じドット絵と舞台で出す（2026-12-27） */
+const backOf=g=>TUG[g]&&TUG[g].stage?`<div class="nx-stagebg px" style="background-image:url('tug/stage_${TUG[g].id}_n.webp?v=${TUG[g].stage.v}')"></div>`:`<div class="nx-stagebg" style="background-image:url('${GOD.stages[g]}')"></div>`;
+const bodyOf=g=>{const t=TUG[g];return tugHas(g,'pull')?`<div class="nx-body nx-px" style="aspect-ratio:${t.w}/${t.h};background-image:url('tug/${t.id}_pull.webp?v=${t.v||0}')"></div>`:`<img class="nx-body" src="${GOD.bodies[g]}" alt="">`};
 function home(){
  const g=godAt(nx.stage);
  return `<section class="nx nx-home" style="--gc:${GCOL[g]}">
- <div class="nx-stagebg" style="background-image:url('${GOD.stages[g]}')"></div>
+ ${backOf(g)}
  <header class="nx-top"><img class="nx-logo" src="logo.webp" alt="知王伝">${btn(state.sound?'音あり':'音なし','nxSound()','nx-chip')}</header>
  <div class="nx-hero">
-  <img class="nx-body" src="${GOD.bodies[g]}" alt="">
+  ${bodyOf(g)}
   <div class="nx-hero-txt">
    <p class="nx-kicker">${nx.loop?`${nx.loop+1}周目　`:''}第${nx.stage+1}の試練</p>
    <h1>${GN[g]}</h1>
@@ -128,9 +131,9 @@ function result(){
  const r=m.res,g=m.god,win=r.win;
  const or=ORACLE[g][r.oracle];
  return `<section class="nx nx-result ${win?'win':'lose'}" style="--gc:${GCOL[g]}">
- <div class="nx-stagebg" style="background-image:url('${GOD.stages[g]}')"></div>
+ ${backOf(g)}
  <div class="nx-res-in">
-  <img class="nx-body" src="${GOD.bodies[g]}" alt="">
+  ${bodyOf(g)}
   <h1>${win?'勝利':'敗北'}</h1>
   <p class="nx-res-why">${win?(m.cleared?'12柱すべてを倒した。あなたこそ知王。':`${GN[g]}を打ち倒した`):r.why}</p>
   ${win&&NXP?`<p class="nx-medal">${[r.pay?`メダル +${r.pay}`:'',r.first?'初めて倒した神 +15':''].filter(Boolean).join('　')||'今日のメダルは上限です'}</p>`:''}
@@ -222,6 +225,8 @@ function paintTug(now){
  const god=document.getElementById('nxGod'),body=document.getElementById('nxBody');
  /* 手描きのドット絵の神は、ドット1つの大きさを画面に合わせて決める（部員・舞台も同じ大きさ） */
  {const T0=TUG[m.god];if(T0&&T0.hand&&T0.rows&&body.classList.contains('nx-spr')){const dot=Math.max(2,Math.min(W/130,H/80));god.style.height=(dot*T0.rows)+'px'}}
+ /* 細い画面では、神の顔と体が画面の右に切れない大きさにする */
+ {const T1=TUG[m.god];if(narrow&&T1&&body.classList.contains('nx-spr'))god.style.height=Math.min(H*.64,330,W*.46/((1-ropeMid(T1))*T1.w/T1.h))+'px'}
  const gh=god.clientHeight,gap=W*(narrow?.05:.04),hand=H*.52;
  const effort=.5+drift()*20+m.kick*1.2;            /* 神のふんばり具合 */
  const shake=Math.sin(now/38)*1.6*effort;
@@ -294,7 +299,7 @@ function paintTug(now){
   if(ic<0)mp.style.opacity=0;else{const fr=Math.floor(now/(ic===4?220:320))%2,sz=16*dot*2.5;   /* 記号は2倍の大きさで、はっきり見せる */
    mp.style.opacity=1;mp.style.width=mp.style.height=sz+'px';mp.style.backgroundSize=`${12*sz}px ${sz}px`;mp.style.backgroundPosition=`${-(ic*2+fr)*sz}px 0`;
    const ra=godRot*Math.PI/180,X0=-TH.ax*w+TH.head[0]*w,Y0=TH.head[1]*gh-gh,hxp=X0*Math.cos(ra)-Y0*Math.sin(ra),hyp=X0*Math.sin(ra)+Y0*Math.cos(ra)+gh+godDy;   /* 頭の位置も体と一緒に回す */
-   mp.style.left=(hxp-sz*.2)+'px';mp.style.top=(hyp-sz*.9)+'px'}
+   mp.style.left=Math.min(hxp-sz*.2,W-gx-sz-4)+'px';mp.style.top=(hyp-sz*.9)+'px'}
   const aura=Math.max(0,Math.min(1,m.show*1.4+(m.kick>.5?.4:0)));
   body.style.filter=aura>.05?`drop-shadow(0 0 ${(4+aura*10).toFixed(1)}px rgba(90,180,255,${(aura*.85).toFixed(2)})) drop-shadow(0 3px 2px #0009)`:''}
  /* ドット絵の顔のアップ（6表情：0余裕 1必死 2焦り 3驚き 4悔しい 5勝ち誇る） */

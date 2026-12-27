@@ -12,7 +12,7 @@
 #          → 綱の端（一番左）の位置をコマごとに記録（ゲームの綱をそこにつなぐ）
 import sys,os,json,glob,time
 import numpy as np
-from PIL import Image
+from PIL import Image,ImageEnhance,ImageFilter
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW=os.path.join(ROOT,'tools','tug_raw');OUT=os.path.join(ROOT,'games','chioden','tug')
 STATES=['pull','push','strain','yanked','heave','special','down','gloat']
@@ -35,27 +35,28 @@ def cells(a,grid):
     for i in range(c):out.append(a[j*h//r:(j+1)*h//r,i*w//c:(i+1)*w//c])
   return out
 
-def trim_rope(f,stub=.10):
-  """絵に描かれた綱を、手の少し先まで短くする（長い綱はゲームの綱で描く）"""
-  al=f[...,3]>60;cols=al.sum(0);xs=np.where(cols>1)[0]
-  if len(xs)==0:return f
-  left=xs[0];th=max(2,np.median(cols[left:left+12]))
-  body=np.where(cols>th*2.2)[0];body=body[body>left]
-  if len(body)==0:return f
-  rows=np.where(al.sum(1)>3)[0];hgt=rows[-1]-rows[0]
-  cut=int(body[0]-hgt*stub)
-  if cut>left:f=f.copy();f[:,:cut,3]=0
-  return f
+def ropeband(f):
+  """左はしの綱の、高さと太さ。衣や足が綱より左に出ていても数えないように、左はしの数列だけで決める"""
+  al=f[...,3]>60;left=np.where(al.sum(0)>1)[0][0]
+  ys=np.nonzero(al[:,left:left+8])[0];return left,float(ys.mean()),max(4,float(np.median(al[:,left:left+12].sum(0))))
 
-def measure(f):
-  al=f[...,3]>60;rows=al.sum(1);cols=al.sum(0)
+def trim_rope(f,stub=.012):
+  """絵に描かれた綱を、手のすぐ先で切る（長く残すと、体が傾いたときにゲームの綱とずれて見える）。綱の高さのまわりだけを見る"""
+  al=f[...,3]>60
+  if not al.any():raise SystemExit('空のコマがあります')
+  left,ry,th=ropeband(f);y0,y1=int(max(0,ry-th*3)),int(ry+th*3)
+  band=al[y0:y1].sum(0);body=np.where(band>th*1.9)[0];body=body[body>left]
+  if len(body)==0:return f,(left,ry)
+  rows=np.where(al.sum(1)>3)[0];cut=int(max(left,body[0]-(rows[-1]-rows[0])*stub));f=f.copy()
+  r0,r1=int(max(0,ry-th*1.1)),int(ry+th*1.1);f[r0:r1,:cut,3]=0;return f,(cut,ry)
+
+def measure(fr):
+  f,rope=fr;al=f[...,3]>60;rows=al.sum(1);cols=al.sum(0)
   ys=np.where(rows>3)[0];xs=np.where(cols>1)[0]
-  if len(ys)==0:raise SystemExit('空のコマがあります')
   top,bot=ys[0],ys[-1];left,right=xs[0],xs[-1]
   band=al[max(top,bot-int((bot-top)*.12)):bot+1]
   yy,xx=np.nonzero(band);ax=xx.mean() if len(xx) else (left+right)/2
-  cy,_=np.nonzero(al[:,left:left+8]);ry=cy.mean() if len(cy) else (top+bot)/2
-  return dict(top=top,bot=bot,left=left,right=right,ax=ax,rope=(left,ry))
+  return dict(top=top,bot=bot,left=left,right=right,ax=ax,rope=rope)
 
 def find(gid,s):
   for ext in ('png','webp'):
@@ -65,13 +66,32 @@ def find(gid,s):
 GROWS,GCOLS=72,24      # 神はドット絵にする：1コマの高さ72ドット・全コマ共通の24色（2026-12-23 依頼者が選んだ見た目）
 OL=(26,18,16,255)
 
+def small(im,w):
+  """透明な所の色がふちに混ざらないように縮め、くすむ分だけ、はっきりと鮮やかにする"""
+  a=np.asarray(im).astype(np.float32);k=a[...,3:]/255
+  ch=[np.asarray(Image.fromarray(c).resize((w,GROWS),Image.BOX)) for c in (*np.moveaxis(a[...,:3]*k,-1,0),k[...,0])]
+  al=ch[3];rgb=np.stack(ch[:3],-1)/np.maximum(al,.01)[...,None]
+  o=Image.fromarray(np.dstack([rgb.clip(0,255),al*255]).astype(np.uint8),'RGBA');r=o.convert('RGB')
+  r=ImageEnhance.Color(r.filter(ImageFilter.UnsharpMask(1,70,0))).enhance(1.1);r.putalpha(o.getchannel('A'));return r
+
+def palette(fs):
+  """全コマ共通の色を決める。体の色だけで数え、金の帯のような小さいけれど目立つ色も残す"""
+  px=np.concatenate([np.asarray(f)[np.asarray(f)[...,3]>120][:,:3] for f in fs]);q,n=np.unique(px//8,axis=0,return_counts=True)
+  q=q*8+4.;W3=np.array([.55,.77,.33]);sat=q.max(1)-q.min(1);wt=n**.6*(1+sat/128);X=q*W3;C=[X[np.argmax(wt)]]
+  for _ in range(GCOLS-1):C.append(X[np.argmax(np.min([((X-c)**2).sum(1) for c in C],0)*wt)])
+  C=np.array(C)
+  for _ in range(25):
+    k=((X[:,None]-C[None])**2).sum(-1).argmin(1)
+    for i in range(GCOLS):
+      if (k==i).any():C[i]=np.average(X[k==i],axis=0,weights=wt[k==i])
+  p=Image.new('P',(1,1));c=(C/W3).clip(0,255).astype(np.uint8).reshape(-1).tolist();p.putpalette(c+c[:3]*(256-GCOLS));return p
+
 def pixelize(strips,W,H):
   """神の全コマを、本物のドット絵（高さ GROWS ドット・共通 GCOLS 色・1ドットのふちどり）にして、8倍で返す"""
   w=max(1,round(W*GROWS/H));sm={}
-  for s,(st,n) in strips.items():sm[s]=[st.crop((i*W,0,(i+1)*W,H)).resize((w,GROWS),Image.LANCZOS) for i in range(n)]
-  allf=[f for v in sm.values() for f in v];ref=Image.new('RGB',(w*len(allf),GROWS))
-  for i,f in enumerate(allf):ref.paste(f.convert('RGB'),(i*w,0))
-  pal=ref.quantize(colors=GCOLS,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE)
+  for s,(st,n) in strips.items():sm[s]=[small(st.crop((i*W,0,(i+1)*W,H)),w) for i in range(n)]
+  allf=[f for v in sm.values() for f in v]
+  pal=palette(allf)
   out={}
   for s,v in sm.items():
     fs=[]
@@ -101,7 +121,7 @@ def main(gid,grid=(2,2)):
   strips={}
   for s,v in fr.items():
     strip=Image.new('RGBA',(W*len(v),H),(0,0,0,0));rope=[]
-    for i,(f,m) in enumerate(zip(v,ms[s])):
+    for i,((f,_),m) in enumerate(zip(v,ms[s])):
       im=Image.fromarray(f.astype(np.uint8),'RGBA');im=im.resize((max(1,int(im.width*sc)),max(1,int(im.height*sc))),Image.LANCZOS)
       ox=int(AX-m['ax']*sc);oy=int(H-m['bot']*sc)-1
       tile=Image.new('RGBA',(W,H),(0,0,0,0));tile.alpha_composite(im,(ox,oy)) if ox>=0 and oy>=0 else tile.paste(im,(ox,oy),im)
