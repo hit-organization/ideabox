@@ -26,7 +26,7 @@ async def one(b,vp):
     await pg.click('#tClose');await pg.wait_for_function(S+("==='あなたの紙に返信'" if i else "===''"));assert not await pg.evaluate("location.hash")
   await pg.reload();await pg.wait_for_function("window.IBS&&IBS.on",timeout=20000);await pg.wait_for_timeout(1500);assert await pg.evaluate(S)==''
   # 工房：選び方を押して選べる
-  await pg.evaluate("document.querySelectorAll('.stc.on').forEach(e=>e.classList.remove('on'));location.hash='lab'");await pg.wait_for_timeout(2300);b0=await pg.evaluate("(()=>{const r=document.querySelector('#lgmB').getBoundingClientRect();return [r.height,r.left,r.right,innerWidth]})()");assert b0[0]>=44 and b0[1]>=0 and b0[2]<=b0[3],b0
+  await pg.evaluate("document.querySelectorAll('.stc.on').forEach(e=>e.classList.remove('on'));location.hash='lab'");await pg.wait_for_selector('#lgmB',timeout=20000);await pg.wait_for_timeout(2300);b0=await pg.evaluate("(()=>{const r=document.querySelector('#lgmB').getBoundingClientRect();return [r.height,r.left,r.right,innerWidth]})()");assert b0[0]>=44 and b0[1]>=0 and b0[2]<=b0[3],b0
   await pg.screenshot(path=f'{OUT}/reply_lab{vp[0]}.png');await pg.click('#lgmB');await pg.wait_for_timeout(500);await pg.screenshot(path=f'{OUT}/reply_labm{vp[0]}.png');await pg.get_by_text('2枚とも機械にまかせる').click();await pg.wait_for_timeout(400);assert '機械にまかせる' in await pg.inner_text('#lgmB')
   print(vp,'errors',e);assert not e;await c.close()
 async def main():

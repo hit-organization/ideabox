@@ -227,7 +227,7 @@ function paintTug(now){
  /* 手描きのドット絵の神は、ドット1つの大きさを画面に合わせて決める（部員・舞台も同じ大きさ） */
  {const T0=TUG[m.god];if(T0&&T0.hand&&T0.rows&&body.classList.contains('nx-spr')){const dot=Math.max(2,Math.min(W/130,H/80));god.style.height=(dot*T0.rows)+'px'}}
  /* 細い画面では、神の顔と体が画面の右に切れない大きさにする */
- {const T1=TUG[m.god];if(narrow&&T1&&body.classList.contains('nx-spr'))god.style.height=Math.min(H*.64,330,W*.46/((1-ropeMid(T1))*T1.w/T1.h))+'px'}
+ {const T1=TUG[m.god];if(narrow&&T1&&body.classList.contains('nx-spr')){const r1=T1.w/T1.h,rm=ropeMid(T1);god.style.height=Math.min(H*.64,330,W*.46/((1-rm)*r1),T1.head?W*.46/((T1.head[0]-rm)*r1*.96+.27):1e4)+'px'}}   /* 最後の項：体を後ろへ反らしたとき（約17度）も、頭が画面に入る高さ */
  const gh=god.clientHeight,gap=W*(narrow?.05:.04),hand=H*.52;
  const effort=.5+drift()*20+m.kick*1.2;            /* 神のふんばり具合 */
  const shake=Math.sin(now/38)*1.6*effort;
@@ -252,6 +252,8 @@ function paintTug(now){
   const sway=Math.sin(now/520);
   let rot=strain*22-relax*5+sway*5*relax-(m.yank||0)*28,dy=strain*gh*.035-relax*Math.abs(sway)*gh*.025,tx=strain>.1?Math.sin(now/21)*5.5*strain:0,sx=1+strain*.09+relax*.02*Math.abs(sway),sy=1-strain*.12+relax*.03*Math.abs(sway);
   if(m.phase==='over'){const k=Math.min(1,(now-(m.overT||now))/650);rot=m.win?-82*k*k:6+Math.sin(now/110)*4;dy=m.win?k*k*gh*.04:-Math.abs(Math.sin(now/160))*gh*.03;tx=0;sx=sy=1}
+  /* 細い画面では、頭が画面の右から出ない角度までにする（少なくとも7度は反る） */
+  if(narrow&&TT.head&&m.phase!=='over'){const wd=gh*TT.w/TT.h,room=W-4-gx-(TT.head[0]-TT.ax)*wd;rot=Math.min(rot,Math.max(7,Math.asin(Math.max(0,Math.min(1,room/(gh*.92))))*180/Math.PI))}
   godRot=rot;godDy=dy;body.style.transformOrigin=`${TT.ax*100}% 100%`;body.style.transform=`translate(${tx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
   if(rope){const a=rot*Math.PI/180,x0=rope[0],y0=rope[1]-gh;rope=[x0*Math.cos(a)-y0*Math.sin(a)+tx,x0*Math.sin(a)+y0*Math.cos(a)+gh+dy]}}   /* 綱の端も一緒に回す */
  else body.style.transform=`translate(${(-m.yank*26).toFixed(1)}px,${(Math.abs(Math.sin(now/110))*3*effort).toFixed(1)}px) scale(${(1+m.yank*.04).toFixed(3)},${(1-Math.abs(Math.sin(now/110))*.015*effort).toFixed(3)})`;

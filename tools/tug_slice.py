@@ -30,16 +30,28 @@ def unbg(im):
   bg=np.median(edge,axis=0);d=np.sqrt(((rgb-bg)**2).sum(-1))
   a[...,3]=np.clip((d-30)/30,0,1)*255;return a
 
+def drop_edge(f):
+  """となりのコマの綱が右はしに少しはみ出していたら消す（体から離れた小さなかたまりだけ）"""
+  xs=np.where((f[...,3]>60).any(0))[0]
+  if len(xs):
+    g=np.split(xs,np.where(np.diff(xs)>3)[0]+1)
+    if len(g)>1 and g[-1][-1]>=f.shape[1]-4 and len(g[-1])<f.shape[1]*.05:f[:,g[-1][0]-2:,3]=0
+  return f
+
 def cells(a,grid):
   c,r=grid;h,w=a.shape[:2];out=[]
   for j in range(r):
-    for i in range(c):out.append(a[j*h//r:(j+1)*h//r,i*w//c:(i+1)*w//c])
+    for i in range(c):out.append(drop_edge(a[j*h//r:(j+1)*h//r,i*w//c:(i+1)*w//c].copy()))
   return out
 
 def ropeband(f):
   """左はしの綱の、高さと太さ。衣や足が綱より左に出ていても数えないように、左はしの数列だけで決める"""
   al=f[...,3]>60;left=np.where(al.sum(0)>1)[0][0]
-  ys=np.nonzero(al[:,left:left+8])[0];return left,float(ys.mean()),max(4,float(np.median(al[:,left:left+12].sum(0))))
+  ys=np.nonzero(al[:,left:left+8])[0]
+  u=np.unique(ys);g=np.split(u,np.where(np.diff(u)>2)[0]+1)          # 衣のすそが同じ所まで出ていたら、いちばん左の列にある方を綱とみる
+  if len(g)>1:
+    y0=np.where(al[:,left])[0].mean();k=min(g,key=lambda q:abs(q.mean()-y0));ys=ys[(ys>=k[0])&(ys<=k[-1])]
+  return left,float(ys.mean()),max(4,float(np.median(al[:,left:left+12].sum(0))))
 
 def trim_rope(f,stub=.012):
   """絵に描かれた綱を、手のすぐ先で切る（長く残すと、体が傾いたときにゲームの綱とずれて見える）。綱の高さのまわりだけを見る"""
@@ -78,12 +90,23 @@ def small(im,w):
   r=ImageEnhance.Color(r.filter(ImageFilter.UnsharpMask(1,SHARP[0],0))).enhance(SHARP[1]);r.putalpha(o.getchannel('A'));return r
 
 # 縮めると消える目などを、手で打つ（帯の左上からのドットの位置 x,y と色）。絵を取りこみ直したら、位置を見直す
-EYE=(38,20,26);BROW=(110,62,40);LASH=(74,30,28);GLOW=(255,232,96)
+EYE=(38,20,26);BROW=(110,62,40);LASH=(74,30,28);GLOW=(255,232,96);K=(16,8,20);W=(255,250,246)
 DOTS={'03':{'pull':[(30,18,EYE),(31,17,BROW),(23,19,EYE),(25,19,EYE), (85,16,EYE),(86,15,BROW),(79,18,EYE),(81,18,EYE),
                     (146,20,EYE),(147,19,BROW),(139,22,EYE),(141,22,EYE), (197,18,EYE),(198,17,BROW),(191,20,EYE),(193,20,EYE)]},
       '10':{'pull':[(27,14,GLOW),(83,11,GLOW),(131,19,GLOW),(191,11,GLOW)]},      # アヌビスの光る目
       # アマテラスは目を閉じている（まつげの線2ドット）
-      '07':{'pull':[(28,14,LASH),(29,14,LASH), (75,15,LASH),(76,15,LASH), (128,13,LASH),(129,13,LASH), (175,15,LASH),(176,15,LASH)]}}
+      '07':{'pull':[(28,14,LASH),(29,14,LASH), (75,15,LASH),(76,15,LASH), (128,13,LASH),(129,13,LASH), (175,15,LASH),(176,15,LASH)]},
+      '09':{'pull':[(28,8,K),(29,8,K), (76,8,K),(77,8,K), (123,9,K),(124,9,K), (171,8,K),(172,8,K)]},
+      # ロキは横目で後ろを見て笑う（黒目が左・白目が右）
+      '06':{'pull':[(26,11,BROW),(27,11,BROW),(28,11,BROW),(27,12,K),(28,12,W), (81,11,BROW),(82,11,BROW),(83,11,BROW),(82,12,K),(83,12,W), (137,10,BROW),(138,10,BROW),(139,10,BROW),(138,11,K),(139,11,W), (191,11,BROW),(192,11,BROW),(193,11,BROW),(192,12,K),(193,12,W)]},
+      # ハデスは黒い目の中に白い光
+      '02':{'pull':[(33,10,K),(34,10,W),(35,10,K), (79,10,K),(80,10,W),(81,10,K), (136,9,K),(137,9,W),(138,9,K), (183,9,K),(184,9,W),(185,9,K)]},
+      # ゼウスは白い太い眉と、その下の影
+      '00':{'pull':[(25,5,W),(26,5,W),(27,5,W),(25,6,K),(26,6,K), (71,5,W),(72,5,W),(73,5,W),(71,6,K),(72,6,K), (118,4,W),(119,4,W),(120,4,W),(118,5,K),(119,5,K), (162,7,W),(163,7,W),(164,7,W),(162,8,K),(163,8,K)]}}
+# ふちどりの前に押す小さな形。ツクヨミの三日月の飾りは、縮めると猫の耳に見えるので手で描く（帯の左上からの位置）
+MOON=('.o...o.','o.....o','o.....o','ooo.ooo','.ooooo.')
+STAMP={'09':{'pull':[(25,2),(73,2),(118,3),(168,1)]}}
+STAMPC={'o':(252,244,240)}
 
 def pixelize(strips,W,H,gid=''):
   """神の全コマを、本物のドット絵（高さ GROWS ドット・共通 GCOLS 色・1ドットのふちどり）にして返す。引きのばすのは画面の側（image-rendering:pixelated）。大きくして保存すると読み出しが重い"""
@@ -94,9 +117,14 @@ def pixelize(strips,W,H,gid=''):
   out={}
   for s,v in sm.items():
     fs=[]
-    for f in v:
-      a=np.asarray(f);q=TC.paint(a[...,:3],pal)
-      al=a[...,3]>120;o=np.zeros((GROWS,w,4),np.uint8);o[al,:3]=q[al];o[al,3]=255
+    for i,f in enumerate(v):
+      a=np.asarray(f);q=TC.paint(a[...,:3],pal);al=a[...,3]>120
+      for x0,y0 in [(x-i*w,y) for x,y in STAMP.get(gid,{}).get(s,[]) if x//w==i]:
+        al[:y0+3,x0-1:x0+8]=False
+        for j,row in enumerate(MOON):
+          for k,c in enumerate(row):
+            if c!='.':al[y0+j,x0+k]=True;q[y0+j,x0+k]=STAMPC[c]
+      o=np.zeros((GROWS,w,4),np.uint8);o[al,:3]=q[al];o[al,3]=255
       sol=np.zeros_like(al);sol[1:]|=al[:-1];sol[:-1]|=al[1:];sol[:,1:]|=al[:,:-1];sol[:,:-1]|=al[:,1:]
       o[sol&~al]=OL;fs.append(o)
     st=np.concatenate(fs,1)
