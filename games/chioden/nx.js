@@ -64,7 +64,7 @@ const cName=i=>MOV[i][1];
 let TUG={};const PIMG={},P2=g=>String(g).padStart(2,'0');
 document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&display=swap">');
 const TUGIMG=[];   /* 読みこんだ絵を持っておく（手放すと、読み直しで遅れることがある） */
-try{fetch('tug/tug.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{TUG=j||{};if(state.screen==='nxHome')render();Object.values(TUG).forEach(t=>Object.keys(t.s||{}).forEach(k=>{const i=new Image();TUGIMG.push(i);i.src=`tug/${t.id}_${k}.webp?v=${t.v||0}`}));if(TUG.parts)Object.keys(TUG.parts.g).forEach(g=>{const n=P2(g),v=TUG.parts.v;['p','g'].forEach(k=>{const i=new Image();TUGIMG.push(i);i.src=`tug/${k}_${n}.webp?v=${v}`;if(k==='p')PIMG[g]=i})})}).catch(()=>{})}catch(e){}
+try{fetch('tug/tug.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{TUG=j||{};if(state.screen==='nxHome')render();Object.values(TUG).forEach(t=>Object.keys(t.s||{}).forEach(k=>{const i=new Image();TUGIMG.push(i);i.src=`tug/${t.id}_${k}.webp?v=${t.v||0}`}));if(TUG.parts)Object.keys(TUG.parts.g).forEach(g=>{const n=P2(g),v=TUG.parts.v;['p','g','f'].forEach(k=>{const i=new Image();TUGIMG.push(i);i.src=`tug/${k}_${n}.webp?v=${v}`;if(k==='p')PIMG[g]=i})})}).catch(()=>{})}catch(e){}
 const TUGS={pull:{fps:7,loop:1},push:{fps:8,loop:1},strain:{fps:11,loop:1},yanked:{fps:12},heave:{fps:11},special:{fps:9},down:{fps:8},gloat:{fps:6,loop:1}};
 const TUGALT={push:['pull'],strain:['pull'],yanked:['strain','pull'],heave:['push','pull'],special:['heave','push','pull'],down:['yanked','strain','pull'],gloat:['push','pull']};
 /* 神ごとのクセ：引く速さ（テンポ）。キャラの性格はチャッピーへの頼み方（docs/tug_prompts.md）で絵に入れる */
@@ -78,7 +78,7 @@ function gauge(g,u){
  const P=PT(g);if(!P)return `<div class="nx-gauge"><i class="nx-gb"></i><i class="nx-gr"></i><i class="nx-gd" ${u==null?'id="nxGauge"':`style="left:${u*100}%"`}></i></div>`;
  const G=P.gauge,[fw,fh]=G.f,[kw,kh]=G.k,I=G.in,bg=`background-image:url('tug/g_${P2(g)}.webp?v=${TUG.parts.v}')`,pc=v=>(v*100).toFixed(2)+'%';
  return `<div class="nx-gbar"><div class="nx-gwrap" style="aspect-ratio:${fw}/${fh}">
- <div class="nx-groove" style="left:${pc((I[0]-3)/fw)};right:${pc(1-(I[2]+3)/fw)};top:${pc((I[1]-1)/fh)};bottom:${pc(1-(I[3]+1)/fh)}"><i class="nx-gb"${u==null?'':` style="right:${pc(1-u)}"`}></i><i class="nx-gr"${u==null?'':` style="left:${pc(u)}"`}></i><i class="nx-gmid"></i></div>
+ <div class="nx-groove" style="--f:url('tug/f_${P2(g)}.webp?v=${TUG.parts.v}');--tw:calc(100cqh*48/${G.fh});left:${pc((I[0]-3)/fw)};right:${pc(1-(I[2]+3)/fw)};top:${pc((I[1]-1)/fh)};bottom:${pc(1-(I[3]+1)/fh)}"><i class="nx-gb"${u==null?'':` style="right:${pc(1-u)}"`}></i><i class="nx-gr"${u==null?'':` style="left:${pc(u)}"`}></i><i class="nx-gmid"></i></div>
  <i class="nx-gframe" style="${bg};background-size:${pc(G.w/fw)} ${pc(G.h/fh)}"></i>
  <i class="nx-gknob" ${u==null?'id="nxGauge"':''} data-a="${(I[0]+8)/fw}" data-b="${(I[2]-8)/fw}" style="${u==null?'':`left:${pc((I[0]+8+(I[2]-I[0]-16)*u)/fw)};`}top:${pc((I[1]+I[3])/2/fh)};width:${pc(kw/fw)};aspect-ratio:${kw}/${kh};${bg};background-size:${pc(G.w/kw)} ${pc(G.h/kh)};background-position:0 100%"></i></div></div>`}
 const tugHas=(g,k)=>{const t=TUG[g];if(!t||!t.s)return '';if(t.s[k])return k;for(const a of TUGALT[k]||[])if(t.s[a])return a;return ''};

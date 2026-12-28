@@ -1,8 +1,8 @@
 """綱・ゲージ・踏ん張りの演出（12柱分が1枚ずつ：tools/tug_raw/parts_{rope,gauge,power}.webp）を切り分けて、ドット絵にそろえる
   使い方：python3 tools/tug_parts.py   （頼み方は docs/tug_parts_prompts.md）
-  出るもの：games/chioden/tug/p_番号.webp（綱・目印・汗・力・足もとを1枚に並べたもの）、g_番号.webp（ゲージのわくとつまみ）、tug.json の "parts"
+  出るもの：games/chioden/tug/p_番号.webp（綱・目印・汗・力・足もとを1枚に並べたもの）、g_番号.webp（ゲージのわくとつまみ）、f_番号.webp（ゲージの中身。上が自分、下が神）、tug.json の "parts"
 """
-import json,os,time
+import colorsys,json,math,os,time
 import numpy as np
 from PIL import Image,ImageFilter,ImageEnhance
 import tug_color as TC
@@ -72,6 +72,20 @@ def gauge():
     full=np.where(fill.sum(0)>fill.sum(0).max()*.75)[0];rr=np.where(fill.sum(1)>fill.sum(1).max()*.5)[0];f[fill,3]=0
     o.append((f,k,[int(v) for v in (full[0],rr[0],full[-1]+1,rr[-1]+1)]));print('ゲージ',ORDER[i],f.shape,'みぞ',o[-1][2])
   return o
+# ゲージの中身（2026-12-28）：赤と青のベタ塗りは安っぽいので、自分の側＝金の光、神の側＝その神の色を深く沈めた闇
+HUE={1:.57,8:.63,5:.76,11:.02,3:.55,7:.95,10:.78,9:.61,6:.39,2:.66,4:.54,0:.70}
+GOLD=np.array([[58,34,14],[116,71,22],[172,116,32],[219,163,58],[244,207,112],[255,241,190]])
+B4=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16-.47
+def fill(R,h,w=48,way=1,amp=1):
+  """管の中をゆっくり流れる光。左右にくり返せる"""
+  o=np.zeros((h,w,4),np.uint8)
+  for y in range(h):
+    for x in range(w):
+      u=(y+.5)/h;b=.75+3.2*math.exp(-((u-.43)/.30)**2)+amp*(.7*math.sin(2*math.pi*(x/w+u*.35*way))*math.exp(-((u-.45)/.3)**2)+.25*math.sin(2*math.pi*(2*x/w-u*way)+1))
+      if y in(2,3) and amp>.5:b=max(b,4.3 if y==2 and x%48<31 else 3.2)
+      if y<1 or y>=h-2:b=.3
+      o[y,x]=(*R[int(max(0,min(5,round(b+B4[y%4,x%4]*.45))))],255)
+  return o
 def main():
   R,Pw,G=rope(),power(),gauge();meta={'v':int(time.time()),'g':{}}
   for i,g in enumerate(ORDER):
@@ -84,6 +98,8 @@ def main():
     s[s[...,3]==0]=0;Image.fromarray(s).save(os.path.join(OUT,f'p_{g}.webp'),lossless=True);e['w'],e['h'],e['cy']=W,H,round(cy+1,2)
     f,k,b=G[i];f,k=shrink(f,2,30,1.05),shrink(k,2,30,1.05);pal([f,k],40);w=max(f.shape[1],k.shape[1]);s=np.zeros((f.shape[0]+1+k.shape[0],w,4),np.uint8);s[:f.shape[0],:f.shape[1]]=f;s[f.shape[0]+1:,:k.shape[1]]=k
     s[s[...,3]==0]=0;Image.fromarray(s).save(os.path.join(OUT,f'g_{g}.webp'),lossless=True)
-    e['gauge']={'w':w,'h':s.shape[0],'f':[f.shape[1],f.shape[0]],'k':[k.shape[1],k.shape[0]],'in':[round(v/2,1) for v in b]};meta['g'][str(int(g))]=e
+    o_h=round(b[3]/2)-round(b[1]/2)+2;q=HUE[int(g)];dk=np.array([[int(c*255) for c in colorsys.hsv_to_rgb(q,s_,v_)] for s_,v_ in ((.6,.05),(.62,.09),(.62,.14),(.6,.20),(.55,.27),(.5,.34))])
+    Image.fromarray(np.vstack([fill(GOLD,o_h),fill(dk,o_h,way=-1,amp=.6)])).save(os.path.join(OUT,f'f_{g}.webp'),lossless=True)
+    e['gauge']={'fh':o_h,'w':w,'h':s.shape[0],'f':[f.shape[1],f.shape[0]],'k':[k.shape[1],k.shape[0]],'in':[round(v/2,1) for v in b]};meta['g'][str(int(g))]=e
   jp=os.path.join(OUT,'tug.json');j=json.load(open(jp));j['parts']=meta;json.dump(j,open(jp,'w'),ensure_ascii=False,indent=1)
 if __name__=='__main__':main()
