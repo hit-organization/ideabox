@@ -1,6 +1,6 @@
 """綱・ゲージ・踏ん張りの演出（12柱分が1枚ずつ：tools/tug_raw/parts_{rope,gauge,power}.webp）を切り分けて、ドット絵にそろえる
   使い方：python3 tools/tug_parts.py   （頼み方は docs/tug_parts_prompts.md）
-  出るもの：games/chioden/tug/p_番号.webp（綱・目印・汗・力・足もとを1枚に並べたもの）、g_番号.webp（ゲージのわくとつまみ）、f_番号.webp（ゲージの中身。上が自分、下が神）、tug.json の "parts"
+  出るもの：games/chioden/tug/p_番号.webp（綱・目印・汗・力・足もとを1枚に並べたもの）、g_番号.webp（ゲージのわくとつまみ）、f_番号.webp（ゲージの中身。上が自分、下が神）、m_番号.webp（勝利の画面の目印）、tug.json の "parts"
 """
 import colorsys,json,math,os,time
 import numpy as np
@@ -91,11 +91,12 @@ def main():
   for i,g in enumerate(ORDER):
     t,cy,mk=R[i];sw,pw,ft=Pw[i]
     parts={'rope':shrink(t,ROPEK),'mark':shrink(mk,ROPEK*1.15),'sweat':shrink(sw,5.2),'power':shrink(pw,PWK),'foot':shrink(ft,FTK)}
+    big=shrink(mk,2.6,40);pal([big],28);big=outline(big);big[big[...,3]==0]=0;Image.fromarray(big).save(os.path.join(OUT,f'm_{g}.webp'),lossless=True)   # 勝利の画面の、大きい目印
     pal([parts['rope'],parts['mark']],24);pal([parts['sweat'],parts['power'],parts['foot']],16)
     parts={k:outline(v,k=='rope') if k!='power' else v for k,v in parts.items()}
     W=max(v.shape[1] for v in parts.values());H=sum(v.shape[0]+1 for v in parts.values());s=np.zeros((H,W,4),np.uint8);y=0;e={}
     for k,v in parts.items():s[y:y+v.shape[0],:v.shape[1]]=v;e[k]=[0,y,v.shape[1],v.shape[0]];y+=v.shape[0]+1
-    s[s[...,3]==0]=0;Image.fromarray(s).save(os.path.join(OUT,f'p_{g}.webp'),lossless=True);e['w'],e['h'],e['cy']=W,H,round(cy+1,2)
+    s[s[...,3]==0]=0;Image.fromarray(s).save(os.path.join(OUT,f'p_{g}.webp'),lossless=True);e['m']=[big.shape[1],big.shape[0]];e['w'],e['h'],e['cy']=W,H,round(cy+1,2)
     f,k,b=G[i];f,k=shrink(f,2,30,1.05),shrink(k,2,30,1.05);pal([f,k],40);w=max(f.shape[1],k.shape[1]);s=np.zeros((f.shape[0]+1+k.shape[0],w,4),np.uint8);s[:f.shape[0],:f.shape[1]]=f;s[f.shape[0]+1:,:k.shape[1]]=k
     s[s[...,3]==0]=0;Image.fromarray(s).save(os.path.join(OUT,f'g_{g}.webp'),lossless=True)
     o_h=round(b[3]/2)-round(b[1]/2)+2;q=HUE[int(g)];dk=np.array([[int(c*255) for c in colorsys.hsv_to_rgb(q,s_,v_)] for s_,v_ in ((.6,.05),(.62,.09),(.62,.14),(.6,.20),(.55,.27),(.5,.34))])

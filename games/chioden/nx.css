@@ -331,3 +331,38 @@ body.nx-mode #shell{padding:0;min-height:100dvh}
 .nx-result.lose .nx-res-in{gap:9px;padding:16px 0}
 @supports not (width:1cqh){.nx-groove .nx-gb,.nx-groove .nx-gr{background-size:auto 200%;animation:none}}   /* 少し古いスマホ：流れないだけで、絵は出る */
 .nx-curse{text-wrap:balance;word-break:auto-phrase}@media (max-width:360px){.nx-curse{letter-spacing:.06em;font-size:16px}}
+
+/* ===== 戦いと勝利の見た目をそろえる（2026-12-28・デザインの調査から） ===== */
+/* 字は明朝1種類。名前の下の線・角の花・二重の枠をやめて、金の細い線1本だけにする */
+.nx-title2,.nx-tug .nx-q,.nx-tug .nx-opt em{font-family:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho','Noto Serif JP','Noto Serif CJK JP',serif}
+.nx-tug .nx-q,.nx-title2 b{font-weight:800}
+.nx-title2 .nx-rule,.nx-tug .nx-card:before,.nx-tug .nx-card:after{display:none}
+.nx-tug .nx-card{outline:0;border-top:1px solid var(--gold2)}
+.nx-tug .nx-opt{background:#12110f;box-shadow:inset 0 0 0 1px #b8913f99;border-radius:4px;transition:opacity .15s,background .15s}
+/* 答えのあと：当たりは明るく光り、ほかは引く（本体の button:disabled の薄さが効いて、当たりまで暗かった） */
+.nx-tug .nx-opt:disabled{opacity:.28;filter:none}
+.nx-tug .nx-opt.right:disabled{opacity:1;background:linear-gradient(180deg,#ffe7a6,#e3b552)!important;color:#2a1c06;box-shadow:0 0 22px #ffd77a66;animation:nxRight .35s ease-out}
+.nx-tug .nx-opt.right em{color:#7a5312}
+.nx-tug .nx-opt.wrong:disabled{opacity:.85;background:#2a1210!important;box-shadow:inset 0 0 0 1px #c2564a;color:#e9b7ae}
+.nx-tug .nx-opt.wrong em{color:#c2564a}
+@keyframes nxRight{0%{transform:scale(.97)}55%{transform:scale(1.025)}100%{transform:none}}
+/* 答えはボタンが光って分かるので、下の「答え：」は読み上げ用にだけ残す */
+.nx-tug .nx-exp,.nx-tug .nx-exp.on{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* 問題の場所の高さを決めて、上の絵が問題のたびに上下しないようにする */
+.nx-tug .nx-q{height:3.1em;line-height:1.5;display:grid;place-content:center;margin:4px 4px 8px}
+@media (max-aspect-ratio:1/1),(max-width:700px){.nx-tug .nx-q{height:4.6em}.nx-tug .nx-opt{height:58px;min-height:0}}
+@media (max-height:600px){.nx-tug .nx-q{height:4.55em;font-size:17px}.nx-tug .nx-opt{height:54px}}
+@media (max-height:480px) and (min-aspect-ratio:1/1){.nx-tug .nx-q{height:1.6em}.nx-tug .nx-opt{height:50px}}
+/* 勝ち：舞台を明るく、目印を1つ大きく */
+.nx-result.win .nx-stagebg.px{filter:brightness(.98)}
+.nx-result.win .nx-stagebg:after{background:radial-gradient(ellipse 70% 34% at 50% 24%,#ffe7a64d,#0000 70%),linear-gradient(180deg,#0000 22%,#06070ab3 52%,#06070aee 100%)}
+.nx-result.win h1{text-shadow:0 2px 0 #3a2508,0 0 34px #ffcf6a88}
+.nx-result.win .nx-res-why{text-shadow:0 1px 4px #000}
+.nx-vic{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
+.nx-vmark{position:relative!important;display:block;filter:drop-shadow(0 0 22px #ffe08acc) drop-shadow(0 5px 3px #0008);animation:nxVmark 2.6s ease-in-out infinite}
+@keyframes nxVmark{50%{transform:translateY(-7px)}}
+.nx-vcrew{display:flex;justify-content:center}
+.nx-vcrew i{display:block;height:min(14vh,110px);margin:0 calc(min(14vh,110px)*-.29);background-size:400% 100%;background-repeat:no-repeat;image-rendering:pixelated;filter:drop-shadow(0 4px 3px #0008);animation:nxPx .57s steps(4,jump-none) infinite}
+@media (prefers-reduced-motion:reduce){.nx-vmark,.nx-vcrew i{animation:none}}
+.nx .nx-go.blue{background:linear-gradient(180deg,#f6e2a8,#dcb45c)!important;color:#1d1405!important;box-shadow:0 0 0 1px #fff3cc88 inset,0 6px 16px #0009!important;text-shadow:none}
+.nx .nx-go.blue small{color:#6b4a12!important;opacity:1;font-weight:700}
