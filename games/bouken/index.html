@@ -23,14 +23,15 @@ button{font-family:var(--ui);cursor:pointer;border:0}
 @media (min-width:800px) and (hover:hover){.pad{display:none}}
 /* ことばの紙（縦書き） */
 .slip{position:absolute;left:0;top:0;writing-mode:vertical-rl;padding:16px 9px;font-size:21px;font-weight:800;line-height:1.2;letter-spacing:.06em;white-space:nowrap;color:var(--ink);background:linear-gradient(#fffdf5,#f6ead0);box-shadow:0 3px 14px #3a2a1040;will-change:transform;opacity:0;transition:opacity .15s}
-.slip[hidden]{display:none}
+.slip[hidden]{display:none}@media(max-height:620px){.slip{font-size:16px;padding:10px 7px}}
 /* 拾ったことば */
 #word{position:absolute;left:0;right:0;top:15%;text-align:center;font-size:clamp(32px,9.2vw,56px);font-weight:800;letter-spacing:.06em;line-height:1.3;color:var(--cream);text-shadow:0 0 22px #04050c,0 2px 8px #04050c;pointer-events:none;opacity:0}#word b{display:table;margin:0 auto;font-weight:800}
+@media(min-width:800px){#word{top:8%}}
 #word small{display:table;margin:4px auto 0;font-size:clamp(16px,4.6vw,22px);font-weight:700;letter-spacing:.04em}
 #word.on{opacity:1;animation:wi .28s cubic-bezier(.2,1.4,.4,1)}#word.off{opacity:0;transition:opacity .3s}
 @keyframes wi{from{opacity:0;transform:scale(1.14)}to{opacity:1;transform:none}}
 #word.ink{color:#2a2118;text-shadow:0 0 14px #fff3dc,0 0 5px #fff3dc}
-#hud{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:7px;color:#fff6e4;font-size:24px;font-weight:800;line-height:1;text-shadow:0 1px 5px #04050c,0 0 2px #04050c;pointer-events:none}.menu #hud{display:none}#hud i{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff,#ffcf5a 55%,#e09a2e);box-shadow:0 0 10px #ffc54a99}#hud u{display:block;width:64px;height:5px;border-radius:9px;background:#04050c88;overflow:hidden}#hud em{display:block;height:100%;background:#ffcf5a;transform-origin:0 50%;transform:scaleX(0)}
+#hud{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:7px;color:#fff6e4;font-size:24px;font-weight:800;line-height:1;text-shadow:0 1px 5px #04050c,0 0 2px #04050c;pointer-events:none}.menu #hud{display:none}#hud i{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff,#ffcf5a 55%,#e09a2e);box-shadow:0 0 10px #ffc54a99}#hud u{display:block;width:64px;height:5px;border-radius:9px;background:#04050c88;overflow:hidden}#hud img{width:27px;image-rendering:pixelated}#hud.full u{box-shadow:0 0 12px #ffcf5a}#hud em{display:block;height:100%;background:#ffcf5a;transform-origin:0 50%;transform:scaleX(0)}
 .mx{margin-top:12px;min-height:44px;padding:0 22px;border-radius:99px;font-size:17px;font-weight:700;color:var(--ink);background:none;box-shadow:inset 0 0 0 1.5px #1a141066}#res{font-size:16px;opacity:.8}
 /* はじめ・おわり */
 .ov{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(7vh + env(safe-area-inset-top)) 16px calc(38px + env(safe-area-inset-bottom));text-align:center}
@@ -56,11 +57,11 @@ button:focus-visible{outline:3px solid #ffd896;outline-offset:2px}
 </head>
 <body class="menu">
 <div class="wrap">
- <div class="stage" id="stage"><canvas id="cv"></canvas><div class="slip" id="s0"></div><div class="slip" id="s1"></div><div id="word" aria-live="polite"></div><div id="hud"><i></i><b id="lt">0</b><u><em id="lb"></em></u></div></div>
+ <div class="stage" id="stage"><canvas id="cv"></canvas><div class="slip" id="s0"></div><div class="slip" id="s1"></div><div id="word" aria-live="polite"></div><div id="hud"><i></i><b id="lt">0</b><u><em id="lb"></em></u><img src="img/goal.webp" alt="箱"></div></div>
  <div class="pad"><div class="lr"><button id="bl" aria-label="左"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="br" aria-label="右"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><button class="jp" id="bj">ジャンプ</button></div>
 </div>
-<div class="ov on" id="o0"><div><h1>アイデア大冒険</h1><p>走って、ことばを集めろ</p></div><div class="low"><div class="who" id="who"></div><button class="btn" id="start">スタート</button></div></div>
-<div class="ov" id="o1"><div class="fin"><h1><span id="w0"></span><i>×</i><span id="w1"></span></h1><button class="mx" id="mix">ことばをまぜる</button><p>合わせたら、何ができる？</p><textarea id="ta" maxlength="100" rows="3" aria-label="思いついたこと"></textarea></div><div class="low"><button class="btn" id="post" disabled>箱に入れる</button><button class="btn sub" id="again">もう一回</button><small id="res"></small></div></div>
+<div class="ov on" id="o0"><div><h1>アイデア大冒険</h1><p>光を集めて、町に色をもどそう</p></div><div class="low"><div class="who" id="who"></div><button class="btn" id="start">スタート</button></div></div>
+<div class="ov" id="o1"><div class="fin"><h1><span id="w0"></span><i>×</i><span id="w1"></span></h1><button class="mx" id="mix">ことばをまぜる</button><p>この2つで、何ができる？</p><textarea id="ta" maxlength="100" rows="3" aria-label="思いついたこと"></textarea></div><div class="low"><button class="btn" id="post" disabled>箱に入れる</button><button class="btn sub" id="again">もう一回</button><small id="res"></small></div></div>
 <div class="ov" id="o2"><div class="fin"><h1>箱に入れました</h1><p id="done"></p><small>試作なので、箱にはまだ入りません</small></div><button class="btn" id="again2">もう一回</button></div>
 <button id="snd"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="x" d="M17 9.5l4.5 5M21.5 9.5l-4.5 5"/></svg></button>
 <script src="music.js"></script>
