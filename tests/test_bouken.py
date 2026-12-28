@@ -112,6 +112,7 @@ async def kyou(b):
     await pg.evaluate("document.querySelector('#home').onclick()"); assert await pg.evaluate("[__bk.st().st,__bk.st().day,document.body.classList.contains('home'),__bk.MACHI.day]") == ['menu', None, True, None]; assert '秒' in await pg.inner_text('#kyou')
     # ホーム：指で動かすと町を見て回れる。2か月分のテーマは、続けて同じにならず、どれも出る
     v = await pg.evaluate("__bk.cam()"); await pg.mouse.move(340, 200); await pg.mouse.down(); await pg.mouse.move(80, 200, steps=5); await pg.evaluate('for(let i=0;i<9;i++)__bk.step()'); await pg.mouse.up(); assert await pg.evaluate("__bk.cam()") > v + 60
+    for x, n in ((B, 8), (A, 1)): assert await x[1].evaluate("()=>{__bk.stop();__bk.town();const k=__bk;document.querySelector('#home').onclick();const L=k.C.land[k.C.land.length-1];return L[1]-Math.max(...k.C.deco.map(o=>o.x))}") > 600        # 町のはしまで道がある
     t = await pg.evaluate("[...Array(60)].map((_,i)=>__bk.michi(new Date(Date.UTC(2027,0,1+i)).toISOString().slice(0,10)).k)"); assert all(x != y for x, y in zip(t, t[1:])) and len(set(t)) == 6, t
     for bad in ('{', 'null', '7', '{"d":"2027-01-11","t":9,"g":"||~~","w":"x","n":-4}', '{"d":5,"g":[1]}'):
         await pg.evaluate("v=>localStorage.setItem('ideabox.bouken.kyou',v)", bad); await pg.reload(); await pg.wait_for_function('window.__bk'); await pg.evaluate("__bk.stop();Date.now=()=>Date.parse('2027-01-11T03:00:00Z');document.querySelector('#kyou').onclick();__bk.stop();for(let i=0;i<40;i++)__bk.step();__bk.render()")

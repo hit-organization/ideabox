@@ -94,4 +94,4 @@ function build(W,x0,lv,kind,rnd){const R=rnd||Math.random,C={land:[[x0-900,x0]],
   const D=MACHI.day;if(D){if((lv===2||lv===4)&&!(D==='eki'&&kind==='eki'))L[2]='+'+D}
   const own=D?[]:MACHI.list.filter(k=>YARU[k]&&!(k==='eki'&&kind==='eki'));if(own.length)for(let j=own.length>3&&R()<.5?2:1;j--;){let k=MACHI.bag.find(k=>own.includes(k)&&!L.includes('+'+k));if(!k){MACHI.bag=own.slice().sort(()=>R()-.5);k=MACHI.bag.find(k=>!L.includes('+'+k))}if(!k)break;MACHI.bag=MACHI.bag.filter(q=>q!==k);L[j===2?0:2]='+'+k}
   L.forEach(k=>k==='sig'?W.sig(B):k[0]==='+'?YARU[k.slice(1)](B,D?2:MACHI.lv[k.slice(1)]):P[k]());C.kinds=L;B.flat(230)}
- C.end=kind==='asa'?C.goal-86:B.x-60;const L=C.land[C.land.length-1];if(L[1]===B.x)L[1]+=700;else C.land.push([B.x,B.x+700]);C.wy=wy;return C}
+ C.end=kind==='asa'?C.goal-86:B.x-60;const L=C.land[C.land.length-1];if(L[1]===B.x)L[1]+=kind==='town'?2400:700;else C.land.push([B.x,B.x+700]);C.wy=wy;return C}
