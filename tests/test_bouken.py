@@ -50,6 +50,18 @@ async def powers(b):
     # 空中で使えるのは1回だけ。ちょうちんを離すボタンで、力まで使ってしまわない
     s = await pg.evaluate("(()=>{const k=__bk;k.pow('conv');k.warp('fest',815,-34);for(let i=0;i<60;i++)k.step();k.K.j=1;k.step();k.step();const a=k.st();k.K.j=0;k.step();k.K.j=1;k.step();const b=k.st().pu;k.K.j=0;return [a.held,a.pu,b]})()"); assert s == [-1, 0, 1], s
     assert not e, e; await c.close()
+async def music(b):
+    # 世界の曲に変わる・1つ目の世界の楽器が2つ目の曲に重なる・おわりは2つの楽器・消せて、IDEA BOX と同じ設定に残る
+    c, pg, e = await page(b, (390, 844)); now = lambda *w: pg.wait_for_function("w=>JSON.stringify(MU.info().now.sort())===JSON.stringify(w.sort())", arg=list(w), timeout=20000)
+    assert await pg.evaluate("MU.info().state") is None                       # さわるまで鳴らさない
+    await pg.evaluate("__bk.opts(['conv','rain'])"); await pg.click('#start'); await now('bed:town')
+    walk = "()=>{const k=__bk;k.K.r=1;let n=0;while(!k.st().w&&n++<900)k.step();k.K.r=0}"; end = "()=>{const k=__bk,w=k.st().w;k.warp(w,k.WORLDS[w].end-12);k.K.r=1;let n=0;while(k.st().w&&k.st().st==='play'&&n++<300)k.step();k.K.r=0}"
+    await pg.evaluate(walk); await now('bed:rain'); await pg.evaluate(end); await now('bed:town', 'car:rain')
+    await pg.evaluate("__bk.opts(['eki','fest'])"); await pg.wait_for_function("__bk.st().st==='play'", timeout=20000); await pg.evaluate(walk); await now('bed:fest', 'car:rain')
+    await pg.evaluate(end); await pg.wait_for_selector('#o1.on', timeout=20000); await now('bed:town', 'car:rain', 'car:fest')
+    await pg.click('#snd'); await now(); assert await pg.evaluate("localStorage.getItem('ideabox.bgm')") == 'off'
+    await pg.click('#again'); await pg.wait_for_timeout(600); assert await pg.evaluate("MU.info().now") == [] and not await pg.locator('#snd').is_visible()
+    assert not e, e; await c.close()
 async def flow(b, vp, up):
     c, pg, e = await page(b, vp); assert await pg.evaluate(OVER) == [], (vp, 'はじめ')
     await pg.click('#who button[data-k=radio]'); await pg.evaluate("__bk.opts(['conv','rain'])"); await pg.click('#start')
@@ -69,6 +81,6 @@ async def flow(b, vp, up):
     s = await pg.evaluate('__bk.st()'); assert s['stage'] == 0 and s['x'] < 90 and not s['w'], s; assert not e, e; await c.close()
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); await asyncio.gather(*[world(b, w) for w in ('conv', 'rain', 'lib', 'fest', 'eki')], fall(b), powers(b), flow(b, (390, 844), True), flow(b, (320, 568), False), flow(b, (1366, 768), True)); await b.close()
+        b = await p.chromium.launch(); await asyncio.gather(*[world(b, w) for w in ('conv', 'rain', 'lib', 'fest', 'eki')], fall(b), powers(b), music(b), flow(b, (390, 844), True), flow(b, (320, 568), False), flow(b, (1366, 768), True)); await b.close()
     print('ok')
 asyncio.run(main())

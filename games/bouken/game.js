@@ -58,12 +58,12 @@ const key=v=>e=>{if(e.target.tagName==='TEXTAREA')return;const k=e.key;if(k==='A
 addEventListener('keydown',key(1));addEventListener('keyup',key(0));addEventListener('blur',()=>{K.l=K.r=K.j=0});
 /* ---------- 場面の切りかえ：今の画面を写しておき、輪が広がった所から次の世界を見せる ---------- */
 function open(cx,cyy,v){z.globalCompositeOperation='copy';z.drawImage(cv,0,0);z.globalCompositeOperation='source-over';ring=2;rv=v;rc=[cx,cyy]}
-function grab(i){const k=opts[i],x=FX[i];W=WORLDS[k];W.init();been.push(k);clearP();putEx();dawn=0;cp=[Math.max(200,pl.x),0];st='word';open(x-Math.round(cam),G+(i?-34:-70),1);$('#s0').hidden=$('#s1').hidden=true;pl.vx=0;
+function grab(i){const k=opts[i],x=FX[i];W=WORLDS[k];W.init();been.push(k);clearP();putEx();MU.play(k,pw?[pw]:[]);dawn=0;cp=[Math.max(200,pl.x),0];st='word';open(x-Math.round(cam),G+(i?-34:-70),1);$('#s0').hidden=$('#s1').hidden=true;pl.vx=0;
  const w=$('#word');w.innerHTML=[...W.word].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join('')+`<small>${W.rule}</small>`;w.className='on';wordT=190;
  tone('sine',196,392,1.1,.10);tone('triangle',392,392,.9,.05,.18);tone('triangle',494,494,.9,.05,.32);tone('triangle',587,587,1.4,.06,.46);
  for(let j=0;j<26;j++)parts.push({x:x+(Math.random()-.5)*10,y:(i?0:-40)-Math.random()*70,vx:(Math.random()-.5)*2.4,vy:-Math.random()*1.8,l:40+Math.random()*30,c:'#fff3d0',g:.015})}
 /* 世界を通りぬけたら、また色のない町へ */
-function next(){st='word';wordT=0;stage++;pw=been[been.length-1];FX=[345,420];clearP();const sx=pl.x-cam;W=null;{const w=$('#word');w.innerHTML=`<b>${POW[pw][0]}</b><small>${POW[pw][1]}</small>`;w.className='on town'}dawn=0;open(sx,G-20,2.2);stand(40);cam=40-sx;cp=[40,0];pickOpts();tone('triangle',523,523,.4,.045);tone('triangle',659,659,.6,.045,.14)}
+function next(){st='word';wordT=0;stage++;pw=been[been.length-1];FX=[345,420];clearP();const sx=pl.x-cam;W=null;{const w=$('#word');w.innerHTML=`<b>${POW[pw][0]}</b><small>${POW[pw][1]}</small>`;w.className='on town'}MU.play('town',[pw]);dawn=0;open(sx,G-20,2.2);stand(40);cam=40-sx;cp=[40,0];pickOpts();tone('triangle',523,523,.4,.045);tone('triangle',659,659,.6,.045,.14);MU.prep(['bed:'+opts[0],'bed:'+opts[1]])}
 function step(){t++;parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.l--});parts=parts.filter(p=>p.l>0);if(wordT&&!--wordT)$('#word').className='off';
  if(ring>=0){ring+=rv*(1.2+ring*.045);if(ring>Math.hypot(VW,VH)+20){ring=-1;if(st==='word')st='play'}}
  if(W)W.step(pl,kit);stepEx();if(!W&&stage&&pl.x>FX[0]-130&&$('#word').className==='on town')$('#word').className='off town';
@@ -150,14 +150,15 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnim
 addEventListener('resize',()=>{if(st==='card')return;fit();ring=-1;if(st==='word')st='play';render()});
 /* ---------- はじめ・おわり ---------- */
 const show=id=>{document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id));document.body.classList.toggle('menu',!!id)};
-const begin=()=>{reset(st==='menu');st='play';show('');tone('triangle',523,784,.2,.05)};
+const begin=()=>{reset(st==='menu');st='play';show('');MU.boot();MU.play('town');MU.prep(['bed:'+opts[0],'bed:'+opts[1],'car:'+opts[0],'car:'+opts[1]]);tone('triangle',523,784,.2,.05)};
 $('#start').onclick=begin;$('#again').onclick=begin;$('#again2').onclick=begin;
 $('#who').innerHTML=[['gear','ギア先輩'],['memo','メモ子'],['radio','ラジオ']].map(([k,n])=>`<button data-k="${k}" aria-label="${n}" aria-pressed="${k===who}"><canvas width="40" height="38"></canvas></button>`).join('');
 document.querySelectorAll('#who button').forEach(x=>{const g=x.querySelector('canvas').getContext('2d');g.drawImage(I['c_'+x.dataset.k],0,0,A.w,A.h,0,0,A.w,A.h);x.onclick=()=>{who=x.dataset.k;document.querySelectorAll('#who button').forEach(y=>y.setAttribute('aria-pressed',y===x));tone('triangle',700,700,.06,.05)}});
 const words=()=>[...been.map(k=>WORLDS[k].word),...(exw?[exw]:[])];
-function card(){$('#s2').hidden=true;$('#word').className='';const w=words();$('#w0').textContent=w[0]||'';$('#w1').textContent=w[1]||'';$('#w2').textContent=w[2]||'';$('#w2').hidden=$('#x2').hidden=!w[2];$('#qq').textContent=`この${w[2]?'3つ':'ふたつ'}を合わせたら、何ができる？`;$('#ta').value='';$('#post').disabled=true;show('o1');try{P&&P.IB.medal&&P.IB.medal.add(3,'game')}catch(e){}}
+function card(){MU.play('town',been);$('#s2').hidden=true;$('#word').className='';const w=words();$('#w0').textContent=w[0]||'';$('#w1').textContent=w[1]||'';$('#w2').textContent=w[2]||'';$('#w2').hidden=$('#x2').hidden=!w[2];$('#qq').textContent=`この${w[2]?'3つ':'ふたつ'}を合わせたら、何ができる？`;$('#ta').value='';$('#post').disabled=true;show('o1');try{P&&P.IB.medal&&P.IB.medal.add(3,'game')}catch(e){}}
 $('#ta').oninput=()=>{$('#post').disabled=!$('#ta').value.trim()};
 $('#post').onclick=()=>{const v=$('#ta').value.trim();if(!v)return;const s=`${words().join(' × ')}\n${v}`;let ok=0;try{if(P&&P.IB.addMine){P.IB.addMine(s,'ideal',{from_game:'bouken'});ok=1}}catch(e){}$('#o2 h1').textContent=ok?'箱に入れました':'思いついたこと';$('#o2 small').hidden=!!ok;$('#done').textContent=v;show('o2');tone('triangle',660,990,.3,.07)};
+const snd=()=>{const b=$('#snd');b.classList.toggle('off',!MU.on);b.setAttribute('aria-label',MU.on?'音楽を消す':'音楽を流す');b.setAttribute('aria-pressed',MU.on)};$('#snd').onclick=()=>{MU.toggle();snd()};snd();
 fit();reset();run();
 window.__bk={st:()=>({x:pl.x,y:pl.y,vy:pl.vy,on:pl.on,kasa:pl.kasa,st,w:W?been[been.length-1]:'',stage,dawn,dead:pl.dead,cp,VW,VH,G,dot,t,pw,pu:pl.pu||0,vx:pl.vx,ex:ex?[ex.x,ex.y]:null,exw,FX,...(W&&W.info?W.info():{})}),
  warp:(k,x,y=0)=>{wordT=0;$('#word').className='';ring=-1;$('#s0').hidden=$('#s1').hidden=true;st='play';W=WORLDS[k];W.init();been=stage?[been[0]||'conv',k]:[k];dawn=0;cp=[Math.min(x,436),0];cv0=0;pl.f=1;stand(x,y);cam=x-VW*.36;clearP();if(pw)putEx()},pow:k=>{pw=k;stage=1},opts:v=>{opts=v;v.forEach((k,i)=>$('#s'+i).textContent=WORLDS[k].word)},K,WORLDS,step,render,plats,solids,land:()=>cur().land};
