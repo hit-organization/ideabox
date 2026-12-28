@@ -38,8 +38,19 @@ async def one(b,vp):
   await pg.evaluate("answer(state.m.qs[0].a)");await pg.wait_for_timeout(250);assert await pg.evaluate("document.querySelector('#game').classList.contains('nx-old')")
   await pg.evaluate("(()=>{const m=state.m;m.p=5;m.done=true;finish()})()");assert await pg.evaluate("state.records.length")==1 and await pg.evaluate("state.screen")=='result'
   assert not e,e;await c.close()
+# スマホの戦い：綱がまん中のとき、12柱とも部員3人が画面に入り、神の右はしも大きく切れない
+async def crew(b,st,vp):
+  c,pg,e=await ibtest.mk(b,'u1',[],vp=vp);await c.add_init_script("localStorage.setItem('chiouden.nx.v1',JSON.stringify({stage:%d,loop:0,beaten:[],best:0}))"%st)
+  await pg.goto(ibtest.U.replace('index.html','games/chioden/index.html'));await pg.wait_for_function("window.nxStart&&window.nxState",timeout=30000);await pg.wait_for_timeout(600)
+  await pg.evaluate("nxStart()");await pg.wait_for_timeout(900);await pg.evaluate("(()=>{const m=nxState().m;m.p=0;m.show=0;m.vel=0})()");await pg.wait_for_timeout(120)
+  x=await pg.evaluate("(()=>{const r=document.querySelector('.nx-spr[data-c=radio]').getBoundingClientRect();return r.left+r.width*.15})()")
+  assert x>-8 and not e,(st,vp,x,e);await c.close()
 async def main():
   async with async_playwright() as p:
-    b=await p.chromium.launch();await asyncio.gather(one(b,(390,844)),one(b,(320,568)));await b.close()
+    b=await p.chromium.launch();await asyncio.gather(one(b,(390,844)),one(b,(320,568)))
+    for k in range(0,12,4):await asyncio.gather(*[crew(b,s,(390,844) if s%3 else (430,932)) for s in range(k,k+4)])
+    c,pg,e=await ibtest.mk(b,'u1',[]);await pg.goto(ibtest.U.replace('index.html','games/chioden/index.html'));await pg.wait_for_function('window.nxStart&&window.nxState');await pg.evaluate("go('titles')");await pg.wait_for_timeout(500)
+    assert await pg.evaluate("[...document.querySelectorAll('.r7-crest')].filter(i=>i.src.includes('/tug/t_')&&i.complete&&i.naturalWidth).length")>=2
+    await b.close()
   print('ok')
 asyncio.run(main())

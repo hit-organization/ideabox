@@ -194,7 +194,7 @@ function modes(){
 </section>`}
 /* ---------- 奥の画面（2026-12-28）：神の絵を綱引きのドット絵にそろえる ---------- */
 const BUST=i=>`tug/h_${P2(i)}.webp`,BODY=i=>`tug/b_${P2(i)}.webp`,STG=i=>`tug/stage_${P2(i)}_n.webp`;
-const ARTMAP={};GN.forEach((_,i)=>{ARTMAP[GOD.portraits[i]]=BUST(i);ARTMAP[GOD.bodies[i]]=BODY(i);ARTMAP[GOD.stages[i]]=STG(i);(GOD.faces[i]||[]).forEach(u=>ARTMAP[u]=BUST(i));if(DATA.portraits[i])ARTMAP[DATA.portraits[i]]=BUST(i);if(DATA.stages[i])ARTMAP[DATA.stages[i]]=STG(i)});
+const ARTMAP={};GN.forEach((_,i)=>{ARTMAP[GOD.portraits[i]]=BUST(i);ARTMAP[GOD.bodies[i]]=BODY(i);ARTMAP[GOD.stages[i]]=STG(i);(GOD.faces[i]||[]).forEach(u=>ARTMAP[u]=BUST(i));ARTMAP[R7Badges['T0'+P2(i+1)]]=`tug/t_${P2(i)}.webp`;if(DATA.portraits[i])ARTMAP[DATA.portraits[i]]=BUST(i);if(DATA.stages[i])ARTMAP[DATA.stages[i]]=STG(i)});
 const CINE=['dialogue','intrusion','ending','moveReplay','godEventPreview','stagePreview','kingRoom'];   /* 物語や技の場面は、作りが別なのでさわらない */
 const swapArt=h=>h.replace(/a\/[0-9a-f]{12}\.webp/g,u=>ARTMAP[u]||u);
 /* 技の演出（canvas）も同じ絵で描く */
@@ -370,14 +370,16 @@ function loop(now){
  if(!m.over&&(m.p<=-1||m.p>=1)){m.over=true;m.win=m.p<=-1;finish();return}
  m.raf=requestAnimationFrame(loop);
 }
+/* 細い画面：綱がまん中のとき、左はしの部員の体まで入る神の高さ（部員と神はドットの大きさが同じ） */
+const crewCap=(T,W)=>{const C=TUG.radio;return C&&C.rows&&T.rows?W*.55/((ropeMid(C)-.17+.86)*C.w/C.h*C.rows)*T.rows:1e4};
 function paintTug(now){
  const F=document.getElementById('nxField');if(!F)return;
- const W=F.clientWidth,H=F.clientHeight,narrow=W<700,c=W*(narrow?.5:.46),span=W*(narrow?.24:.28),x=c+Math.max(-1.08,Math.min(1.08,m.show))*span;
+ const W=F.clientWidth,H=F.clientHeight,narrow=W<700,c=W*(narrow?.575:.46),span=W*(narrow?.21:.28),x=c+Math.max(-1.08,Math.min(1.08,m.show))*span;
  const god=document.getElementById('nxGod'),body=document.getElementById('nxBody');
  /* 手描きのドット絵の神は、ドット1つの大きさを画面に合わせて決める（部員・舞台も同じ大きさ） */
  {const T0=TUG[m.god];if(T0&&T0.hand&&T0.rows&&body.classList.contains('nx-spr')){const dot=Math.max(2,Math.min(W/130,H/80));god.style.height=(dot*T0.rows)+'px'}}
  /* 細い画面では、神の顔と体が画面の右に切れない大きさにする */
- {const T1=TUG[m.god];if(narrow&&T1&&body.classList.contains('nx-spr')){const r1=T1.w/T1.h,rm=ropeMid(T1);god.style.height=Math.min(H*.64,330,W*.46/((1-rm)*r1),T1.head?W*.46/((T1.head[0]-rm)*r1*.96+.27):1e4)+'px'}}   /* 最後の項：体を後ろへ反らしたとき（約17度）も、頭が画面に入る高さ */
+ {const T1=TUG[m.god];if(narrow&&T1&&body.classList.contains('nx-spr')){const r1=T1.w/T1.h,rm=ropeMid(T1);god.style.height=Math.min(H*.64,330,W*.39/((1-rm)*r1),T1.head?W*.39/((T1.head[0]-rm)*r1*.96+.27):1e4,crewCap(T1,W))+'px'}}   /* 最後の項：体を後ろへ反らしたとき（約17度）も、頭が画面に入る高さ */
  const gh=god.clientHeight,gap=W*(narrow?.05:.04),hand=H*.52;
  const K=m.k??1,tame=m.phase==='over'?0:m.tame||0,effort=.4+drift()*8+Math.max(0,K)*.38+m.kick*1.2;            /* 神のふんばり具合 */
  const shake=Math.sin(now/38)*1.6*effort;
@@ -417,7 +419,7 @@ function paintTug(now){
  if(crew){const fr=F.getBoundingClientRect();let lead=null;
   crew.querySelectorAll('.nx-spr').forEach((el,n)=>{const C=TUG[el.dataset.c],ch=real&&T.rows&&C.rows?gh*C.rows/T.rows:gh*(narrow?.5:.6),cw=ch*C.w/C.h;   /* 神と同じドットの大きさにそろえる */
    el.parentElement.style.height=ch+'px';
-   const cx=x-gap-(ropeMid(C)-C.ax)*cw-n*cw*(narrow?.5:.55);
+   const cx=x-(narrow?W*.012:gap)-(ropeMid(C)-C.ax)*cw-n*cw*(narrow?.43:.55)   /* 細い画面では少し詰めて、3人とも入れる */;
    el.parentElement.style.transform=`translate(${cx}px,0)`;
    const r=sprite(el,C,crewState(now),now+n*170,1,1);
    if(n===0)lead=[cx+r[0],el.parentElement.getBoundingClientRect().top-fr.top+r[1]]});
