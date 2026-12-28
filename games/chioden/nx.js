@@ -120,7 +120,7 @@ function pickQs(stage,loop,n=TURNS){
 /* ---------- 画面 ---------- */
 const btn=(t,a,c='')=>`<button class="${c}" onclick="${a}">${t}</button>`;
 const bar=(v,max,c)=>`<div class="nx-hp ${c}"><i style="width:${Math.max(0,v/max*100)}%"></i></div>`;
-function ladder(){return `<ol class="nx-ladder" aria-label="12柱の進み具合">${ORDER.map((g,s)=>{const done=nx.loop>0||s<nx.stage,cur=s===nx.stage;return `<li class="${done?'done':''}${cur?' cur':''}" title="${GN[g]}"><img src="${GOD.portraits[g]}" alt=""></li>`}).join('')}</ol>`}
+function ladder(){return `<ol class="nx-ladder" aria-label="12柱の進み具合">${ORDER.map((g,s)=>{const done=nx.loop>0||s<nx.stage,cur=s===nx.stage;return `<li class="${done?'done':''}${cur?' cur':''}" title="${GN[g]}"><img src="tug/h_${P2(g)}.webp" alt=""></li>`}).join('')}</ol>`}
 /* はじめの画面と結果：戦いの絵がある神は、同じドット絵と舞台で出す（2026-12-27） */
 const backOf=g=>TUG[g]&&TUG[g].stage?`<div class="nx-stagebg px" style="background-image:url('tug/stage_${TUG[g].id}_n.webp?v=${TUG[g].stage.v}')"></div>`:`<div class="nx-stagebg" style="background-image:url('${GOD.stages[g]}')"></div>`;
 const bodyOf=g=>{const t=TUG[g];return tugHas(g,'pull')?`<div class="nx-body nx-px" style="aspect-ratio:${t.w}/${t.h};background-image:url('tug/${t.id}_pull.webp?v=${t.v||0}')"></div>`:`<img class="nx-body" src="${GOD.bodies[g]}" alt="">`};
@@ -192,7 +192,71 @@ function modes(){
  <header class="nx-mtop">${btn('もどる',"go('nxHome')",'nx-back')}<h1>自由対戦</h1></header>
  <div class="nx-bands">${L.map(([n,d,g,act])=>`<button class="nx-band" style="--gc:${GCOL[g]}" onclick="${act}">${backOf(g)}${bodyOf(g)}<span class="nx-bt"><b>${n}</b><small>${d}</small></span></button>`).join('')}</div>
 </section>`}
-const VIEWS={nxHome:home,nxBattle:battle,nxResult:result,mode:modes};
+/* ---------- 奥の画面（2026-12-28）：神の絵を綱引きのドット絵にそろえる ---------- */
+const BUST=i=>`tug/h_${P2(i)}.webp`,BODY=i=>`tug/b_${P2(i)}.webp`,STG=i=>`tug/stage_${P2(i)}_n.webp`;
+const ARTMAP={};GN.forEach((_,i)=>{ARTMAP[GOD.portraits[i]]=BUST(i);ARTMAP[GOD.bodies[i]]=BODY(i);ARTMAP[GOD.stages[i]]=STG(i);(GOD.faces[i]||[]).forEach(u=>ARTMAP[u]=BUST(i));if(DATA.portraits[i])ARTMAP[DATA.portraits[i]]=BUST(i);if(DATA.stages[i])ARTMAP[DATA.stages[i]]=STG(i)});
+const CINE=['dialogue','intrusion','ending','moveReplay','godEventPreview','stagePreview','kingRoom'];   /* 物語や技の場面は、作りが別なのでさわらない */
+const swapArt=h=>h.replace(/a\/[0-9a-f]{12}\.webp/g,u=>ARTMAP[u]||u);
+/* 技の演出（canvas）も同じ絵で描く */
+if(typeof gArtImage==='function'){const o=gArtImage;gArtImage=u=>o(ARTMAP[u]||u)}
+const top2=(t,back='back()')=>`<header class="nx-mtop">${btn('もどる',back,'nx-back')}<h1>${t}</h1></header>`;
+const seg=(name,key,items)=>`<section class="nx-seg"><h2>${name}</h2><div>${items.map(([v,n])=>`<button class="${state[key]===v?'on':''}" aria-pressed="${state[key]===v}" onclick="set('${key}',${typeof v==='number'?v:`'${v}'`})">${n}</button>`).join('')}</div></section>`;
+const LV=['弱い','ふつう','強い','とても強い','最強'];
+/* 神を選ぶ：1柱だけ大きく。まだ選べない神は、押したときだけ条件を出す */
+function pick(){
+ const cpu=state.screen==='opponent',key=cpu?'c':'p';if(!isUnlocked(state[key]))state[key]=0;
+ const i=state[key],k=state.nxLock,lock=k!=null&&!isUnlocked(k),g=lock?k:i;
+ return `<section class="nx nx-pick" style="--gc:${GCOL[g]}">${backOf(g)}
+ ${top2(cpu?'相手の神を選ぶ':'自分の神を選ぶ')}
+ <div class="nx-phero ${lock?'lock':''}">${bodyOf(g)}<div class="nx-pname"><h2>${lock?'？？？':GN[i]}</h2><p>${lock?`${E(GL[k])}<br>そのあと、乱入してくる神に勝つ`:`得意：${E(strengths[i])}`}</p></div></div>
+ <div class="nx-tiles">${GN.map((n,j)=>{const ok=isUnlocked(j);return `<button class="${ok?'':'lock'}${j===g?' on':''}" aria-label="${ok?n:'まだ選べない神'}" aria-pressed="${j===g}" onclick="nxPick('${key}',${j})"><img src="${BUST(j)}" alt=""></button>`}).join('')}</div>
+ <footer class="nx-act">${`<button class="nx-go" ${lock?'disabled':''} onclick="confirmPick()">決定</button>`}</footer>
+</section>`}
+window.nxPick=(key,j)=>{if(isUnlocked(j)){state[key]=j;state.nxLock=null}else state.nxLock=j;beep();render()};
+/* 条件：よく変えるものだけ見せて、残りは「くわしく」にしまう */
+function rules2(){
+ const cpu=state.mode==='cpu',n=available().length,need=cpu?state.goal:state.count==='endless'?0:state.count,g=cpu?state.c:state.p;
+ return `<section class="nx nx-rules" style="--gc:${GCOL[g]}">${backOf(g)}
+ ${top2(cpu?'試合の決まり':'問題の決まり')}
+ <div class="nx-rbody">
+  ${cpu?seg('相手の強さ','cpu',LV.map((v,i)=>[i,v]))+seg('勝ち','goal',[[5,'5点先取'],[10,'10点先取']])+seg('考える時間','time',[10,20,30,45,60].map(t=>[t,t+'秒'])):seg('問題の数','count',[[5,'5問'],[10,'10問'],[15,'15問'],['endless','無制限']])}
+  <button class="nx-more" aria-expanded="${!!state.nxMore}" onclick="state.nxMore=!state.nxMore;render()">${state.nxMore?'とじる':'問題をくわしく選ぶ'}</button>
+  ${state.nxMore?seg('問題のむずかしさ','qdiff',[['all','ぜんぶ'],[1,'★'],[2,'★★'],[3,'★★★']])+seg('問題の形','r13QuestionForm',[['mix','いろいろ'],['all','でたらめ順'],['media','絵や音つき'],['text','文章だけ'],['myth','神話だけ']])+seg('分野','style',[['all','ぜんぶ'],['pick','自分で選ぶ'],['roulette','ルーレット']]).replace(/set\('style',('\w+')\)/g,'selectStyle($1)')+(state.style==='pick'?`<section class="nx-seg cats"><div>${G.map((x,i)=>`<button class="${state.cats.has(i)?'on':''}" aria-pressed="${state.cats.has(i)}" onclick="toggleCat(${i})">${E(x)}</button>`).join('')}</div></section>`:''):''}
+ </div>
+ <footer class="nx-act">${!n?`<p>${state.style==='pick'&&!state.cats.size?'分野を1つ以上選んでください':'出せる問題がありません。条件を変えてください'}</p>`:n<need?'<p>問題が足りないので、とちゅうで終わります</p>':''}<button class="nx-go" ${n?'':'disabled'} onclick="go(state.style==='roulette'?'wheel':'vs')">次へ</button></footer>
+</section>`}
+/* 対戦の前：2柱が向かいあうだけ */
+function versus(){
+ const cpu=state.mode==='cpu',n=available().length,g=cpu?state.c:state.p,road=state.routeSetup||state.run&&!state.run.done;
+ const line=[cpu?state.goal+'点先取':state.count==='endless'?'問題は無制限':state.count+'問',cpu?LV[state.cpu]:'',cpu?state.time+'秒':'時間は無制限',state.style==='all'?'':styleText()].filter(Boolean).join('　');
+ return `<section class="nx nx-vs ${cpu?'':'solo'}" style="--gc:${GCOL[g]}">${backOf(g)}
+ ${top2(road?`知王への道　${(state.run?.index||0)+1}戦目`:cpu?'対戦':'一人プレイ')}
+ <div class="nx-vsb"><div class="me"><img src="${BODY(state.p)}" alt=""><b>${GN[state.p]}</b></div>${cpu?`<i>対</i><div><img src="${BODY(state.c)}" alt=""><b>${GN[state.c]}</b></div>`:''}</div>
+ <p class="nx-vsl">${E(line)}</p>
+ <footer class="nx-act"><button class="nx-go" ${n?'':'disabled'} onclick="startDuel()">はじめる</button></footer>
+</section>`}
+/* 残りの画面：中身はそのまま、上の帯と「もどる」だけ本編と同じ形に組みかえる（見た目は nx.css の .nx-old） */
+function words(game){
+ const W={EASY:'弱い',NORMAL:'ふつう',HARD:'強い',EXPERT:'とても強い',MASTER:'最強',WIN:'勝ち',LOSE:'負け',LOCK:'―',ON:'あり',OFF:'なし'},T={'プロフィール':'自分','称号図鑑':'称号','キャラ図鑑':'神'},w=document.createTreeWalker(game,4);let n;
+ while(n=w.nextNode()){if(n.parentElement.closest('.question,.answer,.r8-answer-plate,.r08-cinema,.r08-normal'))continue;const v=n.data.replace(/\b(EASY|NORMAL|HARD|EXPERT|MASTER|WIN|LOSE|LOCK|ON|OFF)\b/g,x=>W[x]),k=v.trim(),z=/^SPIN/.test(k)?'回す':k==='CHANCE'?'運命':T[k]&&n.parentElement.closest('.arch-tabs')?T[k]:v;if(z!==n.data)n.data=z}
+}
+/* 小さい窓（称号の説明・新しい称号）はあとから足されるので、そこでも言葉をそろえる */
+if(typeof dialog==='function'){const o=dialog;dialog=function(){const r=o.apply(this,arguments);words(document.getElementById('game'));return r}}
+function dress(game){
+ const s=state.screen;if(CINE.includes(s)){game.classList.remove('nx-old');return}
+ game.classList.add('nx-old');
+ game.querySelectorAll('img').forEach(i=>{const u=i.getAttribute('src'),v=ARTMAP[u];if(v){i.setAttribute('src',v);i.classList.add(v.includes('/b_')?'nx-ib':'nx-ih')}});
+ game.querySelectorAll('[style*="a/"]').forEach(e=>{const o=e.getAttribute('style'),v=swapArt(o);if(v!==o)e.setAttribute('style',v)});
+ /* ことばもそろえる：英語の強さや ON/OFF を日本語に（保存や計算には関係しない、表示だけ） */
+ words(game);
+ if(s==='battle'){game.querySelector('.top')?.remove();return}
+ const top=game.querySelector('.top'),h=game.querySelector('.head h1'),foot=game.querySelector('.foot');if(!top)return;
+ const bk=foot&&[...foot.querySelectorAll('button')].find(b=>/戻る/.test(b.textContent)),t=document.createElement('template');
+ t.innerHTML=top2(h?h.textContent:'',bk?bk.getAttribute('onclick'):'back()');top.replaceWith(t.content);
+ game.querySelector('.head')?.remove();bk?.remove();
+ if(foot&&!foot.querySelector('button,.notice-save'))foot.remove();
+}
+const VIEWS={nxHome:home,nxBattle:battle,nxResult:result,mode:modes,player:pick,opponent:pick,rules:rules2,vs:versus};
 
 /* ---------- 対戦（神との綱引き） ----------
    p：綱の目印の位置。-1 であなたの勝ち、+1 で神の勝ち。神は休まず引き続け、正解するとぐいっと引き戻す。 */
@@ -516,10 +580,12 @@ render=function(){
  const game=document.getElementById('game');
  if(state.screen==='title')state.screen='nxHome';
  const v=VIEWS[state.screen];
- if(!v){game.classList.remove('nx-on');document.body.classList.remove('nx-mode');return oldRender()}
+ if(!v){game.classList.remove('nx-on');document.body.classList.remove('nx-mode');const o=oldRender();dress(game);return o}
+ game.classList.remove('nx-old');
  if(state.screen!=='nxBattle')clearT();
  game.classList.add('nx-on');document.body.classList.add('nx-mode');
- game.innerHTML=v();game.dataset.screen=state.screen;
+ const y=state.screen==='rules'?game.querySelector('.nx-rbody')?.scrollTop:0;
+ game.innerHTML=v();game.dataset.screen=state.screen;if(y)game.querySelector('.nx-rbody').scrollTop=y;
  if(state.screen==='nxBattle'){turnStart();m.last=0;cancelAnimationFrame(m.raf);m.raf=requestAnimationFrame(loop)}
  try{syncMusic()}catch(e){}
 };

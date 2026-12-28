@@ -371,7 +371,7 @@ body.nx-mode #shell{padding:0;min-height:100dvh}
 .nx-modes{background:#06070a}
 .nx-mtop{position:relative;flex:none;height:64px;display:grid;place-items:center}
 .nx .nx-mtop h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.3em;text-indent:.3em;color:var(--gold)}
-.nx .nx-back{position:absolute;left:8px;top:10px;min-width:64px;min-height:44px;padding:0 12px;font-family:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:16px;font-weight:600;color:var(--ink)!important;opacity:.85}
+.nx-back{position:absolute;left:8px;top:10px;min-width:64px;min-height:44px;padding:0 12px;font-family:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:16px;font-weight:600;color:var(--ink)!important;opacity:.85}
 .nx-bands{flex:1;min-height:0;display:flex;flex-direction:column}
 .nx .nx-band{position:relative;isolation:isolate;flex:1;min-height:0;overflow:hidden;text-align:left;border-top:1px solid #b8913f80;padding:0}
 .nx-band .nx-stagebg{inset:0;background-position:50% 62%;transition:filter .2s}
@@ -393,3 +393,84 @@ body.nx-mode #shell{padding:0;min-height:100dvh}
 }
 @media (max-height:480px) and (min-aspect-ratio:1/1){.nx-mtop{height:52px}.nx .nx-back{top:4px}.nx-bt b{font-size:24px}.nx-band .nx-body{bottom:34%;height:62%}}
 @media (max-width:350px){.nx-bt{left:16px}.nx-bt b{font-size:25px}.nx-bt small{font-size:14px}}
+
+/* ===== 奥の画面を本編にそろえる（2026-12-28） ===== */
+.nx,.nx-old{--mincho:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho','Noto Serif JP','Noto Serif CJK JP',serif}
+.nx-mtop{z-index:3;background:#06070a}
+.nx-act{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 16px 20px}
+.nx-act p{margin:0;font-size:14px;color:var(--gold)}
+.nx .nx-go:disabled{filter:grayscale(1) brightness(.5)}
+.nx-pick .nx-stagebg.px,.nx-vs .nx-stagebg.px{filter:brightness(.85)}
+.nx-rules .nx-stagebg.px{filter:brightness(.3)}
+.nx-pick .nx-stagebg:after,.nx-vs .nx-stagebg:after{background:linear-gradient(180deg,#0000 35%,#06070acc 66%,#06070a 88%)}
+.nx-phero{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.nx-phero .nx-body{flex:1;min-height:0;max-height:480px;margin-top:10px;filter:drop-shadow(0 8px 6px #000a);animation:nxPx 1.5s steps(4,jump-none) infinite}
+.nx-phero.lock .nx-body{filter:brightness(0) drop-shadow(0 0 1px #8a93b0);animation:none;opacity:.85}
+.nx-pname{flex:none;margin:10px 16px 16px;text-align:center;min-height:78px;font-family:var(--mincho);text-shadow:0 2px 6px #000,0 0 16px #000}
+.nx-pname h2{margin:0;font-size:34px;font-weight:700;letter-spacing:.08em;line-height:1.2;writing-mode:horizontal-tb}
+.nx-pname p{margin:6px 0 0;font-size:15px;font-weight:600;color:var(--gold);line-height:1.6}
+.nx-tiles{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:0 14px;width:min(720px,100%);margin:0 auto}
+.nx .nx-tiles button{padding:0;aspect-ratio:1;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px #b8913f66;opacity:.8}
+.nx-tiles img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.nx-tiles .lock img{filter:brightness(.16)}
+.nx .nx-tiles .on{opacity:1;box-shadow:0 0 0 2px var(--gold),0 0 16px #ffd77a77}
+.nx-rbody{flex:1;min-height:0;overflow:auto;width:min(640px,100%);margin:0 auto;padding:18px 18px 8px;display:flex;flex-direction:column;gap:24px}
+.nx-seg h2{margin:0 0 10px;font-family:var(--mincho);font-size:17px;font-weight:700;color:var(--gold);letter-spacing:.08em}
+.nx-seg>div{display:flex;flex-wrap:wrap;gap:8px}.nx .nx-seg button{padding:0 6px}
+.nx .nx-seg button{flex:1 1 auto;min-height:48px;border-radius:4px;box-shadow:inset 0 0 0 1px #b8913f80;background:#12110fcc;font-family:var(--mincho);font-size:16px;font-weight:600;color:var(--ink);white-space:nowrap}
+.nx .nx-seg button.on{background:linear-gradient(180deg,#f6e2a8,#dcb45c);color:#1d1405;box-shadow:none;font-weight:700}
+.nx .nx-more{align-self:center;min-height:44px;padding:0 14px;font-family:var(--mincho);font-size:15px;font-weight:600;color:var(--dim);border-bottom:1px solid #b8913f80}
+.nx-vsb{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:0;padding:0 14px;width:min(900px,100%);margin:0 auto}
+.nx-vsb>div{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:12px}
+.nx-vsb img{min-height:0;flex:0 1 auto;height:52vh;max-width:100%;object-fit:contain;object-position:50% 100%;image-rendering:pixelated;filter:drop-shadow(0 8px 6px #000a)}
+.nx-vsb .me img{transform:scaleX(-1)}.nx-vs.solo .me img{transform:none}
+.nx-vsb b{font-family:var(--mincho);font-size:clamp(20px,5.6vw,34px);font-weight:700;letter-spacing:.06em;white-space:nowrap;text-shadow:0 2px 6px #000}
+.nx-vsb i{flex:none;align-self:flex-end;margin-bottom:4px;font-style:normal;font-family:var(--mincho);font-size:26px;font-weight:700;color:var(--gold);text-shadow:0 2px 6px #000}
+.nx-vsl{flex:none;margin:18px 16px 0;text-align:center;font-family:var(--mincho);font-size:16px;font-weight:600;color:var(--gold)}
+@media (min-aspect-ratio:1/1){.nx-tiles{grid-template-columns:repeat(12,minmax(0,1fr));width:min(960px,100%)}}
+@media (max-height:480px) and (min-aspect-ratio:1/1){.nx-act{padding:8px 16px 10px}.nx-act .nx-go{min-height:46px;font-size:18px;padding:6px 30px}.nx-pname h2{font-size:32px}.nx-vsl{margin-top:8px}.nx-vsb{gap:0}}
+@media (prefers-reduced-motion:reduce){.nx-phero .nx-body{animation:none}}
+
+/* 中身はそのままで見た目だけそろえる画面（図鑑・博物館・記録・設定・対戦） */
+#game.nx-old{--gold:#e8c77a;--ink:#f4efe4;--dim:#a59f92;--ln:#b8913f66;border:0;box-shadow:none;background:#06070a;color:var(--ink)}
+#game.nx-old:after{display:none}
+#game.nx-old :is(h1,h2,h3,h4,p,b,strong,span,small,button,div,dt,dd,label,select,article,i){font-family:var(--mincho)!important;text-shadow:none!important;font-style:normal}
+#game.nx-old .nx-mtop h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.2em;text-indent:.2em;color:var(--gold)}
+#game.nx-old .nx-mtop{border-bottom:1px solid #b8913f80}
+#game.nx-old .bg{image-rendering:pixelated;filter:brightness(.3)!important;background-position:center!important}
+#game.nx-old .bg:after,#game.nx-old .bg:before{display:none!important}
+#game.nx-old button:not(.nx-back){clip-path:none!important;border:0!important;border-radius:4px!important;background:#12110fcc!important;box-shadow:inset 0 0 0 1px var(--ln)!important;color:var(--ink)!important;min-height:44px;min-width:44px;font-weight:600;font-size:max(14px,1em)}
+#game.nx-old button:not(.nx-back):before,#game.nx-old button:not(.nx-back):after{display:none!important}
+#game.nx-old button:is(.on,.active,.sel,.action):not(:disabled){background:linear-gradient(180deg,#f6e2a8,#dcb45c)!important;color:#1d1405!important;box-shadow:none!important}
+#game.nx-old button:is(.on,.active,.sel,.action) *{color:inherit!important}
+#game.nx-old button:disabled{opacity:.45}
+#game.nx-old .nx-back{border:0;background:none!important;box-shadow:none!important}
+#game.nx-old img:is(.nx-ih,.nx-ib){image-rendering:pixelated;object-fit:cover;filter:none}
+#game.nx-old img.nx-ib{object-fit:contain}
+#game.nx-old .foot{background:#06070ae6!important;border-top:1px solid #b8913f80!important}
+
+#game.nx-old .bg{position:fixed!important;inset:0!important}
+#game.nx-old :is(.profile-card,.rank-banner,.stat-strip>*,.title-progress,.r7-relic-intro,.r7-collection-progress,.r06-sound-intro,.r06-track,.god-lore-card,article.r07-item,.r07-stagecard,.r7-lore-card,.unlock-card,.unlock-shelf,.empty-state,.arena-board,.r7-lore-intro,.r7-museum-mural){clip-path:none!important;border:0!important;border-radius:4px;box-shadow:inset 0 0 0 1px #b8913f40!important}
+#game.nx-old :is(.profile-card,.rank-banner,.stat-strip>*,.title-progress,.r7-relic-intro,.r7-collection-progress,.r06-sound-intro,.r06-track,.god-lore-card,article.r07-item,.r07-stagecard,.unlock-card,.empty-state,.arena-board){background:#0b0c10d9!important}
+#game.nx-old :is(.rank-banner,.r07-stagecard,.arena-board,.profile-card):is(:before,:after),#game.nx-old :is(.rank-banner,.arena-board):before{display:none!important}
+#game.nx-old .stat-strip{background:none!important;gap:8px}
+#game.nx-old .arch-tabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px;background:none!important;border:0!important;margin:14px 0 18px!important}
+#game.nx-old .arch-tabs button{grid-column:auto!important;width:auto!important;padding:0 2px!important;font-size:15px!important}
+#game.nx-old .meter,#game.nx-old .meter i{border:0!important}
+#game.nx-old .meter i{background:var(--gold)!important}
+#game.nx-old :is(small,.tiny,.muted,dt){font-size:max(13px,1em)}
+#game.nx-old .rank-banner>svg,#game.nx-old .rank-banner>.r06-rank-piece{opacity:.12}
+#game.nx-old .bg{filter:brightness(.22)!important}
+#game.nx-old[data-screen=settings] .main>div{margin-top:8px!important}
+#game.nx-old .r7-museum{width:100%}
+#game.nx-old .battle-person{grid-template-columns:44px minmax(0,1fr)!important;column-gap:8px!important}
+#game.nx-old .battle-person.rival{grid-template-columns:minmax(0,1fr) 44px!important}
+#game.nx-old .battle-person img{width:44px!important;height:44px!important;border-radius:4px}
+#game.nx-old .battle-hud{background:#06070acc!important;border:0!important}
+#game.nx-old .battle-hud:is(:before,:after){display:none!important}
+@media (max-width:359px){.nx .nx-mtop h1,#game.nx-old .nx-mtop h1{font-size:18px;letter-spacing:.08em;text-indent:0}.nx .nx-seg button{font-size:14px;padding:0 3px}.nx-seg>div{gap:5px}}
+/* 技の名前が問題文に重なっていたので出さない（正解は下に出る） */
+#game.nx-old .attack-overlay>:not(.r08-normal),#game.nx-old .r08-normal-name,#game.nx-old .impact-label,#game.nx-old .hit-label{display:none!important}
+#game.nx-old :is(.award-box,.dialog>section){border:0!important;border-radius:6px;background:#0b0c10!important;box-shadow:inset 0 0 0 1px #b8913f80,0 20px 60px #000!important}
+#game.nx-old .award-box .badge-wall>*{background:#12110f!important;border:0!important;border-radius:4px;box-shadow:inset 0 0 0 1px #b8913f40!important}
+#game.nx-old .attack-overlay .r08-normal canvas{transform:scale(.86);transform-origin:50% 20%}
