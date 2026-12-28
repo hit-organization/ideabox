@@ -7,6 +7,29 @@
    保存：進み具合は chiouden.nx.v1。勝ち負けと解いた問題は本体の records / history にも書く
    （博物館・称号・IDEA BOXのメダル（chioPay）がそのまま動くように）。 */
 (()=>{
+/* ---------- 記録を小さく保存する（2026-12-28） ----------
+   前は1問ごとに問題文を丸ごと2回（history と records の log）書いていて、約380戦で端末の保存がいっぱいになった。
+   保存するときだけ、問題の中身を「番号と、選択肢の並び」に置き換え、history にある対戦の log は数（hl）だけにする。
+   開くときに元の形に戻すので、博物館・称号・履歴は今までどおり。元に戻せない記録（今は無い問題など）は、丸ごと残す。 */
+{
+ const Q=new Map(DATA.questions.map(q=>[q.id,q])),eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),memo=new WeakMap();
+ const same=(a,b)=>{const k=Object.keys(a);return k.length===Object.keys(b).length&&k.every(x=>eq(a[x],b[x]))};
+ const open1=x=>{if(!x||!x.z)return x;const q=Q.get(x.id);if(!q)return {...x,text:'（今は無い問題）',options:['—','—','—','—'],a:0,explanation:''};
+  const {z,o,...y}=x,v={...q,...y};if(o)v.options=[...o].map(i=>q.options[i]);return v};
+ const pack1=r=>{if(!r||typeof r!=='object'||r.z)return r;if(memo.has(r))return memo.get(r);let v=r;const q=Q.get(r.id);
+  if(q&&Array.isArray(r.options)&&Array.isArray(q.options)){const y={z:1,id:r.id,g:r.g};for(const k in r)if(k!=='options'&&r[k]!==undefined&&!(k in q&&eq(r[k],q[k])))y[k]=r[k];
+   const o=r.options.map(t=>q.options.indexOf(t));if(!eq(r.options,q.options))y.o=o.join('');
+   const c=JSON.parse(JSON.stringify(r));if(same(open1(JSON.parse(JSON.stringify(y))),c))v=y}
+  memo.set(r,v);return v};
+ const logOf=(h,n)=>h&&h.length===n?h.slice().reverse():null,group=h=>{const M=new Map();h.forEach(x=>{if(x&&x.matchId){if(!M.has(x.matchId))M.set(x.matchId,[]);M.get(x.matchId).push(x)}});return M};
+ window.nxPack=(k,v)=>{
+  if(!Array.isArray(v))return v;if(k==='history')return v.map(pack1);if(k!=='records')return v;
+  const M=group(state.history);
+  return v.map(z=>{if(!z||!Array.isArray(z.log)||!z.log.length)return z;const h=logOf(M.get(z.id),z.log.length);
+   return h&&h.every((x,i)=>x===z.log[i]||eq(pack1(x),pack1(z.log[i])))?{...z,log:[],hl:z.log.length}:{...z,log:z.log.map(pack1)}})};
+ state.history=(state.history||[]).map(open1);
+ {const M=group(state.history);state.records=(state.records||[]).map(z=>{if(!z)return z;if(z.hl){const {hl,...y}=z;y.log=logOf(M.get(z.id),hl)||[];return y}return Array.isArray(z.log)?{...z,log:z.log.map(open1)}:z})}
+}
 /* 公開スイッチ：false の間は、試し用アドレス（?nx=1）を一度開いた端末だけ新モードになる。?nx=0 で元に戻す。
    部員全員に公開するときは true にする。 */
 const NX_PUBLIC=true;
@@ -25,7 +48,7 @@ const CURSE=[
  {k:'wave',d:'途中で選択肢の並びが入れ替わる'},
  {k:'hell',d:'外したときのダメージが大きい'},
  {k:'stagger',d:'選択肢が1つずつ遅れて現れる'},
- {k:'haste',d:'制限時間が半分になる'},
+ {k:'haste',d:'制限時間が短くなる'},
  {k:'quake',d:'選択肢が揺れ続ける'},
  {k:'mirror',d:'選択肢の文字が左右反転する'},
  {k:'dark',d:'問題文が闇から少しずつ現れる'},
@@ -50,13 +73,14 @@ const KUSE={0:1,1:.9,2:.75,3:1,4:.85,5:.8,6:1.3,7:.95,8:1.25,9:.7,10:.8,11:.9};
 const PT=g=>TUG.parts&&TUG.parts.g[g];
 /* 1枚に並んだ絵から、名前の部品だけを出す。z：1ドットの大きさ */
 const partCss=(g,k,z)=>{const P=PT(g),r=P[k];return `width:${r[2]*z}px;height:${r[3]*z}px;background-image:url('tug/p_${P2(g)}.webp?v=${TUG.parts.v}');background-size:${P.w*z}px ${P.h*z}px;background-position:${-r[0]*z}px ${-r[1]*z}px`};
-function gauge(g){
- const P=PT(g);if(!P)return `<div class="nx-gauge"><i class="nx-gb"></i><i class="nx-gr"></i><i class="nx-gd" id="nxGauge"></i></div>`;
+/* u：つまみの位置を決めて描く（0=神の勝ち側の反対、つまり左はし〜1=右はし）。無ければ、毎フレーム動かす */
+function gauge(g,u){
+ const P=PT(g);if(!P)return `<div class="nx-gauge"><i class="nx-gb"></i><i class="nx-gr"></i><i class="nx-gd" ${u==null?'id="nxGauge"':`style="left:${u*100}%"`}></i></div>`;
  const G=P.gauge,[fw,fh]=G.f,[kw,kh]=G.k,I=G.in,bg=`background-image:url('tug/g_${P2(g)}.webp?v=${TUG.parts.v}')`,pc=v=>(v*100).toFixed(2)+'%';
  return `<div class="nx-gbar"><div class="nx-gwrap" style="aspect-ratio:${fw}/${fh}">
- <div class="nx-groove" style="left:${pc((I[0]-3)/fw)};right:${pc(1-(I[2]+3)/fw)};top:${pc((I[1]-1)/fh)};bottom:${pc(1-(I[3]+1)/fh)}"><i class="nx-gb"></i><i class="nx-gr"></i><i class="nx-gmid"></i></div>
+ <div class="nx-groove" style="left:${pc((I[0]-3)/fw)};right:${pc(1-(I[2]+3)/fw)};top:${pc((I[1]-1)/fh)};bottom:${pc(1-(I[3]+1)/fh)}"><i class="nx-gb"${u==null?'':` style="right:${pc(1-u)}"`}></i><i class="nx-gr"${u==null?'':` style="left:${pc(u)}"`}></i><i class="nx-gmid"></i></div>
  <i class="nx-gframe" style="${bg};background-size:${pc(G.w/fw)} ${pc(G.h/fh)}"></i>
- <i class="nx-gknob" id="nxGauge" data-a="${(I[0]+8)/fw}" data-b="${(I[2]-8)/fw}" style="top:${pc((I[1]+I[3])/2/fh)};width:${pc(kw/fw)};aspect-ratio:${kw}/${kh};${bg};background-size:${pc(G.w/kw)} ${pc(G.h/kh)};background-position:0 100%"></i></div></div>`}
+ <i class="nx-gknob" ${u==null?'id="nxGauge"':''} data-a="${(I[0]+8)/fw}" data-b="${(I[2]-8)/fw}" style="${u==null?'':`left:${pc((I[0]+8+(I[2]-I[0]-16)*u)/fw)};`}top:${pc((I[1]+I[3])/2/fh)};width:${pc(kw/fw)};aspect-ratio:${kw}/${kh};${bg};background-size:${pc(G.w/kw)} ${pc(G.h/kh)};background-position:0 100%"></i></div></div>`}
 const tugHas=(g,k)=>{const t=TUG[g];if(!t||!t.s)return '';if(t.s[k])return k;for(const a of TUGALT[k]||[])if(t.s[a])return a;return ''};
 
 /* 勝つともらえるお題（神の領分 × 大学生活） */
@@ -148,6 +172,8 @@ function result(){
   ${bodyOf(g)}
   <h1>${win?'勝利':'敗北'}</h1>
   <p class="nx-res-why">${win?(m.cleared?'12柱すべてを倒した。あなたこそ知王。':`${GN[g]}を打ち倒した`):r.why}</p>
+  ${win?'':`<div class="nx-reach">${gauge(g,(1+Math.max(-1,r.top))/2)}<small>いちばん押したところ</small></div>`}
+  ${!win&&r.wrong?`<div class="nx-learn"><p>${E(r.wrong.text)}</p><b>${E(r.wrong.options[r.wrong.a])}</b><p class="nx-learn-e">${E(r.wrong.explanation||'')}</p></div>`:''}
   ${win&&NXP?`<p class="nx-medal">${[r.pay?`メダル +${r.pay}`:'',r.first?'初めて倒した神 +15':''].filter(Boolean).join('　')||'今日のメダルは上限です'}</p>`:''}
   ${win?`<div class="nx-oracle"><small>${GN[g]}の神託</small><p>${E(or)}</p>
    ${NXP?btn('このお題で投稿する<small>メダル +10</small>','nxOracle()','nx-go blue'):''}</div>`:''}
@@ -158,10 +184,15 @@ const VIEWS={nxHome:home,nxBattle:battle,nxResult:result};
 
 /* ---------- 対戦（神との綱引き） ----------
    p：綱の目印の位置。-1 であなたの勝ち、+1 で神の勝ち。神は休まず引き続け、正解するとぐいっと引き戻す。 */
-/* 連打で勝てないための決まり（2026-12-28。数字は、連打0%・8割正解でゼウスに約3割勝てるように計算で決めた）
+/* 難しさの数字（2026-12-28。変えたら tools/chio_balance.py で勝率を出し直す。ふつうの人は1問に約5秒かかる）
+   ・綱を引かれるのは考えている間だけ。答えを見ている間は止まる  ・後の神ほど、引く力（D1）と外したときのすべり（S1）が大きい
+   ・長い問題は、時間をのばし、そのぶん神の引く力を弱くする（paceOf）
+   連打で勝てないための決まり
    ・読む前（1秒より前）に押すと、当たっても力が入らず（HASTYP）、外すと2倍すべる  ・続けて外すほど大きくすべる  ・問題が出てすぐ（0.3秒）の押しは、前の問題の押しすぎとみて数えない */
-const PULL=.20,SPEEDP=.12,HASTYP=.10,SLIP=[.09,.15,.22],HASTY=1,QTIME=10;
-const drift=()=>(.016+.0022*m.stage+.006*m.loop)*(m.curse?1.6:1);
+const PULL=.20,SPEEDP=.12,HASTYP=.10,SLIP=[.09,.15,.22],HASTY=1,QTIME=10,HASTET=8;
+const D0=.012,D1=.0006,D2=.003,S1=.10;
+const paceOf=q=>Math.max(1,Math.min(1.5,(q.text.length+q.options.join('').length)/50));
+const drift=()=>(D0+D1*m.stage+D2*m.loop)*(m.curse?1.6:1)/(m.pace||1);
 window.nxStart=()=>{
  const stage=nx.stage,loop=nx.loop,g=godAt(stage);
  m={id:'nx'+Date.now(),stage,loop,god:g,p:0,show:0,vel:0,turn:0,miss:0,qs:pickQs(stage,loop,40),log:[],phase:'answer',kick:0,t:0};
@@ -172,7 +203,7 @@ function turnStart(){
  clearT();if(state.screen!=='nxBattle'||!m||m.phase==='done')return;
  const q=m.qs[m.turn%m.qs.length];
  m.phase='answer';m.q=q;m.curse=cursed()?CURSE[m.god].k:null;
- const k=m.curse,t=k==='haste'?5:QTIME,card=document.getElementById('nxCard');m.limit=t;
+ const k=m.curse,t=(k==='haste'?HASTET:QTIME)*(m.pace=paceOf(q)),card=document.getElementById('nxCard');m.limit=t;
  const cls=['quake','mirror','moon','storm','stagger'].filter(x=>x===k).join(' ');
  card.innerHTML=`<p class="nx-genre">${E(G[q.g])}</p>
  <p class="nx-q${k==='dark'?' nx-reveal':''}">${E(q.text)}</p>
@@ -201,10 +232,10 @@ function announce(){
 }
 window.nxAns=i=>{
  if(!m||m.phase!=='answer'||(i>=0&&performance.now()-m.t0<300))return;clearT();m.phase='reveal';
- const q=m.q,ok=i===q.a,el=(performance.now()-m.t0)/1000,mul=m.curse==='scale'?2:1,hasty=i>=0&&el<HASTY;
+ const q=m.q,ok=i===q.a,el=Math.round(performance.now()-m.t0)/1000,mul=m.curse==='scale'?2:1,hasty=i>=0&&el<HASTY;
  let tug=0;
  if(ok){const left=Math.max(0,1-el/m.limit);tug=(hasty?HASTYP:PULL+SPEEDP*left)*mul;m.miss=0;m.p-=tug;m.vel-=tug*5;m.yank=hasty?.5:1;m.fast=!hasty&&left>.6;act('yanked')}
- else{tug=SLIP[Math.min(m.miss++,SLIP.length-1)]*(hasty?2:1)*(m.curse==='hell'?1.6:1)*mul;m.p+=tug;m.vel+=tug*4;m.kick=1;act('heave')}
+ else{tug=SLIP[Math.min(m.miss++,SLIP.length-1)]*(1+S1*m.stage)*(hasty?2:1)*(m.curse==='hell'?1.6:1)*mul;m.p+=tug;m.vel+=tug*4;m.kick=1;act('heave')}
  const rec={...q,pick:i<0?null:i,correct:ok,winner:ok?'player':'cpu',elapsed:i<0?null:el,at:Date.now(),matchId:m.id,mode:'cpu'};
  m.log.push(rec);try{state.history.unshift(rec)}catch(e){}
  document.querySelectorAll('.nx-opt').forEach(o=>{const j=+o.dataset.i;o.disabled=true;o.classList.remove('bolted','glare','lit');if(j===q.a)o.classList.add('right');else if(j===i)o.classList.add('wrong')});
@@ -216,7 +247,7 @@ window.nxAns=i=>{
  if(ok&&m.fast)sfx('move_'+R06PAD(m.god)+'_0',.3);
  if(!ok){document.querySelector('.nx-battle')?.classList.add('hurt');const x=document.getElementById('nxExp');x.textContent='答え：'+q.options[q.a];x.classList.add('on')}
  later(()=>document.querySelector('.nx-battle')?.classList.remove('hurt'),600);
- later(nxNext,ok?650:1600);
+ later(nxNext,ok?650:2000);
 };
 window.nxSkip=e=>{if(m&&m.phase==='reveal'&&!e.target.closest('.nx-chip'))nxNext()};
 window.nxNext=()=>{if(!m||m.phase!=='reveal')return;clearT();m.turn++;turnStart()};
@@ -225,7 +256,7 @@ window.nxNext=()=>{if(!m||m.phase!=='reveal')return;clearT();m.turn++;turnStart(
 function loop(now){
  if(!m||state.screen!=='nxBattle'||m.phase==='done')return;
  const dt=Math.min(.05,(now-(m.last||now))/1000);m.last=now;
- if(!document.hidden&&!m.over){m.p+=drift()*dt;m.t+=dt}
+ if(!document.hidden&&!m.over){if(m.phase==='answer')m.p+=drift()*dt;m.t+=dt;m.top=Math.min(m.top||0,m.p)}   /* top：いちばん押したところ */
  /* 表示用の位置はばねで追いかける（ぐいっと引くと、ゆれて止まる） */
  const f=(m.p-m.show)*60-m.vel*9;m.vel+=f*dt;m.show+=m.vel*dt;
  m.kick=Math.max(0,m.kick-dt*1.6);m.yank=Math.max(0,(m.yank||0)-dt*2.2);
@@ -412,10 +443,12 @@ function finish(){
 }
 function end(){
  clearT();const win=!!m.win;
- const why='綱を引きずりこまれた';
+ const top=Math.max(-1,Math.min(0,m.top||0)),why=top<=-.6?'あと少しで勝てた':top<=-.25?'いい勝負だった':'神の力におされた';
+ /* 負けたときに見せる1問：最後に選んで外したもの（無ければ、時間切れの問題） */
+ const miss=m.log.filter(q=>!q.correct),wrong=miss.filter(q=>q.pick!==null).pop()||miss.pop()||null;
  const first=win&&(()=>{try{return !(NXP.IB.medal.get().chioBeat||[]).includes(m.god)}catch(e){return false}})();
  const pay=(()=>{try{return Math.min(5,NXP.IB.gameLeft())}catch(e){return 5}})();
- m.res={win,why,first,pay,oracle:Math.floor(Math.random()*3)};
+ m.res={win,why,top,wrong,first,pay,oracle:Math.floor(Math.random()*3)};
  const best=m.log.reduce((a,x)=>{a.c=x.correct?a.c+1:0;a.b=Math.max(a.b,a.c);return a},{c:0,b:0}).b;
  try{state.records.unshift({id:m.id,at:Date.now(),mode:'cpu',p:win?1:0,c:win?0:1,goal:1,total:m.log.length,best,player:state.p??0,opponent:m.god,cpu:Math.min(4,Math.floor(m.stage/3)+m.loop),time:QTIME,style:'nx',log:m.log.slice()});}catch(e){}
  try{checkAwards()}catch(e){}
