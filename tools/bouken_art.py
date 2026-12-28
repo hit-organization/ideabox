@@ -417,6 +417,45 @@ def eki():
     im, d = new(60, 176); c, l, k = h('8d959b'), h('c9cfd3'), h('5d656b'); d.rectangle((4, 0, 8, 175), fill=c); d.line((4, 0, 4, 175), fill=l); d.line((8, 0, 8, 175), fill=k); d.line((8, 22, 54, 14), fill=c, width=2); d.line((8, 34, 44, 17), fill=k); d.rectangle((50, 12, 53, 22), fill=h('6d5a45')); d.rectangle((0, 164, 12, 175), fill=h('a59d8c')); save(im, 'kasen')
 
 
+# ---------- 走りのための物（跳ね台・加速の床・箱・光・ゴールの箱） ----------
+def gear():
+    # 段ボール箱（走ってくだく）
+    im, d = new(22, 20); d.rectangle((0, 0, 21, 19), fill=h('c99559')); d.rectangle((0, 0, 21, 3), fill=h('e2b478')); d.line((0, 0, 21, 0), fill=h('f4d09a')); d.rectangle((9, 0, 12, 19), fill=h('eadbb8')); d.rectangle((9, 0, 12, 3), fill=h('fff3d6')); d.rectangle((14, 11, 18, 15), fill=h('a8743f')); d.rectangle((0, 0, 21, 19), outline=h('7a4f2a')); save(im, 'hako')
+    im, d = new(8, 8); d.rectangle((0, 1, 6, 7), fill=h('c99559')); d.line((0, 1, 6, 1), fill=h('f4d09a')); save(im, 'kakera')
+    # 加速の床：光る矢じりが3コマで流れる
+    fr = []
+    for k in range(3):
+        im, d = new(44, 9); d.rectangle((0, 3, 43, 8), fill=h('2f3a52')); d.line((0, 3, 43, 3), fill=h('8fa6cf')); d.line((0, 8, 43, 8), fill=h('1b2233'))
+        for i in range(4): x = 3 + i * 11; c = h('fff3b8' if (i + 3 - k) % 3 == 0 else 'f0a63c'); [d.line((x + j, 4 + j, x + j + 3, 4 + j), fill=c) for j in range(2)]; [d.line((x + 1 - j, 6 + j, x + 4 - j, 6 + j), fill=c) for j in range(2)]
+        fr.append(np.array(im))
+    save(Image.fromarray(np.concatenate(fr, 1)), 'pad')
+    # 光（2コマ）
+    fr = []
+    for k in range(2):
+        im, d = new(9, 9); d.ellipse((1, 1, 7, 7), fill=h('ffc54a')); d.ellipse((2, 2, 5, 5), fill=h('fff0b0')); d.rectangle((3, 2, 4, 3), fill=h('ffffff'))
+        if k: d.point([(4, 0), (4, 8), (0, 4), (8, 4)], fill=h('fff0b0'))
+        fr.append(np.array(im))
+    save(Image.fromarray(np.concatenate(fr, 1)), 'orb')
+    # 跳ね台：ふくらんだ袋（コンビニ・町）／さかさの傘（雨）／太鼓（お祭り）／座席（駅）
+    im, d = new(40, 24); d.ellipse((1, 5, 38, 30), fill=h('dfe6ea')); d.rectangle((0, 24, 39, 30), fill=(0, 0, 0, 0)); d.ellipse((6, 8, 20, 22), fill=h('f8fbfc')); d.arc((1, 5, 38, 30), 180, 360, fill=OL); d.line((3, 23, 36, 23), fill=OL); d.polygon([(16, 7), (23, 7), (27, 0), (20, 3), (12, 0)], fill=h('dfe6ea')); d.line((16, 7, 23, 7), fill=h('d9503f')); d.line((26, 12, 30, 20), fill=h('b3bfc6')); d.line((12, 14, 10, 21), fill=h('b3bfc6')); save(im, 'sp_bag')
+    k = Image.open(OUT / 'kasa.webp').convert('RGBA').transpose(Image.FLIP_TOP_BOTTOM); im, d = new(44, 24); im.alpha_composite(k); save(im, 'sp_kasa')
+    im, d = new(40, 26); d.rectangle((2, 5, 37, 22), fill=h('b8452f')); d.rectangle((4, 5, 9, 22), fill=h('dd6a4a')); d.rectangle((30, 5, 37, 22), fill=h('8a2f22')); d.ellipse((0, 0, 39, 9), fill=h('f4e4c0')); d.ellipse((6, 1, 33, 7), fill=h('fff6dd')); d.arc((0, 0, 39, 9), 0, 360, fill=OL); d.line((2, 5, 2, 22), fill=OL); d.line((37, 5, 37, 22), fill=OL); d.rectangle((1, 21, 38, 25), fill=h('6e2a1c')); [d.rectangle((x, 9, x + 1, 10), fill=h('ffe0a0')) for x in range(5, 36, 5)]; save(im, 'sp_taiko')
+    im, d = new(44, 24); d.rounded_rectangle((0, 0, 43, 12), 4, fill=h('3f6fa0'), outline=OL); d.line((4, 2, 39, 2), fill=h('86b2da')); d.line((21, 2, 21, 11), fill=h('2b4f78')); d.rectangle((2, 12, 41, 17), fill=h('2b4f78')); [d.rectangle((x, 18, x + 3, 23), fill=h('8d959b')) for x in (4, 36)]; save(im, 'sp_seat')
+    im, d = new(44, 9); d.rectangle((0, 0, 43, 6), fill=h('b07a4a')); d.line((0, 0, 43, 0), fill=h('e8bd88')); d.line((0, 6, 43, 6), fill=h('6b4327')); d.line((14, 1, 14, 5), fill=h('8a5a34')); d.line((30, 1, 30, 5), fill=h('8a5a34')); [d.rectangle((x, 7, x + 3, 8), fill=h('4a2f1c')) for x in (4, 36)]; save(im, 'ita')
+    # ゴール：実物のアイデアBOX（段ボールに白い紙）
+    im, d = new(72, 58); d.polygon([(0, 14), (9, 3), (62, 3), (71, 14)], fill=h('dcb584')); d.rectangle((20, 7, 51, 10), fill=h('2a1d14')); d.line((9, 3, 62, 3), fill=h('f0d0a4')); d.rectangle((0, 14, 71, 57), fill=h('c99c69')); d.line((0, 14, 71, 14), fill=h('e8c696')); d.rectangle((64, 15, 71, 57), fill=h('ad8252')); d.rectangle((0, 54, 71, 57), fill=h('a87d4e'))
+    d.rectangle((7, 19, 60, 49), fill=h('fffdf5')); d.line((7, 50, 61, 50), fill=h('8f6a40')); G5 = {'B': ('1110', '1001', '1110', '1001', '1110'), 'O': ('0110', '1001', '1001', '1001', '0110'), 'X': ('10001', '01010', '00100', '01010', '10001'), 'ア': ('11111', '00001', '00110', '00100', '01000'), 'イ': ('00010', '00100', '01100', '10100', '00100'), 'デ': ('01110', '00000', '11111', '00100', '01000')}
+    def word(t, x, y, k):
+        for c in t:
+            for r, row in enumerate(G5[c]):
+                for q, v in enumerate(row):
+                    if v == '1': d.rectangle((x + q * k, y + r * k, x + q * k + k - 1, y + r * k + k - 1), fill=OL)
+            x += (len(G5[c][0]) + 1) * k
+    word('アイデア', 11, 22, 2); word('BOX', 12, 35, 2)
+    d.ellipse((46, 34, 56, 44), fill=h('ffcf5a'), outline=OL); d.rectangle((49, 45, 53, 46), fill=OL)
+    d.line((0, 14, 0, 57), fill=OL); d.line((71, 14, 71, 57), fill=OL); d.line((0, 57, 71, 57), fill=OL); d.line((0, 14, 9, 3), fill=OL); d.line((71, 14, 62, 3), fill=OL); d.line((9, 2, 62, 2), fill=OL); save(im, 'goal')
+
+
 if __name__ == '__main__':
-    m = chars(); back(); ground(); store(); props(); rain(); library(); matsuri(); eki()
+    m = chars(); back(); ground(); store(); props(); rain(); library(); matsuri(); eki(); gear()
     m['door'] = DOOR; (OUT / 'atlas.json').write_text(json.dumps(m)); print('ok', sum(f.stat().st_size for f in OUT.iterdir()) // 1024, 'KB')
