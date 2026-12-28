@@ -94,6 +94,28 @@ async def tsuzuki(b):
     r = await (at(pg, ALL + ['inu', 'inu', 'eki'], 390, 11)); r = await pg.evaluate(END, [30, 0]); assert r[0] == ['erabu', 'tatsu', 'sora'] and r[3:] == [12, 30], r
     assert await at(pg, ALL, 0, 12, 200) == [True, False]; r = await pg.evaluate(END, [90, 0]); assert r[0] == ['sora'] and r[4] == 290, r; assert await pg.evaluate("localStorage.getItem('ideabox.bouken.hoshi')") == '290'
     await pg.reload(); await pg.wait_for_function('window.__bk'); await pg.click('#yoru'); assert not await pg.evaluate('__bk.st().night'); assert await pg.evaluate(OVER) == []; assert not e, e; await c.close()
+async def kyou(b):
+    # 毎日の道：日付だけで決まる、全員おなじ1本。いちばん速い今日の自分が光で走り、町に花がふえる
+    async def go(tt, d, day):
+        c, pg, e = await page(b, (390, 844), False); await pg.evaluate(PUT, [{'b': tt, 'h': 0, 'o': []}, d, 0]); await pg.reload(); await pg.wait_for_function('window.__bk')
+        await pg.evaluate("d=>{__bk.stop();Date.now=()=>Date.parse(d+'T03:00:00Z')}", day); await pg.evaluate("document.querySelector('#kyou').onclick();__bk.stop()"); return c, pg, e
+    A, B, D = await asyncio.gather(go(['inu'], 1, '2027-01-10'), go(ALL * 3, 12, '2027-01-10'), go(['inu'], 1, '2027-01-11'))
+    r = [await x[1].evaluate(BOT, {'pow': 0}) for x in (A, B, D)]; assert r[0]['been'] == r[1]['been'] and r[0]['sec'] == r[1]['sec'] and r[0]['x'] == r[1]['x'], r; assert (r[2]['been'], r[2]['x']) != (r[0]['been'], r[0]['x']); assert all(q['st'] == 'goal' and 40 < q['sec'] < 85 for q in r), r
+    pg = A[1]; k = await pg.evaluate("__bk.st().ky"); assert k['n'] == 1 and k['d'] == '2027-01-10' and k['g'].count('|') == 6 and abs(len(k['g']) - k['t'] / 2) < 20, k; assert await pg.evaluate("__bk.st().tt.h") == 60
+    # 同じ動きをすれば、光はぴったり重なる。同じ日に何回走っても花は1つ
+    await pg.evaluate("document.querySelector('#again').onclick();__bk.stop()")
+    q = await pg.evaluate("B=>{const f=eval('('+B+')'),o=[];for(let i=0;i<120;i++){f({pow:0,max:30,keep:1});const s=__bk.st();if(s.st!=='play')break;if(s.gh)o.push(Math.abs(s.gh[0]-s.x))}__bs.h=__bs.was=0;return o}", BOT); assert len(q) > 100 and max(q) < 30, q
+    await pg.evaluate("document.querySelector('#again').onclick();__bk.stop()"); w = await pg.evaluate("B=>{const f=eval('('+B+')');for(let i=0;i<40&&__bk.st().stage<1;i++)f({pow:0,max:30,keep:1});f({pow:0,max:60,keep:1});for(let i=0;i<24;i++){__bk.K.r=__bk.K.j=0;__bk.step()}const k=__bk,g=k.st().gh,c=document.querySelector('#cv').getContext('2d');k.render();const X=Math.round(g[0]-k.cam()),Y=Math.round(k.G()+g[1])-14,d=c.getImageData(X-6,Y-6,12,12).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+2]>120)n++;return [n,X,k.st().VW,k.st().w]}", BOT); assert w[0] > 70, w
+    assert await pg.evaluate("[__bk.st().ky.n,__bk.st().ky.t]") == [1, k['t']]
+    # 次の日は新しい道になり、花が1つふえる。町へもどるとホーム
+    await pg.evaluate("Date.now=()=>Date.parse('2027-01-11T03:00:00Z');document.querySelector('#again').onclick();__bk.stop()"); assert await pg.evaluate("__bk.st().gh") is None; await pg.evaluate(BOT, {'pow': 0}); assert await pg.evaluate("__bk.st().ky.n") == 2
+    await pg.evaluate("document.querySelector('#home').onclick()"); assert await pg.evaluate("[__bk.st().st,__bk.st().day,document.body.classList.contains('home'),__bk.MACHI.day]") == ['menu', None, True, None]; assert '秒' in await pg.inner_text('#kyou')
+    # ホーム：指で動かすと町を見て回れる。2か月分のテーマは、続けて同じにならず、どれも出る
+    v = await pg.evaluate("__bk.cam()"); await pg.mouse.move(340, 200); await pg.mouse.down(); await pg.mouse.move(80, 200, steps=5); await pg.evaluate('for(let i=0;i<9;i++)__bk.step()'); await pg.mouse.up(); assert await pg.evaluate("__bk.cam()") > v + 60
+    t = await pg.evaluate("[...Array(60)].map((_,i)=>__bk.michi(new Date(Date.UTC(2027,0,1+i)).toISOString().slice(0,10)).k)"); assert all(x != y for x, y in zip(t, t[1:])) and len(set(t)) == 6, t
+    for bad in ('{', 'null', '7', '{"d":"2027-01-11","t":9,"g":"||~~","w":"x","n":-4}', '{"d":5,"g":[1]}'):
+        await pg.evaluate("v=>localStorage.setItem('ideabox.bouken.kyou',v)", bad); await pg.reload(); await pg.wait_for_function('window.__bk'); await pg.evaluate("__bk.stop();Date.now=()=>Date.parse('2027-01-11T03:00:00Z');document.querySelector('#kyou').onclick();__bk.stop();for(let i=0;i<40;i++)__bk.step();__bk.render()")
+    for x in (A, B, D): assert not x[2], x[2]; await x[0].close()
 # 当たり判定：絵が1ドットも重なっていないのに当たる所が無いこと、深く重なったら必ず当たること。ぶら下がり・高いジャンプで部員や画面が飛ばないこと
 PX = """()=>{const k=__bk,I=k.I,mask=(im,sx,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,sx,0,w,h,0,0,w,h);const d=x.getImageData(0,0,w,h).data;return (a,b)=>a>=0&&b>=0&&a<w&&b<h&&d[(b*w+a)*4+3]>60};const out=[];
 for(const ch of['gear','memo','radio']){const P=mask(I['c_'+ch],0,40,40);for(const n in HIT){const w=n==='kurage'?26:I[n].width,h=I[n].height,O=mask(I[n],0,w,h),o={n,x:100,w,h,y:0};let ghost=0,miss=0,gn=0,mn=0;const oy=n==='kurage'?-32:-h;k.pl.swim=n==='kurage'?1:0;
@@ -120,6 +142,6 @@ async def flow(b, vp):
     s = await pg.evaluate('__bk.st()'); assert s['stage'] == 0 and s['x'] < 90 and s['w'] == 'town' and s['lights'] == 0, s; assert not e, e; await c.close()
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); await asyncio.gather(whole(b, 0), whole(b, 1), rules(b), music(b), machi(b), michi(b), tsuzuki(b), atari(b), flow(b, (390, 844)), flow(b, (320, 568)), flow(b, (1366, 768))); await b.close()
+        b = await p.chromium.launch(); await asyncio.gather(whole(b, 0), whole(b, 1), rules(b), music(b), machi(b), michi(b), tsuzuki(b), kyou(b), atari(b), flow(b, (390, 844)), flow(b, (320, 568)), flow(b, (1366, 768))); await b.close()
     print('ok')
 asyncio.run(main())

@@ -54,6 +54,7 @@ textarea:focus-visible{outline:3px solid #e0a94e}
 textarea{width:100%;margin-top:14px;padding:14px 16px;border:0;border-radius:4px;resize:none;font:700 19px/1.6 var(--ui);color:var(--ink);background:#fffdf5;box-shadow:0 3px 16px #3a2a1033;-webkit-user-select:text;user-select:text}
 .btn{width:min(360px,100%);min-height:66px;border-radius:99px;font-size:23px;font-weight:800;letter-spacing:.14em;color:var(--ink);background:var(--gold);box-shadow:0 6px 22px #04050c44}
 .btn.sub{min-height:52px;font-size:19px;color:var(--ink);background:none;box-shadow:inset 0 0 0 1.5px #1a141088}.btn:disabled{opacity:.55;box-shadow:none}
+.ni{display:flex;gap:10px;width:min(360px,100%)}.ni .btn{flex:1 1 0;letter-spacing:.08em}#o0 .ni{width:min(440px,100%)}#o0 .ni .btn{min-height:74px;letter-spacing:.06em}#o0 #start:only-child,#o0 #start:has(+[hidden]){letter-spacing:.14em}#kyou{background:#fffaf0;font-size:21px;line-height:1.25}#kyou[hidden],#mix[hidden]{display:none}#kyou small{display:block;font-size:15px;letter-spacing:.04em;opacity:.75}.home .pad{display:none}@media(max-height:420px){#o0{padding-top:12px;padding-bottom:14px}#o0 h1{font-size:34px}#o0 p{display:none}#o0 .low{flex-direction:row;justify-content:center}#o0 .who canvas{width:60px;height:57px}#o0 .who{gap:4px}#o0 .ni .btn{min-height:64px}}
 #snd{position:fixed;z-index:6;right:8px;top:calc(8px + env(safe-area-inset-top));width:48px;height:48px;padding:11px;display:none;background:none;color:#2a2118;opacity:.75}.menu #snd{display:block}#snd svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#snd .x,#snd.off .w{display:none}#snd.off .x{display:inline}
 #yoru{position:fixed;z-index:6;left:8px;top:calc(8px + env(safe-area-inset-top));width:48px;height:48px;padding:11px;background:none;color:#2a2118;opacity:.8}#yoru[hidden]{display:none}#yoru svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#yoru .t,#yoru.hiru .h{display:none}#yoru.hiru .t{display:inline}
 #o0,#yoru,#snd{transition:color .5s}.nt #o0,.nt #yoru,.nt #snd{color:#fff6e4}.nt #o0 h1,.nt #o0 p{text-shadow:0 0 16px #04050c,0 1px 6px #04050c}
@@ -61,15 +62,15 @@ textarea{width:100%;margin-top:14px;padding:14px 16px;border:0;border-radius:4px
 button:focus-visible{outline:3px solid #ffd896;outline-offset:2px}
 </style>
 </head>
-<body class="menu">
+<body class="menu home">
 <div class="wrap">
  <div class="stage" id="stage"><canvas id="cv"></canvas><div class="slip" id="s0"></div><div class="slip" id="s1"></div><div id="word" aria-live="polite"></div><div id="hud"><i></i><b id="lt">0</b><u><em id="lb"></em></u><img src="img/ie.webp" alt="つぎの建物"></div></div>
  <div class="pad"><div class="lr"><button id="bl" aria-label="左"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="br" aria-label="右"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><button class="jp" id="bj">ジャンプ</button></div>
 </div>
-<div class="ov on" id="o0"><div><h1>アイデア大冒険</h1><p>光を集めて、町をつくろう</p></div><div class="low"><div class="who" id="who"></div><button class="btn" id="start">スタート</button></div></div>
+<div class="ov on" id="o0"><div><h1>アイデア大冒険</h1><p>光を集めて、町をつくろう</p></div><div class="low"><div class="who" id="who"></div><div class="ni"><button class="btn" id="start">スタート</button><button class="btn" id="kyou" hidden>今日の道<small></small></button></div></div></div>
 <div class="ov" id="er"><h1>どっちを建てる？</h1><div class="two"></div></div>
-<div class="ov" id="o1"><div class="fin"><h1><span id="w0"></span><i>×</i><span id="w1"></span></h1><button class="mx" id="mix">ことばをまぜる</button><p>この2つで、何ができる？</p><textarea id="ta" maxlength="100" rows="3" aria-label="思いついたこと"></textarea></div><div class="low"><button class="btn" id="post" disabled>箱に入れる</button><button class="btn sub" id="again">もう一回</button><small id="res"></small></div></div>
-<div class="ov" id="o2"><div class="fin"><h1>箱に入れました</h1><p id="done"></p><small>試作なので、箱にはまだ入りません</small></div><button class="btn" id="again2">もう一回</button></div>
+<div class="ov" id="o1"><div class="fin"><h1><span id="w0"></span><i>×</i><span id="w1"></span></h1><button class="mx" id="mix">ことばをまぜる</button><p>この2つで、何ができる？</p><textarea id="ta" maxlength="100" rows="3" aria-label="思いついたこと"></textarea></div><div class="low"><button class="btn" id="post" disabled>箱に入れる</button><div class="ni"><button class="btn sub" id="again">もう一回</button><button class="btn sub" id="home">町へ</button></div><small id="res"></small></div></div>
+<div class="ov" id="o2"><div class="fin"><h1>箱に入れました</h1><p id="done"></p><small>試作なので、箱にはまだ入りません</small></div><div class="low"><button class="btn" id="again2">もう一回</button><button class="btn sub" id="home2">町へ</button></div></div>
 <button id="yoru" hidden aria-label="昼の町にする"><svg viewBox="0 0 24 24"><path class="t" d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.500 9.500z"/><g class="h"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.500 1.500M16.900 16.900l1.500 1.500M5.600 18.400l1.500-1.500M16.900 7.100l1.500-1.500"/></g></svg></button>
 <button id="snd"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="x" d="M17 9.5l4.5 5M21.5 9.5l-4.5 5"/></svg></button>
 <script src="music.js"></script>
