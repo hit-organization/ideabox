@@ -55,7 +55,7 @@ WORLDS.lib=(()=>{const OUT=1610,W={word:'図書館',rule:'開いた本に乗る�
   LD.x+=LD.vx;if(LD.vx&&E.t%9===0)E.tone('sine',90,70,.04,.014)};
  W.land_=(p,pl,E)=>{if(p.lad)return false;p.f=1;pl.vy=-7.2;pl.leap=1;E.tone('triangle',392,784,.22,.05);E.tone('sine',900,1500,.14,.02,.05);E.dust(p.x,p.y,7,'#fff6df');return true};
  W.back=E=>{E.sky('sky_d',1);E.city('d',1);E.wire(0);const m=E.m,x1=E.X(OUT+6);if(x1<=0)return;m.save();m.beginPath();m.rect(0,0,x1,E.VH);m.clip();m.fillStyle='#6e4f49';m.fillRect(0,0,E.VW,E.VH);E.tile(m,E.I.lib_wall,E.c*.4,E.G-252);m.fillStyle='rgba(44,22,40,.22)';m.fillRect(0,0,E.VW,E.VH);E.tile(m,E.I.lib_far,E.c*.66+30,E.G-90,256);m.restore()};
- W.floor=x=>x<OUT?'lib_floor':'ground';W.split=OUT;
+ W.split=OUT;
  W.draw=E=>{for(let x=990;x<1420;x+=128)E.put('case_long',x,-122);E.put('desk',774,-44);E.put('desk',1524+36,-44);for(const[n,x,,h]of CS)E.put(n,x,-h);for(const x of HS)E.put('bigbook',x,-70);
   E.b.fillStyle='#8a6a4e';for(let x=470;x<OUT;x+=190){E.b.fillRect(E.X(x)+0,0,1,Math.max(0,E.G-176));E.put('globe',x-11,-176)}
   E.put('ladder',LD.x-17,-170);const x=E.X(OUT);E.b.fillStyle='#a27a62';E.b.fillRect(x,0,12,E.G-58);E.b.fillStyle='#c79c7d';E.b.fillRect(x,0,2,E.G-58);E.b.fillStyle='#6b4a3c';E.b.fillRect(x+10,0,2,E.G-58);E.b.fillRect(x-2,E.G-60,16,3);E.put('bush',1690,-26);E.put('bush',1900,-26)};
@@ -63,3 +63,46 @@ WORLDS.lib=(()=>{const OUT=1610,W={word:'図書館',rule:'開いた本に乗る�
  W.lights=(E,Li)=>{for(let k=Math.floor((E.c*.4-120)/120);k<(E.c*.4+E.VW)/120+1;k++)Li(E.LT.shaft,k*120+65-40+E.c*.6,-150,.9);for(let x=470;x<OUT;x+=190)Li(E.LT.globe,x-70,-236,.9);Li(E.LT.glow,797-75,-80,.9);Li(E.LT.glow,1583-75,-80,.9);for(const p of BK)Li(E.LT.glow,p.x-75,p.y-54,p.f?1:.75+.15*Math.sin(E.t*.06))};
  W.solidLight=()=>{};W.emit=(E,P)=>{for(let x=470;x<OUT;x+=190)P(x-6,-168,12,9,'#fff3d2',.9);for(let i=0;i<14;i++){const x=((i*83+E.t*.12*(1+i%3)-E.c*.8)%E.VW+E.VW)%E.VW+E.c,y=-20-((i*47+E.t*.1)%150);if(x<OUT)P(x,y,1,1,'#ffe9bd',.35+.3*Math.sin(E.t*.04+i))}};
  W.LD=LD;W.HS=HS;return W})();
+/* ================= お祭りの夜：ちょうちんにつかまり、揺れて跳ぶ ================= */
+WORLDS.fest=(()=>{const W={word:'お祭りの夜',rule:'ちょうちんにつかまって、跳ぶ',end:2030,land:[[-900,470],[600,760],[1140,1300],[1800,3200]],water:[[470,600],[760,1140],[1300,1800]],cps:[436,620,1160,1830],dayAt:1870,amb:[92,72,118],wet:.8};
+ const Lr=80,AY=-150,W0=.042,AN=[520,815,925,1035,1355,1465,1575,1695].map((x,i)=>({x,i,th:0,om:0,cd:0,hit:0}));let held=null,fw=[],fl=0;
+ const HX=a=>a.x+Lr*Math.sin(a.th),HY=a=>AY+Lr*Math.cos(a.th),CL=['#ffd27a','#ff8a6a','#9fd8ff','#ffb0d0','#c8f0a0'];
+ const burst=(sx,y,E)=>{const c=CL[Math.floor(Math.random()*5)],n=46;for(let i=0;i<n;i++){const a=i/n*6.283,r=i%3===0?.55:1;fw.push({x:sx,y,vx:Math.cos(a)*1.9*r,vy:Math.sin(a)*1.9*r,l:70+Math.random()*24,c:i%3===0?'#fff6df':c})}fl=1;fw.bx=sx;fw.by=y;E.tone('sine',95,45,.5,.09);E.tone('triangle',1200,500,.3,.012,.05)};
+ W.init=()=>{W.back0();fw=[];fl=0};W.back0=()=>{held=null;AN.forEach(a=>{a.th=.12*Math.sin(a.i*2);a.om=a.cd=a.hit=0})};W.plats=()=>[];W.info=()=>({held:held?held.i:-1,th:held?held.th:0,om:held?held.om:0});
+ W.step=(pl,E)=>{for(const a of AN){a.om-=W0*W0*Math.sin(a.th);if(a!==held)a.om*=.985;a.th+=a.om;if(a.cd)a.cd--;a.hit*=.92}
+  fw.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.965;p.vy=p.vy*.965+.018;p.l--});const b=[fw.bx,fw.by];fw=fw.filter(p=>p.l>0);[fw.bx,fw.by]=b;fl*=.95;
+  if(E.t%190===20)burst(E.VW*(.2+.6*Math.random()),E.G-175-Math.random()*30,E);if(E.t%72===0)E.tone('sine',88,52,.16,.05);if(E.t%72===36||E.t%72===48)E.tone('sine',120,80,.07,.028)};
+ W.hold=(pl,E)=>{if(!held){if(pl.on)return false;const a=AN.find(a=>!a.cd&&Math.abs(HX(a)-pl.x)<24&&Math.abs(HY(a)-(pl.y-34))<24);if(!a)return false;held=a;a.hit=1;const v=pl.vx+pl.bx;a.om=(v<-.2?-1:1)*Math.max(.017,Math.abs(v)*.013);pl.buf=0;pl.vx=pl.bx=0;E.tone('triangle',523,659,.14,.05);if(a.i>3)burst(E.VW*(.3+.5*Math.random()),E.G-180-Math.random()*25,E)}
+  const a=held,amp=Math.hypot(a.th,a.om/W0);a.om*=amp<.85?1.02:.992;pl.x=HX(a);pl.y=HY(a)+38;pl.on=false;pl.vy=0;if(Math.abs(a.om)>.006)pl.f=a.om>0?1:-1;
+  if(pl.buf){pl.bx=Lr*a.om*Math.cos(a.th)*1.12;pl.vy=Math.min(-4.2,-Lr*a.om*Math.sin(a.th)-3.8);pl.leap=1;pl.buf=pl.coy=0;pl.vx=0;a.cd=34;held=null;E.tone('triangle',392,784,.16,.05);return false}return true};
+ W.back=E=>{E.sky('sky_f',1);E.stars();const m=E.m;for(const p of fw){m.globalAlpha=Math.min(1,p.l/36);m.fillStyle=p.c;m.fillRect(Math.round(p.x),Math.round(p.y),2,2);m.globalAlpha*=.4;m.fillRect(Math.round(p.x-p.vx*3),Math.round(p.y-p.vy*3),1,1)}m.globalAlpha=1;E.tile(m,E.I.yama,E.c*.22,E.G-112)};
+ W.draw=E=>{const{b,X,G}=E;for(const[a,e]of W.water)E.clip(b,a,e,()=>E.tile(b,E.I.far_bank,E.c,G-10));E.put('torii',322,-124);E.put('yatai0',622,-76);E.put('yatai2',1150,-76);E.put('yatai1',1890,-76);E.put('bush',2010,-26);
+  for(const[a,e]of[[470,600],[760,1140],[1300,1800]]){for(const x of[a-8,e-2])E.put('hashira',x,-168);const x0=X(a-3),x1=X(e+3);b.fillStyle='#3a2a2a';for(let x=Math.max(0,x0);x<Math.min(E.VW,x1);x++){const u=(x-x0)/(x1-x0);b.fillRect(x,G-162+Math.round(12*4*u*(1-u)*.9),1,1)}}
+  for(const a of AN){const x0=X(a.x),y0=G+AY;b.fillStyle='#d8a878';for(let k=0;k<Lr-14;k++)b.fillRect(Math.round(x0+Math.sin(a.th)*k),Math.round(y0+Math.cos(a.th)*k),1,1);b.drawImage(E.I[a.i%2?'cho_b':'cho_a'],X(HX(a))-11,Math.round(G+HY(a))-22+Math.round(a.hit*2))}};
+ W.platDraw=()=>{};
+ W.lights=(E,Li)=>{const L=E.LT;for(const a of AN)Li(L.globe,HX(a)-70,HY(a)-84,.85+a.hit*.4);for(const x of[668,1196,1936]){Li(L.stall,x-130,-146,1)}Li(L.globe,382-70,-150,.7);if(fl>.05)Li(L.sky,E.c+(fw.bx||0)-160,(fw.by||0)-E.G-60,fl*.9)};
+ W.solidLight=(E,R)=>{for(const x of[622,1150,1890])R(x+7,-54,78,28);for(const a of AN)R(HX(a)-9,HY(a)-19,18,22)};W.emit=()=>{};W.AN=AN;W.HX=HX;return W})();
+/* ================= 始発の駅：電車の屋根に乗って、先へ行く ================= */
+WORLDS.eki=(()=>{const T0=2340,W={word:'始発の駅',rule:'電車の屋根に乗って、先へ行く',end:3760,land:[[-900,520],[3440,5200]],water:[[2520,3440]],cps:[470,[2390,-36],3470],dayAt:3570,amb:[150,140,186],wet:.5,floor:'home',fallY:7};
+ const SA=[1370,1620,1850,2080],SB=[3010,3230],CW=118,N=4,mk=(x,y,sx)=>({x0:x,y,sx,v:0,go:0,w:0}),pa={w:1,on:1},pb={w:1,on:1};let A,B,PT=[pa,pb];
+ W.init=()=>W.back0();W.back0=()=>{A=mk(505,-44,505);B=mk(2370,-78,2370);sync()};
+ const sync=()=>{const a=A.x0,e=Math.min(T0,A.x0+CW*N);pa.on=e-a>10?1:0;pa.w=Math.max(1,e-a);pa.x=(a+e)/2;pa.y=-44;pa.vx=A.v;pb.w=CW*N;pb.x=B.x0+CW*N/2;pb.y=-78;pb.vx=B.v};
+ W.plats=()=>PT;W.solids=()=>[...SA.map(x=>({x0:x,x1:x+18,y0:-72,y1:-44})),...SB.map(x=>({x0:x,x1:x+18,y0:-106,y1:-78})),{x0:T0,x1:2520,y0:-36,y1:200}];W.info=()=>({tr:A.x0,trv:A.v,tb:B.x0,tbv:B.v});
+ W.step=(pl,E)=>{for(const[T,p,stop]of[[A,pa,1e9],[B,pb,3560-CW*N]]){if(pl.ride===p&&!T.go){T.go=1;E.tone('sine',660,660,.14,.04);E.tone('sine',880,880,.2,.04,.16)}
+   if(T.go){T.w++;if(T.w>34){const left=stop-T.x0;T.v=Math.max(0,Math.min(2.4,T.v+.035,left<90?left*.03:9));if(T.v<.05&&left<3)T.v=0}T.x0+=T.v;if(T.v>1&&Math.abs(T.x0+240-pl.x)<500&&(E.t%26===0||E.t%26===5))E.tone('sine',120,70,.05,.028)}}
+  sync();for(const x of[...SA,...SB])if(pl.ride&&pl.ride.vx>1&&x-pl.x>0&&x-pl.x<150&&E.t%10===0)E.tone('square',988,988,.05,.012)};
+ W.back=E=>{E.sky('sky_e',1);E.city('n',1);const m=E.m;m.globalCompositeOperation='screen';m.fillStyle='#4a3448';m.fillRect(0,0,E.VW,E.G+20);m.globalCompositeOperation='source-over'};
+ const train=(E,T,y)=>{for(let i=0;i<N;i++)E.put(i===N-1?'car_f':'car',T.x0+i*CW,y-6)};
+ W.draw=E=>{const{b,I,G}=E;
+  for(let x=200;x<4000;x+=190)if(x>560&&(x<2330||x>2540)||x<200)E.put('kasen',x,-168);b.fillStyle='#4a4c58';b.fillRect(Math.max(0,E.X(560)),G-154,E.VW,1);
+  E.clip(b,2520,3440,()=>{E.tile(b,I.far_bank,E.c,G-10);b.fillStyle='#6d7178';b.fillRect(0,G-34,E.VW,7);b.fillStyle='#9aa0a6';b.fillRect(0,G-34,E.VW,1);b.fillStyle='#4a4e56';for(let x=2560;x<3440;x+=150){b.fillRect(E.X(x),G-27,12,60)}for(let x=2520;x<3440;x+=24){const k=E.X(x);for(let i=0;i<12;i++){b.fillRect(k+i,G-27+i,2,1);b.fillRect(k+23-i,G-27+i,2,1)}}b.fillRect(0,G-16,E.VW,2)});
+  E.put('yane',250,-132);E.put('yane',3520,-132);train(E,B,-78);
+  E.clip(b,520,T0,()=>{b.save();b.beginPath();b.rect(0,G+8,E.VW,200);b.clip();E.tile(b,I.track,E.c,G+8);b.fillStyle='#7f7568';b.fillRect(0,G+66,E.VW,60);b.restore();train(E,A,-44)});
+  for(const[L,y]of[[SA,-72],[SB,-106]])for(const x of L){b.fillStyle='#5d656b';b.fillRect(E.X(x)+7,0,3,Math.max(0,G+y));E.put('shingo',x,y)}
+  E.clip(b,T0,2520,()=>{b.save();b.beginPath();b.rect(0,G-36,E.VW,300);b.clip();E.tile(b,I.dote,E.c,G-36);b.restore()});const k=E.X(T0);b.fillStyle='#ece0c8';b.fillRect(k,G-48,5,60);b.fillStyle='#6d6558';b.fillRect(k+5,G-48,1,12)};
+ W.platDraw=()=>{};
+ W.lights=(E,Li)=>{const L=E.LT;Li(L.store,360-150,-116,.9);Li(L.store,3630-150,-116,.9);for(const[T,y]of[[A,-44],[B,-78]]){if(T===B||T.x0<T0-CW*2){Li(L.head,Math.min(T===A?T0-20:1e9,T.x0+CW*N)-2,y-26,.8);for(let i=0;i<N;i++)if(T===B||T.x0+i*CW<T0-60)Li(L.glow,T.x0+i*CW-16,y-28,.6)}}for(const x of[...SA])Li(L.red,x-26,-94,1);for(const x of SB)Li(L.red,x-26,-128,1)};
+ W.solidLight=(E,R)=>{for(const[T,y]of[[A,-44],[B,-78]])for(let i=0;i<N;i++)for(const x of[22,40,74,90]){const q=T.x0+i*CW+x;if(T===B||q<T0-13)R(q+1,y+9,11,11)}R(302,-113,110,3);R(3572,-113,110,3)};
+ W.emit=(E,P)=>{for(const[L,y]of[[SA,-72],[SB,-106]])for(const x of L)P(x+4,y+3,10,10,'#ff5a3c',E.t%20<10?.9:.4)};
+ W.front=E=>{const m=E.m,v=Math.max(A.v,B.v);if(v<1.2)return;m.fillStyle='#fff';for(let i=0;i<9;i++){const x=((i*97-E.t*(7+i%3*2))%(E.VW+60)+E.VW+60)%(E.VW+60)-40,y=20+(i*53)%Math.max(60,E.G-70);m.globalAlpha=.13*(1-E.dw);m.fillRect(Math.round(x),y,26+i%3*10,1)}m.globalAlpha=1};
+ W.SA=SA;W.SB=SB;return W})();

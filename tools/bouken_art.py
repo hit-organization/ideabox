@@ -346,6 +346,77 @@ def library():
     [d.rectangle((50, 14 - i * 3, 68 - i * 2, 17 - i * 3), fill=h(c)) for i, c in enumerate(('2f5673', 'b5653a', 'd8c9a4'))]; save(im, 'desk')
     im, d = new(22, 20); d.rectangle((9, 0, 12, 4), fill=h('c9a45a')); d.rectangle((6, 4, 15, 5), fill=h('c9a45a')); d.ellipse((2, 5, 19, 19), fill=h('fff0c8')); d.arc((2, 5, 19, 19), 20, 120, fill=h('e0b878')); save(im, 'globe')
 
+# ---------- お祭りの夜 ----------
+def matsuri():
+    save(grad(8, 320, [(0, '#0c0a26'), (.4, '#1e1a48'), (.7, '#46305f'), (1, '#8a4a5a')]), 'sky_f')
+    # 遠くの山と、参道のちょうちんの列（横につながる）
+    im, d = new(512, 120); R = random.Random(3)
+    for x in range(512): y = 34 + 16 * np.sin(x / 512 * 6.283) + 9 * np.sin(x / 512 * 6.283 * 3 + 1); d.line((x, y, x, 119), fill=h('1b1a3e')); d.line((x, y + 34 + 6 * np.sin(x / 512 * 6.283 * 2), x, 119), fill=h('24204a'))
+    for x in range(0, 512, 5): y = 66 + 6 * np.sin(x / 512 * 6.283 * 2); q = R.randint(2, 5); d.polygon([(x - q, y + 4), (x, y - q * 2), (x + q, y + 4)], fill=h('24204a'))
+    for k in range(3):
+        for x in range(4, 512, 12 + k * 4): y = 82 + k * 13 + 3 * np.sin(x / 512 * 6.283 * 4 + k); d.rectangle((x, y, x + 1, y + 2), fill=h(('c9583f', 'e88a4a', 'ffb45c')[k])); d.point((x, y), fill=h('ffe2a0'))
+    save(im, 'yama')
+    # ちょうちん（赤・白）
+    for n, (c, dk, lt) in {'cho_a': ('e2503a', 'a02f28', 'ff9a6a'), 'cho_b': ('fff0d2', 'd8b98a', 'ffffff')}.items():
+        im, d = new(22, 30); d.rectangle((7, 0, 14, 3), fill=h('2a1d1a')); d.ellipse((1, 3, 20, 25), fill=h(c)); d.arc((1, 3, 20, 25), 0, 360, fill=OL); [d.line((3, y, 18, y), fill=h(dk)) for y in (8, 12, 16, 20)]; d.ellipse((5, 6, 10, 20), fill=mix(h(c), h(lt), .7)); [d.line((5, y, 10, y), fill=mix(h(dk), h(lt), .4)) for y in (8, 12, 16, 20)]
+        d.rectangle((7, 25, 14, 27), fill=h('2a1d1a')); d.line((9, 28, 9, 29), fill=h('c99a45')); d.line((12, 28, 12, 29), fill=h('c99a45')); bulb_ok = n == 'cho_a' and d.rectangle((12, 10, 15, 17), fill=h('fff0d2')); save(im, n)
+    # 屋台（3つ：りんごあめ・金魚・かざぐるま）
+    for k, (a, b) in enumerate((('d9503f', 'fff3dc'), ('2f6f9a', 'fff3dc'), ('e0953a', 'fff3dc'))):
+        R = random.Random(30 + k); im, d = new(92, 76); W = 92
+        d.rectangle((4, 22, 6, 75), fill=h('8a5a38')); d.rectangle((85, 22, 87, 75), fill=h('6b4327')); d.rectangle((7, 22, 84, 50), fill=h('ffe6ac')); d.rectangle((7, 22, 84, 27), fill=h('fff6da'))
+        d.polygon([(8, 2), (83, 2), (91, 18), (0, 18)], fill=h(b))
+        for i in range(0, 8, 2): d.polygon([(8 + i * 9.4, 2), (17 + i * 9.4, 2), (11.4 + i * 11.4, 18), (i * 11.4, 18)], fill=h(a))
+        d.line((8, 2, 83, 2), fill=h('ffffff'))
+        for i in range(8): d.pieslice((i * 11.4, 12, i * 11.4 + 11, 24), 0, 180, fill=h(a if i % 2 == 0 else b)); d.arc((i * 11.4, 12, i * 11.4 + 11, 24), 0, 180, fill=mix(h(a), OL, .5))
+        if k == 0:
+            for i in range(9): x = 12 + i * 8; d.line((x + 2, 38, x + 2, 50), fill=h('e9d5a8')); d.ellipse((x - 1, 31 + i % 2 * 3, x + 6, 38 + i % 2 * 3), fill=h('c22f2f')); d.point((x + 1, 33 + i % 2 * 3), fill=h('ffb0a0'))
+        if k == 1:
+            for i in range(6): x = 11 + i * 13; d.polygon([(x, 32), (x + 8, 32), (x + 9, 44), (x + 4, 48), (x - 1, 44)], fill=h('bfe4ec')); d.line((x, 32, x + 4, 27), fill=h('fffdf5')); d.line((x + 8, 32, x + 4, 27), fill=h('fffdf5')); d.rectangle((x + 2, 38, x + 5, 40), fill=h('e8623a')); d.point((x + 6, 39), fill=h('ffb08a'))
+        if k == 2:
+            for i in range(6):
+                x, y = 15 + i * 12, 36 + i % 2 * 4; d.line((x, y, x, 50), fill=h('e9d5a8')); [d.polygon([(x, y), (x + p, y + q), (x + p2, y + q2)], fill=h(c)) for (p, q, p2, q2), c in zip(((0, -6, 5, -4), (6, 0, 4, 5), (0, 6, -5, 4), (-6, 0, -4, -5)), ('d9503f', '3f7fb0', 'f4d35e', '5aa469'))]; d.point((x, y), fill=OL)
+        d.rectangle((2, 50, 89, 54), fill=h('b9804c')); d.line((2, 50, 89, 50), fill=h('e6b87e')); d.rectangle((5, 55, 86, 75), fill=h(a)); d.rectangle((5, 55, 86, 57), fill=mix(h(a), OL, .4)); [d.rectangle((x, 60, x + 9, 72), fill=mix(h(a), h(b), .82)) for x in (14, 41, 68)]; save(im, f'yatai{k}')
+    # 鳥居
+    im, d = new(120, 124); c, dk, lt = h('d2452f'), h('8f2a20'), h('f27a58')
+    for x in (20, 90): d.rectangle((x, 22, x + 9, 123), fill=c); d.line((x, 22, x, 123), fill=lt); d.rectangle((x + 7, 22, x + 9, 123), fill=dk); d.rectangle((x - 2, 112, x + 11, 123), fill=h('2b2226'))
+    d.polygon([(0, 2), (12, 6), (107, 6), (119, 2), (117, 13), (105, 16), (14, 16), (2, 13)], fill=c); d.line((12, 6, 107, 6), fill=h('2b2226'), width=3); d.line((0, 2, 12, 5), fill=h('2b2226'), width=3); d.line((119, 2, 107, 5), fill=h('2b2226'), width=3); d.line((14, 16, 105, 16), fill=dk)
+    d.rectangle((10, 34, 109, 41), fill=c); d.line((10, 34, 109, 34), fill=lt); d.line((10, 41, 109, 41), fill=dk); d.rectangle((52, 16, 67, 34), fill=h('2b2226')); d.rectangle((54, 18, 65, 32), fill=h('e0bd6a')); save(im, 'torii')
+    im, d = new(10, 168); d.rectangle((3, 0, 7, 167), fill=h('7a5236')); d.line((3, 0, 3, 167), fill=h('b98254')); d.line((7, 0, 7, 167), fill=h('4a3020')); d.rectangle((1, 6, 9, 9), fill=h('fff3dc')); d.rectangle((1, 150, 9, 167), fill=h('d2452f')); save(im, 'hashira')
+
+# ---------- 始発の駅 ----------
+def eki():
+    save(grad(8, 320, [(0, '#1b2a5a'), (.35, '#4a5590'), (.6, '#a07a9e'), (.8, '#ee9f86'), (1, '#ffd49a')]), 'sky_e')
+    # 電車（まん中の車両・先頭）
+    for n in ('car', 'car_f'):
+        im, d = new(120, 60); body, st, dk = h('f1ece0'), h('d9603f'), h('b7b0a0'); y0 = 6; f = n == 'car_f'
+        d.rectangle((0, y0, 117, 47), fill=body); d.rectangle((0, y0, 117, y0 + 2), fill=h('c9c4ba')); d.line((0, y0, 117, y0), fill=h('ffffff')); d.rectangle((0, 32, 117, 38), fill=st); d.line((0, 32, 117, 32), fill=h('f08e6a')); d.rectangle((0, 44, 117, 47), fill=dk)
+        for x in (26, 74): d.rectangle((x, 1, x + 22, y0 - 1), fill=h('a8a59d')); d.line((x, 1, x + 22, 1), fill=h('dedbd2')); [d.line((i, 3, i, 5), fill=h('7d7a73')) for i in range(x + 2, x + 22, 3)]
+        for x in (8, 60, 106 if not f else 60): d.rectangle((x, 13, x + 10, 43), fill=h('ddd6c6')); d.rectangle((x + 2, 15, x + 8, 28), fill=h('ffe9b4')); d.line((x, 13, x, 43), fill=h('9f988a')); d.line((x + 10, 13, x + 10, 43), fill=h('9f988a'))
+        for x in (22, 40, 74, 90): d.rectangle((x, 14, x + 13, 27), fill=h('8b8578')); d.rectangle((x + 1, 15, x + 12, 26), fill=h('ffe9b4')); d.rectangle((x + 1, 22, x + 12, 26), fill=h('3f6f8f')); d.line((x + 6, 15, x + 6, 19), fill=h('c9b98a'))
+        if f:
+            d.rectangle((104, y0, 119, 48), fill=(0, 0, 0, 0)); d.polygon([(104, y0), (111, y0), (118, 24), (118, 47), (104, 47)], fill=st); d.polygon([(106, 12), (111, 12), (116, 27), (106, 27)], fill=h('2f4658')); d.line((108, 25, 112, 14), fill=h('a9d3dc')); d.line((104, y0, 111, y0), fill=h('f08e6a')); d.rectangle((114, 34, 118, 38), fill=h('fff6cf')); d.rectangle((104, 44, 118, 47), fill=h('8a4030'))
+        else: d.rectangle((118, 12, 119, 44), fill=h('55524c'))
+        for x in (12, 80): d.rectangle((x, 48, x + 26, 51), fill=h('3b3a40')); [(d.ellipse((x + i, 48, x + i + 10, 58), fill=h('2a2930')), d.ellipse((x + i + 3, 51, x + i + 7, 55), fill=h('8f959a'))) for i in (0, 16)]
+        d.rectangle((42, 48, 76, 52), fill=h('4a4850')); save(im, n)
+    # 線路・土手・ホーム
+    im, d = new(48, 60); R = random.Random(5); d.rectangle((0, 4, 47, 59), fill=h('7f7568'))
+    for _ in range(420): d.point((R.randrange(48), R.randrange(5, 60)), fill=h(R.choice(['5f574c', '9a8f80', '6e655a', 'aba08f'])))
+    [d.rectangle((x, 3, x + 7, 7), fill=h('5b4636')) or d.line((x, 3, x + 7, 3), fill=h('836650')) for x in range(2, 48, 12)]; d.rectangle((0, 0, 47, 2), fill=h('8f8a86')); d.line((0, 0, 47, 0), fill=h('e6e0d6')); save(im, 'track')
+    im, d = new(64, 96); d.rectangle((0, 0, 63, 95), fill=h('9a8f7e')); d.rectangle((0, 0, 63, 3), fill=h('c9bda6')); d.line((0, 0, 63, 0), fill=h('ece0c8')); d.line((0, 4, 63, 4), fill=h('6d6558'))
+    for r, y in enumerate(range(5, 96, 10)): d.line((0, y + 9, 63, y + 9), fill=h('7a7163')); [d.line((x, y, x, y + 9), fill=h('7a7163')) for x in range((r % 2) * 8, 64, 16)]; [d.rectangle((x + 2, y + 2, x + 9, y + 6), fill=h('a59a88')) for x in range((r % 2) * 8, 60, 32)]
+    save(im, 'dote')
+    im, d = new(96, 90); d.rectangle((0, 0, 95, 89), fill=h('bdb6a8')); d.line((0, 0, 95, 0), fill=h('ece6d8')); d.rectangle((0, 1, 95, 4), fill=h('c9c2b3')); d.rectangle((0, 5, 95, 9), fill=h('f0bc3c')); [d.rectangle((x, 6, x + 2, 8), fill=h('c8921f')) for x in range(1, 96, 5)]; d.rectangle((0, 10, 95, 15), fill=h('c9c2b3')); [d.line((x, 10, x, 15), fill=h('a39c8d')) for x in range(0, 96, 24)]; d.rectangle((0, 16, 95, 19), fill=h('e4dfd2')); d.line((0, 20, 95, 20), fill=h('7d776a'))
+    d.rectangle((0, 21, 95, 89), fill=h('8f887a')); [d.line((0, y, 95, y), fill=h('7b7466')) for y in range(32, 90, 12)]; [d.line((x, 21, x, 89), fill=h('7b7466')) for x in (0, 48)]; save(im, 'home')
+    # ホームの屋根と柱・時計・ベンチ
+    im, d = new(220, 132); d.polygon([(0, 14), (12, 2), (207, 2), (219, 14)], fill=h('4f6a72')); d.line((12, 2, 207, 2), fill=h('8fb0b8')); d.rectangle((0, 14, 219, 18), fill=h('e8e0cc')); d.line((0, 18, 219, 18), fill=h('8f8670')); [d.line((x, 3, x - 6 + (x > 110) * 12, 13), fill=h('3d545b')) for x in range(20, 206, 15)]
+    for x in (30, 184): d.rectangle((x, 19, x + 5, 131), fill=h('d8d0bc')); d.line((x, 19, x, 131), fill=h('f5efdf')); d.line((x + 5, 19, x + 5, 131), fill=h('9a917c')); d.rectangle((x - 2, 122, x + 7, 131), fill=h('4f6a72')); d.line((x + 2, 34, x - 10, 19), fill=h('b5ad98')); d.line((x + 3, 34, x + 15, 19), fill=h('b5ad98'))
+    [d.rectangle((x, 19, x + 30, 21), fill=h('fff8dc')) for x in (52, 92, 132)]; d.rectangle((109, 19, 110, 28), fill=h('6b6658')); d.ellipse((99, 28, 120, 49), fill=h('3f4a50')); d.ellipse((101, 30, 118, 47), fill=h('fffaf0')); d.line((110, 38, 110, 32), fill=OL); d.line((110, 38, 113, 43), fill=OL)
+    d.rectangle((60, 112, 96, 114), fill=h('c97f45')); d.rectangle((60, 104, 96, 107), fill=h('c97f45')); d.line((60, 104, 96, 104), fill=h('f0b078')); d.line((60, 112, 96, 112), fill=h('f0b078')); [d.rectangle((x, 104, x + 2, 131), fill=h('5d6468')) for x in (63, 91)]; save(im, 'yane')
+    # 信号（よける物）・架線柱・トンネル
+    im, d = new(18, 28); d.rectangle((0, 0, 17, 27), fill=h('2c3136')); d.line((0, 0, 17, 0), fill=h('6d757b')); d.line((0, 0, 0, 27), fill=h('6d757b')); d.ellipse((4, 3, 13, 12), fill=h('ff5a3c')); d.ellipse((6, 5, 8, 7), fill=h('ffd0b0')); d.ellipse((4, 15, 13, 24), fill=h('4a3a24')); d.arc((4, 15, 13, 24), 0, 360, fill=h('16181a')); save(im, 'shingo')
+    im, d = new(60, 176); c, l, k = h('8d959b'), h('c9cfd3'), h('5d656b'); d.rectangle((4, 0, 8, 175), fill=c); d.line((4, 0, 4, 175), fill=l); d.line((8, 0, 8, 175), fill=k); d.line((8, 22, 54, 14), fill=c, width=2); d.line((8, 34, 44, 17), fill=k); d.rectangle((50, 12, 53, 22), fill=h('6d5a45')); d.rectangle((0, 164, 12, 175), fill=h('a59d8c')); save(im, 'kasen')
+
+
 if __name__ == '__main__':
-    m = chars(); back(); ground(); store(); props(); rain(); library()
+    m = chars(); back(); ground(); store(); props(); rain(); library(); matsuri(); eki()
     m['door'] = DOOR; (OUT / 'atlas.json').write_text(json.dumps(m)); print('ok', sum(f.stat().st_size for f in OUT.iterdir()) // 1024, 'KB')

@@ -1,8 +1,8 @@
-"""アイデア大冒険：3つの世界を自動で走りぬける・分かれ道で選べる・落ちても戻って立てる・最後にアイデアを箱に入れられる・はみ出さない"""
+"""アイデア大冒険：5つの世界を自動で走りぬける・分かれ道で選べる・落ちても戻って立てる・最後にアイデアを箱に入れられる・はみ出さない"""
 import asyncio, ibtest
 from playwright.async_api import async_playwright
 U = ibtest.U.replace('index.html', 'games/bouken/index.html')
-BOT = r"""(w0)=>{const k=__bk,K=k.K,R={};for(const w of w0){k.warp(w,340);let n=0,die=0,was=0,h=0,tg=0,lg=[],px=0,stuck=0,maxs=0;
+BOT = r"""(w0)=>{const k=__bk,K=k.K,R={};for(const w of w0){k.warp(w,340);let n=0,die=0,was=0,h=0,tg=0,lg=[],px=0,stuck=0,maxs=0,was2=0;
  while(n<9000){n++;const s=k.st();if(s.st!=='play'||s.w!==w)break;if(s.dead&&!was){die++;lg.push([s.x|0,n])}was=s.dead;let r=1,j=0;
   const L=k.land().find(a=>s.x>=a[0]-8&&s.x<=a[1]+8&&s.y>=-.1),P=k.plats(),c=P.find(p=>Math.abs(p.x-s.x)<p.w/2+5&&Math.abs(p.y-s.y)<2);
   if(w==='conv'){const T=P.filter(p=>p.x>s.x+22)[0];if(s.on){const e=L?L[1]:c?c.x+19:1e9;if(e<1700&&s.x>e-9){const g=k.land().find(a=>a[0]>s.x&&a[0]-e<34);if(g||(T&&T.on&&(T.i<1||T.i>2||s.t%236<100))){h=26;tg=g?g[0]+14:T.x}else r=0}}if(h>0){h--;j=1}if(!s.on)r=s.x<tg-4?1:0}
@@ -10,18 +10,26 @@ BOT = r"""(w0)=>{const k=__bk,K=k.K,R={};for(const w of w0){k.warp(w,340);let n=
    if(h){j=1;const p=P.find(p=>Math.abs(p.x-s.x)<8&&s.y<p.y&&s.y>-90);if(p&&!s.on){r=0;if(s.y<p.y-8)j=0}}}
   if(w==='lib'){const b=P.find(p=>!p.lad&&p.x-s.x>8&&p.x-s.x<34&&Math.abs(p.y-s.y)<8),l=k.WORLDS.lib.LD,o=k.WORLDS.lib.HS.find(x=>x>s.x&&x-s.x<16);if(s.on){if(c&&c.lad){r=0;if(o||s.lad>=1437){h=22;if(s.lad>=1437)r=1}}else if(s.y===0&&s.x>860&&s.x<1484){if(s.x<898)r=1;else if(s.x>912)r=0;else r=0;if(s.x>=892&&s.x<=915&&l.st===0)h=24;if(s.x>915)r=-1}else if(b)h=14}
    else if(s.y<-1&&s.x>880&&s.x<960&&l.st===0)r=s.x<930?1:0;if(h){h--;j=1}}
+  if(w==='fest'){const a=k.WORLDS.fest.AN.find(a=>a.x-s.x>8&&a.x-s.x<46);if(s.held>=0){r=0;if(s.th>.42&&s.th<.75&&s.om>.01)j=was2?0:1}else if(s.on){if(L&&L[1]<1790&&s.x>L[1]-9)h=20}if(h){h--;j=1}}was2=s.held>=0&&j;
+  if(w==='eki'){const E=k.WORLDS.eki,o=[...E.SA,...E.SB].find(x=>x>s.x&&x-s.x<62),on=c?c.y:0;if(s.on){if(s.y===0&&s.x>508&&s.x<530){h=24}else if(on===-44){r=s.x<s.tr+300?1:0;if(o)h=24}else if(s.y===-36&&s.x>2400){h=26}else if(on===-78){r=s.x<s.tb+300||s.tb>=3080?1:0;if(o&&s.tbv>1)h=24}}if(h){h--;j=1}}
   K.r=r===1?1:0;K.l=r===-1?1:0;K.j=j;k.step();if(Math.abs(s.x-px)<.2)stuck++;else stuck=0;maxs=Math.max(maxs,stuck);px=s.x}
  const s=k.st();R[w]={sec:+(n/60).toFixed(1),die,lg:lg.slice(0,6),end:s.w!==w||s.st!=='play',x:s.x|0,y:s.y|0,maxs}}K.r=K.l=K.j=0;return R}"""
 OVER = "[...document.querySelectorAll('.on h1,.on p,.on .btn,.on textarea,.on .who button,body:not(.menu) .pad button,#word.on')].filter(x=>{const r=x.getBoundingClientRect();return r.width&&(r.left<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5)}).map(x=>x.id||x.textContent)"
 async def page(b, vp):
     c, pg, e = await ibtest.mk(b, 'u1', [], vp=vp); await pg.goto(U); await pg.wait_for_function('window.__bk', timeout=30000); return c, pg, e
-async def worlds(b):
+async def world(b, w):
     c, pg, e = await page(b, (390, 844)); await pg.click('#start')
-    for w in ('conv', 'rain', 'lib'):
-        r = (await pg.evaluate(BOT, [w]))[w]; assert r['end'] and r['die'] == 0 and r['sec'] < 45, (w, r)
-    # 水路に落ちたら、手前の岸に戻って立つ
-    s = await pg.evaluate("(()=>{const k=__bk;k.warp('conv',460);k.step();k.K.r=1;for(let i=0;i<70;i++)k.step();const d=k.st().dead;k.K.r=0;for(let i=0;i<120;i++)k.step();return {d,...k.st()}})()")
-    assert s['d'] and not s['dead'] and s['on'] and s['y'] == 0 and s['x'] < 470, s
+    r = (await pg.evaluate(BOT, [w]))[w]; assert r['end'] and r['die'] == 0 and r['sec'] < 45, (w, r)
+    assert not e, e; await c.close()
+async def fall(b):
+    # 落ちたら手前に戻って立つ（水路・ちょうちんの間・線路）
+    c, pg, e = await page(b, (390, 844)); await pg.click('#start')
+    for w, x, to in (('conv', 460, 470), ('fest', 750, 770), ('eki', 500, 520)):
+        # 電車は屋根に乗らないと動かないので、駅は屋根より低い所を右へ歩いて線路に落ちる
+        s = await pg.evaluate("([w,x])=>{const k=__bk;k.warp(w,x);k.step();k.K.r=1;let d=0;for(let i=0;i<90;i++){k.step();d=d||k.st().dead}k.K.r=0;for(let i=0;i<120;i++)k.step();return {d,...k.st()}}", [w, x])
+        assert s['d'] and not s['dead'] and s['on'] and s['y'] == 0 and s['x'] < to, (w, s)
+    # ちょうちんは、何もしなければつかまったまま落ちない
+    s = await pg.evaluate("(()=>{const k=__bk;k.warp('fest',815,-34);for(let i=0;i<900;i++)k.step();return k.st()})()"); assert s['held'] == 1 and not s['dead'], s
     assert not e, e; await c.close()
 async def flow(b, vp, up):
     c, pg, e = await page(b, vp); assert await pg.evaluate(OVER) == [], (vp, 'はじめ')
@@ -41,6 +49,6 @@ async def flow(b, vp, up):
     s = await pg.evaluate('__bk.st()'); assert s['stage'] == 0 and s['x'] < 90 and not s['w'], s; assert not e, e; await c.close()
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); await asyncio.gather(worlds(b), flow(b, (390, 844), True), flow(b, (320, 568), False), flow(b, (1366, 768), True)); await b.close()
+        b = await p.chromium.launch(); await asyncio.gather(*[world(b, w) for w in ('conv', 'rain', 'lib', 'fest', 'eki')], fall(b), flow(b, (390, 844), True), flow(b, (320, 568), False), flow(b, (1366, 768), True)); await b.close()
     print('ok')
 asyncio.run(main())
