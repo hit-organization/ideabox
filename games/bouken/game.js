@@ -130,7 +130,7 @@ document.querySelectorAll('#who button').forEach(x=>{const g=x.querySelector('ca
 const words=()=>been.map(k=>WORLDS[k].word);
 function card(){$('#word').className='';const w=words();$('#w0').textContent=w[0]||'';$('#w1').textContent=w[1]||'';$('#ta').value='';$('#post').disabled=true;show('o1');try{P&&P.IB.medal&&P.IB.medal.add(3,'game')}catch(e){}}
 $('#ta').oninput=()=>{$('#post').disabled=!$('#ta').value.trim()};
-$('#post').onclick=()=>{const v=$('#ta').value.trim();if(!v)return;const s=`${words().join(' × ')}\n${v}`;try{P&&P.IB.addMine&&P.IB.addMine(s,'ideal',{from_game:'bouken'})}catch(e){}$('#done').textContent=v;show('o2');tone('triangle',660,990,.3,.07)};
+$('#post').onclick=()=>{const v=$('#ta').value.trim();if(!v)return;const s=`${words().join(' × ')}\n${v}`;let ok=0;try{if(P&&P.IB.addMine){P.IB.addMine(s,'ideal',{from_game:'bouken'});ok=1}}catch(e){}$('#o2 h1').textContent=ok?'箱に入れました':'思いついたこと';$('#o2 small').hidden=!!ok;$('#done').textContent=v;show('o2');tone('triangle',660,990,.3,.07)};
 fit();reset();run();
 window.__bk={st:()=>({x:pl.x,y:pl.y,vy:pl.vy,on:pl.on,kasa:pl.kasa,st,w:W?been[been.length-1]:'',stage,dawn,dead:pl.dead,cp,VW,VH,G,dot,t,...(W&&W.info?W.info():{})}),
  warp:(k,x,y=0)=>{ring=-1;$('#s0').hidden=$('#s1').hidden=true;st='play';W=WORLDS[k];W.init();been=stage?[been[0]||'conv',k]:[k];dawn=0;cp=[Math.min(x,436),0];stand(x,y);cam=x-VW*.36},opts:v=>{opts=v;v.forEach((k,i)=>$('#s'+i).textContent=WORLDS[k].word)},K,WORLDS,step,render,plats,solids,land:()=>cur().land};

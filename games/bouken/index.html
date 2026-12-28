@@ -43,6 +43,7 @@ button{font-family:var(--ui);cursor:pointer;border:0}
 #o1,#o2{color:var(--ink);background:#fff3dcf0;touch-action:auto;overflow:auto}
 .fin{width:min(440px,100%)}.fin h1{font-size:clamp(27px,7.6vw,44px);line-height:1.35}.fin h1 span{display:block}.fin h1 i{display:block;font-style:normal;font-size:.7em;line-height:1.3;opacity:.6}
 #o1 p{margin-top:20px;font-size:clamp(15px,4.4vw,19px)}#o2 p{white-space:normal;font-size:21px;line-height:1.7;margin-top:24px}
+#o2 small{display:block;margin-top:28px;font-size:16px;opacity:.75}#o2 small[hidden]{display:none}
 textarea:focus-visible{outline:3px solid #e0a94e}
 textarea{width:100%;margin-top:14px;padding:14px 16px;border:0;border-radius:4px;resize:none;font:700 19px/1.6 var(--ui);color:var(--ink);background:#fffdf5;box-shadow:0 3px 16px #3a2a1033;-webkit-user-select:text;user-select:text}
 .btn{width:min(360px,100%);min-height:66px;border-radius:99px;font-size:23px;font-weight:800;letter-spacing:.14em;color:var(--ink);background:var(--gold);box-shadow:0 6px 22px #04050c44}
@@ -59,7 +60,7 @@ button:focus-visible{outline:3px solid #ffd896;outline-offset:2px}
 </div>
 <div class="ov on" id="o0"><div><h1>アイデア大冒険</h1><p>ことばを拾うと、世界が変わる</p></div><div class="low"><div class="who" id="who"></div><button class="btn" id="start">スタート</button></div></div>
 <div class="ov" id="o1"><div class="fin"><h1><span id="w0"></span><i>×</i><span id="w1"></span></h1><p>このふたつを合わせたら、何ができる？</p><textarea id="ta" maxlength="100" rows="3" aria-label="思いついたこと"></textarea></div><div class="low"><button class="btn" id="post" disabled>箱に入れる</button><button class="btn sub" id="again">もう一回</button></div></div>
-<div class="ov" id="o2"><div class="fin"><h1>箱に入れました</h1><p id="done"></p></div><button class="btn" id="again2">もう一回</button></div>
+<div class="ov" id="o2"><div class="fin"><h1>箱に入れました</h1><p id="done"></p><small>試作なので、箱にはまだ入りません</small></div><button class="btn" id="again2">もう一回</button></div>
 <script src="worlds.js"></script>
 <script src="game.js"></script>
 </body>
