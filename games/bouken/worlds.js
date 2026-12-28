@@ -1,4 +1,4 @@
-/* アイデア大冒険：世界と、毎回組みかわるコース。
+/* 町おこし冒険：世界と、毎回組みかわるコース。
    x は1ドット、y は地面が0で上がマイナス。コース C＝{land,gap,plats,springs,pads,wires,boxes,hits,orbs,swings,winds,deco,poles,train,end}
    世界を足すとき：WORLDS に見た目（back/amb/water/色/置き物）と、その世界だけの見せ場 sig を1つ書く。game.js の POW と、曲（tools/bouken_music.js）も。 */
 const GR=.32,JV=5.7,upV=h=>-Math.sqrt(2*GR*h);
@@ -61,11 +61,8 @@ WORLDS.aqua={word:'水族館',amb:[140,172,206],wet:1.2,spr:'sp_isu',plat:['ita'
 /* ---------- 夜の町：色が全部もどると走れる。集めた光の数だけ、空に星がふえていく ---------- */
 const NIGHT={word:'',amb:[74,82,136],wet:1,spr:'sp_bag',plat:['ita',44],hit:['bins',44,24],roof:['yatai0'],deco:['lamp','tree','bush'],splash:'#bcd4ff',back(E){E.sky('sky_n',1);E.sora();E.city('n',1);E.night();E.wire(1)}};
 /* ---------- 朝の町：色がもどって、箱まで一気に走る ---------- */
-const ASA={word:'',amb:[255,255,255],wet:0,spr:'sp_bag',plat:['ita',44],hit:['bins',44,24],roof:['yatai0'],deco:['bush','tree','bush'],splash:'#dff0ff',day:1};
 /* はじめから町にある物。TAIL は、建てた建物のとなりに続く */
 const TOWN=[['goal',100],['lamp',182],['tree',206],['bush',196],['vend',302],['store',344],['cho_a',366],['cho_b',402],['cho_a',438],['cho_b',474],['cho_a',510]],TAIL=[['school',30],['bush',340],['yatai0',410],['tree',500],['torii',520]];
-/* 建物を1つ建てるごとに、町の色が1つもどる [名前, 色がもどる絵]。順番は変えない（端末には「いくつもどったか」だけが残る） */
-const BACK=[['青い空',['sky_d']],['木のみどり',['tree','bush']],['自動販売機',['vend']],['ビルの町なみ',['far_d','mid_d']],['コンビニ',['store','door']],['電車',['car','car_f']],['ちょうちん',['cho_a','cho_b']],['街灯の明かり',['lamp']],['道と川',['ground','bank','far_bank','river']],['学校',['school']],['お祭りの屋台',['yatai0','torii']],['虹',['niji']]];
 /* ================= コースを組む ================= */
 function build(W,x0,lv,kind,rnd){const R=rnd||Math.random,C={land:[[x0-900,x0]],gaps:[],plats:[],springs:[],pads:[],wires:[],boxes:[],hits:[],orbs:[],swings:[],winds:[],tanks:[],rides:[],fus:[],deco:[],poles:[],ropes:[],train:null,end:0};let di=Math.floor(R()*4);
  const pick=a=>a[Math.floor(R()*a.length)],B={C,x:x0,

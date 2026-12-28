@@ -1,4 +1,4 @@
-"""アイデア大冒険の曲を作る：tools/bouken_music.js をブラウザで合成して games/bouken/snd/*.mp3 に書き出す。
+"""町おこし冒険の曲を作る：tools/bouken_music.js をブラウザで合成して games/bouken/snd/*.mp3 に書き出す。
 使い方：python3 tools/bouken_music.py（全部）／ python3 tools/bouken_music.py bed:fest（1曲だけ）"""
 import asyncio, base64, os, subprocess, sys
 from playwright.async_api import async_playwright
