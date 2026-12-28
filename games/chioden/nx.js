@@ -38,14 +38,25 @@ const cName=i=>MOV[i][1];
    tug/tug.json に、届いた神と状態だけが入る。無い神は立ち絵をゆらして代用。
    状態：pull ふつうに引く / push 神が押している / strain 神が押されて必死 / yanked 正解でぐいっと引かれた /
          heave 不正解で神が大きく引いた / special 妨害の技 / down 負けて倒れる / gloat 勝ち誇る */
-let TUG={};
+let TUG={};const PIMG={},P2=g=>String(g).padStart(2,'0');
 document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&display=swap">');
 const TUGIMG=[];   /* 読みこんだ絵を持っておく（手放すと、読み直しで遅れることがある） */
-try{fetch('tug/tug.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{TUG=j||{};if(state.screen==='nxHome')render();Object.values(TUG).forEach(t=>Object.keys(t.s||{}).forEach(k=>{const i=new Image();TUGIMG.push(i);i.src=`tug/${t.id}_${k}.webp?v=${t.v||0}`}))}).catch(()=>{})}catch(e){}
+try{fetch('tug/tug.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{TUG=j||{};if(state.screen==='nxHome')render();Object.values(TUG).forEach(t=>Object.keys(t.s||{}).forEach(k=>{const i=new Image();TUGIMG.push(i);i.src=`tug/${t.id}_${k}.webp?v=${t.v||0}`}));if(TUG.parts)Object.keys(TUG.parts.g).forEach(g=>{const n=P2(g),v=TUG.parts.v;['p','g'].forEach(k=>{const i=new Image();TUGIMG.push(i);i.src=`tug/${k}_${n}.webp?v=${v}`;if(k==='p')PIMG[g]=i})})}).catch(()=>{})}catch(e){}
 const TUGS={pull:{fps:7,loop:1},push:{fps:8,loop:1},strain:{fps:11,loop:1},yanked:{fps:12},heave:{fps:11},special:{fps:9},down:{fps:8},gloat:{fps:6,loop:1}};
 const TUGALT={push:['pull'],strain:['pull'],yanked:['strain','pull'],heave:['push','pull'],special:['heave','push','pull'],down:['yanked','strain','pull'],gloat:['push','pull']};
 /* 神ごとのクセ：引く速さ（テンポ）。キャラの性格はチャッピーへの頼み方（docs/tug_prompts.md）で絵に入れる */
 const KUSE={0:1,1:.9,2:.75,3:1,4:.85,5:.8,6:1.3,7:.95,8:1.25,9:.7,10:.8,11:.9};
+/* 神ごとの綱・目印・汗・力・足もと（tug/p_番号.webp）と、上のゲージ（tug/g_番号.webp）。切り分けは tools/tug_parts.py */
+const PT=g=>TUG.parts&&TUG.parts.g[g];
+/* 1枚に並んだ絵から、名前の部品だけを出す。z：1ドットの大きさ */
+const partCss=(g,k,z)=>{const P=PT(g),r=P[k];return `width:${r[2]*z}px;height:${r[3]*z}px;background-image:url('tug/p_${P2(g)}.webp?v=${TUG.parts.v}');background-size:${P.w*z}px ${P.h*z}px;background-position:${-r[0]*z}px ${-r[1]*z}px`};
+function gauge(g){
+ const P=PT(g);if(!P)return `<div class="nx-gauge"><i class="nx-gb"></i><i class="nx-gr"></i><i class="nx-gd" id="nxGauge"></i></div>`;
+ const G=P.gauge,[fw,fh]=G.f,[kw,kh]=G.k,I=G.in,bg=`background-image:url('tug/g_${P2(g)}.webp?v=${TUG.parts.v}')`,pc=v=>(v*100).toFixed(2)+'%';
+ return `<div class="nx-gbar"><div class="nx-gwrap" style="aspect-ratio:${fw}/${fh}">
+ <div class="nx-groove" style="left:${pc((I[0]-3)/fw)};right:${pc(1-(I[2]+3)/fw)};top:${pc((I[1]-1)/fh)};bottom:${pc(1-(I[3]+1)/fh)}"><i class="nx-gb"></i><i class="nx-gr"></i><i class="nx-gmid"></i></div>
+ <i class="nx-gframe" style="${bg};background-size:${pc(G.w/fw)} ${pc(G.h/fh)}"></i>
+ <i class="nx-gknob" id="nxGauge" data-a="${(I[0]+8)/fw}" data-b="${(I[2]-8)/fw}" style="top:${pc((I[1]+I[3])/2/fh)};width:${pc(kw/fw)};aspect-ratio:${kw}/${kh};${bg};background-size:${pc(G.w/kw)} ${pc(G.h/kh)};background-position:0 100%"></i></div></div>`}
 const tugHas=(g,k)=>{const t=TUG[g];if(!t||!t.s)return '';if(t.s[k])return k;for(const a of TUGALT[k]||[])if(t.s[a])return a;return ''};
 
 /* 勝つともらえるお題（神の領分 × 大学生活） */
@@ -115,14 +126,14 @@ function battle(){
   <div class="nx-title2"><small>${E(String(DOMAIN[g]||'').split('・')[0])}の神</small><b>${GN[g]}</b><i class="nx-rule"></i></div>
   ${btn('やめる','nxQuit()','nx-chip nx-quit')}
  </header>
- <div class="nx-gauge"><i class="nx-gb"></i><i class="nx-gr"></i><i class="nx-gd" id="nxGauge"></i></div>
+ ${gauge(g)}
  <div class="nx-field" id="nxField">
   ${TUG[g]&&TUG[g].stage?`<div class="nx-stage" id="nxStage" style="background-image:url('tug/stage_${TUG[g].id}.webp?v=${TUG[g].stage.v}')"></div>`:`<div class="nx-sky" style="background-image:url('${GOD.stages[g]}')"></div>
   <div class="nx-floor"><i class="nx-floorline"></i></div>`}
-  <svg class="nx-rope" id="nxRope" preserveAspectRatio="none"><path id="nxRopeP"/><path id="nxRopeH"/></svg>
-  <i class="nx-flag" id="nxFlag"><svg viewBox="0 0 24 34"><path d="M12 6 L3 2 L4 11 Z M12 6 L21 2 L20 11 Z" fill="#c9241c"/><path d="M11 6 L6 32 L9 29 L12 33 L12 7 Z M13 6 L18 32 L15 29 L12 33 L12 7 Z" fill="#e0352a"/><circle cx="12" cy="6.5" r="3" fill="#a8160f"/></svg></i>
+  ${PT(g)?`<div class="nx-god" id="nxGodB"><i class="nx-pt nx-power" id="nxPower"></i></div><canvas class="nx-rope" id="nxRopeC"></canvas><i class="nx-flag nx-pt" id="nxFlag"></i>`:`<svg class="nx-rope" id="nxRope" preserveAspectRatio="none"><path id="nxRopeP"/><path id="nxRopeH"/></svg>
+  <i class="nx-flag" id="nxFlag"><svg viewBox="0 0 24 34"><path d="M12 6 L3 2 L4 11 Z M12 6 L21 2 L20 11 Z" fill="#c9241c"/><path d="M11 6 L6 32 L9 29 L12 33 L12 7 Z M13 6 L18 32 L15 29 L12 33 L12 7 Z" fill="#e0352a"/><circle cx="12" cy="6.5" r="3" fill="#a8160f"/></svg></i>`}
   ${['gear','memo','radio'].some(c=>TUG[c])?`<div class="nx-crew" id="nxCrew">${['gear','memo','radio'].filter(c=>TUG[c]).map(c=>`<div class="nx-mate"><div class="nx-spr" data-c="${c}"></div></div>`).join('')}</div>`:''}
-  <div class="nx-god" id="nxGod">${tugHas(g,'pull')?`<div id="nxBody" class="nx-spr"></div>`:`<img id="nxBody" class="nx-body" src="${GOD.bodies[g]}" alt="">`}<i class="nx-dust" id="nxDust"></i><i class="nx-manpu" id="nxManpu"></i></div>
+  <div class="nx-god" id="nxGod">${tugHas(g,'pull')?`<div id="nxBody" class="nx-spr"></div>`:`<img id="nxBody" class="nx-body" src="${GOD.bodies[g]}" alt="">`}${PT(g)?'<i class="nx-pt nx-foot" id="nxDust"></i>'+'<i class="nx-pt nx-sweat"></i>'.repeat(3):'<i class="nx-dust" id="nxDust"></i>'}<i class="nx-manpu" id="nxManpu"></i></div>
   <div class="nx-pop" id="nxPop"></div><div class="nx-banner" id="nxBanner" hidden></div>
  </div>
  <div class="nx-card" id="nxCard" onclick="nxSkip(event)"></div>
@@ -259,9 +270,10 @@ function paintTug(now){
   godRot=rot;godDy=dy;body.style.transformOrigin=`${TT.ax*100}% 100%`;body.style.transform=`translate(${tx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
   if(rope){const a=rot*Math.PI/180,x0=rope[0],y0=rope[1]-gh;rope=[x0*Math.cos(a)-y0*Math.sin(a)+tx,x0*Math.sin(a)+y0*Math.cos(a)+gh+dy]}}   /* 綱の端も一緒に回す */
  else body.style.transform=`translate(${(-m.yank*26).toFixed(1)}px,${(Math.abs(Math.sin(now/110))*3*effort).toFixed(1)}px) scale(${(1+m.yank*.04).toFixed(3)},${(1-Math.abs(Math.sin(now/110))*.015*effort).toFixed(3)})`;
- const dust=document.getElementById('nxDust');dust.style.opacity=Math.min(1,Math.max(m.kick,Math.abs(m.vel)*.8,.15+drift()*6));
+ const dust=document.getElementById('nxDust'),PP=PT(m.god),pdot=gh/(TUG[m.god]&&TUG[m.god].rows||72);
+ if(PP)effects(now,PP,pdot,strain,effort,godDy);else dust.style.opacity=Math.min(1,Math.max(m.kick,Math.abs(m.vel)*.8,.15+drift()*6));
  /* プレイヤー側：AI部員がいっしょに引く（絵が届いた部員だけ）。綱の端が旗の少し左に来るように立たせる */
- let sx=0,sy=hand+8;
+ let sx=0,sy=hand+8,tail=null;
  const crew=document.getElementById('nxCrew');
  if(crew){const fr=F.getBoundingClientRect();let lead=null;
   crew.querySelectorAll('.nx-spr').forEach((el,n)=>{const C=TUG[el.dataset.c],ch=real&&T.rows&&C.rows?gh*C.rows/T.rows:gh*(narrow?.5:.6),cw=ch*C.w/C.h;   /* 神と同じドットの大きさにそろえる */
@@ -270,7 +282,7 @@ function paintTug(now){
    el.parentElement.style.transform=`translate(${cx}px,0)`;
    const r=sprite(el,C,crewState(now),now+n*170,1,1);
    if(n===0)lead=[cx+r[0],el.parentElement.getBoundingClientRect().top-fr.top+r[1]]});
-  if(lead){sx=lead[0];sy=lead[1]}}
+  if(lead){sx=lead[0];sy=lead[1];const q=[...crew.children].pop();if(q)tail=q.getBoundingClientRect().left-fr.left}}
  /* 綱：部員（いなければ左はし）から神の手まで。張っているほどまっすぐ、ゆるむとたわむ */
  const tense=Math.min(1,.55+effort*.25+m.yank*.4),sag=(1-tense)*28+Math.sin(now/90)*1.2*effort;
  let hx=gx-6,hy=hand+Math.sin(now/38)*1.2;
@@ -278,12 +290,15 @@ function paintTug(now){
  const mx=(sx+hx)/2,my=(sy+hy)/2+sag;                     /* 手から手へまっすぐ。ゆるむと少したわむ */
  const c1y=sy+(my-sy)*2/3,c2y=hy+(my-hy)*2/3;
  const d=`M${sx} ${sy} Q ${mx} ${my} ${hx} ${hy}`;
- document.getElementById('nxRopeP').setAttribute('d',d);document.getElementById('nxRopeH').setAttribute('d',d);
- const r=document.getElementById('nxRope');r.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ if(!PP){document.getElementById('nxRopeP').setAttribute('d',d);document.getElementById('nxRopeH').setAttribute('d',d);document.getElementById('nxRope').setAttribute('viewBox',`0 0 ${W} ${H}`)}
+ else drawRope(W,H,PP,pdot/2,[sx,sy,mx,my,hx,hy],x,tail);
  /* 旗：綱の上の、今の位置 */
  const u=Math.max(0,Math.min(1,(x-sx)/((hx-sx)||1))),v=1-u,fy=v*v*v*sy+3*v*v*u*c1y+3*v*u*u*c2y+u*u*u*hy;
- const gd=document.getElementById('nxGauge');if(gd)gd.style.left=(50+Math.max(-1,Math.min(1,m.show))*50)+'%';
- const fl=document.getElementById('nxFlag');fl.style.transform=`translate(${x}px,${fy-2}px) rotate(${Math.sin(now/120)*6-m.vel*8}deg)`;
+ const gd=document.getElementById('nxGauge');
+ if(gd){const u=(1+Math.max(-1,Math.min(1,m.show)))/2;if(!PP)gd.style.left=u*100+'%';
+  else{gd.style.left=(+gd.dataset.a+(gd.dataset.b-gd.dataset.a)*u)*100+'%';gd.style.transform=`translate(-50%,-50%) rotate(${(-m.vel*10).toFixed(1)}deg) scale(${(1+Math.max(m.yank||0,m.kick)*.18).toFixed(2)})`;const gb=gd.parentElement;gb.querySelector('.nx-gb').style.right=(1-u)*100+'%';gb.querySelector('.nx-gr').style.left=u*100+'%'}}
+ const fl=document.getElementById('nxFlag');if(PP&&fl.dataset.z!=pdot){fl.dataset.z=pdot;fl.style.cssText=partCss(m.god,'mark',pdot*.75)+`;margin-left:${-PP.mark[2]*pdot*.375}px`}
+ fl.style.transform=`translate(${x}px,${fy+(PP?pdot*.8:-2)}px) rotate(${Math.sin(now/120)*6-m.vel*8}deg)`;
  const fln=document.querySelector('.nx-floorline');if(fln)fln.style.left=c+'px';
  /* ドット絵の舞台：絵のまん中の金の線を中央線に、絵の床（stage.floor）を足もとに合わせる */
  const stg=document.getElementById('nxStage');
@@ -300,7 +315,8 @@ function paintTug(now){
  /* 神の気持ち：頭の上のマンガの記号（0汗 1怒り 2びっくり 3キラッ 4目まわり 5湯気）と、押しているときの青い気 */
  const mp=document.getElementById('nxManpu'),TH=TUG[m.god];
  if(mp&&TH&&TH.head&&real){const dot=gh/(TH.rows||72),w=gh*TH.w/TH.h;
-  const ic=m.phase==='over'?(m.win?4:3):m.yank>.3?2:strain>.6?[0,1,5][Math.floor(now/1100)%3]:strain>.3?5:m.kick>.5?3:relax>.4&&now%2600<800?3:-1;
+  const ic=m.phase==='over'?(m.win?4:3):m.yank>.3?2:strain>.6?(PP?-1:[0,1,5][Math.floor(now/1100)%3]):strain>.3?(PP?-1:5):m.kick>.5?3:relax>.4&&now%2600<800?3:-1;
+  if(PP)sweat(now,PP,dot,hxpOf(TH,w,gh,godRot,godDy),m.phase!=='over'&&(strain>.3||m.yank>.2),W-gx);
   if(ic<0)mp.style.opacity=0;else{const fr=Math.floor(now/(ic===4?220:320))%2,sz=16*dot*2.5;   /* 記号は2倍の大きさで、はっきり見せる */
    mp.style.opacity=1;mp.style.width=mp.style.height=sz+'px';mp.style.backgroundSize=`${12*sz}px ${sz}px`;mp.style.backgroundPosition=`${-(ic*2+fr)*sz}px 0`;
    const ra=godRot*Math.PI/180,X0=-TH.ax*w+TH.head[0]*w,Y0=TH.head[1]*gh-gh,hxp=X0*Math.cos(ra)-Y0*Math.sin(ra),hyp=X0*Math.sin(ra)+Y0*Math.cos(ra)+gh+godDy;   /* 頭の位置も体と一緒に回す */
@@ -311,6 +327,40 @@ function paintTug(now){
  const pf=document.getElementById('nxPFace');
  if(pf){const pi=m.phase==='over'?(m.win?4:5):m.yank>.3?3:m.show<-.55?2:m.kick>.5?5:effort>1.1?1:0;
   if(pf.dataset.i!=pi){pf.dataset.i=pi;pf.style.backgroundPosition=`${pi*20}% 0`}}
+}
+/* 綱：神ごとの絵を、手から手までの曲線にそって、細い短冊に切ってつなげる。模様は目印の所を基準にする（引かれると、模様ごと動く） */
+function drawRope(W,H,P,z,[x0,y0,mx,my,x1,y1],fx,tail){
+ const c=document.getElementById('nxRopeC'),im=PIMG[m.god];if(!c||!im||!im.complete||!im.naturalWidth)return;
+ const k=Math.min(2,window.devicePixelRatio||1),cw=Math.round(W*k),ch=Math.round(H*k);if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}
+ const g=c.getContext('2d'),r=P.rope,at=t=>{const v=1-t;return [v*v*x0+2*v*t*mx+t*t*x1,v*v*y0+2*v*t*my+t*t*y1]};
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cw,ch);g.imageSmoothingEnabled=false;
+ const L=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(L/z)),f=(fx-x0)/((x1-x0)||1)*L/z;
+ /* 部員の後ろにも、同じ綱を通す（いちばん後ろの部員の、少し後ろまで） */
+ if(tail!==null){const e=Math.max(-z*4,tail-z*26);g.setTransform(k,0,0,k,0,0);for(let j=1,X=x0-z;X>e;j++,X-=z)g.drawImage(im,r[0]+((Math.floor(-j-f)%r[2])+r[2])%r[2],r[1],1,r[3],X,y0-P.cy*z,z+.6,r[3]*z)}
+ for(let i=0;i<n;i++){const a=at(i/n),b=at((i+1)/n),q=Math.atan2(b[1]-a[1],b[0]-a[0]),co=Math.cos(q)*k,si=Math.sin(q)*k,col=((Math.floor(i-f)%r[2])+r[2])%r[2];
+  g.setTransform(co,si,-si,co,a[0]*k,a[1]*k);g.drawImage(im,r[0]+col,r[1],1,r[3],0,-P.cy*z,z+.8,r[3]*z)}
+}
+/* 力（体の後ろ）と足もと。神が強く引いたとき・負けそうで踏ん張るときに出る。2コマの動きは、大きさをかくかくと変えて作る */
+function effects(now,P,z,strain,effort,dy){
+ const pw=document.getElementById('nxPower'),ft=document.getElementById('nxDust'),T=TUG[m.god],over=m.phase==='over',w=gwOf(T,z);
+ if(pw.dataset.z!=z){pw.dataset.z=z;pw.style.cssText=partCss(m.god,'power',z)+`;left:${(.52-T.ax)*w-P.power[2]*z/2}px;bottom:${z*14}px`;ft.style.cssText=partCss(m.god,'foot',z)+`;left:${-P.foot[2]*z/2}px;bottom:${-z*2}px`}
+ if(m.kick>.9&&!over)m.pow=now;                       /* 神がぐっと引いた瞬間 */
+ const age=(now-(m.pow||-9e9))/1000,hit=age<1.1&&!over,hold=!over&&strain>.62,f=Math.floor(now/110)%3,g=hit?Math.min(1,.55+age*5):1;
+ {const A=document.getElementById('nxGod'),B=pw.parentElement;B.style.height=A.style.height;B.style.transform=A.style.transform}   /* 力の絵は、綱より後ろに置く */
+ pw.style.opacity=hit?(age>.9?.5:1):hold?[.95,.8,.6][f]:0;
+ pw.style.transform=`scale(${(g*[1,1.05,.98][f]).toFixed(3)},${(g*[1,1.08,1.02][f]).toFixed(3)})`;
+ const go=!over&&(hit||strain>.35||m.yank>.2);
+ ft.style.opacity=go?1:0;ft.style.transform=`translateY(${dy.toFixed(1)}px) scale(${[1,1.04,.97][f]},${[1,.8,1.1][f]})`;
+}
+const gwOf=(T,z)=>(T.rows||72)*z*T.w/T.h;
+/* 頭の位置（体と一緒に回したあと） */
+const hxpOf=(T,w,h,rot,dy)=>{const a=rot*Math.PI/180,X=(T.head[0]-T.ax)*w,Y=(T.head[1]-1)*h;return [X*Math.cos(a)-Y*Math.sin(a),X*Math.sin(a)+Y*Math.cos(a)+h+dy]};
+/* 汗：頭から3つぶが、時間をずらして飛ぶ */
+function sweat(now,P,z,[hx,hy],on,room){
+ document.querySelectorAll('.nx-sweat').forEach((e,i)=>{
+  if(e.dataset.z!=z){e.dataset.z=z;e.style.cssText=partCss(m.god,'sweat',z*.8)+';left:0;top:0'}
+  const t=((now/760+i/3)%1),d=[-1,.15,1][i],x=hx-z*8+d*z*(5+13*t),y=hy-z*(1+17*t-13*t*t)+Math.abs(d)*z*2;
+  e.style.opacity=on&&t<.88?1:0;e.style.transform=`translate(${Math.min(x,room-P.sweat[2]*z*.8-2).toFixed(1)}px,${y.toFixed(1)}px) rotate(${d*28}deg)`});
 }
 /* 連番アニメ：今の状況から状態を選び、コマを送る */
 function act(k){if(m){m.act=k;m.actT=performance.now()}}

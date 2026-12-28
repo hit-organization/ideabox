@@ -284,3 +284,29 @@ body.nx-mode #shell{padding:0;min-height:100dvh}
 @media (prefers-reduced-motion:reduce){.nx-home .nx-hero .nx-px{animation:none}}
 .nx-tug .nx-flag{z-index:2}   /* 旗は神の服の後ろに隠れない */
 .nx-oracle p{text-wrap:balance;word-break:auto-phrase}   /* 最後の1字だけ次の行に落ちないように */
+
+/* 神ごとの綱・ゲージ・踏ん張りの演出（2026-12-28。絵は tools/tug_parts.py） */
+.nx-pt{position:absolute;image-rendering:pixelated;background-repeat:no-repeat;pointer-events:none}
+.nx-power,.nx-foot,.nx-sweat{opacity:0;transform-origin:50% 100%}
+.nx-sweat{z-index:2;transform-origin:50% 50%}
+.nx-tug .nx-flag.nx-pt{transform-origin:50% 6%;filter:drop-shadow(0 2px 1px #0007)}
+.nx-gbar{position:relative;z-index:2;flex:none;background:#06080e;padding:0 8px 4px}
+.nx-gwrap{position:relative;width:min(100%,620px,68vh);margin:0 auto}
+.nx-gwrap i{position:absolute;display:block}
+.nx-groove{position:absolute;overflow:hidden;background:#050609}
+.nx-groove .nx-gb,.nx-groove .nx-gr{top:0;bottom:0}
+.nx-groove .nx-gb{left:0;right:50%;background:linear-gradient(180deg,#8fd0ff 0 16%,#3f8fe6 16% 58%,#1f5cb4 58%)}
+.nx-groove .nx-gr{right:0;left:50%;background:linear-gradient(180deg,#ff9a88 0 16%,#e2483c 16% 58%,#9f1f1b 58%)}
+.nx-gmid{left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff8}
+.nx-gframe,.nx-gknob{image-rendering:pixelated;background-repeat:no-repeat}
+.nx-gframe{inset:0}
+.nx-gknob{transform:translate(-50%,-50%);filter:drop-shadow(0 2px 2px #000a)}
+@media (max-aspect-ratio:1/1){.nx-gwrap{width:min(100%,620px)}}
+/* 背の低い画面（小さいスマホ・横向きのスマホ）で、下の答えが切れないようにする */
+@media (max-height:600px){.nx-field{min-height:120px}.nx-tug .nx-card{padding:12px 14px 10px}}
+@media (max-height:480px) and (min-aspect-ratio:1/1){
+ .nx-tug .nx-hero2{height:46px}.nx-tug .nx-title2 b{font-size:20px}.nx-tug .nx-title2 b~*{display:none}.nx-tug .nx-quit{top:1px}
+ .nx-gwrap{width:min(100%,250px)}.nx-gbar{padding-bottom:2px}.nx-field{min-height:90px}
+ .nx-tug .nx-card{padding:6px 14px 8px}.nx-tug .nx-q{font-size:17px;margin:2px 4px 6px}.nx-tug .nx-timer{margin-bottom:8px}.nx-tug .nx-genre{font-size:12px}
+ .nx-tug .nx-opts{grid-template-columns:repeat(4,minmax(0,1fr))!important}.nx-tug .nx-opt{font-size:14px;padding:6px 8px;gap:6px}.nx-tug .nx-exp.on{margin-top:6px}
+}

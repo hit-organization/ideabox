@@ -13,7 +13,12 @@ async def one(b,g):
   for k in range(5):   # 正解と不正解をまぜて4問以上（4問目に技が出る）
     if await pg.evaluate("!nxState().m||!!nxState().m.over"):break
     await pg.evaluate("k=>nxAns((nxState().m.q.a+k%2)%4)",k);await pg.wait_for_timeout(350);await pg.evaluate("nxNext()");await pg.wait_for_timeout(350)
-  P=await pg.evaluate("__P");assert len(P)>50 and min(P)>=0 and max(P)<=100,(g,len(P),min(P),max(P));assert not e,e;await c.close();return g,len(P)
+  P=await pg.evaluate("__P");assert len(P)>50 and min(P)>=0 and max(P)<=100,(g,len(P),min(P),max(P));
+  # 神ごとの綱・ゲージの絵が読めて、綱が手から手まで描けている
+  R=await pg.evaluate("""async g=>{const ok=await Promise.all(['p','g'].map(k=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth);i.onerror=()=>r(0);i.src=`tug/${k}_${g}.webp`})));
+    const c=document.getElementById('nxRopeC');let n=0;if(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let i=3;i<d.length;i+=4)n+=d[i]>0}return [...ok,c?n:-1]}""",'%02d'%g)
+  assert R[0]>0 and R[1]>0 and (R[2]<0 or R[2]>300),(g,R)
+  assert not e,e;await c.close();return g,len(P)
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch();G=[int(k) for k in TUG if k.isdigit() and 'pull' in TUG[k].get('s',{})]
