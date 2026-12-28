@@ -69,11 +69,21 @@ async def tsuzuki(b):
     for _ in range(2):
         r = await pg.evaluate(BOT, {'pow': 1}); assert r['st'] == 'goal' and 'aqua' in r['been'] and len(set(r['been'])) == 5 and r['maxs'] < 60, r; await pg.evaluate("document.querySelector('#again').onclick();__bk.stop()")
     s = await pg.evaluate("()=>{const k=__bk;k.warp('aqua',60);let T;for(let i=0;i<60&&!(T=k.C.tanks[0]);i++)k.warp('aqua',60);k.pl.x=T[0]+20;k.C.hits.length=0;k.step();const a=k.st().swim;let up=[];for(let n=0;n<8;n++){k.K.j=1;k.step();k.K.j=0;for(let i=0;i<12;i++)k.step();up.push(k.pl.y)}const top=k.pl.y;for(let i=0;i<200;i++)k.step();const fl=k.pl.y;k.pl.x=T[1]-4;k.pl.vx=3;k.K.r=1;for(let i=0;i<6;i++)k.step();k.K.r=0;return [a,up,top,fl,k.st().swim,k.pl.vy]}")
-    assert s[0] and s[1][0] > s[1][2] > s[1][4] and -140 < s[2] < -70 and s[3] == 0 and not s[4] and s[5] < -3, s
+    assert s[0] and s[1][0] > s[1][2] > s[1][4] and -150 < s[2] < -70 and s[3] == 0 and not s[4] and s[5] < -3, s
     assert await pg.evaluate("()=>{const k=__bk;k.warp('conv',60);k.pow('aqua');const o=[];for(let n=0;n<5;n++){k.K.j=1;k.step();k.step();k.K.j=0;for(let i=0;i<5;i++)k.step();o.push(k.st().pu)}return o}") == [0, 0, 0, 1, 1]
     await at(11, 0); assert await pg.evaluate(end, 30) == [[11, 'sora'], 12, 30, 30, True]
     assert await at(12, 200) == [True, False]; assert await pg.evaluate(end, 90) == [['sora'], 12, 290, 290, True]; assert await pg.evaluate("localStorage.getItem('ideabox.bouken.hoshi')") == '290'
     await pg.reload(); await pg.wait_for_function('window.__bk'); await pg.click('#yoru'); assert not await pg.evaluate('__bk.st().night'); assert await pg.evaluate(OVER) == []; assert not e, e; await c.close()
+# 当たり判定：絵が1ドットも重なっていないのに当たる所が無いこと、深く重なったら必ず当たること。ぶら下がり・高いジャンプで部員や画面が飛ばないこと
+PX = """()=>{const k=__bk,I=k.I,mask=(im,sx,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,sx,0,w,h,0,0,w,h);const d=x.getImageData(0,0,w,h).data;return (a,b)=>a>=0&&b>=0&&a<w&&b<h&&d[(b*w+a)*4+3]>60};const out=[];
+for(const ch of['gear','memo','radio']){const P=mask(I['c_'+ch],0,40,40);for(const n in HIT){const w=n==='kurage'?26:I[n].width,h=I[n].height,O=mask(I[n],0,w,h),o={n,x:100,w,h,y:0};let ghost=0,miss=0,gn=0,mn=0;const oy=n==='kurage'?-32:-h;k.pl.swim=n==='kurage'?1:0;
+for(let px=60;px<100+w+40;px++)for(let py=-h-6;py<=0;py+=2){k.pl.x=px;k.pl.y=py;let v=0;for(let a=0;a<40;a++)for(let b=0;b<40;b++)if(P(a,b)&&O(px-20+a-100,py-38+b-oy))v++;const hit=k.bump(o);if(hit&&!v){gn++}if(!hit&&v>miss)miss=v;if(!hit&&v)mn++}
+out.push([ch,n,'絵が離れているのに当たり',gn,'重なっているのに当たらない最大ドット',miss])}}k.pl.swim=0;return out}"""
+SWG = """()=>{const k=__bk,o={d:0,top:999,n:0};for(let g=0;g<40&&o.n<6;g++){k.warp('fest',60);const a=k.C.swings[0];if(!a)continue;k.C.hits.length=0;k.step();k.pl.x=a.X-14;k.pl.y=a.Y+58;k.pl.vy=-3;k.pl.vx=2;k.pl.on=false;let x=k.pl.x,y=k.pl.y;for(let i=0;i<30;i++){k.step();o.d=Math.max(o.d,Math.abs(k.pl.x-x));x=k.pl.x}if(k.pl.y<-30)o.n++}
+k.warp('rain',60);k.pl.y=-200;k.pl.vy=-9;k.pl.on=false;for(let i=0;i<60;i++){k.step();o.top=Math.min(o.top,k.G()+k.pl.y)}return o}"""
+async def atari(b):
+    c, pg, e = await page(b, (1366, 768)); r = await pg.evaluate(PX); assert len(r) == 18 and all(q[3] == 0 and q[5] < 240 for q in r), r
+    r = await pg.evaluate(SWG); assert r['n'] and r['d'] < 13 and r['top'] >= 40, r; assert not e, e; await c.close()
 async def flow(b, vp):
     c, pg, e = await page(b, vp, False); assert await pg.evaluate(OVER) == [], (vp, 'はじめ')
     await pg.click('#who button[data-k=radio]'); await pg.click('#start')
@@ -86,6 +96,6 @@ async def flow(b, vp):
     s = await pg.evaluate('__bk.st()'); assert s['stage'] == 0 and s['x'] < 90 and s['w'] == 'town' and s['lights'] == 0, s; assert not e, e; await c.close()
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); await asyncio.gather(whole(b, 0), whole(b, 1), rules(b), music(b), machi(b), tsuzuki(b), flow(b, (390, 844)), flow(b, (320, 568)), flow(b, (1366, 768))); await b.close()
+        b = await p.chromium.launch(); await asyncio.gather(whole(b, 0), whole(b, 1), rules(b), music(b), machi(b), tsuzuki(b), atari(b), flow(b, (390, 844)), flow(b, (320, 568)), flow(b, (1366, 768))); await b.close()
     print('ok')
 asyncio.run(main())

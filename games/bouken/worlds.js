@@ -10,7 +10,9 @@ const DECO={
  school:[134,(L,x,a)=>[[44,-82],[116,-82],[196,-82],[256,-48]].forEach(([p,q])=>a(L.glow,x+p-75,q-50,.55)),[[86,0],[8,1],[86,1],[8,2],[60,2],[86,2],[188,0],[266,0],[214,1],[188,2],[240,2],[130,0],[154,0],[130,1],[154,1]].map(([x,r])=>[x,-90+r*34,x===130||x===154?15:19,19])],
  cho_a:[153,(L,x,a)=>a(L.globe,x-59,-215,.55)],cho_b:[153,(L,x,a)=>a(L.globe,x-59,-215,.55)],suiso:[96,(L,x,a)=>a(L.aqua,x-30,-130,1),[[4,-90,94,66],[102,-90,94,66]]],enchu:[124,(L,x,a)=>a(L.aqua,x-107,-150,.7),[[3,-116,40,92]]],isu:[22],bush:[26],bins:[24],tree:[126],torii:[124,(L,x,a)=>a(L.globe,x-10,-150,.7)],desk:[44,(L,x,a)=>a(L.glow,x-30,-80,.8)],case_a:[76],case_b:[122],case_c:[80],case_long:[122],pillar:[100],goal:[56]};
 /* 屋根の上を走れる置き物：[左, 幅, 高さ] */
-const ROOF={store:[2,200,104],yatai0:[4,84,76],yatai1:[4,84,76],yatai2:[4,84,76],yane:[8,204,130],school:[4,292,97],case_long:[0,128,122],suiso:[0,200,94],case_a:[0,84,76]};
+const ROOF={store:[2,200,98],yatai0:[4,84,74],yatai1:[4,84,74],yatai2:[4,84,74],yane:[8,204,130],school:[4,292,104],case_long:[0,128,122],suiso:[0,200,96],case_a:[0,84,76]};
+/* 障害物の当たり判定：絵の形に合わせた四角 [左, 右, 高さ]（絵の左下から）。丸い物は r（中心の高さ c） */
+const HIT={bins:[[2,42,21]],tobi:[[3,41,16],[9,35,32]],bigbook:[[1,25,25]],shingo:[[1,17,27]],fuda:[[1,21,9],[5,17,26]],kurage:{r:9,c:21}};
 const WORLDS={};
 /* ---------- 真夜中のコンビニ：走るそばから、光の道がともる ---------- */
 WORLDS.conv={word:'真夜中のコンビニ',amb:[62,68,122],wet:1,spr:'sp_bag',plat:['tray_a',38],hit:['bins',44,24],roof:['store'],deco:['lamp','vend','bush','lamp'],splash:'#bcd4ff',
@@ -25,7 +27,7 @@ WORLDS.lib={word:'図書館',amb:[150,112,114],wet:.5,spr:'book',plat:['step',40
  back(E){const m=E.m;m.fillStyle='#6e4f49';m.fillRect(0,0,E.VW,E.VH);E.tile(m,E.I.lib_wall,E.c*.4,E.G-252);m.fillStyle='rgba(44,22,40,.22)';m.fillRect(0,0,E.VW,E.VH);E.tile(m,E.I.lib_far,E.c*.66+30,E.G-90,256)},under(E){E.tile(E.b,E.I.lib_far,E.c*.9,E.G-70,256)},
  sig(B){B.flat(60);const a=B.x,H=[52,70,96,70,110];H.forEach((h,i)=>{B.spring(a+36+i*112,-6,h,2.7);for(let k=-1;k<2;k++)B.orb(a+92+i*112+k*17,-h-14+Math.abs(k)*7)});B.gap(5*112+10);B.flat(80)}};
 /* ---------- お祭りの夜：ちょうちんからちょうちんへ飛ぶ ---------- */
-WORLDS.fest={word:'お祭りの夜',amb:[102,80,128],wet:.8,spr:'sp_taiko',plat:['ita',44],hit:['hako',22,20],roof:['yatai0','yatai1','yatai2'],deco:['yatai1','torii','yatai2','bush'],splash:'#ffd9a8',
+WORLDS.fest={word:'お祭りの夜',amb:[102,80,128],wet:.8,spr:'sp_taiko',plat:['ita',44],hit:['bins',44,24],roof:['yatai0','yatai1','yatai2'],deco:['yatai1','torii','yatai2','bush'],splash:'#ffd9a8',
  back(E){E.sky('sky_f',1);E.stars();const m=E.m;for(const p of E.fw){m.globalAlpha=Math.min(1,p.l/36);m.fillStyle=p.c;m.fillRect(Math.round(p.x),Math.round(p.y),2,2);m.globalAlpha*=.4;m.fillRect(Math.round(p.x-p.vx*3),Math.round(p.y-p.vy*3),1,1)}m.globalAlpha=1;E.tile(m,E.I.yama,E.c*.22,E.G-112)},under(E){E.tile(E.b,E.I.far_bank,E.c,E.G-10)},
  sig(B){B.flat(60);const a=B.x;B.pole(a-6);for(let i=0;i<3;i++){B.swing(a+48+i*132,i);if(i)B.orb(a-18+i*132,-92),B.orb(a+0+i*132,-84)}B.gap(3*132+30);B.pole(B.x+4);B.rope(a-2,B.x+8);B.flat(80)}};
 /* ---------- 始発の駅：走る電車の屋根を、もっと走る ---------- */
@@ -40,9 +42,9 @@ WORLDS.aqua={word:'水族館',amb:[140,172,206],wet:1.2,spr:'sp_isu',plat:['ita'
   for(let i=-((E.c*.7)%230);i<E.VW;i+=230)m.drawImage(E.I.aq_waku,Math.round(i),E.G-318)},under(E){E.tile(E.b,E.I.far_bank,E.c,E.G-10)},
  sig(B){B.flat(70);B.pad(B.x-40);const a=B.x,L=620;B.flat(L);B.C.tanks.push([a,a+L]);for(let i=0;i<22;i++)B.orb(a+40+i*26,-70-Math.round(44*Math.sin(i*.42)));for(let i=0;i<4;i++)B.C.hits.push({x:a+150+i*124,y:i%2?-96:-30,y0:i%2?-96:-30,n:'kurage',w:26,h:30,mv:i*1.7,sig:0,hit:0});B.flat(120)}};
 /* ---------- 夜の町：色が全部もどると走れる。集めた光の数だけ、空に星がふえていく ---------- */
-const NIGHT={word:'',amb:[74,82,136],wet:1,spr:'sp_bag',plat:['ita',44],hit:['hako',22,20],roof:['yatai0'],deco:['lamp','tree','bush'],splash:'#bcd4ff',back(E){E.sky('sky_n',1);E.sora();E.city('n',1);E.night();E.wire(1)}};
+const NIGHT={word:'',amb:[74,82,136],wet:1,spr:'sp_bag',plat:['ita',44],hit:['bins',44,24],roof:['yatai0'],deco:['lamp','tree','bush'],splash:'#bcd4ff',back(E){E.sky('sky_n',1);E.sora();E.city('n',1);E.night();E.wire(1)}};
 /* ---------- 朝の町：色がもどって、箱まで一気に走る ---------- */
-const ASA={word:'',amb:[255,255,255],wet:0,spr:'sp_bag',plat:['ita',44],hit:['hako',22,20],roof:['yatai0'],deco:['bush','tree','bush'],splash:'#dff0ff',day:1};
+const ASA={word:'',amb:[255,255,255],wet:0,spr:'sp_bag',plat:['ita',44],hit:['bins',44,24],roof:['yatai0'],deco:['bush','tree','bush'],splash:'#dff0ff',day:1};
 /* 色のぬけた町に置いてある物と、もどっていく順番 [名前, 色がもどる絵, 見せる場所]。順番は変えない（部員の端末には「いくつもどったか」だけが残る） */
 const TOWN=[['goal',100],['lamp',182],['tree',206],['bush',196],['vend',302],['store',344],['cho_a',366],['cho_b',402],['cho_a',438],['cho_b',474],['cho_a',510],['school',580],['bush',890],['yatai0',960],['tree',1050],['torii',1070]];
 const BACK=[['青い空',['sky_d'],160],['木のみどり',['tree','bush'],240],['自動販売機',['vend'],316],['ビルの町なみ',['far_d','mid_d'],150],['コンビニ',['store','door'],446],['電車',['car','car_f'],250],['ちょうちん',['cho_a','cho_b'],446],['街灯の明かり',['lamp'],199],['道と川',['ground','bank','far_bank','river'],160],['学校',['school'],730],['お祭りの屋台',['yatai0','torii'],1040],['虹',['niji'],240]];
