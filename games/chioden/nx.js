@@ -134,7 +134,7 @@ function home(){
   <div class="nx-hero-txt">
    <p class="nx-kicker">${nx.loop?`${nx.loop+1}周目　`:''}第${nx.stage+1}の試練</p>
    <h1>${GN[g]}</h1>
-   <p class="nx-curse">${cName(g)}<span>${CURSE[g].d}</span></p>
+   <p class="nx-curse">${HIKID[g]}<span>${CURSE[g].d}</span></p>
    ${btn('挑む','nxStart()','nx-go')}
   </div>
  </div>
@@ -184,11 +184,31 @@ const VIEWS={nxHome:home,nxBattle:battle,nxResult:result};
 
 /* ---------- 対戦（神との綱引き） ----------
    p：綱の目印の位置。-1 であなたの勝ち、+1 で神の勝ち。神は休まず引き続け、正解するとぐいっと引き戻す。 */
-/* 難しさの数字（2026-12-28。変えたら tools/chio_balance.py で勝率を出し直す。ふつうの人は1問に約5秒かかる）
+/* 難しさの数字（2026-12-28。変えたら tools/chio_balance.mjs で勝率を出し直す。ふつうの人は1問に約5秒かかる）
    ・綱を引かれるのは考えている間だけ。答えを見ている間は止まる  ・後の神ほど、引く力（D1）と外したときのすべり（S1）が大きい
    ・長い問題は、時間をのばし、そのぶん神の引く力を弱くする（paceOf）
    連打で勝てないための決まり
    ・読む前（1秒より前）に押すと、当たっても力が入らず（HASTYP）、外すと2倍すべる  ・続けて外すほど大きくすべる  ・問題が出てすぐ（0.3秒）の押しは、前の問題の押しすぎとみて数えない */
+/*HIKI-BEGIN ここから END までは tools/chio_balance.mjs がそのまま読んで勝率を計算する。
+   神ごとの引き方のクセ（2026-12-28）。返すのは、ふだんの引く力の何倍か。5秒で答える人には、どの神もだいたい同じ量になるようにしてある。
+   s.t=問題が出てからの秒（長い問題はゆっくり進む） s.p=綱の位置（−1で勝ち） s.turn=何問目 s.all=考えた時間の合計 s.r=問題ごとの乱数 */
+const HIKI={
+ 1:s=>1-.9*Math.cos(s.t*Math.PI*2/3.2),                                  /* ポセイドン：波のように、強く弱く */
+ 8:s=>{const a=.8+2*s.r;return s.t>a&&(s.t-a)%2.8<.7?3.2:.35},            /* スサノオ：突風。いつ来るか分からない */
+ 5:s=>s.t%4.5>4.1?11:.12,                                                /* トール：ためて、一気に。ためが終わる前に答えれば引かれない */
+ 11:s=>Math.min(1.7,.3+.28*s.t),                                         /* ラー：日が昇るように、だんだん強く */
+ 3:s=>s.t>.6&&(s.t-.6)%1.6<.5?2.7:.25,                                   /* アテナ：一歩ずつ、確実に */
+ 7:s=>Math.max(.35,2.1-.42*s.t),                                         /* アマテラス：はじめにまぶしく強く、あとは静か */
+ 10:s=>Math.max(.2,Math.min(2.3,1-1.3*s.p)),                             /* アヌビス：天秤。負けているほど強く引き返す */
+ 9:s=>[.3,.9,1.9,1][s.turn%4],                                           /* ツクヨミ：新月から満月へ。問題ごとに満ち欠け */
+ 6:s=>{const a=1.8+3*s.r;return s.t<a?-.35:s.t<a+.45?9:1},                /* ロキ：ゆるめて油断させて、だまし打ち */
+ 2:s=>Math.max(.3,Math.min(2.3,1+1.2*s.p)),                              /* ハデス：冥界に近づくほど、重くなる */
+ 4:s=>Math.min(1.7,.4+s.all/95),                                           /* オーディン：長引くほど強く */
+ 0:s=>HIKI[[1,5,11,8,6][s.turn%5]](s)};                                  /* ゼウス：すべての引き方を使う */
+/* ためている度合い（0〜1）。体の動きに使う */
+const TAME={5:s=>s.t%4.5>4.1?0:(s.t%4.5)/4.1,0:s=>s.turn%5===1?TAME[5](s):0};
+/*HIKI-END*/
+const HIKID={1:'波のように、強く弱く引く',8:'突風のように、急に引く',5:'力をためて、一気に引く',11:'だんだん強く引く',3:'一歩ずつ、確実に引く',7:'はじめに、強く引く',10:'追いつめるほど、強く引き返す',9:'月が満ちるほど、強く引く',6:'ゆるめて、だまし打ち',2:'引きこまれるほど、重くなる',4:'長引くほど、強く引く',0:'すべての引き方を使う'};
 const PULL=.20,SPEEDP=.12,HASTYP=.10,SLIP=[.09,.15,.22],HASTY=1,QTIME=10,HASTET=8;
 const D0=.012,D1=.0006,D2=.003,S1=.10;
 const paceOf=q=>Math.max(1,Math.min(1.5,(q.text.length+q.options.join('').length)/50));
@@ -202,7 +222,7 @@ const cursed=()=>m.loop>0?m.turn%2===1:m.turn%4===3;
 function turnStart(){
  clearT();if(state.screen!=='nxBattle'||!m||m.phase==='done')return;
  const q=m.qs[m.turn%m.qs.length];
- m.phase='answer';m.q=q;m.curse=cursed()?CURSE[m.god].k:null;
+ m.phase='answer';m.q=q;m.r=Math.random();m.curse=cursed()?CURSE[m.god].k:null;
  const k=m.curse,t=(k==='haste'?HASTET:QTIME)*(m.pace=paceOf(q)),card=document.getElementById('nxCard');m.limit=t;
  const cls=['quake','mirror','moon','storm','stagger'].filter(x=>x===k).join(' ');
  card.innerHTML=`<p class="nx-genre">${E(G[q.g])}</p>
@@ -252,11 +272,19 @@ window.nxAns=i=>{
 window.nxSkip=e=>{if(m&&m.phase==='reveal'&&!e.target.closest('.nx-chip'))nxNext()};
 window.nxNext=()=>{if(!m||m.phase!=='reveal')return;clearT();m.turn++;turnStart()};
 
+/* 神ごとのクセで綱を引く。引く強さ（m.k）と、ため（m.tame）は体の動きにも使う */
+function hiki(dt){
+ let k=0,c=0;
+ if(m.phase==='answer'){const s={t:(performance.now()-m.t0)/1000/(m.pace||1),p:m.p,turn:m.turn,all:m.all||0,r:m.r||0};
+  k=HIKI[m.god](s);c=TAME[m.god]?TAME[m.god](s):0;m.all=s.all+dt;m.p+=drift()*k*dt;
+  if(k>5&&!(m.k0>5)){m.kick=1;m.vel+=.7;act('heave');sfx('move_'+R06PAD(m.god)+'_0',.28)}}
+ m.k0=k;const e=Math.min(3,k);m.k=(m.k??1)+(e-(m.k??1))*Math.min(1,dt*9);m.tame=(m.tame||0)+(c-(m.tame||0))*Math.min(1,dt*(c?12:20));
+}
 /* 毎フレーム：神が引く → 綱・目印・神の体を連動して動かす */
 function loop(now){
  if(!m||state.screen!=='nxBattle'||m.phase==='done')return;
  const dt=Math.min(.05,(now-(m.last||now))/1000);m.last=now;
- if(!document.hidden&&!m.over){if(m.phase==='answer')m.p+=drift()*dt;m.t+=dt;m.top=Math.min(m.top||0,m.p)}   /* top：いちばん押したところ */
+ if(!document.hidden&&!m.over){hiki(dt);m.t+=dt;m.top=Math.min(m.top||0,m.p)}   /* top：いちばん押したところ */
  /* 表示用の位置はばねで追いかける（ぐいっと引くと、ゆれて止まる） */
  const f=(m.p-m.show)*60-m.vel*9;m.vel+=f*dt;m.show+=m.vel*dt;
  m.kick=Math.max(0,m.kick-dt*1.6);m.yank=Math.max(0,(m.yank||0)-dt*2.2);
@@ -273,7 +301,7 @@ function paintTug(now){
  /* 細い画面では、神の顔と体が画面の右に切れない大きさにする */
  {const T1=TUG[m.god];if(narrow&&T1&&body.classList.contains('nx-spr')){const r1=T1.w/T1.h,rm=ropeMid(T1);god.style.height=Math.min(H*.64,330,W*.46/((1-rm)*r1),T1.head?W*.46/((T1.head[0]-rm)*r1*.96+.27):1e4)+'px'}}   /* 最後の項：体を後ろへ反らしたとき（約17度）も、頭が画面に入る高さ */
  const gh=god.clientHeight,gap=W*(narrow?.05:.04),hand=H*.52;
- const effort=.5+drift()*20+m.kick*1.2;            /* 神のふんばり具合 */
+ const K=m.k??1,tame=m.phase==='over'?0:m.tame||0,effort=.4+drift()*8+Math.max(0,K)*.38+m.kick*1.2;            /* 神のふんばり具合 */
  const shake=Math.sin(now/38)*1.6*effort;
  const real=body.classList.contains('nx-spr');
  /* 連番の絵がある神は、綱の端が旗の少し右に来るように立たせる。無い神は今までどおり */
@@ -295,6 +323,8 @@ function paintTug(now){
   /* 大げさに（依頼者の希望）：がんばり＝最大22度反る・大きくしゃがむ・激しく震える。余裕＝ふんぞり返ってゆさゆさ揺れる。引かれた瞬間＝前へ28度つんのめる */
   const sway=Math.sin(now/520);
   let rot=strain*22-relax*5+sway*5*relax-(m.yank||0)*28,dy=strain*gh*.035-relax*Math.abs(sway)*gh*.025,tx=strain>.1?Math.sin(now/21)*5.5*strain:0,sx=1+strain*.09+relax*.02*Math.abs(sway),sy=1-strain*.12+relax*.03*Math.abs(sway);
+  /* クセ：強く引く間は後ろへぐっと倒れ、ゆるめる間は体を起こす。ためる間は綱の方へ沈みこんで、だんだん震える */
+  rot+=Math.max(-1.2,Math.min(2,K-1))*8*(1-(m.yank||0))-tame*20;dy+=tame*gh*.07;tx+=tame>.35?Math.sin(now/19)*5*tame:0;sy-=tame*.11;sx+=tame*.08;
   if(m.phase==='over'){const k=Math.min(1,(now-(m.overT||now))/650);rot=m.win?-82*k*k:6+Math.sin(now/110)*4;dy=m.win?k*k*gh*.04:-Math.abs(Math.sin(now/160))*gh*.03;tx=0;sx=sy=1}
   /* 細い画面では、頭が画面の右から出ない角度までにする（少なくとも7度は反る） */
   if(narrow&&TT.head&&m.phase!=='over'){const wd=gh*TT.w/TT.h,room=W-4-gx-(TT.head[0]-TT.ax)*wd;rot=Math.min(rot,Math.max(7,Math.asin(Math.max(0,Math.min(1,room/(gh*.92))))*180/Math.PI))}
@@ -376,9 +406,10 @@ function effects(now,P,z,strain,effort,dy){
  const pw=document.getElementById('nxPower'),ft=document.getElementById('nxDust'),T=TUG[m.god],over=m.phase==='over',w=gwOf(T,z);
  if(pw.dataset.z!=z){pw.dataset.z=z;pw.style.cssText=partCss(m.god,'power',z)+`;left:${(.52-T.ax)*w-P.power[2]*z/2}px;bottom:${z*14}px`;ft.style.cssText=partCss(m.god,'foot',z)+`;left:${-P.foot[2]*z/2}px;bottom:${-z*2}px`}
  if(m.kick>.9&&!over)m.pow=now;                       /* 神がぐっと引いた瞬間 */
- const age=(now-(m.pow||-9e9))/1000,hit=age<1.1&&!over,hold=!over&&strain>.62,f=Math.floor(now/110)%3,g=hit?Math.min(1,.55+age*5):1;
+ const age=(now-(m.pow||-9e9))/1000,hit=age<1.1&&!over,hold=!over&&strain>.62,f=Math.floor(now/110)%3,g=hit?Math.min(1,.55+age*5):(m.tame||0)>.15&&!over?.45+.65*m.tame:1;
  {const A=document.getElementById('nxGod'),B=pw.parentElement;B.style.height=A.style.height;B.style.transform=A.style.transform}   /* 力の絵は、綱より後ろに置く */
- pw.style.opacity=hit?(age>.9?.5:1):hold?[.95,.8,.6][f]:0;
+ const tm=over?0:m.tame||0;
+ pw.style.opacity=hit?(age>.9?.5:1):hold?[.95,.8,.6][f]:tm>.15?[1,.8,.6][f]*Math.min(1,tm*1.4):0;
  pw.style.transform=`scale(${(g*[1,1.05,.98][f]).toFixed(3)},${(g*[1,1.08,1.02][f]).toFixed(3)})`;
  const go=!over&&(hit||strain>.35||m.yank>.2);
  ft.style.opacity=go?1:0;ft.style.transform=`translateY(${dy.toFixed(1)}px) scale(${[1,1.04,.97][f]},${[1,.8,1.1][f]})`;
