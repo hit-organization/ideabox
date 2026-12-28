@@ -366,3 +366,30 @@ body.nx-mode #shell{padding:0;min-height:100dvh}
 @media (prefers-reduced-motion:reduce){.nx-vmark,.nx-vcrew i{animation:none}}
 .nx .nx-go.blue{background:linear-gradient(180deg,#f6e2a8,#dcb45c)!important;color:#1d1405!important;box-shadow:0 0 0 1px #fff3cc88 inset,0 6px 16px #0009!important;text-shadow:none}
 .nx .nx-go.blue small{color:#6b4a12!important;opacity:1;font-weight:700}
+
+/* ===== 奥の画面：自由対戦の入口（2026-12-28 試作） ===== */
+.nx-modes{background:#06070a}
+.nx-mtop{position:relative;flex:none;height:64px;display:grid;place-items:center}
+.nx .nx-mtop h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.3em;text-indent:.3em;color:var(--gold)}
+.nx .nx-back{position:absolute;left:8px;top:10px;min-width:64px;min-height:44px;padding:0 12px;font-family:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:16px;font-weight:600;color:var(--ink)!important;opacity:.85}
+.nx-bands{flex:1;min-height:0;display:flex;flex-direction:column}
+.nx .nx-band{position:relative;isolation:isolate;flex:1;min-height:0;overflow:hidden;text-align:left;border-top:1px solid #b8913f80;padding:0}
+.nx-band .nx-stagebg{inset:0;background-position:50% 62%;transition:filter .2s}
+.nx-band .nx-stagebg.px{filter:brightness(.72)}
+.nx-band .nx-stagebg:after{background:linear-gradient(90deg,#06070ad9 0,#06070a8c 42%,#0000 72%)}
+.nx-band .nx-body{position:absolute;right:3%;bottom:4%;height:88%;filter:drop-shadow(0 6px 5px #000a)}
+.nx-bt{position:absolute;left:24px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;font-family:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;text-shadow:0 2px 6px #000}
+.nx-bt b{font-size:30px;font-weight:700;letter-spacing:.08em;line-height:1.2;color:var(--ink);white-space:nowrap}
+.nx-bt small{font-size:15px;font-weight:600;color:var(--gold);letter-spacing:.06em;white-space:nowrap}
+.nx-band:hover .nx-stagebg.px,.nx-band:focus-visible .nx-stagebg.px{filter:brightness(1)}
+.nx-band:active .nx-stagebg.px{filter:brightness(1.15)}
+@media (hover:hover){.nx-band:hover .nx-px{animation:nxPx 1.5s steps(4,jump-none) infinite}}
+@media (min-aspect-ratio:1/1){
+ .nx-bands{flex-direction:row}
+ .nx .nx-band{border-top:1px solid #b8913f80;border-left:1px solid #b8913f80}.nx .nx-band:first-child{border-left:0}
+ .nx-band .nx-stagebg:after{background:linear-gradient(180deg,#0000 45%,#06070ae6 86%)}
+ .nx-band .nx-body{right:auto;left:50%;transform:translateX(-50%);bottom:27%;height:56%}
+ .nx-bt{left:0;right:0;top:auto;bottom:6%;transform:none;align-items:center}
+}
+@media (max-height:480px) and (min-aspect-ratio:1/1){.nx-mtop{height:52px}.nx .nx-back{top:4px}.nx-bt b{font-size:24px}.nx-band .nx-body{bottom:34%;height:62%}}
+@media (max-width:350px){.nx-bt{left:16px}.nx-bt b{font-size:25px}.nx-bt small{font-size:14px}}

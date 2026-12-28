@@ -185,7 +185,14 @@ function result(){
   <nav class="nx-res-btns">${win?btn(m.cleared?'2周目へ':'次の神へ','nxStart()',NXP?'nx-sub':'nx-go'):btn('もう一度','nxStart()','nx-go')}${btn('もどる',"nxHome()",'nx-text')}</nav>
  </div></section>`}
 
-const VIEWS={nxHome:home,nxBattle:battle,nxResult:result};
+/* 自由対戦の入口（2026-12-28・奥の画面を本編にそろえる試作）：舞台の帯を3つ、神を1柱ずつ。枠やボタンの飾りは無し */
+function modes(){
+ const L=[['CPU対戦','好きな神と一対一',0,"start('cpu')"],['一人プレイ','ひとりで問題を解く',3,"start('solo')"],['知王への道','12戦を勝ち抜く',5,'startRoad()']];
+ return `<section class="nx nx-modes">
+ <header class="nx-mtop">${btn('もどる',"go('nxHome')",'nx-back')}<h1>自由対戦</h1></header>
+ <div class="nx-bands">${L.map(([n,d,g,act])=>`<button class="nx-band" style="--gc:${GCOL[g]}" onclick="${act}">${backOf(g)}${bodyOf(g)}<span class="nx-bt"><b>${n}</b><small>${d}</small></span></button>`).join('')}</div>
+</section>`}
+const VIEWS={nxHome:home,nxBattle:battle,nxResult:result,mode:modes};
 
 /* ---------- 対戦（神との綱引き） ----------
    p：綱の目印の位置。-1 であなたの勝ち、+1 で神の勝ち。神は休まず引き続け、正解するとぐいっと引き戻す。 */
