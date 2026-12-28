@@ -456,6 +456,74 @@ def gear():
     d.line((0, 14, 0, 57), fill=OL); d.line((71, 14, 71, 57), fill=OL); d.line((0, 57, 71, 57), fill=OL); d.line((0, 14, 9, 3), fill=OL); d.line((71, 14, 62, 3), fill=OL); d.line((9, 2, 62, 2), fill=OL); save(im, 'goal')
 
 
+def suizoku():
+    """水族館：大きな窓の向こうの海・水そう・魚・ジンベエザメ・クラゲ"""
+    import math
+    save(grad(8, 320, [(0, '0b2f58'), (.4, '15608f'), (.75, '2f9cc0'), (1, '7fdbe0')]), 'sky_a')
+    # 遠くの岩とサンゴ（横につながる）
+    R = random.Random(5); im, d = new(256, 96)
+    for lay, (c, hi, n) in enumerate([('2b86a8', 78, 9), ('1f6d92', 52, 13)]):
+        for i in range(n):
+            x = int((i + R.random() * .5) * 256 / n); w = R.randint(16, 34); t = 96 - R.randint(int(hi * .45), hi)
+            for o in (-256, 0, 256):
+                d.polygon([(x - w + o, 96), (x - w // 2 + o, t + 12), (x - w // 5 + o, t), (x + w // 4 + o, t + 3), (x + w // 2 + o, t + 16), (x + w + o, 96)], fill=h(c))
+                if lay: [d.line((x + k * 5 + o, t + 14, x + k * 7 + o, t - 2 - (k % 2) * 5), fill=h('2f88ac'), width=2) for k in (-2, -1, 0, 1, 2)]
+    save(im, 'aq_far')
+    # 窓のわく
+    im, d = new(26, 320); d.rectangle((0, 0, 25, 319), fill=h('1c2c44')); d.rectangle((2, 0, 6, 319), fill=h('33496b')); d.rectangle((20, 0, 25, 319), fill=h('121e31')); [d.rectangle((11, y, 13, y + 2), fill=h('6a83a8')) for y in range(12, 320, 38)]; save(im, 'aq_waku')
+    # 床：水の光が落ちる青いタイル
+    im, d = new(96, 90); d.rectangle((0, 0, 95, 89), fill=h('2c5a78')); d.rectangle((0, 0, 95, 2), fill=h('a9e6ee')); d.rectangle((0, 3, 95, 11), fill=h('4b8aa6')); d.line((0, 12, 95, 12), fill=h('1b3b55'))
+    for r in range(4):
+        y = 13 + r * 20
+        for x in range(-24, 96, 32): X = x + (r % 2) * 16; d.rectangle((X, y, X + 30, y + 18), fill=h('326684' if (x // 32 + r) % 2 else '2d5d7b')); d.line((X, y, X + 30, y), fill=h('43809d'))
+    save(im, 'aq_floor')
+    # 水そうの底：砂とサンゴ
+    R = random.Random(8); im, d = new(96, 90); d.rectangle((0, 4, 95, 89), fill=h('d9c795')); [d.rectangle((x, 1 + int(1.6 + 1.6 * math.sin(x / 96 * 6.283 * 2)), x, 6), fill=h('f3e6ba')) for x in range(96)]
+    for _ in range(90): x, y = R.randrange(95), R.randrange(9, 88); d.rectangle((x, y, x + 1, y), fill=h(R.choice(['c4b07c', 'eedfb0', 'b79f6c'])))
+    save(im, 'suna')
+    im, d = new(192, 60)
+    def coral(x, hh, c, c2):
+        for k, (dx, q) in enumerate([(0, 1), (-7, .7), (7, .75), (-13, .45), (12, .5)]): t = 60 - int(hh * q); d.line((x + dx // 3, 59, x + dx, t + 4), fill=h(c), width=5); d.ellipse((x + dx - 3, t, x + dx + 3, t + 6), fill=h(c)); d.line((x + dx - 1, t + 2, x + dx // 3 - 1, 55), fill=h(c2))
+    def kusa(x, hh):
+        for k in range(4): d.line([(x + k * 5 + int(2.5 * math.sin((y + k * 9) / 6)), 59 - y) for y in range(0, hh - k * 5 % 14, 2)], fill=h('2f8f6a' if k % 2 else '49b283'), width=2)
+    coral(22, 38, 'e8637c', 'ff9fae'); kusa(48, 52); coral(92, 30, 'f0a24a', 'ffd08a'); kusa(112, 34); coral(150, 44, 'b77be0', 'dcb4f6'); kusa(172, 44); save(im, 'sango')
+    # 小さな魚：3しゅるい × 2コマ
+    cells = []
+    for a, b, e in [('ffd24a', 'fff0a8', 'e09a2e'), ('f47b4a', 'fff6ea', 'c9502a'), ('6fc8ff', 'e8fbff', '3a86d0')]:
+        for k in range(2):
+            im, d = new(14, 9); d.ellipse((3, 1, 12, 7), fill=h(a)); d.line((5, 5, 11, 5), fill=h(b)); d.line((7, 2, 7, 6), fill=h(b)); d.polygon([(4, 4), (0, 1 + k), (0, 7 - k)], fill=h(e)); d.point((10, 3), fill=OL); cells.append(np.array(im))
+    save(Image.fromarray(np.concatenate(cells, 1)), 'sakana')
+    # ジンベエザメ（頭が右）
+    im, d = new(150, 56); B, T, W = h('3f6f94'), h('6d9fbd'), h('d6ecf0')
+    top = lambda x: 20 - 13 * math.sin(max(0, min(1, (x - 14) / 134)) ** 1.35 * 3.1416 * .93); bot = lambda x: 24 + 17 * math.sin(max(0, min(1, (x - 14) / 134)) ** 1.5 * 3.1416 * .95)
+    for x in range(14, 147):
+        a, b = int(top(x)), int(bot(x)); d.line((x, a, x, b), fill=B); d.line((x, a, x, a + 1), fill=T); d.line((x, b - max(1, (b - a) // 3), x, b), fill=W)
+    d.polygon([(16, 22), (0, 2), (8, 21), (2, 38), (18, 25)], fill=B); d.polygon([(58, 10), (50, 0), (70, 7)], fill=B); d.polygon([(98, 34), (76, 54), (88, 32)], fill=h('335d7e')); d.line((97, 34, 78, 52), fill=T)
+    for x in range(26, 136, 9):
+        for q in range(3): y = int(top(x)) + 5 + q * 6 + (x // 9 % 2) * 2; (y < int(bot(x)) - (int(bot(x)) - int(top(x))) // 3 - 1) and d.rectangle((x, y, x + 1, y + 1), fill=h('bfe0ea'))
+    d.rectangle((134, 21, 136, 23), fill=OL); d.point((136, 21), fill=h('ffffff')); d.line((141, 27, 147, 26), fill=OL); save(im, 'jinbei')
+    # クラゲ：2コマ
+    cells = []
+    for k in range(2):
+        im, d = new(26, 34); w = 1 if k else 0; d.ellipse((1 + w, 0, 24 - w, 22 + k * 2), fill=h('f7c6e4')); d.rectangle((0, 13 + k, 25, 33), fill=(0, 0, 0, 0)); d.ellipse((5, 3, 14, 10), fill=h('fff0fa')); d.line((2 + w, 12 + k, 23 - w, 12 + k), fill=h('d98ac0')); d.arc((1 + w, 0, 24 - w, 22 + k * 2), 180, 360, fill=h('b35f9c'))
+        for i, x in enumerate((4, 9, 13, 17, 21)): d.line([(x + int(1.8 * math.sin((y + k * 5 + i * 3) / 3)), 13 + k + y) for y in range(0, 16 - (i % 2) * 5)], fill=h('f0a9d4' if i % 2 else 'ffd9ee'))
+        cells.append(np.array(im))
+    save(Image.fromarray(np.concatenate(cells, 1)), 'kurage')
+    # 屋根を走れる長い水そう
+    im, d = new(200, 96); d.rectangle((0, 74, 199, 95), fill=h('31465f')); d.rectangle((0, 74, 199, 76), fill=h('5b7899')); [d.rectangle((x, 80, x + 28, 90), outline=h('22344a')) for x in range(8, 190, 38)]
+    d.rectangle((0, 6, 199, 73), fill=h('2f9cc6')); d.rectangle((0, 12, 199, 16), fill=h('8fe3ee')); im.alpha_composite(Image.open(OUT / 'sango.webp').convert('RGBA').crop((0, 0, 192, 60)), (4, 14)); d.rectangle((0, 70, 199, 73), fill=h('efe0b0'))
+    f = Image.open(OUT / 'sakana.webp').convert('RGBA'); [im.alpha_composite(f.crop((c * 14, 0, c * 14 + 14, 9)), p) for c, p in [(0, (30, 26)), (0, (48, 34)), (4, (84, 24)), (2, (120, 38)), (4, (140, 28)), (0, (168, 32))]]
+    d.rectangle((0, 0, 199, 6), fill=h('48617f')); d.line((0, 0, 199, 0), fill=h('9db8d2')); [d.rectangle((x, 6, x + 3, 74), fill=h('3b536f')) for x in (0, 98, 196)]; d.line((14, 18, 34, 60), fill=h('b9f0f4')); d.line((112, 18, 132, 60), fill=h('b9f0f4')); save(im, 'suiso')
+    # 円い水そう（クラゲ）
+    im, d = new(46, 124); d.rectangle((0, 100, 45, 123), fill=h('31465f')); d.rectangle((0, 100, 45, 102), fill=h('6a88a8')); d.rectangle((3, 8, 42, 99), fill=h('3b7fc0')); d.rectangle((3, 8, 8, 99), fill=h('6fb8e4')); d.rectangle((38, 8, 42, 99), fill=h('2a5f98')); d.rectangle((0, 0, 45, 8), fill=h('48617f')); d.line((0, 0, 45, 0), fill=h('9db8d2'))
+    q = Image.open(OUT / 'kurage.webp').convert('RGBA'); im.alpha_composite(q.crop((0, 0, 26, 34)), (8, 18)); im.alpha_composite(q.crop((26, 0, 52, 34)), (15, 58)); save(im, 'enchu')
+    im, d = new(64, 22); d.rectangle((0, 4, 63, 11), fill=h('4f87a8')); d.line((0, 4, 63, 4), fill=h('a4d6e6')); d.rectangle((0, 12, 63, 13), fill=h('274a66')); [d.rectangle((x, 14, x + 4, 21), fill=h('8794a6')) for x in (6, 53)]; save(im, 'isu')
+    # 「すべります」の黄色い立て札
+    im, d = new(22, 28); d.polygon([(6, 0), (15, 0), (21, 27), (0, 27)], fill=h('f7c832'), outline=OL); d.rectangle((9, 7, 12, 15), fill=OL); d.rectangle((9, 18, 12, 21), fill=OL); d.line((7, 2, 3, 24), fill=h('ffe89a')); save(im, 'fuda')
+    # 跳ね台：サンゴ色の丸いいす
+    im, d = new(40, 24); d.ellipse((0, 0, 39, 17), fill=h('f0788c'), outline=OL); d.ellipse((5, 2, 28, 10), fill=h('ffb0ba')); d.rectangle((14, 17, 25, 21), fill=h('8794a6')); d.rectangle((8, 21, 31, 23), fill=h('5d6b80')); save(im, 'sp_isu')
+
+
 if __name__ == '__main__':
-    m = chars(); back(); ground(); store(); props(); rain(); library(); matsuri(); eki(); gear()
+    m = chars(); back(); ground(); store(); props(); rain(); library(); matsuri(); eki(); gear(); suizoku()
     m['door'] = DOOR; (OUT / 'atlas.json').write_text(json.dumps(m)); print('ok', sum(f.stat().st_size for f in OUT.iterdir()) // 1024, 'KB')

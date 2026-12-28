@@ -31,7 +31,7 @@ button{font-family:var(--ui);cursor:pointer;border:0}
 #word.on{opacity:1;animation:wi .28s cubic-bezier(.2,1.4,.4,1)}#word.off{opacity:0;transition:opacity .3s}
 @keyframes wi{from{opacity:0;transform:scale(1.14)}to{opacity:1;transform:none}}
 #word.ink{color:#2a2118;text-shadow:0 0 14px #fff3dc,0 0 5px #fff3dc}
-#hud{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:7px;color:#fff6e4;font-size:24px;font-weight:800;line-height:1;text-shadow:0 1px 5px #04050c,0 0 2px #04050c;pointer-events:none}.menu #hud{display:none}#hud i{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff,#ffcf5a 55%,#e09a2e);box-shadow:0 0 10px #ffc54a99}#hud u{display:block;width:64px;height:5px;border-radius:9px;background:#04050c88;overflow:hidden}#hud img{width:27px;image-rendering:pixelated}#hud.full u{box-shadow:0 0 12px #ffcf5a}#hud em{display:block;height:100%;background:#ffcf5a;transform-origin:0 50%;transform:scaleX(0)}
+#hud{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:7px;color:#fff6e4;font-size:24px;font-weight:800;line-height:1;text-shadow:0 1px 5px #04050c,0 0 2px #04050c;pointer-events:none}.menu #hud{display:none}#hud i{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff,#ffcf5a 55%,#e09a2e);box-shadow:0 0 10px #ffc54a99}#hud u{display:block;width:64px;height:5px;border-radius:9px;background:#04050c88;overflow:hidden}#hud img{width:27px;image-rendering:pixelated}#hud.yoru u,#hud.yoru img{display:none}#hud.full u{box-shadow:0 0 12px #ffcf5a}#hud em{display:block;height:100%;background:#ffcf5a;transform-origin:0 50%;transform:scaleX(0)}
 .mx{margin-top:12px;min-height:44px;padding:0 22px;border-radius:99px;font-size:17px;font-weight:700;color:var(--ink);background:none;box-shadow:inset 0 0 0 1.5px #1a141066}#res{font-size:16px;opacity:.8}
 /* はじめ・おわり */
 .ov{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(7vh + env(safe-area-inset-top)) 16px calc(38px + env(safe-area-inset-bottom));text-align:center}
@@ -51,6 +51,8 @@ textarea{width:100%;margin-top:14px;padding:14px 16px;border:0;border-radius:4px
 .btn{width:min(360px,100%);min-height:66px;border-radius:99px;font-size:23px;font-weight:800;letter-spacing:.14em;color:var(--ink);background:var(--gold);box-shadow:0 6px 22px #04050c44}
 .btn.sub{min-height:52px;font-size:19px;color:var(--ink);background:none;box-shadow:inset 0 0 0 1.5px #1a141088}.btn:disabled{opacity:.55;box-shadow:none}
 #snd{position:fixed;z-index:6;right:8px;top:calc(8px + env(safe-area-inset-top));width:48px;height:48px;padding:11px;display:none;background:none;color:#2a2118;opacity:.75}.menu #snd{display:block}#snd svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#snd .x,#snd.off .w{display:none}#snd.off .x{display:inline}
+#yoru{position:fixed;z-index:6;left:8px;top:calc(8px + env(safe-area-inset-top));width:48px;height:48px;padding:11px;background:none;color:#2a2118;opacity:.8}#yoru[hidden]{display:none}#yoru svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#yoru .t,#yoru.hiru .h{display:none}#yoru.hiru .t{display:inline}
+#o0,#yoru,#snd{transition:color .5s}.nt #o0,.nt #yoru,.nt #snd{color:#fff6e4}.nt #o0 h1,.nt #o0 p{text-shadow:0 0 16px #04050c,0 1px 6px #04050c}
 .menu .pad{visibility:hidden}
 button:focus-visible{outline:3px solid #ffd896;outline-offset:2px}
 </style>
@@ -63,6 +65,7 @@ button:focus-visible{outline:3px solid #ffd896;outline-offset:2px}
 <div class="ov on" id="o0"><div><h1>アイデア大冒険</h1><p>光を集めて、町に色をもどそう</p></div><div class="low"><div class="who" id="who"></div><button class="btn" id="start">スタート</button></div></div>
 <div class="ov" id="o1"><div class="fin"><h1><span id="w0"></span><i>×</i><span id="w1"></span></h1><button class="mx" id="mix">ことばをまぜる</button><p>この2つで、何ができる？</p><textarea id="ta" maxlength="100" rows="3" aria-label="思いついたこと"></textarea></div><div class="low"><button class="btn" id="post" disabled>箱に入れる</button><button class="btn sub" id="again">もう一回</button><small id="res"></small></div></div>
 <div class="ov" id="o2"><div class="fin"><h1>箱に入れました</h1><p id="done"></p><small>試作なので、箱にはまだ入りません</small></div><button class="btn" id="again2">もう一回</button></div>
+<button id="yoru" hidden aria-label="昼の町にする"><svg viewBox="0 0 24 24"><path class="t" d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.500 9.500z"/><g class="h"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.500 1.500M16.900 16.900l1.500 1.500M5.600 18.400l1.500-1.500M16.900 7.100l1.500-1.500"/></g></svg></button>
 <button id="snd"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="x" d="M17 9.5l4.5 5M21.5 9.5l-4.5 5"/></svg></button>
 <script src="music.js"></script>
 <script src="worlds.js"></script>

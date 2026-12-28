@@ -8,9 +8,9 @@ const DECO={
  yatai0:[76,(L,x,a)=>a(L.stall,x-84,-146,1),[[7,-54,78,28]]],yatai1:[76,(L,x,a)=>a(L.stall,x-84,-146,1),[[7,-54,78,28]]],yatai2:[76,(L,x,a)=>a(L.stall,x-84,-146,1),[[7,-54,78,28]]],
  yane:[132,(L,x,a)=>a(L.store,x-40,-116,.9),[[52,-113,110,3]]],globe:[176,(L,x,a)=>a(L.globe,x-59,-240,1),[]],
  school:[134,(L,x,a)=>[[44,-82],[116,-82],[196,-82],[256,-48]].forEach(([p,q])=>a(L.glow,x+p-75,q-50,.55)),[[86,0],[8,1],[86,1],[8,2],[60,2],[86,2],[188,0],[266,0],[214,1],[188,2],[240,2],[130,0],[154,0],[130,1],[154,1]].map(([x,r])=>[x,-90+r*34,x===130||x===154?15:19,19])],
- cho_a:[153],cho_b:[153],bush:[26],bins:[24],tree:[126],torii:[124,(L,x,a)=>a(L.globe,x-10,-150,.7)],desk:[44,(L,x,a)=>a(L.glow,x-30,-80,.8)],case_a:[76],case_b:[122],case_c:[80],case_long:[122],pillar:[100],goal:[56]};
+ cho_a:[153,(L,x,a)=>a(L.globe,x-59,-215,.55)],cho_b:[153,(L,x,a)=>a(L.globe,x-59,-215,.55)],suiso:[96,(L,x,a)=>a(L.aqua,x-30,-130,1),[[4,-90,94,66],[102,-90,94,66]]],enchu:[124,(L,x,a)=>a(L.aqua,x-107,-150,.7),[[3,-116,40,92]]],isu:[22],bush:[26],bins:[24],tree:[126],torii:[124,(L,x,a)=>a(L.globe,x-10,-150,.7)],desk:[44,(L,x,a)=>a(L.glow,x-30,-80,.8)],case_a:[76],case_b:[122],case_c:[80],case_long:[122],pillar:[100],goal:[56]};
 /* 屋根の上を走れる置き物：[左, 幅, 高さ] */
-const ROOF={store:[2,200,104],yatai0:[4,84,76],yatai1:[4,84,76],yatai2:[4,84,76],yane:[8,204,130],school:[4,292,97],case_long:[0,128,122],case_a:[0,84,76]};
+const ROOF={store:[2,200,104],yatai0:[4,84,76],yatai1:[4,84,76],yatai2:[4,84,76],yane:[8,204,130],school:[4,292,97],case_long:[0,128,122],suiso:[0,200,94],case_a:[0,84,76]};
 const WORLDS={};
 /* ---------- 真夜中のコンビニ：走るそばから、光の道がともる ---------- */
 WORLDS.conv={word:'真夜中のコンビニ',amb:[62,68,122],wet:1,spr:'sp_bag',plat:['tray_a',38],hit:['bins',44,24],roof:['store'],deco:['lamp','vend','bush','lamp'],splash:'#bcd4ff',
@@ -32,13 +32,22 @@ WORLDS.fest={word:'お祭りの夜',amb:[102,80,128],wet:.8,spr:'sp_taiko',plat:
 WORLDS.eki={word:'始発の駅',amb:[160,148,194],wet:.5,spr:'sp_seat',plat:['dai',52],hit:['shingo',18,28],roof:['yane'],deco:['yane','bush','lamp'],splash:'#cbbfa8',floor:'home',kasen:1,
  back(E){E.sky('sky_e',1);E.city('n',1);const m=E.m;m.globalCompositeOperation='screen';m.fillStyle='#4a3448';m.fillRect(0,0,E.VW,E.G+20);m.globalCompositeOperation='source-over'},under(E){E.tile(E.b,E.I.far_bank,E.c,E.G-10)},
  sig(B){B.flat(90);B.spring(B.x-26,0,74,2.4);const a=B.x,L=1130;B.C.train={x0:a+8,a,b:a+L,v:0,go:0};for(let i=0;i<3;i++)B.hitAt(a+560+i*190,-44,1);for(let i=0;i<9;i++)B.orb(a+470+i*70,-44-22-(i%3===1?0:14));B.zone(L,'track');B.flat(80)}};
+/* ---------- 水族館：大水そうに飛びこんで泳ぐ（押すたびに、ひとかき）。町が半分もどると開く ---------- */
+WORLDS.aqua={word:'水族館',amb:[140,172,206],wet:1.2,spr:'sp_isu',plat:['ita',44],hit:['fuda',22,28],roof:['suiso'],deco:['enchu','isu','enchu'],splash:'#bfeef6',floor:'aq_floor',
+ back(E){E.sky('sky_a',1);const m=E.m,t=E.t;E.tile(m,E.I.aq_far,E.c*.2,E.G-96);m.fillStyle='#d9fbff';for(let i=0;i<4;i++){const x=((i*83-E.c*.12)%(E.VW+120)+E.VW+120)%(E.VW+120)-40;m.globalAlpha=.07+.03*Math.sin(t*.02+i);for(let y=0;y<E.G;y+=2)m.fillRect(Math.round(x-y*.28),y,16+(y>>4),2)}m.globalAlpha=1;
+  m.drawImage(E.I.jinbei,Math.round(((t*.45-E.c*.3+90)%900+900)%900-170),E.G-206+Math.round(Math.sin(t*.012)*8));
+  for(let g=0;g<3;g++)for(let i=0;i<7;i++){const u=((t*(.7+g*.2)-E.c*.35+g*150)%(E.VW+170)+E.VW+170)%(E.VW+170)-110,x=u+(i*17)%62+Math.sin(t*.03+i)*3,y=E.G-[74,150,118][g]+(i*13)%34+Math.sin(t*.04+i*2)*3;m.drawImage(E.I.sakana,(g*2+(t+i*5>>3&1))*14,0,14,9,Math.round(x),Math.round(y),14,9)}
+  for(let i=-((E.c*.7)%230);i<E.VW;i+=230)m.drawImage(E.I.aq_waku,Math.round(i),E.G-318)},under(E){E.tile(E.b,E.I.far_bank,E.c,E.G-10)},
+ sig(B){B.flat(70);B.pad(B.x-40);const a=B.x,L=620;B.flat(L);B.C.tanks.push([a,a+L]);for(let i=0;i<22;i++)B.orb(a+40+i*26,-70-Math.round(44*Math.sin(i*.42)));for(let i=0;i<4;i++)B.C.hits.push({x:a+150+i*124,y:i%2?-96:-30,y0:i%2?-96:-30,n:'kurage',w:26,h:30,mv:i*1.7,sig:0,hit:0});B.flat(120)}};
+/* ---------- 夜の町：色が全部もどると走れる。集めた光の数だけ、空に星がふえていく ---------- */
+const NIGHT={word:'',amb:[74,82,136],wet:1,spr:'sp_bag',plat:['ita',44],hit:['hako',22,20],roof:['yatai0'],deco:['lamp','tree','bush'],splash:'#bcd4ff',back(E){E.sky('sky_n',1);E.sora();E.city('n',1);E.night();E.wire(1)}};
 /* ---------- 朝の町：色がもどって、箱まで一気に走る ---------- */
 const ASA={word:'',amb:[255,255,255],wet:0,spr:'sp_bag',plat:['ita',44],hit:['hako',22,20],roof:['yatai0'],deco:['bush','tree','bush'],splash:'#dff0ff',day:1};
 /* 色のぬけた町に置いてある物と、もどっていく順番 [名前, 色がもどる絵, 見せる場所]。順番は変えない（部員の端末には「いくつもどったか」だけが残る） */
 const TOWN=[['goal',100],['lamp',182],['tree',206],['bush',196],['vend',302],['store',344],['cho_a',366],['cho_b',402],['cho_a',438],['cho_b',474],['cho_a',510],['school',580],['bush',890],['yatai0',960],['tree',1050],['torii',1070]];
 const BACK=[['青い空',['sky_d'],160],['木のみどり',['tree','bush'],240],['自動販売機',['vend'],316],['ビルの町なみ',['far_d','mid_d'],150],['コンビニ',['store','door'],446],['電車',['car','car_f'],250],['ちょうちん',['cho_a','cho_b'],446],['街灯の明かり',['lamp'],199],['道と川',['ground','bank','far_bank','river'],160],['学校',['school'],730],['お祭りの屋台',['yatai0','torii'],1040],['虹',['niji'],240]];
 /* ================= コースを組む ================= */
-function build(W,x0,lv,kind){const R=Math.random,C={land:[[x0-900,x0]],gaps:[],plats:[],springs:[],pads:[],wires:[],boxes:[],hits:[],orbs:[],swings:[],winds:[],deco:[],poles:[],ropes:[],train:null,end:0};let di=Math.floor(R()*4);
+function build(W,x0,lv,kind){const R=Math.random,C={land:[[x0-900,x0]],gaps:[],plats:[],springs:[],pads:[],wires:[],boxes:[],hits:[],orbs:[],swings:[],winds:[],tanks:[],deco:[],poles:[],ropes:[],train:null,end:0};let di=Math.floor(R()*4);
  const pick=a=>a[Math.floor(R()*a.length)],B={C,x:x0,
   flat(n,deco=0){const L=C.land[C.land.length-1];if(L[1]===B.x)L[1]+=n;else C.land.push([B.x,B.x+n]);if(deco)B.dec(B.x+n/2);B.x+=n},
   gap(n){C.gaps.push([B.x,B.x+n,'water']);B.x+=n},zone(n,t){C.gaps.push([B.x,B.x+n,t]);B.x+=n},
@@ -58,5 +67,6 @@ function build(W,x0,lv,kind){const R=Math.random,C={land:[[x0-900,x0]],gaps:[],p
   smash(){B.flat(30);B.pad(B.x);B.flat(60);const a=B.x;for(let i=0;i<4;i++)B.box(a+i*78,1+i%2,2+i%2);B.flat(340,1)}};
  if(kind==="town"){for(const[n,x]of TOWN)C.deco.push({n,x});B.pole(336);B.pole(556);B.rope(338,554);B.flat(330);for(let i=0;i<7;i++)B.orb(x0+130+i*18,-14);B.pad(x0+150);B.flat(190);}
  else if(kind==='asa'){B.flat(150);P.dash();P.wire();P.dash();B.pad(B.x);B.flat(300);C.deco.push({n:'goal',x:B.x,goal:1});C.goal=B.x+36;B.flat(700);for(let i=0;i<8;i++)B.orb(B.x-920+i*20,-14)}
+ else if(kind==='miseru'){B.flat(110);W.sig(B);B.flat(700)}
  else{B.flat(150);const all=['dash','hop','roof','wire','steps','hurd','smash'];for(let i=6;i>0;i--){const j=Math.floor(R()*(i+1));[all[i],all[j]]=[all[j],all[i]]}const L=all.slice(0,2);L.splice(1,0,'sig');L.forEach(k=>k==='sig'?W.sig(B):P[k]());C.kinds=L;B.flat(230)}
  C.end=kind==='asa'?C.goal-86:B.x-60;const L=C.land[C.land.length-1];if(L[1]===B.x)L[1]+=700;else C.land.push([B.x,B.x+700]);C.wy=wy;return C}
