@@ -22,13 +22,14 @@ button{font-family:var(--ui);cursor:pointer;border:0}
 @media (max-width:350px){.pad{padding:14px 14px 16px}.pad .lr{gap:8px}.pad button{width:72px;height:72px}.pad .jp{width:108px}}
 @media (min-width:800px) and (hover:hover){.pad{display:none}}
 /* ことばの紙（縦書き） */
-#slip{position:absolute;left:0;top:0;writing-mode:vertical-rl;padding:16px 9px;font-size:21px;font-weight:800;line-height:1.2;letter-spacing:.06em;white-space:nowrap;color:var(--ink);background:linear-gradient(#fffdf5,#f6ead0);box-shadow:0 3px 14px #3a2a1040;will-change:transform}
-#slip[hidden]{display:none}
+.slip{position:absolute;left:0;top:0;writing-mode:vertical-rl;padding:16px 9px;font-size:21px;font-weight:800;line-height:1.2;letter-spacing:.06em;white-space:nowrap;color:var(--ink);background:linear-gradient(#fffdf5,#f6ead0);box-shadow:0 3px 14px #3a2a1040;will-change:transform}
+.slip[hidden]{display:none}
 /* 拾ったことば */
 #word{position:absolute;left:0;right:0;top:20%;text-align:center;font-size:clamp(34px,9.6vw,60px);font-weight:800;letter-spacing:.06em;line-height:1.3;text-shadow:0 0 26px #ffc96a99,0 2px 10px #04050c;pointer-events:none;opacity:0}
 #word i{font-style:normal;opacity:0;display:inline-block}
 #word.on{opacity:1}#word.on i{animation:wi .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*.07s)}
-#word.off{opacity:0;transition:opacity .6s}
+#word small{display:block;margin-top:8px;font-size:clamp(17px,4.8vw,24px);font-weight:700;letter-spacing:.05em;opacity:0}#word.on small{animation:wi .7s .75s forwards}
+#word.off{opacity:0;transition:opacity .6s}#word.off i,#word.off small{opacity:1}
 @keyframes wi{from{opacity:0;transform:translateY(12px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 /* はじめ・おわり */
 .ov{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(7vh + env(safe-area-inset-top)) 16px calc(38px + env(safe-area-inset-bottom));text-align:center}
@@ -36,9 +37,16 @@ button{font-family:var(--ui);cursor:pointer;border:0}
 .ov h1{margin:0;font-size:clamp(32px,10.4vw,60px);font-weight:800;letter-spacing:.08em;line-height:1.3}
 .ov h1,.ov p{white-space:nowrap}
 .ov p{margin:10px 0 0;font-size:clamp(16px,4.9vw,20px);letter-spacing:.06em}
-#o0{color:#2a2118}#o1{color:var(--ink);background:linear-gradient(#fff6e4d9,#fff6e400 56%)}
-#o1 h1{font-size:clamp(32px,8.8vw,54px)}
+#o0{color:#2a2118}
+.low{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
+.who{display:flex;gap:10px}.who button{padding:6px 8px;border-radius:14px;background:none;opacity:.5;transition:opacity .2s}.who button[aria-pressed=true]{opacity:1;background:#fffdf5b0}.who canvas{display:block;width:80px;height:76px;image-rendering:pixelated}
+#o1,#o2{color:var(--ink);background:#fff3dcf0;touch-action:auto;overflow:auto}
+.fin{width:min(440px,100%)}.fin h1{font-size:clamp(27px,7.6vw,44px);line-height:1.35}.fin h1 span{display:block}.fin h1 i{display:block;font-style:normal;font-size:.7em;line-height:1.3;opacity:.6}
+#o1 p{margin-top:20px;font-size:clamp(15px,4.4vw,19px)}#o2 p{white-space:normal;font-size:21px;line-height:1.7;margin-top:24px}
+textarea:focus-visible{outline:3px solid #e0a94e}
+textarea{width:100%;margin-top:14px;padding:14px 16px;border:0;border-radius:4px;resize:none;font:700 19px/1.6 var(--ui);color:var(--ink);background:#fffdf5;box-shadow:0 3px 16px #3a2a1033;-webkit-user-select:text;user-select:text}
 .btn{width:min(360px,100%);min-height:66px;border-radius:99px;font-size:23px;font-weight:800;letter-spacing:.14em;color:var(--ink);background:var(--gold);box-shadow:0 6px 22px #04050c44}
+.btn.sub{min-height:52px;font-size:19px;color:var(--ink);background:none;box-shadow:inset 0 0 0 1.5px #1a141088}.btn:disabled{opacity:.55;box-shadow:none}
 .menu .pad{visibility:hidden}
 #fade{position:absolute;inset:0;background:#04050c;opacity:0;pointer-events:none}
 button:focus-visible{outline:3px solid #ffd896;outline-offset:2px}
@@ -46,142 +54,13 @@ button:focus-visible{outline:3px solid #ffd896;outline-offset:2px}
 </head>
 <body class="menu">
 <div class="wrap">
- <div class="stage" id="stage"><canvas id="cv"></canvas><div id="slip">真夜中のコンビニ</div><div id="word" aria-live="polite"></div><div id="fade"></div></div>
+ <div class="stage" id="stage"><canvas id="cv"></canvas><div class="slip" id="s0"></div><div class="slip" id="s1"></div><div id="word" aria-live="polite"></div><div id="fade"></div></div>
  <div class="pad"><div class="lr"><button id="bl" aria-label="左"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="br" aria-label="右"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><button class="jp" id="bj">ジャンプ</button></div>
 </div>
-<div class="ov on" id="o0"><div><h1>アイデア大冒険</h1><p>ことばを拾うと、世界が変わる</p></div><button class="btn" id="start">スタート</button></div>
-<div class="ov" id="o1"><div><h1>朝になった</h1><p>真夜中のコンビニを、通りぬけた</p></div><button class="btn" id="again">もう一回</button></div>
-<script>
-(async()=>{
-const P=(()=>{try{return parent!==window&&parent.IB?parent:null}catch(e){return null}})();
-const $=s=>document.querySelector(s),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
-/* ---------- 音（IDEA BOX の中なら、そちらの音量に従う） ---------- */
-let AC=null;
-const tone=(t,f0,f1,d,v,w=0)=>{try{if(P&&P.IB.tone){w?setTimeout(()=>P.IB.tone(t,f0,f1,d,v),w*1000):P.IB.tone(t,f0,f1,d,v);return}
- AC=AC||new (window.AudioContext||webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+w;o.type=t;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+d)}catch(e){}};
-/* ---------- 絵 ---------- */
-const I={},A=await (await fetch('img/atlas.json')).json();
-await Promise.all('sky_n sky_d far_n far_d mid_n mid_d wire ground bank far_bank rail store door lamp hang vend tray_a tray_b truck wheel bins bush c_gear'.split(' ').map(n=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=`img/${n}.webp`;I[n]=i})));
-const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16);
-/* 光の形。明るさを数段に分け、段のさかいを市松のあみでつなぐ（ドット絵の光） */
-function light(w,h,rgb,f,n=5){const c=mk(w,h),x=c.getContext('2d'),d=x.createImageData(w,h);for(let y=0;y<h;y++)for(let i=0;i<w;i++){const v=clamp(f(i+.5,y+.5),0,1)*n,q=Math.min(n,Math.floor(v)+(v%1>BAY[(y%4)*4+i%4]?1:0))/n,k=(y*w+i)*4;d.data[k]=rgb[0]*q;d.data[k+1]=rgb[1]*q;d.data[k+2]=rgb[2]*q;d.data[k+3]=255}x.putImageData(d,0,0);return c}
-const cone=(w,h,top,rgb)=>light(w,h,rgb,(x,y)=>{const t=y/h,hw=lerp(top,w/2-3,t),e=Math.abs(x-w/2)/hw;return e>1?0:(1-e*e*.75)*(1-.28*t)});
-const WN=mk(256,170);{const x=WN.getContext('2d');x.drawImage(I.wire,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#0b1028';x.fillRect(0,0,256,170)}
-const orb=(w,h,rgb,p=1)=>light(w,h,rgb,(x,y)=>{const a=(x-w/2)/(w/2),b=(y-h/2)/(h/2),r=Math.sqrt(a*a+b*b);return r>1?0:Math.pow(1-r,p)});
-const LT={lamp:cone(112,112,7,[255,206,128]),hang:cone(116,122,8,[255,222,150]),glow:orb(150,100,[120,86,44]),
- store:light(300,120,[176,150,104],(x,y)=>{const e=Math.max(0,Math.abs(x-150)-96)/54,t=y/120;return e>1?0:(1-e)*(1-e)*(.55+.45*t)}),
- vend:orb(90,84,[130,144,170],.9),head:light(150,120,[255,236,184],(x,y)=>{const t=x/150,hw=6+52*Math.min(1,t*1.5),e=Math.abs(y-60)/hw;return e>1?0:(1-e*e*.7)*(1-Math.pow(t,3))}),
- body:orb(170,130,[176,140,92],.7),tail:orb(50,40,[255,70,50]),you:orb(76,76,[96,92,110],.8)};
-/* ---------- 場面（x は1ドット。y は地面が0、上がマイナス） ---------- */
-const LAND=[[-300,470],[640,1010],[1670,2300]],SX=690,LAMP=[[456,1],[1772,1]],HANG=584,VX=897,STAR=[...Array(26)].map((_,i)=>[(i*97.3)%1,(i*61.7+i*i*3.1)%150,i%5]);STAR.forEach((s,i)=>s[0]=((i*.6180339+.07)%1));
-const TR=[[506,-12],[558,-26],[610,-14],...[-8,-20,-32,-20,-34,-44,-30,-16,-30,-18,-6].map((y,i)=>[1048+58*i,y])].map(([x,y],i)=>({x,y,i,on:0,a:0,b:0,img:i%2?'tray_b':'tray_a'}));
-let pl,cam,st='menu',t=0,night=0,ring=-1,dawn=0,truck,parts=[],door=0,fade=0,cp=0,shake=0,got=false,endT=0;
-function reset(){pl={x:60,y:0,vx:0,vy:0,on:true,f:1,coy:0,buf:0,run:0,land:0,dead:0};cam=0;night=0;ring=-1;dawn=0;got=false;parts=[];door=0;cp=60;endT=0;resetTruck();$('#slip').hidden=false;$('#word').className='';TR.forEach(p=>{p.on=0;p.a=0})}
-const resetTruck=()=>{truck={x:1032,v:0,go:0,w:0}};
-const land=x=>LAND.some(([a,b])=>x>=a&&x<=b);
-/* またたく明かり：2.4秒つく → 0.7秒ちらつく → 0.9秒消える */
-const blink=()=>{const c=t%236;return c<144?1:c<184?(Math.floor(c/5)%2?.35:1):0},solidB=()=>t%236<184;
-/* ---------- 入力 ---------- */
-const K={l:0,r:0,j:0};let jp=0;
-const hold=(id,k)=>{const b=$(id),on=e=>{e.preventDefault();K[k]=1;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}},off=()=>{K[k]=0;b.classList.remove('on')};b.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,off))};
-hold('#bl','l');hold('#br','r');hold('#bj','j');
-const key=v=>e=>{const k=e.key;if(k==='ArrowLeft'||k==='a')K.l=v;else if(k==='ArrowRight'||k==='d')K.r=v;else if((k===' '||k==='ArrowUp'||k==='w'||k==='z')&&st!=='menu'&&st!=='end'){K.j=v;e.preventDefault()}};
-addEventListener('keydown',key(1));addEventListener('keyup',key(0));addEventListener('blur',()=>{K.l=K.r=K.j=0});
-/* ---------- 動き ---------- */
-const dust=(x,y,n,c='#cbbfa8')=>{for(let i=0;i<n;i++)parts.push({x:x+(Math.random()-.5)*8,y,vx:(Math.random()-.5)*1.3,vy:-Math.random()*.8,l:14+Math.random()*10,c,g:.03})};
-function grab(){got=true;st='word';ring=0;$('#slip').hidden=true;pl.vx=0;const w=$('#word');w.innerHTML=[...'真夜中のコンビニ'].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join('');w.className='on';
- tone('sine',196,392,1.1,.10);tone('triangle',392,392,.9,.05,.18);tone('triangle',494,494,.9,.05,.32);tone('triangle',587,587,1.4,.06,.46);
- for(let i=0;i<26;i++)parts.push({x:252+(Math.random()-.5)*10,y:-Math.random()*70,vx:(Math.random()-.5)*2.4,vy:-Math.random()*1.8,l:40+Math.random()*30,c:'#fff3d0',g:.015})}
-function step(){t++;parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.l--});parts=parts.filter(p=>p.l>0);
- if(st==='word'){ring+=1.2+ring*.045;night=1;if(ring>620){ring=-1;st='play';setTimeout(()=>$('#word').className='off',500)}}
- // 足場：光が当たっている間だけある
- for(const p of TR){let on=p.i===0?1:p.i<3?solidB():p.x>truck.x-116&&p.x<truck.x+116;on=night&&on?1:0;if(on&&!p.on&&Math.abs(p.x-pl.x)<150){p.b=1;tone('sine',760+p.i*22,900+p.i*22,.09,.025)}p.on=on;p.a+=(on-p.a)*.3;p.b*=.86}
- if(truck.go){truck.w++;if(truck.w>46){truck.v=Math.min(1.28,truck.v+.03);if(truck.x>1690)truck.v=2.4;truck.x+=truck.v}}
- else if(pl.x>952&&night){truck.go=1;tone('square',392,392,.12,.03);tone('square',392,392,.22,.03,.2)}
- const near=Math.abs(pl.x-(SX+A.door[0]+15))<46&&night?1:0;if(near&&door<.02){[659,523,587,784].forEach((f,i)=>tone('triangle',f,f,.34,.045,i*.17))}door+=(near-door)*.14;
- if(pl.dead){pl.dead++;fade=pl.dead<22?pl.dead/22:pl.dead<34?1:Math.max(0,1-(pl.dead-34)/18);if(pl.dead===28){pl.x=cp;pl.y=0;pl.vx=pl.vy=0;pl.on=true;pl.f=1;resetTruck();cam=clamp(cp-VW*.36,0,1e4)}if(pl.dead>52){pl.dead=0;fade=0}if(pl.dead&&pl.dead<28)pl.y+=1;return}
- const go=st==='play'?(K.r?1:0)-(K.l?1:0):st==='end'?(pl.x<1905?.6:0):0,ac=pl.on?.16:.11;
- if(go){pl.vx=clamp(pl.vx+go*ac,-1.5,1.5);if(st==='end')pl.vx=Math.min(pl.vx,.9);pl.f=go>0?1:-1}else pl.vx*=pl.on?.76:.86;if(Math.abs(pl.vx)<.04)pl.vx=0;
- const J=st==='play'&&K.j;if(J&&!jp)pl.buf=8;jp=J;if(pl.buf)pl.buf--;if(pl.on)pl.coy=7;else if(pl.coy)pl.coy--;
- if(pl.buf&&pl.coy){pl.vy=-5.1;pl.buf=pl.coy=0;pl.on=false;pl.ride=null;dust(pl.x,0+pl.y,4);tone('triangle',330,620,.12,.05)}
- if(!J&&pl.vy<-1.9&&st==='play')pl.vy=-1.9;
- pl.vy=Math.min(pl.vy+.27,6);const oy=pl.y;pl.x=Math.max(8,pl.x+pl.vx);pl.y+=pl.vy;
- let on=false;if(land(pl.x)&&oy<=.01&&pl.y>=0){pl.y=0;on=true}else if(!on)for(const p of TR)if(p.on&&Math.abs(pl.x-p.x)<24&&oy<=p.y+.01&&pl.y>=p.y){pl.y=p.y;on=true;if(!pl.on)p.b=-1}
- // 岸のかべ
- if(pl.y>1)for(const[a,b]of LAND){if(pl.x>a-7&&pl.x<a+20)pl.x=a-7;if(pl.x<b+7&&pl.x>b-20)pl.x=b+7}
- if(on){if(!pl.on&&pl.vy>1.5){pl.land=7;dust(pl.x,pl.y,5);tone('sine',150,80,.07,.05)}pl.vy=0;if(pl.y===0&&pl.x>640&&cp<700)cp=700;if(pl.y===0&&pl.x>940&&pl.x<1000)cp=940;if(pl.y===0&&pl.x>380&&pl.x<470&&got)cp=Math.max(cp,436)}pl.on=on;if(pl.land)pl.land--;
- const r0=Math.floor(pl.run);if(on)pl.run+=Math.abs(pl.vx)*.115;if(on&&Math.floor(pl.run)!==r0&&Math.floor(pl.run)%3===0){tone('sine',110,70,.04,.022);dust(pl.x-6*pl.f,pl.y,1)}
- if(pl.y>30){pl.dead=1;tone('sine',300,60,.4,.07);for(let i=0;i<18;i++)parts.push({x:pl.x+(Math.random()-.5)*12,y:28,vx:(Math.random()-.5)*2.2,vy:-1.4-Math.random()*2.2,l:36,c:'#bcd4ff',g:.12})}
- if(!got&&pl.x>238)grab();
- dawn=clamp((pl.x-1690)/140,0,1);if(st==='play'&&pl.x>1850){st='end';tone('triangle',523,523,.5,.05);tone('triangle',659,659,.5,.05,.16);tone('triangle',784,784,1.2,.06,.32)}
- if(st==='end'&&++endT===70){$('#o1').classList.add('on');document.body.classList.add('menu')}
- const want=clamp(pl.x-VW*(.40-.06*pl.f)+pl.vx*6,0,1e4);cam+=(want-cam)*.09}
-/* ---------- 描く ---------- */
-let WY=0,VW=170,VH=296,G=230,dot=2,M,m,B,b,L,l,Q,q,Z,z;
-const cv=$('#cv'),out=cv.getContext('2d');
-function fit(){const s=$('#stage'),w=s.clientWidth,h=s.clientHeight,d=window.devicePixelRatio||1,k=Math.max(1,Math.round(Math.min(w/165,h/225)*d));dot=k/d;VW=Math.min(520,Math.ceil(w/dot));VH=Math.ceil(h/dot);G=VH-Math.min(66,Math.round(VH*.24));WY=G-(VH<260?116:150);
- cv.width=VW;cv.height=VH;cv.style.width=VW*dot+'px';cv.style.height=VH*dot+'px';[M,B,L,Q,Z]=[0,0,0,0,0].map(()=>mk(VW,VH));[m,b,l,q,z]=[M,B,L,Q,Z].map(c=>{const x=c.getContext('2d');x.imageSmoothingEnabled=false;return x})}
-const tile=(x,img,off,y,w=img.width)=>{for(let i=-((off%w)+w)%w;i<VW;i+=w)x.drawImage(img,Math.round(i),y)};
-const col=(a,c,k)=>`rgb(${a.map((v,i)=>Math.round(lerp(v,c[i],k))).join()})`;
-function scene(N){ // N=1 夜の世界 / 0 まだ色のない昼
- const c=Math.round(cam),dw=N?dawn:1,X=x=>Math.round(x-c),sy=G-250;
- // 空と遠くの町（夜の上に朝を重ねる）
- const bg=(s,al)=>{m.globalAlpha=al;for(let x=0;x<VW;x+=8)m.drawImage(I['sky_'+s],0,0,8,320,x,0,8,G+20);if(s==='n')for(const[a,y,k]of STAR){if((t+k*40)%260<14)continue;m.fillStyle=k?'#9fb3e6':'#fff6df';m.globalAlpha=al*(k?.55:.95);m.fillRect(Math.round(a*VW),y,1,1)}m.globalAlpha=al;tile(m,I['far_'+s],c*.15,G-128);tile(m,I['mid_'+s],c*.36+90,G-92);m.globalAlpha=1};
- if(dw<1)bg('n',1);if(dw>0)bg('d',dw);tile(m,WN,c*.7,WY);if(dw>0){m.globalAlpha=dw;tile(m,I.wire,c*.7,WY);m.globalAlpha=1}
- // 手前の世界（明るい所の色で描いてから、夜の暗さを掛ける）
- b.globalCompositeOperation='source-over';b.clearRect(0,0,VW,VH);
- for(const[a,e]of[[470,640],[1010,1670]])if(X(e)>-5&&X(a)<VW+5){b.save();b.beginPath();b.rect(X(a),0,X(e)-X(a),VH);b.clip();tile(b,I.far_bank,c,G-18);tile(b,I.rail,c,G-18);b.restore()}
- if(X(truck.x)>-140&&X(truck.x)-112<VW){const tx=X(truck.x)-110,ty=G-64+(truck.v&&t%14<7?0:1);b.drawImage(I.truck,tx,ty);const w=Math.floor(truck.x/5)%4;for(const wx of[14,82])b.drawImage(I.wheel,(w+4)%4*18,0,18,18,tx+wx,G-22,18,18)}
- b.drawImage(I.bush,X(300),G-26);b.drawImage(I.bush,X(1700),G-26);b.drawImage(I.bush,X(1840),G-26);b.drawImage(I.bush,X(110),G-26);
- b.drawImage(I.store,X(SX),G-104);{const dx=X(SX+A.door[0]),k=Math.round(door*13);b.drawImage(I.door,dx-k,G-64);b.drawImage(I.door,dx+15+k,G-64)}
- b.drawImage(I.bins,X(SX+150),G-24);b.drawImage(I.vend,X(VX),G-52);
- for(const[x]of LAMP)b.drawImage(I.lamp,X(x-26),G-118);
- b.fillStyle='#3a3944';b.fillRect(X(HANG),0,1,Math.max(0,G-122));b.drawImage(I.hang,X(HANG-13),G-122);
- for(const[a,e]of LAND){const x0=Math.max(X(a),-100),x1=Math.min(X(e),VW+4);if(x1<0||x0>VW)continue;b.save();b.beginPath();b.rect(x0,G,x1-x0,VH);b.clip();tile(b,I.ground,c,G);b.restore();if(X(e)<VW+12)b.drawImage(I.bank,X(e)-10,G);if(X(a)>-12){b.save();b.scale(-1,1);b.drawImage(I.bank,-X(a)-10,G);b.restore()}}
- for(const p of TR){const x=X(p.x)-19;if(x<-40||x>VW)continue;b.globalAlpha=N?Math.max(.13,p.a):.5;b.drawImage(I[p.img],x,G+p.y-Math.round(p.b*3));b.globalAlpha=1}
- // 部員
- if(!(pl.dead>27&&t%6<3)&&pl.dead<28){const F=A.f,k=!pl.on?(pl.vy<.4?F.up[0]:F.down[0]):pl.land?F.land[0]:Math.abs(pl.vx)>.15?F.run[0]+Math.floor(pl.run)%6:t%170<7?F.blink[0]:F.idle[0]+(Math.floor(t/26)%2),px=X(pl.x),py=G+Math.round(pl.y)+1-A.h+1;b.save();b.translate(px,py);b.scale(pl.f,1);b.drawImage(I.c_gear,k*A.w,0,A.w,A.h,-20,0,A.w,A.h);b.restore()}
- for(const p of parts){b.fillStyle=p.c;const s=p.l>16?2:1;b.fillRect(X(p.x),G+Math.round(p.y),s,s)}
- // 暗さと明かり
- if(dw<1){const Li=(im,x,y,a=1,cc=l)=>{if(x>VW||x+im.width<0)return;cc.globalAlpha=a*(1-dawn);cc.drawImage(im,Math.round(x),Math.round(y));cc.globalAlpha=1};
-  l.globalCompositeOperation='source-over';l.fillStyle=col([54,60,112],[255,244,228],dawn);l.fillRect(0,0,VW,VH);l.globalCompositeOperation='lighter';const bl=blink();
-  const all=(cc,k)=>{Li(LT.lamp,X(LAMP[0][0]-56),G-108,k,cc);Li(LT.hang,X(HANG-58),G-111,k*bl,cc);Li(LT.store,X(SX-48),G-92,k,cc);Li(LT.vend,X(VX-34),G-76,k*.8,cc);Li(LT.lamp,X(LAMP[1][0]-56),G-108,k,cc);
-   if(truck.x<1900){Li(LT.head,X(truck.x)-4,G-28-60,k*(truck.go&&truck.w<10&&truck.w%6<3?.4:1),cc);Li(LT.body,X(truck.x)-140,G-96,k*.9,cc)}};
-  all(l,1);Li(LT.you,X(pl.x)-38,G+pl.y-54,.8);Li(LT.tail,X(truck.x)-136,G-46,.8);
-  l.fillStyle=`rgba(224,214,190,${1-dawn})`;l.fillRect(X(SX)+7,G-66,190,60);l.fillRect(X(SX)+86,G-95,34,19);l.fillRect(X(VX)+3,G-48,19,25);
-  q.globalCompositeOperation='copy';q.drawImage(B,0,0);b.globalCompositeOperation='multiply';b.drawImage(L,0,0);b.globalCompositeOperation='destination-in';b.drawImage(Q,0,0);b.globalCompositeOperation='source-over';
-  m.drawImage(B,0,0);m.globalCompositeOperation='lighter';all(m,.17);
-  // 明かりのもとと虫
-  const pt=(x,y,w,h,cc,a=1)=>{m.fillStyle=cc;m.globalAlpha=a*(1-dawn);m.fillRect(x,y,w,h)};pt(X(LAMP[0][0])-7,G-108,14,2,'#fff1c0');pt(X(LAMP[1][0])-7,G-108,14,2,'#fff1c0');pt(X(HANG)-5,G-112,10,4,'#ffe9b0',bl);pt(X(truck.x)-6,G-29,5,5,'#fff0c4');pt(X(truck.x)-110,G-26,3,5,'#ff5a44');
-  for(let i=0;i<5;i++){const a=t*.05+i*2.1,lx=i<3?LAMP[0][0]:HANG;pt(X(lx+Math.sin(a*1.3)*(9+i*3)),G-98+Math.round(Math.cos(a*1.7+i)*8),1,1,'#fff6d8',i<3?.9:bl)}
-  m.globalAlpha=1;m.globalCompositeOperation='source-over'}
- else m.drawImage(B,0,0);
- // 雨あがりの地面と水路に、上の景色が映る
- const rf=(x0,x1,y0,y1,base,sc,al,am)=>{x0=Math.max(0,x0);x1=Math.min(VW,x1);if(x1<=x0)return;for(let y=y0;y<y1&&y<VH;y++){const s=Math.round(base-(y-y0)*sc)-1;if(s<0)break;const o=Math.round(Math.sin(y*.9+t*.045)*am*(.4+(y-y0)/40));m.globalAlpha=al*(1-(y-y0)/(y1-y0)*.55);m.drawImage(M,x0,s,x1-x0,1,x0+o,y,x1-x0,1)}m.globalAlpha=1};
- for(const[a,e]of[[470,640],[1010,1670]]){const x0=Math.max(0,X(a)),x1=Math.min(VW,X(e));if(x1<=x0)continue;const wy=G+15;m.fillStyle=N?col([10,14,38],[120,150,180],dawn):'#9db4c4';m.fillRect(x0,wy,x1-x0,VH-wy);m.save();m.beginPath();m.rect(x0,wy,x1-x0,VH);m.clip();rf(x0,x1,wy,VH,G+14,1.5,.62,2.2);m.restore();m.fillStyle='#dfe9ff';for(let i=0;i<9;i++){const y=wy+3+i*5,x=((i*53+Math.floor(t/7)*(i%2?1:-1)-c)%190+190)%190;if(x+x0<x1-8){m.globalAlpha=.22;m.fillRect(Math.round(x+x0),y,5+i%4*2,1)}}m.globalAlpha=1}
- if(N&&dawn<1)for(const[a,e]of LAND){const k=(1-dawn);rf(X(a),X(e)-1,G+3,G+14,G-1,2.6,.26*k,.6);rf(X(a),X(e)-1,G+22,VH,G-4,2.1,.30*k,1.6)}
-}
-function render(){const p=ring>=0||!night;
- if(p){scene(0);m.globalCompositeOperation='color';m.globalAlpha=.86;m.fillStyle='#c9ab7c';m.fillRect(0,0,VW,VH);m.globalCompositeOperation='screen';m.globalAlpha=.62;m.fillStyle='#d8c6a6';m.fillRect(0,0,VW,VH);m.globalAlpha=1;m.globalCompositeOperation='source-over';z.globalCompositeOperation='copy';z.drawImage(M,0,0);z.globalCompositeOperation='source-over'}
- if(night){scene(1)}
- out.imageSmoothingEnabled=false;
- if(night)out.drawImage(M,0,0);
- if(p){if(ring>=0){const cx=252-cam,cy=G-34;z.globalCompositeOperation='destination-out';z.beginPath();for(let y=-Math.ceil(ring);y<=ring;y+=2){const w=Math.sqrt(Math.max(0,ring*ring-y*y))+Math.sin(y*.13+ring*.05)*5;z.rect(Math.round(cx-w),Math.round(cy+y),Math.round(w*2),2)}z.fill();z.globalCompositeOperation='source-over'}out.drawImage(Z,0,0);
-  if(ring>=0){out.fillStyle='#fff0c0';const cx=252-cam,cy=G-34;for(let i=0;i<140;i++){const a=i/140*6.283,r=ring+Math.sin(i*7.7)*4;out.globalAlpha=.75;out.fillRect(Math.round(cx+Math.cos(a)*r),Math.round(cy+Math.sin(a)*r),i%3?1:2,i%3?1:2)}out.globalAlpha=1}}
- $('#fade').style.opacity=fade;
- const s=$('#slip');if(!s.hidden){const w=s.offsetWidth,h=s.offsetHeight,ox=($('#stage').clientWidth-VW*dot)/2;s.style.transform=`translate(${(252-Math.round(cam))*dot+ox-w/2}px,${(G-10)*dot-h+Math.sin(t*.035)*5}px) rotate(${Math.sin(t*.028)*1.6}deg)`}}
-/* ---------- くり返し（見えないときは止める） ---------- */
-let raf=0,last=0,ac=0;
-function loop(ts){raf=requestAnimationFrame(loop);if(!last)last=ts;ac+=Math.min(80,ts-last);last=ts;let n=0;while(ac>=16.6){step();ac-=16.6;n++}if(n)render()}
-const run=()=>{if(!raf){last=0;raf=requestAnimationFrame(loop)}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;K.l=K.r=K.j=0}else run()});
-addEventListener('resize',()=>{fit();render()});
-const begin=()=>{reset();st='play';document.body.classList.remove('menu');$('#o0').classList.remove('on');$('#o1').classList.remove('on')};
-$('#start').onclick=begin;$('#again').onclick=begin;
-fit();reset();run();
-window.__bk={st:()=>({x:pl.x,y:pl.y,on:pl.on,st,night,dawn,dead:pl.dead,truck:truck.x,cp,VW,VH,G,dot,t}),warp:(x,y=0)=>{got=true;night=1;ring=-1;$('#slip').hidden=true;st='play';pl.x=x;pl.y=y;pl.vx=pl.vy=0;pl.on=true;cam=Math.max(0,x-VW*.36)},K,TR,step,render};
-})();
-</script>
+<div class="ov on" id="o0"><div><h1>アイデア大冒険</h1><p>ことばを拾うと、世界が変わる</p></div><div class="low"><div class="who" id="who"></div><button class="btn" id="start">スタート</button></div></div>
+<div class="ov" id="o1"><div class="fin"><h1><span id="w0"></span><i>×</i><span id="w1"></span></h1><p>このふたつを合わせたら、何ができる？</p><textarea id="ta" maxlength="100" rows="3" aria-label="思いついたこと"></textarea></div><div class="low"><button class="btn" id="post" disabled>箱に入れる</button><button class="btn sub" id="again">もう一回</button></div></div>
+<div class="ov" id="o2"><div class="fin"><h1>箱に入れました</h1><p id="done"></p></div><button class="btn" id="again2">もう一回</button></div>
+<script src="worlds.js"></script>
+<script src="game.js"></script>
 </body>
 </html>

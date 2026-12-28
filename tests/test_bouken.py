@@ -1,27 +1,46 @@
-"""アイデア大冒険（試作）：自動で最後まで走れる・落ちても戻って立てる・ボタンで動く・画面からはみ出さない"""
+"""アイデア大冒険：3つの世界を自動で走りぬける・分かれ道で選べる・落ちても戻って立てる・最後にアイデアを箱に入れられる・はみ出さない"""
 import asyncio, ibtest
 from playwright.async_api import async_playwright
 U = ibtest.U.replace('index.html', 'games/bouken/index.html')
-BOT = '''()=>{const k=__bk,K=k.K;let n=0,die=0,was=0,hold=0,tg=0;const LAND=[[-300,470],[640,1010],[1670,2300]];
- while(n<6000){n++;const s=k.st();if(s.st==='end')break;if(s.dead&&!was)die++;was=s.dead;const L=LAND.find(a=>s.x>=a[0]-8&&s.x<=a[1]+8&&s.y>=-.1),T=k.TR.filter(p=>p.x>s.x+22)[0],c=k.TR.find(p=>Math.abs(p.x-s.x)<24);
-  let r=1,j=0;if(s.on){const e=L?L[1]:c?c.x+19:1e9;if(e<1700&&s.x>e-9){const g=LAND.find(a=>a[0]>s.x&&a[0]-e<34);if(g||(T&&T.on&&(T.i<1||T.i>2||s.t%236<100))){hold=26;tg=g?g[0]+14:T.x}else r=0}}
-  if(hold>0){hold--;j=1}if(!s.on)r=s.x<tg-4?1:0;K.r=r;K.j=j;k.step()}K.r=K.j=0;return {sec:n/60,die,st:k.st().st}}'''
-async def one(b, vp):
-    c, pg, e = await ibtest.mk(b, 'u1', [], vp=vp); await pg.goto(U); await pg.wait_for_function('window.__bk', timeout=30000)
-    over = "[...document.querySelectorAll('.on h1,.on p,.on .btn,.pad button')].filter(x=>{const r=x.getBoundingClientRect();return r.width&&(r.left<0||r.right>innerWidth+.5||r.bottom>innerHeight+.5)}).length"
-    assert await pg.evaluate(over) == 0, ('はみ出し', vp)
-    await pg.click('#start')
-    if vp[0] < 800:                                            # 本物のボタンを押して右へ動く
-        q = await pg.locator('#br').bounding_box(); await pg.mouse.move(q['x'] + 20, q['y'] + 20); await pg.mouse.down(); await pg.wait_for_function('__bk.st().x>75', timeout=15000); await pg.mouse.up()
-        assert await pg.evaluate('__bk.K.r') == 0
-    r = await pg.evaluate(BOT); assert r['st'] == 'end' and r['die'] == 0 and r['sec'] < 40, (vp, r)
-    await pg.wait_for_selector('#o1.on', timeout=20000); assert await pg.evaluate(over) == 0; await pg.click('#again')
+BOT = r"""(w0)=>{const k=__bk,K=k.K,R={};for(const w of w0){k.warp(w,340);let n=0,die=0,was=0,h=0,tg=0,lg=[],px=0,stuck=0,maxs=0;
+ while(n<9000){n++;const s=k.st();if(s.st!=='play'||s.w!==w)break;if(s.dead&&!was){die++;lg.push([s.x|0,n])}was=s.dead;let r=1,j=0;
+  const L=k.land().find(a=>s.x>=a[0]-8&&s.x<=a[1]+8&&s.y>=-.1),P=k.plats(),c=P.find(p=>Math.abs(p.x-s.x)<p.w/2+5&&Math.abs(p.y-s.y)<2);
+  if(w==='conv'){const T=P.filter(p=>p.x>s.x+22)[0];if(s.on){const e=L?L[1]:c?c.x+19:1e9;if(e<1700&&s.x>e-9){const g=k.land().find(a=>a[0]>s.x&&a[0]-e<34);if(g||(T&&T.on&&(T.i<1||T.i>2||s.t%236<100))){h=26;tg=g?g[0]+14:T.x}else r=0}}if(h>0){h--;j=1}if(!s.on)r=s.x<tg-4?1:0}
+  if(w==='rain'){const C=k.WORLDS.rain.COL,e=L?L[1]:c?c.x+c.w/2:1e9,q=C.find(q=>q.x+q.w>s.x-4&&q.x<s.x+90),wall=s.x>930&&s.x<1000;if(s.on){if(e<1700&&s.x>e-9){if(e<500||!q||q.k===undefined||((s.t+q.k)%220<60))h=1;else r=0}else if(wall&&s.x>950){h=1;r=0}else h=0}else{const v=C.find(q=>s.x>q.x+14&&s.x<q.x+q.w);if(v&&s.y>-105&&(v.a>.4))r=0}
+   if(h){j=1;const p=P.find(p=>Math.abs(p.x-s.x)<8&&s.y<p.y&&s.y>-90);if(p&&!s.on){r=0;if(s.y<p.y-8)j=0}}}
+  if(w==='lib'){const b=P.find(p=>!p.lad&&p.x-s.x>8&&p.x-s.x<34&&Math.abs(p.y-s.y)<8),l=k.WORLDS.lib.LD,o=k.WORLDS.lib.HS.find(x=>x>s.x&&x-s.x<16);if(s.on){if(c&&c.lad){r=0;if(o||s.lad>=1437){h=22;if(s.lad>=1437)r=1}}else if(s.y===0&&s.x>860&&s.x<1484){if(s.x<898)r=1;else if(s.x>912)r=0;else r=0;if(s.x>=892&&s.x<=915&&l.st===0)h=24;if(s.x>915)r=-1}else if(b)h=14}
+   else if(s.y<-1&&s.x>880&&s.x<960&&l.st===0)r=s.x<930?1:0;if(h){h--;j=1}}
+  K.r=r===1?1:0;K.l=r===-1?1:0;K.j=j;k.step();if(Math.abs(s.x-px)<.2)stuck++;else stuck=0;maxs=Math.max(maxs,stuck);px=s.x}
+ const s=k.st();R[w]={sec:+(n/60).toFixed(1),die,lg:lg.slice(0,6),end:s.w!==w||s.st!=='play',x:s.x|0,y:s.y|0,maxs}}K.r=K.l=K.j=0;return R}"""
+OVER = "[...document.querySelectorAll('.on h1,.on p,.on .btn,.on textarea,.on .who button,body:not(.menu) .pad button,#word.on')].filter(x=>{const r=x.getBoundingClientRect();return r.width&&(r.left<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5)}).map(x=>x.id||x.textContent)"
+async def page(b, vp):
+    c, pg, e = await ibtest.mk(b, 'u1', [], vp=vp); await pg.goto(U); await pg.wait_for_function('window.__bk', timeout=30000); return c, pg, e
+async def worlds(b):
+    c, pg, e = await page(b, (390, 844)); await pg.click('#start')
+    for w in ('conv', 'rain', 'lib'):
+        r = (await pg.evaluate(BOT, [w]))[w]; assert r['end'] and r['die'] == 0 and r['sec'] < 45, (w, r)
     # 水路に落ちたら、手前の岸に戻って立つ
-    s = await pg.evaluate("(()=>{__bk.warp(460);for(let i=0;i<5;i++)__bk.step();__bk.K.r=1;for(let i=0;i<70;i++)__bk.step();const d=__bk.st().dead;__bk.K.r=0;for(let i=0;i<120;i++)__bk.step();return {d,...__bk.st()}})()")
+    s = await pg.evaluate("(()=>{const k=__bk;k.warp('conv',460);k.step();k.K.r=1;for(let i=0;i<70;i++)k.step();const d=k.st().dead;k.K.r=0;for(let i=0;i<120;i++)k.step();return {d,...k.st()}})()")
     assert s['d'] and not s['dead'] and s['on'] and s['y'] == 0 and s['x'] < 470, s
     assert not e, e; await c.close()
+async def flow(b, vp, up):
+    c, pg, e = await page(b, vp); assert await pg.evaluate(OVER) == [], (vp, 'はじめ')
+    await pg.click('#who button[data-k=radio]'); await pg.evaluate("__bk.opts(['conv','rain'])"); await pg.click('#start')
+    if vp[0] < 800:                                            # 本物のボタンで右へ動く
+        q = await pg.locator('#br').bounding_box(); await pg.mouse.move(q['x'] + 20, q['y'] + 20); await pg.mouse.down(); await pg.wait_for_function('__bk.st().x>75', timeout=15000); await pg.mouse.up(); assert await pg.evaluate('__bk.K.r') == 0
+    # 上の紙は跳んで、下の紙は歩いて取る
+    await pg.evaluate("up=>{const k=__bk;k.K.r=1;let n=0;while(!k.st().w&&n++<900){if(up&&k.st().x>186)k.K.j=1;k.step()}k.K.r=k.K.j=0}", up)
+    s = await pg.evaluate('__bk.st()'); assert s['w'] == ('conv' if up else 'rain'), s
+    await pg.wait_for_timeout(900); assert await pg.evaluate(OVER) == [], (vp, 'ことば')
+    go = "w=>{const k=__bk;k.warp(w,k.WORLDS[w].end-12);k.K.r=1;let n=0;while(k.st().w&&k.st().st==='play'&&n++<300)k.step();k.K.r=0}"
+    await pg.evaluate(go, s['w']); s2 = await pg.evaluate('__bk.st()'); assert s2['stage'] == 1 and not s2['w'], s2
+    await pg.wait_for_function("__bk.st().st==='play'", timeout=20000); await pg.evaluate("(()=>{const k=__bk;k.K.r=1;let n=0;while(!k.st().w&&n++<900)k.step();k.K.r=0})()")
+    w = await pg.evaluate('__bk.st().w'); assert w and w != s['w']; await pg.evaluate(go, w)
+    await pg.wait_for_selector('#o1.on', timeout=20000); assert await pg.evaluate(OVER) == [], (vp, 'おわり'); assert await pg.locator('#post').is_disabled()
+    await pg.fill('#ta', '本を置いていける棚'); await pg.click('#post'); assert '本を置いていける棚' in await pg.inner_text('#o2'); await pg.click('#again2')
+    s = await pg.evaluate('__bk.st()'); assert s['stage'] == 0 and s['x'] < 90 and not s['w'], s; assert not e, e; await c.close()
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); await asyncio.gather(*[one(b, v) for v in ((390, 844), (320, 568), (1366, 768))]); await b.close()
+        b = await p.chromium.launch(); await asyncio.gather(worlds(b), flow(b, (390, 844), True), flow(b, (320, 568), False), flow(b, (1366, 768), True)); await b.close()
     print('ok')
 asyncio.run(main())
