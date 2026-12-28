@@ -3,7 +3,7 @@
    E＝描く道具（game.js の kit）。世界に要るもの：word, end, land, cps, init(), step(pl,E), plats(), back/draw/lights/emit(E) */
 const WORLDS={};
 /* ================= 真夜中のコンビニ：光が当たっている間だけ足場がある ================= */
-WORLDS.conv=(()=>{const SX=690,L0=456,HANG=584,VX=897,W={word:'真夜中のコンビニ',rule:'光の中だけ、足場がある',end:1850,land:[[-900,470],[640,1010],[1670,2900]],water:[[470,640],[1010,1670]],cps:[436,700,940],dayAt:1690,amb:[54,60,112],wet:1};
+WORLDS.conv=(()=>{const SX=690,L0=456,HANG=584,VX=897,W={word:'真夜中のコンビニ',rule:'光の中だけ、足場がある',ex:1740,end:1850,land:[[-900,470],[640,1010],[1670,2900]],water:[[470,640],[1010,1670]],cps:[436,700,940],dayAt:1690,amb:[54,60,112],wet:1};
  const TR=[[506,-12],[558,-26],[610,-14],...[-8,-20,-32,-20,-34,-44,-30,-16,-30,-18,-6].map((y,i)=>[1048+58*i,y])].map(([x,y],i)=>({x,y,w:38,i,on:0,a:0,b:0}));let tk,door;
  /* またたく明かり：2.4秒つく → 0.7秒ちらつく → 0.9秒消える */
  const blink=t=>{const c=t%236;return c<144?1:c<184?(Math.floor(c/5)%2?.35:1):0};
@@ -23,7 +23,7 @@ WORLDS.conv=(()=>{const SX=690,L0=456,HANG=584,VX=897,W={word:'真夜中のコ�
   for(let i=0;i<5;i++){const a=E.t*.05+i*2.1;P((i<3?L0:HANG)+Math.sin(a*1.3)*(9+i*3),-98+Math.round(Math.cos(a*1.7+i)*8),1,1,'#fff6d8',i<3?.9:bl)}};
  W.TR=TR;return W})();
 /* ================= 雨の日の校門：跳んだまま押していると傘が開き、風に乗れる ================= */
-WORLDS.rain=(()=>{const W={word:'雨の日の校門',rule:'跳んだまま押すと、傘が開く',end:1840,land:[[-900,470],[590,700],[880,1180],[1640,2900]],water:[[470,590],[700,880],[1180,1640]],cps:[436,640,905,1140,[1330,-20],1690],dayAt:1680,amb:[150,164,190],wet:1.5,day:'d'};
+WORLDS.rain=(()=>{const W={word:'雨の日の校門',rule:'跳んだまま押すと、傘が開く',ex:1730,end:1840,land:[[-900,470],[590,700],[880,1180],[1640,2900]],water:[[470,590],[700,880],[1180,1640]],cps:[436,640,905,1140,[1330,-20],1690],dayAt:1680,amb:[150,164,190],wet:1.5,day:'d'};
  const GX=1000,COL=[{x:738,w:58},{x:938,w:52},{x:1212,w:54,k:0},{x:1398,w:54,k:110}],PL=[{x:1330,y:-20,w:52,on:1,n:'dai'},{x:1512,y:-32,w:42,on:1,n:'tobi'}],DR=[...Array(120)].map((_,i)=>[(i*.618034)%1,(i*.3819+i*i*.017)%1,1+i%3]);
  const blow=(q,t)=>q.k===undefined?1:(t+q.k)%220<150?1:0;let lv=[];
  W.init=()=>{lv=[]};W.back0=()=>{};W.plats=()=>PL;W.solids=()=>[{x0:GX,x1:GX+122,y0:-96,y1:0}];
@@ -45,7 +45,7 @@ WORLDS.rain=(()=>{const W={word:'雨の日の校門',rule:'跳んだまま押す
   for(let i=0;i<12;i++){const z=(E.t+i*7)%22,x=((i*71+Math.floor((E.t+i*7)/22)*53-E.c)%E.VW+E.VW)%E.VW;if(z<8){m.globalAlpha=(.6-z*.07)*k;m.fillRect(Math.round(x-z*.5),E.G+3+i%4*3-(z>>1),1,1);m.fillRect(Math.round(x+z*.5),E.G+3+i%4*3-(z>>1),1,1)}}m.globalAlpha=1};
  W.COL=COL;W.info=()=>({wind:COL.map(q=>q.a>.4)});return W})();
 /* ================= 図書館：開いた本に乗るとページがめくれて跳ね上がる／はしごが走り出す ================= */
-WORLDS.lib=(()=>{const OUT=1610,W={word:'図書館',rule:'開いた本に乗ると、跳ね上がる',end:1880,land:[[-900,2900]],water:[],cps:[],dayAt:1590,dayLen:60,amb:[132,98,104],wet:.55};
+WORLDS.lib=(()=>{const OUT=1610,W={word:'図書館',rule:'開いた本に乗ると、跳ね上がる',ex:1740,end:1880,land:[[-900,2900]],water:[],cps:[],dayAt:1590,dayLen:60,amb:[132,98,104],wet:.55};
  const BK=[[398,0],[547,0],[612,-76]].map(([x,y])=>({x,y:y-5,w:44,on:1,f:0})),LD={x:930,y:-44,w:40,on:1,vx:0,lad:1,st:0},HS=[1062,1192,1316],CS=[['case_a',440,84,76],['case_a',570,84,76],['case_b',654,74,122],['case_c',1484,70,80]];
  W.init=()=>{BK.forEach(p=>p.f=0);Object.assign(LD,{x:930,vx:0,st:0});idle=0};W.back0=()=>{};let idle=0;const PS=[...BK,LD];W.plats=()=>PS;W.info=()=>({lad:LD.x,ladv:LD.vx});
  W.solids=()=>[...CS.map(([,x,w,h])=>({x0:x,x1:x+w,y0:-h,y1:0})),...HS.map(x=>({x0:x,x1:x+26,y0:-70,y1:-44})),{x0:OUT,x1:OUT+12,y0:-400,y1:-58}];
@@ -64,7 +64,7 @@ WORLDS.lib=(()=>{const OUT=1610,W={word:'図書館',rule:'開いた本に乗る�
  W.solidLight=()=>{};W.emit=(E,P)=>{for(let x=470;x<OUT;x+=190)P(x-6,-168,12,9,'#fff3d2',.9);for(let i=0;i<14;i++){const x=((i*83+E.t*.12*(1+i%3)-E.c*.8)%E.VW+E.VW)%E.VW+E.c,y=-20-((i*47+E.t*.1)%150);if(x<OUT)P(x,y,1,1,'#ffe9bd',.35+.3*Math.sin(E.t*.04+i))}};
  W.LD=LD;W.HS=HS;return W})();
 /* ================= お祭りの夜：ちょうちんにつかまり、揺れて跳ぶ ================= */
-WORLDS.fest=(()=>{const W={word:'お祭りの夜',rule:'ちょうちんにつかまって、跳ぶ',end:2030,land:[[-900,470],[600,760],[1140,1300],[1800,3200]],water:[[470,600],[760,1140],[1300,1800]],cps:[436,620,1160,1830],dayAt:1870,amb:[92,72,118],wet:.8};
+WORLDS.fest=(()=>{const W={word:'お祭りの夜',rule:'ちょうちんにつかまって、跳ぶ',ex:1920,end:2030,land:[[-900,470],[600,760],[1140,1300],[1800,3200]],water:[[470,600],[760,1140],[1300,1800]],cps:[436,620,1160,1830],dayAt:1870,amb:[92,72,118],wet:.8};
  const Lr=80,AY=-150,W0=.042,AN=[520,815,925,1035,1355,1465,1575,1695].map((x,i)=>({x,i,th:0,om:0,cd:0,hit:0}));let held=null,fw=[],fl=0;
  const HX=a=>a.x+Lr*Math.sin(a.th),HY=a=>AY+Lr*Math.cos(a.th),CL=['#ffd27a','#ff8a6a','#9fd8ff','#ffb0d0','#c8f0a0'];
  const burst=(sx,y,E)=>{const c=CL[Math.floor(Math.random()*5)],n=46;for(let i=0;i<n;i++){const a=i/n*6.283,r=i%3===0?.55:1;fw.push({x:sx,y,vx:Math.cos(a)*1.9*r,vy:Math.sin(a)*1.9*r,l:70+Math.random()*24,c:i%3===0?'#fff6df':c})}fl=1;fw.bx=sx;fw.by=y;E.tone('sine',95,45,.5,.09);E.tone('triangle',1200,500,.3,.012,.05)};
@@ -74,7 +74,7 @@ WORLDS.fest=(()=>{const W={word:'お祭りの夜',rule:'ちょうちんにつか
   if(E.t%190===20)burst(E.VW*(.2+.6*Math.random()),E.G-175-Math.random()*30,E);if(E.t%72===0)E.tone('sine',88,52,.16,.05);if(E.t%72===36||E.t%72===48)E.tone('sine',120,80,.07,.028)};
  W.hold=(pl,E)=>{if(!held){if(pl.on)return false;const a=AN.find(a=>!a.cd&&Math.abs(HX(a)-pl.x)<24&&Math.abs(HY(a)-(pl.y-34))<24);if(!a)return false;held=a;a.hit=1;const v=pl.vx+pl.bx;a.om=(v<-.2?-1:1)*Math.max(.017,Math.abs(v)*.013);pl.buf=0;pl.vx=pl.bx=0;E.tone('triangle',523,659,.14,.05);if(a.i>3)burst(E.VW*(.3+.5*Math.random()),E.G-180-Math.random()*25,E)}
   const a=held,amp=Math.hypot(a.th,a.om/W0);a.om*=amp<.85?1.02:.992;pl.x=HX(a);pl.y=HY(a)+38;pl.on=false;pl.vy=0;if(Math.abs(a.om)>.006)pl.f=a.om>0?1:-1;
-  if(pl.buf){pl.bx=Lr*a.om*Math.cos(a.th)*1.12;pl.vy=Math.min(-4.2,-Lr*a.om*Math.sin(a.th)-3.8);pl.leap=1;pl.buf=pl.coy=0;pl.vx=0;a.cd=34;held=null;E.tone('triangle',392,784,.16,.05);return false}return true};
+  if(pl.buf){pl.bx=Lr*a.om*Math.cos(a.th)*1.12;pl.vy=Math.min(-4.2,-Lr*a.om*Math.sin(a.th)-3.8);pl.leap=1;pl.buf=pl.coy=0;pl.vx=0;a.cd=34;held=null;pl.eat=1;E.tone('triangle',392,784,.16,.05);return false}return true};
  W.back=E=>{E.sky('sky_f',1);E.stars();const m=E.m;for(const p of fw){m.globalAlpha=Math.min(1,p.l/36);m.fillStyle=p.c;m.fillRect(Math.round(p.x),Math.round(p.y),2,2);m.globalAlpha*=.4;m.fillRect(Math.round(p.x-p.vx*3),Math.round(p.y-p.vy*3),1,1)}m.globalAlpha=1;E.tile(m,E.I.yama,E.c*.22,E.G-112)};
  W.draw=E=>{const{b,X,G}=E;for(const[a,e]of W.water)E.clip(b,a,e,()=>E.tile(b,E.I.far_bank,E.c,G-10));E.put('torii',322,-124);E.put('yatai0',622,-76);E.put('yatai2',1150,-76);E.put('yatai1',1890,-76);E.put('bush',2010,-26);
   for(const[a,e]of[[470,600],[760,1140],[1300,1800]]){for(const x of[a-8,e-2])E.put('hashira',x,-168);const x0=X(a-3),x1=X(e+3);b.fillStyle='#3a2a2a';for(let x=Math.max(0,x0);x<Math.min(E.VW,x1);x++){const u=(x-x0)/(x1-x0);b.fillRect(x,G-162+Math.round(12*4*u*(1-u)*.9),1,1)}}
@@ -83,7 +83,7 @@ WORLDS.fest=(()=>{const W={word:'お祭りの夜',rule:'ちょうちんにつか
  W.lights=(E,Li)=>{const L=E.LT;for(const a of AN)Li(L.globe,HX(a)-70,HY(a)-84,.85+a.hit*.4);for(const x of[668,1196,1936]){Li(L.stall,x-130,-146,1)}Li(L.globe,382-70,-150,.7);if(fl>.05)Li(L.sky,E.c+(fw.bx||0)-160,(fw.by||0)-E.G-60,fl*.9)};
  W.solidLight=(E,R)=>{for(const x of[622,1150,1890])R(x+7,-54,78,28);for(const a of AN)R(HX(a)-9,HY(a)-19,18,22)};W.emit=()=>{};W.AN=AN;W.HX=HX;return W})();
 /* ================= 始発の駅：電車の屋根に乗って、先へ行く ================= */
-WORLDS.eki=(()=>{const T0=2340,W={word:'始発の駅',rule:'電車の屋根に乗って、先へ行く',end:3760,land:[[-900,520],[3440,5200]],water:[[2520,3440]],cps:[470,[2390,-36],3470],dayAt:3570,amb:[150,140,186],wet:.5,floor:'home',fallY:7};
+WORLDS.eki=(()=>{const T0=2340,W={word:'始発の駅',rule:'電車の屋根に乗って、先へ行く',ex:3640,end:3760,land:[[-900,520],[3440,5200]],water:[[2520,3440]],cps:[470,[2390,-36],3470],dayAt:3570,amb:[150,140,186],wet:.5,floor:'home',fallY:7};
  const SA=[1370,1620,1850,2080],SB=[3010,3230],CW=118,N=4,mk=(x,y,sx)=>({x0:x,y,sx,v:0,go:0,w:0}),pa={w:1,on:1},pb={w:1,on:1};let A,B,PT=[pa,pb];
  W.init=()=>W.back0();W.back0=()=>{A=mk(505,-44,505);B=mk(2370,-78,2370);sync()};
  const sync=()=>{const a=A.x0,e=Math.min(T0,A.x0+CW*N);pa.on=e-a>10?1:0;pa.w=Math.max(1,e-a);pa.x=(a+e)/2;pa.y=-44;pa.vx=A.v;pb.w=CW*N;pb.x=B.x0+CW*N/2;pb.y=-78;pb.vx=B.v};

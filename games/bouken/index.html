@@ -30,6 +30,8 @@ button{font-family:var(--ui);cursor:pointer;border:0}
 #word.on{opacity:1}#word.on i{animation:wi .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*.07s)}
 #word small{display:block;margin-top:8px;font-size:clamp(17px,4.8vw,24px);font-weight:700;letter-spacing:.05em;opacity:0}#word.on small{animation:wi .7s .75s forwards}
 #word.off{opacity:0;transition:opacity .6s}#word.off i,#word.off small{opacity:1}
+#word.town{top:11%;color:#2a2118;text-shadow:0 0 14px #fff3dc}#word.town b{display:block;font-weight:800}#word.on.town b{animation:wi .7s .9s both}#word.on.town small{animation-delay:1.4s}
+.fin h1 [hidden]{display:none}
 @keyframes wi{from{opacity:0;transform:translateY(12px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 /* はじめ・おわり */
 .ov{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(7vh + env(safe-area-inset-top)) 16px calc(38px + env(safe-area-inset-bottom));text-align:center}
@@ -55,11 +57,11 @@ button:focus-visible{outline:3px solid #ffd896;outline-offset:2px}
 </head>
 <body class="menu">
 <div class="wrap">
- <div class="stage" id="stage"><canvas id="cv"></canvas><div class="slip" id="s0"></div><div class="slip" id="s1"></div><div id="word" aria-live="polite"></div><div id="fade"></div></div>
+ <div class="stage" id="stage"><canvas id="cv"></canvas><div class="slip" id="s0"></div><div class="slip" id="s1"></div><div class="slip" id="s2" hidden></div><div id="word" aria-live="polite"></div><div id="fade"></div></div>
  <div class="pad"><div class="lr"><button id="bl" aria-label="左"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="br" aria-label="右"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><button class="jp" id="bj">ジャンプ</button></div>
 </div>
 <div class="ov on" id="o0"><div><h1>アイデア大冒険</h1><p>ことばを拾うと、世界が変わる</p></div><div class="low"><div class="who" id="who"></div><button class="btn" id="start">スタート</button></div></div>
-<div class="ov" id="o1"><div class="fin"><h1><span id="w0"></span><i>×</i><span id="w1"></span></h1><p>このふたつを合わせたら、何ができる？</p><textarea id="ta" maxlength="100" rows="3" aria-label="思いついたこと"></textarea></div><div class="low"><button class="btn" id="post" disabled>箱に入れる</button><button class="btn sub" id="again">もう一回</button></div></div>
+<div class="ov" id="o1"><div class="fin"><h1><span id="w0"></span><i>×</i><span id="w1"></span><i id="x2">×</i><span id="w2"></span></h1><p id="qq"></p><textarea id="ta" maxlength="100" rows="3" aria-label="思いついたこと"></textarea></div><div class="low"><button class="btn" id="post" disabled>箱に入れる</button><button class="btn sub" id="again">もう一回</button></div></div>
 <div class="ov" id="o2"><div class="fin"><h1>箱に入れました</h1><p id="done"></p><small>試作なので、箱にはまだ入りません</small></div><button class="btn" id="again2">もう一回</button></div>
 <script src="worlds.js"></script>
 <script src="game.js"></script>

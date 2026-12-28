@@ -14,6 +14,18 @@ BOT = r"""(w0)=>{const k=__bk,K=k.K,R={};for(const w of w0){k.warp(w,340);let n=
   if(w==='eki'){const E=k.WORLDS.eki,o=[...E.SA,...E.SB].find(x=>x>s.x&&x-s.x<62),on=c?c.y:0;if(s.on){if(s.y===0&&s.x>508&&s.x<530){h=24}else if(on===-44){r=s.x<s.tr+300?1:0;if(o)h=24}else if(s.y===-36&&s.x>2400){h=26}else if(on===-78){r=s.x<s.tb+300||s.tb>=3080?1:0;if(o&&s.tbv>1)h=24}}if(h){h--;j=1}}
   K.r=r===1?1:0;K.l=r===-1?1:0;K.j=j;k.step();if(Math.abs(s.x-px)<.2)stuck++;else stuck=0;maxs=Math.max(maxs,stuck);px=s.x}
  const s=k.st();R[w]={sec:+(n/60).toFixed(1),die,lg:lg.slice(0,6),end:s.w!==w||s.st!=='play',x:s.x|0,y:s.y|0,maxs}}K.r=K.l=K.j=0;return R}"""
+POWBOT = r"""()=>{const k=__bk,K=k.K,R=[],all=Object.keys(k.WORLDS);
+for(const p of all)for(const w of all)if(p!==w)for(const use of [1,0]){k.pow(p);k.warp(w,k.WORLDS[w].ex-(p==='eki'?70:45));k.step();let n=0,j=0,got=0,s;
+ const X=k.WORLDS[w].ex,maxn=420;let ph=0;
+ while(n++<maxn){s=k.st();if(s.exw){got=n;break}if(s.st!=='play'||s.dead)break;K.r=K.l=0;j=0;
+  if(p==='eki')K.r=1;
+  else if(p==='fest'){ // 手前から花火で前へ
+    if(s.on){j=n%30<20?1:0;}else if(s.vy<=-1&&!s.pu)j=1;else if(use&&!s.pu)j=ph?0:1;if(s.x>X+10)K.l=1;else if(!s.on&&s.pu)K.r=1;else if(s.on&&s.x>X-30)K.l=1}
+  else{if(s.x<X-4)K.r=1;else if(s.x>X+4)K.l=1;if(s.on)j=n%30<20?1:0;else if(p==='rain')j=use?1:(s.vy<0?1:0);else if(s.vy<0&&!s.pu)j=s.vy>-1&&use?(ph?0:1):1;else if(use&&!s.pu)j=ph?0:1;else j=s.pu&&p==='conv'&&s.vy<0?1:0;
+    if(p==='rain'&&!use&&s.vy>=-1.2)j=0}
+  ph=j;K.j=j;k.step()}
+ K.r=K.l=K.j=0;R.push([p,w,use,got])}
+return R}"""
 OVER = "[...document.querySelectorAll('.on h1,.on p,.on .btn,.on textarea,.on .who button,body:not(.menu) .pad button,#word.on')].filter(x=>{const r=x.getBoundingClientRect();return r.width&&(r.left<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5)}).map(x=>x.id||x.textContent)"
 async def page(b, vp):
     c, pg, e = await ibtest.mk(b, 'u1', [], vp=vp); await pg.goto(U); await pg.wait_for_function('window.__bk', timeout=30000); return c, pg, e
@@ -31,6 +43,13 @@ async def fall(b):
     # ちょうちんは、何もしなければつかまったまま落ちない
     s = await pg.evaluate("(()=>{const k=__bk;k.warp('fest',815,-34);for(let i=0;i<900;i++)k.step();return k.st()})()"); assert s['held'] == 1 and not s['dead'], s
     assert not e, e; await c.close()
+async def powers(b):
+    # 1つ目の世界の力を持って2つ目へ：3つ目のことばは、20通りどれでも力を使えば取れ、使わなければ取れない（速さだけは走れば追いつく）
+    c, pg, e = await page(b, (390, 844)); await pg.click('#start'); r = await pg.evaluate(POWBOT); assert len(r) == 40
+    assert not [x for x in r if x[2] and not x[3]], r; assert not [x for x in r if not x[2] and x[3] and x[0] != 'eki'], r
+    # 空中で使えるのは1回だけ。ちょうちんを離すボタンで、力まで使ってしまわない
+    s = await pg.evaluate("(()=>{const k=__bk;k.pow('conv');k.warp('fest',815,-34);for(let i=0;i<60;i++)k.step();k.K.j=1;k.step();k.step();const a=k.st();k.K.j=0;k.step();k.K.j=1;k.step();const b=k.st().pu;k.K.j=0;return [a.held,a.pu,b]})()"); assert s == [-1, 0, 1], s
+    assert not e, e; await c.close()
 async def flow(b, vp, up):
     c, pg, e = await page(b, vp); assert await pg.evaluate(OVER) == [], (vp, 'はじめ')
     await pg.click('#who button[data-k=radio]'); await pg.evaluate("__bk.opts(['conv','rain'])"); await pg.click('#start')
@@ -40,15 +59,16 @@ async def flow(b, vp, up):
     await pg.evaluate("up=>{const k=__bk;k.K.r=1;let n=0;while(!k.st().w&&n++<900){if(up&&k.st().x>186)k.K.j=1;k.step()}k.K.r=k.K.j=0}", up)
     s = await pg.evaluate('__bk.st()'); assert s['w'] == ('conv' if up else 'rain'), s
     await pg.wait_for_timeout(900); assert await pg.evaluate(OVER) == [], (vp, 'ことば')
-    go = "w=>{const k=__bk;k.warp(w,k.WORLDS[w].end-12);k.K.r=1;let n=0;while(k.st().w&&k.st().st==='play'&&n++<300)k.step();k.K.r=0}"
-    await pg.evaluate(go, s['w']); s2 = await pg.evaluate('__bk.st()'); assert s2['stage'] == 1 and not s2['w'], s2
+    go = "w=>{const k=__bk;k.warp(w,k.WORLDS[w].ex-(k.st().stage?70:0));k.K.r=1;let n=0;while(k.st().w&&k.st().st==='play'&&n++<400)k.step();k.K.r=0}"
+    await pg.evaluate(go, s['w']); s2 = await pg.evaluate('__bk.st()'); assert s2['stage'] == 1 and not s2['w'] and s2['pw'] == s['w'], s2
+    await pg.wait_for_timeout(1500); assert await pg.evaluate(OVER) == [], (vp, '力')
     await pg.wait_for_function("__bk.st().st==='play'", timeout=20000); await pg.evaluate("(()=>{const k=__bk;k.K.r=1;let n=0;while(!k.st().w&&n++<900)k.step();k.K.r=0})()")
     w = await pg.evaluate('__bk.st().w'); assert w and w != s['w']; await pg.evaluate(go, w)
-    await pg.wait_for_selector('#o1.on', timeout=20000); assert await pg.evaluate(OVER) == [], (vp, 'おわり'); assert await pg.locator('#post').is_disabled()
+    await pg.wait_for_selector('#o1.on', timeout=20000); assert await pg.evaluate(OVER) == [], (vp, 'おわり'); assert await pg.locator('#post').is_disabled(); assert not await pg.locator('#s2').is_visible()
     await pg.fill('#ta', '本を置いていける棚'); await pg.click('#post'); assert '本を置いていける棚' in await pg.inner_text('#o2'); await pg.click('#again2')
     s = await pg.evaluate('__bk.st()'); assert s['stage'] == 0 and s['x'] < 90 and not s['w'], s; assert not e, e; await c.close()
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); await asyncio.gather(*[world(b, w) for w in ('conv', 'rain', 'lib', 'fest', 'eki')], fall(b), flow(b, (390, 844), True), flow(b, (320, 568), False), flow(b, (1366, 768), True)); await b.close()
+        b = await p.chromium.launch(); await asyncio.gather(*[world(b, w) for w in ('conv', 'rain', 'lib', 'fest', 'eki')], fall(b), powers(b), flow(b, (390, 844), True), flow(b, (320, 568), False), flow(b, (1366, 768), True)); await b.close()
     print('ok')
 asyncio.run(main())
