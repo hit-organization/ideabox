@@ -81,7 +81,7 @@ async def machi(b):
     await kau(pg, 'inu'); await pg.evaluate(ST, 80); assert await pg.evaluate("[__bk.st().tt.h,__bk.MACHI.lv.inu]") == [20, 2]; await kau(pg, 'inu'); await pg.evaluate(ST, 80); assert await pg.evaluate("[__bk.st().tt.h,__bk.MACHI.lv.inu]") == [20, 2]   # お金が足りない
     await pg.evaluate("document.querySelector('#ten .x').click()"); x, y = await p('inu'); await drag(x, y, 200, 800); assert any(o[0] == 'inu' for o in (await pg.evaluate(T))['t'][0]['i'])
     v = await pg.evaluate(T); await pg.reload(); await pg.wait_for_function('window.__bk'); w = await pg.evaluate(T); assert w['t'][0]['i'] == v['t'][0]['i'] and w['h'] == 20
-    await pg.evaluate('__bk.stop()'); await pg.click('#start'); await pg.evaluate('__bk.stop()'); assert await pg.evaluate("[__bk.C.deco.some(o=>o.n==='t_inu2'),__bk.C.deco.some(o=>o.n==='kouji')]") == [True, True]
+    await pg.evaluate('__bk.stop()'); await pg.click('#start'); await pg.evaluate('__bk.stop()'); assert await pg.evaluate("[__bk.C.deco.some(o=>o.n==='t_inu2'),__bk.I.t_inu2&&__bk.C.deco.some(o=>o.n==='kouji')]") == [True, False]
     # こわれた記録でも動く。前の形（建てた順）の町は、そのままうつる
     for bad in ('{', '{"b":5}', 'null', '{"b":["constructor"],"h":"x","o":7}', '{"t":[{"i":[["constructor",0,0,1],["inu",9,"x",9],["ki"],5]},7,null],"n":99,"m":-3,"h":-5}'):
         await pg.evaluate("v=>localStorage.setItem('ideabox.bouken.tate',v)", bad); await pg.reload(); await pg.wait_for_function('window.__bk'); await pg.evaluate('__bk.stop()'); await pg.evaluate(ST, 5); await pg.click('#start'); assert (await pg.evaluate(END, 50))[0] == 'card', bad
@@ -99,6 +99,28 @@ async def jinsei(b):
     await put(pg, tt(tate(['inu', 'chari', 'eki']) + [['ki', 3, .5, 1], ['hana', 2, .4, 1]], 0)); r = await pg.evaluate("""()=>{const k=__bk,o=document.querySelector('#o0');let s=7;const R=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff,E=(t,x,y)=>o.dispatchEvent(new PointerEvent(t,{pointerId:1,clientX:x,clientY:y,bubbles:true}));for(let n=0;n<400;n++){let x=R()*390,y=R()*844;E('pointerdown',x,y);for(let i=0;i<4;i++){x+=R()*160-80;y+=R()*160-80;E('pointermove',x,y);k.step()}E(R()<.1?'pointercancel':'pointerup',x,y);k.step();if(n%20===0)k.render();const t=k.st().tt.t[0];if(t.i.length+Object.values(t.s).reduce((a,b)=>a+b,0)!==5||k.st().tt.h||!t.i.every(q=>q[1]>=0&&q[1]<4&&q[2]>0&&q[2]<1))return [n,t]}return 0}"""); assert r == 0, r
     # 横長の画面でも同じ場所のまま
     v = (await pg.evaluate(T))['t'][0]['i']; await pg.set_viewport_size({'width': 844, 'height': 390}); await pg.evaluate(ST, 3); assert (await pg.evaluate(T))['t'][0]['i'] == v; assert all(0 < q[1] < 844 and 0 < q[2] < 390 for q in await pg.evaluate('__bk.HM.st().pos')); assert not e, e; await c.close()
+async def ryou(b):
+    """4つの町の景色で走れる・置いた物が道に並ぶ・箱の前に住人・アイデア料は1日1回だけ"""
+    for m in range(4):
+        c, pg, e = await page(b, (390, 844), False)
+        await pg.evaluate("s=>localStorage.setItem('ideabox.bouken.tate',JSON.stringify(s))", {'h': 0, 'm': m, 'n': 4, 'z': '', 'u': {}, 't': [{'i': [['inu', 2, .3, 1], ['ie1', 2, .7, 1], ['bench', 3, .5, 1]], 's': {}, 'g': 0, 'w': '', 'x': 0} for _ in range(4)]})
+        await pg.reload(); await pg.wait_for_function('window.__bk'); await pg.evaluate("document.querySelector('#start').click();__bk.stop()")
+        for w in ('town', 'asa'):
+            if w == 'asa': await pg.evaluate("__bk.warp(null,60)")
+            assert await pg.evaluate("['t_inu1','m_ie1','m_bench'].every(n=>__bk.C.deco.some(o=>o.n===n))"), (m, w)
+        assert await pg.evaluate("__bk.MACHI.jin") > 0
+        await pg.evaluate("()=>{const k=__bk;for(let i=0;i<20;i++)k.step();k.render()}")
+        if m == 0:
+            for want in (100, 0):
+                h = await pg.evaluate("()=>{const k=__bk;k.stop();k.K.r=1;k.warp(null,60);k.pl.x=k.C.goal-150;for(let i=0;i<900&&k.st().st!=='card';i++)k.step();return JSON.parse(localStorage.getItem('ideabox.bouken.tate')).h}")
+                await pg.fill('#ta', 'あ'); assert await pg.evaluate("document.querySelector('#post small').hidden") == (want == 0)
+                await pg.evaluate("document.querySelector('#post').click()")
+                assert await pg.evaluate("JSON.parse(localStorage.getItem('ideabox.bouken.tate')).h") - h == want, want
+                assert await pg.evaluate("document.querySelector('#ryou').hidden") == (want == 0)
+                await pg.evaluate("document.querySelector('#again2').click()")
+        assert not e, e; await c.close()
+    print('町の景色・アイデア料 ok')
+
 async def michi(b):
     # 建てた物が走る道に出て、ちゃんと働く。全部建てても、最後まで約1分で走りぬける
     c, pg, e = await page(b, (390, 844), False); await at(pg, tt(tate(ALL, 2)))
@@ -163,6 +185,6 @@ async def flow(b, vp):
     s = await pg.evaluate('__bk.st()'); assert s['stage'] == 0 and s['x'] < 90 and s['w'] == 'town' and s['lights'] == 0, s; assert not e, e; await c.close()
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); await asyncio.gather(whole(b, 0), whole(b, 1), rules(b), music(b), machi(b), jinsei(b), michi(b), tsuzuki(b), kyou(b), atari(b), flow(b, (390, 844)), flow(b, (320, 568)), flow(b, (1366, 768))); await b.close()
+        b = await p.chromium.launch(); await asyncio.gather(whole(b, 0), whole(b, 1), rules(b), music(b), machi(b), jinsei(b), ryou(b), michi(b), tsuzuki(b), kyou(b), atari(b), flow(b, (390, 844)), flow(b, (320, 568)), flow(b, (1366, 768))); await b.close()
     print('ok')
 asyncio.run(main())

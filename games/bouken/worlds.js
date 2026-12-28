@@ -19,7 +19,7 @@ const HIT={bins:[[2,42,21]],tobi:[[3,41,16],[9,35,32]],bigbook:[[1,25,25]],shing
 const TATE={inu:['犬の家',['犬がついてくる','犬が2ひきになる','犬が3びきになる']],chari:['自転車屋',['道で自転車に乗れる','もっと長く乗れる','いちばん長く乗れる']],fusen:['風船屋',['風船で空を渡れる','風船がふえる','風船がもっとふえる']],
  hanabi:['花火屋',['花火で打ち上がる','花火が2連発になる','花火が3連発になる']],shashin:['写真館',['自分の分身が出る','分身が2人になる','分身が3人になる']],suberi:['すべり台',['空からすべりおりる','もっと高くなる','いちばん高くなる']],
  eki:['駅',['道に電車が来る','電車が遠くへ行く','電車がもっと遠くへ行く']],aqua:['水族館',['水の中を泳げる','水そうが長くなる','水そうがもっと長くなる']]};
-const MACHI={list:[],lv:{},bag:[],day:null},LOT=590,LOTW=130;
+const MACHI={oki:[],jin:0,list:[],lv:{},bag:[],day:null},LOT=590,LOTW=130;
 /* 毎日の道のテーマ（建てていなくても、その日は2段目で遊べる） */
 const HI={chari:'自転車',fusen:'風船',hanabi:'花火',shashin:'分身',suberi:'すべり台',eki:'電車'};
 const YARU={
@@ -61,8 +61,8 @@ WORLDS.aqua={word:'水族館',amb:[140,172,206],wet:1.2,spr:'sp_isu',plat:['ita'
 /* ---------- 夜の町：色が全部もどると走れる。集めた光の数だけ、空に星がふえていく ---------- */
 const NIGHT={word:'',amb:[74,82,136],wet:1,spr:'sp_bag',plat:['ita',44],hit:['bins',44,24],roof:['yatai0'],deco:['lamp','tree','bush'],splash:'#bcd4ff',back(E){E.sky('sky_n',1);E.sora();E.city('n',1);E.night();E.wire(1)}};
 /* ---------- 朝の町：色がもどって、箱まで一気に走る ---------- */
-/* はじめから町にある物。TAIL は、建てた建物のとなりに続く */
-const TOWN=[['goal',100],['lamp',182],['tree',206],['bush',196],['vend',302],['store',344],['cho_a',366],['cho_b',402],['cho_a',438],['cho_b',474],['cho_a',510]],TAIL=[['school',30],['bush',340],['yatai0',410],['tree',500],['torii',520]];
+/* いまの町に置いた物を、走る道にならべる（MACHI.oki＝絵の名前。game.js の machi() が入れる）。x から end まで、地面のある所だけ */
+const naraberu=(C,x,end)=>{const T=[];for(const n of MACHI.oki){const w=DECO[n][3];for(const[a,e]of C.land){const q=Math.max(x,a+8);if(q+w<=Math.min(e-8,end)){T.push({n,x:q,w});x=q+w+6;break}}}return T};
 /* ================= コースを組む ================= */
 function build(W,x0,lv,kind,rnd){const R=rnd||Math.random,C={land:[[x0-900,x0]],gaps:[],plats:[],springs:[],pads:[],wires:[],boxes:[],hits:[],orbs:[],swings:[],winds:[],tanks:[],rides:[],fus:[],deco:[],poles:[],ropes:[],train:null,end:0};let di=Math.floor(R()*4);
  const pick=a=>a[Math.floor(R()*a.length)],B={C,x:x0,
@@ -82,13 +82,13 @@ function build(W,x0,lv,kind,rnd){const R=rnd||Math.random,C={land:[[x0-900,x0]],
   steps(){B.flat(60);const a=B.x,n=3+Math.floor(R()*2);let y=-14;for(let i=0;i<n;i++){y=i?Math.max(-62,Math.min(-12,y+(R()<.6?-20:20))):y;B.plat(a+58+i*84,y);B.orb(a+50+i*84,y-18);B.orb(a+66+i*84,y-18)}B.gap(n*84+34);B.flat(80,1)},
   hurd(){B.flat(50);for(let i=0;i<3;i++){B.arc(B.x+20,80,44,5,-18);B.hitAt(B.x+60-W.hit[1]/2);B.flat(118,i===1)}},
   smash(){B.flat(30);B.pad(B.x);B.flat(60);const a=B.x;for(let i=0;i<4;i++)B.box(a+i*78,1+i%2,2+i%2);B.flat(340,1)}};
- if(kind==="town"){for(const[n,x]of TOWN)C.deco.push({n,x});const nl=MACHI.list.length;MACHI.list.forEach((k,i)=>C.deco.push({n:'t_'+k+MACHI.lv[k],x:LOT+i*LOTW}));if(nl<8)C.deco.push({n:'kouji',x:LOT+nl*LOTW+26});for(const[n,x]of TAIL)C.deco.push({n,x:LOT+Math.min(8,nl+1)*LOTW+x});B.pole(336);B.pole(556);B.rope(338,554);B.flat(330);for(let i=0;i<7;i++)B.orb(x0+130+i*18,-14);B.pad(x0+150);B.flat(190);}
+ if(kind==="town"){C.deco.push({n:'goal',x:100},{n:'lamp',x:186});B.flat(330);for(let i=0;i<7;i++)B.orb(x0+130+i*18,-14);B.pad(x0+150);B.flat(190);}
  else if(kind==='asa'){B.flat(150);P.dash();P.wire();P.dash();B.pad(B.x);B.flat(300);C.deco.push({n:'goal',x:B.x,goal:1});C.goal=B.x+36;B.flat(700);for(let i=0;i<8;i++)B.orb(B.x-920+i*20,-14);
-  /* 箱までの道に、自分の建てた町がならぶ */let x=x0+10;const T=[];for(const k of MACHI.list){const n='t_'+k+MACHI.lv[k],w=DECO[n][3];for(const[a,e]of C.land){const q=Math.max(x,a+8);if(q+w<=Math.min(e-8,C.goal-60)){T.push({n,x:q,w});x=q+w+8;break}}}C.deco=[...C.deco.filter(o=>o.goal||!T.some(q=>o.x<q.x+q.w&&o.x+74>q.x)),...T]}
+  /* 箱までの道に、自分の町がならぶ */const T=naraberu(C,x0+10,C.goal-190);C.deco=[...C.deco.filter(o=>o.goal||!T.some(q=>o.x<q.x+q.w&&o.x+74>q.x)),...T]}
  else if(kind==='miseru'){B.flat(110);W.sig(B);B.flat(700)}
  else{B.flat(150);const all=['dash','hop','roof','wire','steps','hurd','smash'];for(let i=6;i>0;i--){const j=Math.floor(R()*(i+1));[all[i],all[j]]=[all[j],all[i]]}const L=all.slice(0,2);L.splice(1,0,'sig');
   /* 建てた物を、道に1つ（たくさん建てたら、ときどき2つ）まぜる */
   const D=MACHI.day;if(D){if((lv===2||lv===4)&&!(D==='eki'&&kind==='eki'))L[2]='+'+D}
   const own=D?[]:MACHI.list.filter(k=>YARU[k]&&!(k==='eki'&&kind==='eki'));if(own.length)for(let j=own.length>3&&R()<.5?2:1;j--;){let k=MACHI.bag.find(k=>own.includes(k)&&!L.includes('+'+k));if(!k){MACHI.bag=own.slice().sort(()=>R()-.5);k=MACHI.bag.find(k=>!L.includes('+'+k))}if(!k)break;MACHI.bag=MACHI.bag.filter(q=>q!==k);L[j===2?0:2]='+'+k}
   L.forEach(k=>k==='sig'?W.sig(B):k[0]==='+'?YARU[k.slice(1)](B,D?2:MACHI.lv[k.slice(1)]):P[k]());C.kinds=L;B.flat(230)}
- C.end=kind==='asa'?C.goal-86:B.x-60;const L=C.land[C.land.length-1];if(L[1]===B.x)L[1]+=kind==='town'?2400:700;else C.land.push([B.x,B.x+700]);C.wy=wy;return C}
+ C.end=kind==='asa'?C.goal-86:B.x-60;const L=C.land[C.land.length-1];if(L[1]===B.x)L[1]+=kind==='town'?2400:700;else C.land.push([B.x,B.x+700]);if(kind==='town'){const T=naraberu(C,x0+226,x0+1500),e=T.length?T[T.length-1].x+T[T.length-1].w:x0+226;C.deco.push(...T);for(let x=e+10,i=0;x<x0+1500;x+=74+i%3*22,i++)C.deco.push({n:W.deco[i%W.deco.length],x})}C.wy=wy;return C}

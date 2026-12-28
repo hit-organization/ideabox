@@ -95,7 +95,7 @@ $('#tsugi').onclick=()=>utsuru(TT.m+1);$('#machi').onclick=()=>utsuru((TT.m+1)%T
 function step(){t++;if(say&&!--say)$('#hs').className='off';if(kao)kao--;if(yo)yo--;ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.l--});ps=ps.filter(p=>p.l>0);for(const[k,v]of kaz)v>1?kaz.set(k,v-1):kaz.delete(k);
  let c=0;ob=ob.filter(o=>{o.t++;if(o.t>=30){const f=523*Math.pow(2,o.s/12);tone('triangle',f,f,.09,.03);c=1;return false}return true});if(c)$('#kane').classList.add('pyo');else if(t%12===0)$('#kane').classList.remove('pyo');
  if(an){an.t++;const[a,b]=PX(an.o);if(an.t%9===4&&an.t<44){tone('square',190,80,.05,.05);tone('triangle',900,500,.04,.03);hibana(a+(an.t%2?26:-26),b-14-an.t*.6,7,'#e0c8a0',1.3)}if(an.t>=46)dekita()}
- if(tn){tn++;if(tn===24){TT.m=tn_;g.saveT();ob=[];ps=[];fu=[];fit();bar()}if(tn===34){iu(M().n,T().i.length?'':'新しい町おこしの はじまり');[523,784,1047].forEach((f,i)=>tone('triangle',f,f,.5,.05,i*.09))}if(tn>=48)tn=0}
+ if(tn){tn++;if(tn===24){TT.m=tn_;g.machi();g.saveT();ob=[];ps=[];fu=[];fit();bar()}if(tn===34){iu(M().n,T().i.length?'':'新しい町おこしの はじまり');[523,784,1047].forEach((f,i)=>tone('triangle',f,f,.5,.05,i*.09))}if(tn>=48)tn=0}
  const fr=M().furu;if(fr){if(fu.length<(wide?70:46))fu.push({x:Math.random()*VW*1.2,y:-4,s:.25+Math.random()*.5,p:Math.random()*6,c:Math.random()});for(const p of fu){p.y+=p.s*(fr==='yuki'?1:.8);p.x+=Math.sin(t*.02+p.p)*.3-(fr==='yuki'?.05:.25)}fu=fu.filter(p=>p.y<Q+4&&p.x>-6)}
  const n=jin();hi.forEach((p,i)=>{if(p.j)p.j--;if(i>=n)return;if(p.w>0){p.w--;return}p.x+=p.d*p.s;if(p.x<8||p.x>VW-8){p.d*=-1;p.x=clamp(p.x,8,VW-8);if(Math.random()<.5)p.r=Math.random()*rows|0}if(Math.random()<.002)p.w=60+Math.random()*160;if(Math.random()<.001)p.d*=-1})}
 /* 暖かい明かり。重なっても白く飛ばないように弱くしてある */
@@ -124,7 +124,14 @@ function draw(){const ma=man(),n=jin(),yr=M().yoru;x.globalCompositeOperation='s
  for(const o of ob)if(o.t>0){const u=o.t/30,e=u*u*(3-2*u),a=(1-e)*(1-e)*o.x+2*e*(1-e)*o.cx+e*e*o.q[0],b=(1-e)*(1-e)*o.y+2*e*(1-e)*o.cy+e*e*o.q[1];if(o.h)HART(Math.round(a),Math.round(b));else COIN(a,b)}
  if(tn){const u=tn<24?tn/22:(48-tn)/22;P(0,0,VW,Math.ceil(VH*clamp(u,0,1)),'#0b1130')}
  const f=kao>=200||T().x&&man()>=1?2:kao?1:0,s=$('#son canvas').getContext('2d');s.clearRect(0,0,34,44);s.drawImage(I.sonchou,f*34,0,34,40,0,4-(yo?Math.round(Math.abs(Math.sin(yo*.3))*4):0),34,40)}
-return{fit,step,draw,bar,iu,mise,motsu,oku,utsuru,okii,find,man,toji,
+/* 走る道の後ろに見える、この町の景色：[空, 遠くの山, 坂の家なみ]。明かりは満足度でふえる */
+const OB={};function obi(){const m=M(),v=Math.round(man()*8),key=TT.m+'_'+v;if(OB.k===key)return OB.v;const F=(c,a,b,w,h,q)=>{c.fillStyle=q;c.fillRect(Math.round(a),Math.round(b),w,h)},s=mk(8,320),y=s.getContext('2d');
+ if(m.sora){const n=m.sora.length-1;for(let q=0;q<320;q++){const u=q/320*n,i=Math.min(n-1,u|0);for(let a=0;a<8;a++)F(y,a,q,1,1,m.sora[u-i>BAY[(q&3)*4+(a&3)]?i+1:i])}}else y.drawImage(I.sky_n,0,0,8,320,0,0,8,320);
+ const a=mk(512,130),p=a.getContext('2d'),W=6.2832/512;for(let c=0;c<512;c++){F(p,c,44-Math.sin(c*W*2)*20-Math.sin(c*W*5+1)*9,1,130,m.yama[0]);F(p,c,70-Math.sin(c*W*3+2)*13-Math.sin(c*W*7)*5,1,130,m.yama[1])}
+ const n=mk(704,132),r=n.getContext('2d'),kd=TT.m===2?'sakura':TT.m===3?'yashi':'';for(let l=0;l<2;l++){const g0=l?92:48;for(let c=0;c<704;c++){const e=l?0:Math.round(Math.sin(c/704*6.2832*3)*4);F(r,c,g0+e,1,132,m.oka[l+1]);F(r,c,g0+e,1,2,m.yoru?'#a79fc4':'#f6e2c0')}for(let i=0;i<90;i++)F(r,rn(i+l*200)*704,g0+10+rn(i+900)*34,2+i%3,1,m.ten[i%2]);
+  for(let x=20,i=0;x<684;i++){const q=rn(i+l*70+30),yy=g0+(l?0:Math.round(Math.sin(x/704*6.2832*3)*4))+1;if(kd){if(q<.75){const z=spr(kd,1);r.drawImage(z,Math.round(x-z.width/2),yy-z.height+2)}x+=34+q*24}else if(q<.16){r.drawImage(I.ki,i%3*30,0,30,34,Math.round(x-15),yy-32,30,34);x+=20}else{r.drawImage(I.ie6,(q*97|0)%6*34,rn(i+l*70+5)<.12+man()*.88?30:0,34,30,Math.round(x-17),yy-28,34,30);x+=30+q*12}}}
+ OB.k=key;return OB.v=[s,a,n]}
+return{obi,fit,step,draw,bar,iu,mise,motsu,oku,utsuru,okii,find,man,toji,
  /* ホームを開く。gain＝いま走ってもらったお金（箱から飛んでいく） */
  open(gain=0){hold=null;an=null;ptr=null;ps=[];ob=[];tn=0;kaz.clear();toji();fit();bar();if(gain)tobu(boxx>0?boxx:VW/2,Q-40,Math.min(26,Math.ceil(gain/8)))},
  st:()=>({VW,VH,dot,Q,Y,an:an&&an.o[0],hold:hold&&{...hold,o:!!hold.o},jin:jin(),man:man(),tama:T().i.map(tama),tn,ie:ie.length,ob:ob.length,pos:T().i.map(o=>{const[a,b]=PX(o);return[o[0],a*dot,(b-6)*dot]})})}};
