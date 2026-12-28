@@ -526,4 +526,4 @@ def suizoku():
 
 if __name__ == '__main__':
     m = chars(); back(); ground(); store(); props(); rain(); library(); matsuri(); eki(); gear(); suizoku()
-    m['door'] = DOOR; (OUT / 'atlas.json').write_text(json.dumps(m)); print('ok', sum(f.stat().st_size for f in OUT.iterdir()) // 1024, 'KB')
+    m['door'] = DOOR; import bouken_tate; m['tate'] = bouken_tate.tate(); (OUT / 'atlas.json').write_text(json.dumps(m)); print('ok', sum(f.stat().st_size for f in OUT.iterdir()) // 1024, 'KB')
