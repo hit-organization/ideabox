@@ -329,3 +329,4 @@ body.nx-mode #shell{padding:0;min-height:100dvh}
 .nx-result.lose h1{font-size:clamp(40px,7vw,64px)}
 .nx-res-in>.nx-px{clip-path:none;filter:drop-shadow(0 6px 5px #000a)}   /* 光が四角く切れて、神のまわりに箱が見えていた */
 .nx-result.lose .nx-res-in{gap:9px;padding:16px 0}
+@supports not (width:1cqh){.nx-groove .nx-gb,.nx-groove .nx-gr{background-size:auto 200%;animation:none}}   /* 少し古いスマホ：流れないだけで、絵は出る */
