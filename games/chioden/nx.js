@@ -147,11 +147,13 @@ const VIEWS={nxHome:home,nxBattle:battle,nxResult:result};
 
 /* ---------- 対戦（神との綱引き） ----------
    p：綱の目印の位置。-1 であなたの勝ち、+1 で神の勝ち。神は休まず引き続け、正解するとぐいっと引き戻す。 */
-const PULL=.20,SPEEDP=.12,SLIP=.09,QTIME=10;
-const drift=()=>(.016+.004*m.stage+.012*m.loop)*(m.curse?1.6:1);
+/* 連打で勝てないための決まり（2026-12-28。数字は、連打0%・8割正解でゼウスに約3割勝てるように計算で決めた）
+   ・読む前（1秒より前）に押すと、当たっても力が入らず（HASTYP）、外すと2倍すべる  ・続けて外すほど大きくすべる  ・問題が出てすぐ（0.3秒）の押しは、前の問題の押しすぎとみて数えない */
+const PULL=.20,SPEEDP=.12,HASTYP=.10,SLIP=[.09,.15,.22],HASTY=1,QTIME=10;
+const drift=()=>(.016+.0022*m.stage+.006*m.loop)*(m.curse?1.6:1);
 window.nxStart=()=>{
  const stage=nx.stage,loop=nx.loop,g=godAt(stage);
- m={id:'nx'+Date.now(),stage,loop,god:g,p:0,show:0,vel:0,turn:0,qs:pickQs(stage,loop,40),log:[],phase:'answer',kick:0,t:0};
+ m={id:'nx'+Date.now(),stage,loop,god:g,p:0,show:0,vel:0,turn:0,miss:0,qs:pickQs(stage,loop,40),log:[],phase:'answer',kick:0,t:0};
  sfx('ui_ready',.7);go('nxBattle');
 };
 const cursed=()=>m.loop>0?m.turn%2===1:m.turn%4===3;
@@ -187,11 +189,11 @@ function announce(){
  later(()=>{b.hidden=true},1500);
 }
 window.nxAns=i=>{
- if(!m||m.phase!=='answer')return;clearT();m.phase='reveal';
- const q=m.q,ok=i===q.a,el=(performance.now()-m.t0)/1000,mul=m.curse==='scale'?2:1;
+ if(!m||m.phase!=='answer'||(i>=0&&performance.now()-m.t0<300))return;clearT();m.phase='reveal';
+ const q=m.q,ok=i===q.a,el=(performance.now()-m.t0)/1000,mul=m.curse==='scale'?2:1,hasty=i>=0&&el<HASTY;
  let tug=0;
- if(ok){const left=Math.max(0,1-el/m.limit);tug=(PULL+SPEEDP*left)*mul;m.p-=tug;m.vel-=tug*5;m.yank=1;m.fast=left>.6;act('yanked')}
- else{tug=SLIP*(m.curse==='hell'?1.6:1)*mul;m.p+=tug;m.vel+=tug*4;m.kick=1;act('heave')}
+ if(ok){const left=Math.max(0,1-el/m.limit);tug=(hasty?HASTYP:PULL+SPEEDP*left)*mul;m.miss=0;m.p-=tug;m.vel-=tug*5;m.yank=hasty?.5:1;m.fast=!hasty&&left>.6;act('yanked')}
+ else{tug=SLIP[Math.min(m.miss++,SLIP.length-1)]*(hasty?2:1)*(m.curse==='hell'?1.6:1)*mul;m.p+=tug;m.vel+=tug*4;m.kick=1;act('heave')}
  const rec={...q,pick:i<0?null:i,correct:ok,winner:ok?'player':'cpu',elapsed:i<0?null:el,at:Date.now(),matchId:m.id,mode:'cpu'};
  m.log.push(rec);try{state.history.unshift(rec)}catch(e){}
  document.querySelectorAll('.nx-opt').forEach(o=>{const j=+o.dataset.i;o.disabled=true;o.classList.remove('bolted','glare','lit');if(j===q.a)o.classList.add('right');else if(j===i)o.classList.add('wrong')});
