@@ -45,7 +45,7 @@ async def rules(b):
         s = await pg.evaluate("""up=>{document.querySelector('#again').onclick();const k=__bk;k.stop();const o=k.st().opts;k.pl.x=k.C.end-12;k.pl.vx=2;if(up){k.pl.y=-50;k.pl.on=false}k.K.r=1;for(let i=0;i<60&&k.st().w==='town';i++){k.pl.x=Math.min(k.pl.x,k.C.end-2);if(up)k.pl.y=-50;k.step()}k.K.r=0;return [o,k.st().w]}""", up); assert s[1] == s[0][1 - up], (up, s)
     # 電線・ちょうちん・電車に乗れる
     s = await pg.evaluate("""()=>{const k=__bk,o={};for(let n=0;n<40&&!o.wire;n++){k.warp('conv',60);const w=k.C.wires[0];if(w){k.pl.x=w.x0+30;k.pl.y=w.y0-20;k.pl.on=false;for(let i=0;i<40;i++)k.step();o.wire=k.st().gr}}
-     k.warp('fest',60);const a=k.C.swings[0];k.pl.x=a.x-4;k.pl.y=-50;k.pl.on=false;for(let i=0;i<30;i++)k.step();o.held=k.st().held;k.warp('eki',60);const T=k.C.train;k.pl.x=T.x0+60;k.pl.y=-60;k.pl.on=false;const x=T.x0;for(let i=0;i<120;i++)k.step();o.train=k.C.train.x0-x;o.tr=!!k.pl.ride;return o}""")
+     k.SIG.f=1;k.warp('fest',60);const a=k.C.swings[0];k.pl.x=a.x-4;k.pl.y=-50;k.pl.on=false;for(let i=0;i<30;i++)k.step();o.held=k.st().held;k.warp('eki',60);const T=k.C.train;k.pl.x=T.x0+60;k.pl.y=-60;k.pl.on=false;const x=T.x0;for(let i=0;i<120;i++)k.step();o.train=k.C.train.x0-x;o.tr=!!k.pl.ride;return o}""")
     assert s['wire'] and s['held'] == 0 and s['train'] > 100 and s['tr'], s
     assert not e, e; await c.close()
 async def music(b):
@@ -110,12 +110,17 @@ async def sekai(b):
     await at(pg, tt([], 0)); assert await pg.evaluate(G % ('0', '')) == [[], 1]
     for m, w in enumerate(('yuki', 'sakura', 'umi', 'momiji', 'yuen'), 1): await at(pg, tt([], 0, m, m + 1)); r = await pg.evaluate(G % ('1', w)); assert r[1] == 1 and w in r[0] and len(r[0]) <= m, (w, r)
     # 雪山：台をすべって谷をとびこえる。雪玉は自分でころがってくる
-    r = await pg.evaluate("()=>{const k=__bk;k.warp('yuki',60);const w=k.C.wires.find(w=>w.sn);k.K.r=1;k.pl.x=w.x0+20;k.pl.y=k.C.wy(w,k.pl.x)-12;k.pl.vy=2;k.pl.on=false;let g=0;for(let i=0;i<200&&!(g&&k.pl.on);i++){k.step();if(k.pl.gr)g=1}const h=k.C.hits.find(h=>h.rv);h.x=k.pl.x+150;h.y=0;const a=h.x;for(let i=0;i<10;i++){k.pl.x=a-150;k.pl.on=true;k.step()}return [g,k.pl.x>w.x1+60,a-h.x>8]}"); assert r == [1, True, True], r
+    r = await pg.evaluate("()=>{const k=__bk;k.SIG.f=1;k.warp('yuki',60);const w=k.C.wires.find(w=>w.sn);k.K.r=1;k.pl.x=w.x0+20;k.pl.y=k.C.wy(w,k.pl.x)-12;k.pl.vy=2;k.pl.on=false;let g=0;for(let i=0;i<200&&!(g&&k.pl.on);i++){k.step();if(k.pl.gr)g=1}const h=k.C.hits.find(h=>h.rv);h.x=k.pl.x+150;h.y=0;const a=h.x;for(let i=0;i<10;i++){k.pl.x=a-150;k.pl.on=true;k.step()}return [g,k.pl.x>w.x1+60,a-h.x>8]}"); assert r == [1, True, True], r
     # 桜の川：舟は乗ると進む ／ 紅葉の谷：板はふむと落ちる ／ 南の海：イルカでとぶ ／ 遊園地：線路は6本つづけて乗れる
-    r = await pg.evaluate("()=>{const k=__bk;k.warp('sakura',60);const p=k.C.plats.find(p=>p.su),a=p.x;k.K.r=0;k.pl.x=a;k.pl.y=p.y;k.pl.vy=1;k.pl.on=false;for(let i=0;i<50;i++)k.step();return [p.x-a>30,Math.abs(k.pl.x-p.x)<20,k.pl.on]}"); assert r == [True, True, True], r
+    r = await pg.evaluate("()=>{const k=__bk;k.warp('sakura',60);const p=k.C.plats.find(p=>p.su),a=p.x;k.K.r=0;k.pl.x=a;k.pl.y=p.y;k.pl.vy=1;k.pl.on=false;for(let i=0;i<50;i++)k.step();return [p.x-a>50,Math.abs(k.pl.x-p.x)<20,k.pl.on]}"); assert r == [True, True, True], r
     r = await pg.evaluate("()=>{const k=__bk;k.warp('momiji',60);const p=k.C.plats.find(p=>p.fal);k.pl.x=p.x;k.pl.y=p.y-2;k.pl.vy=1;k.pl.on=false;k.step();k.step();const a=k.pl.on,y=p.y;for(let i=0;i<40;i++)k.step();return [a,p.y-y>20]}"); assert r == [True, True], r
     r = await pg.evaluate("()=>{const k=__bk;k.warp('umi',60);const s=k.C.springs.find(s=>s.k);k.pl.x=s.x;k.pl.y=-30;k.pl.vy=2;k.pl.on=false;let y=0;for(let i=0;i<50;i++){k.step();y=Math.min(y,k.pl.y)}return y<-60}"); assert r
     r = await pg.evaluate("()=>{const k=__bk;k.warp('yuen',60);const l=k.C.wires.filter(w=>w.co),w=l[0],s=new Set;k.K.r=1;k.pl.x=w.x0+10;k.pl.y=k.C.wy(w,k.pl.x)-8;k.pl.vy=2;k.pl.on=false;for(let i=0;i<260;i++){k.step();if(k.pl.gr)s.add(k.pl.gr)}return [l.length%6,s.size]}"); assert r == [0, 6], r
+    # 見せ場は世界ごとに2つ。前とちがうほうが出る。速い舟と波は、とびこえても下にすべりこみ、とんでも離れず、岸まで運ぶ
+    r = await pg.evaluate("()=>{const k=__bk;k.SIG.f=0;return Object.keys(WORLDS).filter(w=>WORLDS[w].sig2).map(w=>{const W=WORLDS[w],a=W.sig,b=W.sig2;let s='';W.sig=B=>{s+=1;a(B)};W.sig2=B=>{s+=2;b(B)};for(let i=0;i<4;i++)k.warp(w,60);W.sig=a;W.sig2=b;return s}).filter(s=>s!=='1212'&&s!=='2121')}"); assert r == [], r
+    r = await pg.evaluate("()=>['sakura','umi'].map(w=>{const k=__bk;k.SIG.f=2;k.warp(w,60);const p=k.C.plats.find(p=>p.fast),e=k.C.gaps.find(g=>g[0]<p.x&&g[1]>p.x);k.K.r=1;k.K.j=0;k.pl.x=p.x+60;k.pl.y=-50;k.pl.vy=0;k.pl.on=false;let w0=0,ok=0;for(let i=0;i<400&&k.pl.x<e[1]+10;i++){k.K.j=i%60<20?1:0;k.step();if(k.pl.y===12)w0++;if(k.pl.fb)ok++}k.K.j=0;k.SIG.f=0;return [w0,ok>100,k.pl.x>e[1]]})"); assert r == [[0, True, True]] * 2, r
+    # 満足度が半分をこえると、つぎの町のステージが先に開く（はじめの町から世界がふえていく）
+    await put(pg, tt(tate(ALL, 2), 0)); assert .5 <= await pg.evaluate('__bk.HM.man()') < 1 and await pg.evaluate("[__bk.st().tt.t[0].y,__bk.st().tt.n]") == [1, 1]; await pg.reload(); await pg.wait_for_function('window.__bk'); await pg.click('#start'); await pg.evaluate('__bk.stop()'); r = await pg.evaluate(G % ('1', 'yuki')); assert r == [['yuki'], 1], r
     # お店は3つの札。動く物はコマに分かれている。背の高い物は、上のボタンにかくれない段まで下がる
     await put(pg, tt([], 5000, 5, 6)); n = await pg.evaluate("()=>{document.querySelector('#mise').onclick();return [0,1,2].map(j=>{document.querySelectorAll('#ten .tab button')[j].onclick();const b=[...document.querySelectorAll('#tana button')];return b.every(x=>x.innerText.includes('円')&&x.querySelector('canvas').width>5)?b.length:-1})}"); assert n[0] == 8 and sum(n) == 8 + await pg.evaluate('Object.keys(MONO).length') and min(n) > 0, n
     assert await pg.evaluate("Object.keys(MONO).filter(k=>!__bk.I[MONO[k].i||'m_'+k]||MONO[k].f>1&&!__bk.I['m_'+k+'_'+(MONO[k].f-1)])") == []
@@ -152,7 +157,7 @@ async def michi(b):
     assert r['chari']['bike'] > 200 and r['chari']['hit'] == 0 and r['chari']['x'] > 330, r; assert r['fusen']['wet'] == 0 and r['fusen']['x'] > 500, r; assert r['hanabi']['top'] < -130, r
     assert r['shashin']['bun'] > 200 and r['shashin']['l'] > 10, r; assert r['suberi']['gr'] and r['eki']['tr'], r
     for _ in range(2):
-        await pg.evaluate("document.querySelector('#again').onclick();__bk.stop()"); q = await pg.evaluate(BOT, {'pow': 1}); assert q['st'] == 'goal' and 'aqua' in q['been'] and len(set(q['been'])) == 5 and 40 < q['sec'] < 85 and q['maxs'] < 60, q
+        await pg.evaluate("document.querySelector('#again').onclick();__bk.stop()"); q = await pg.evaluate(BOT, {'pow': 1}); assert q['st'] == 'goal' and set(q['been']) & {'aqua', 'yuki'} and len(set(q['been'])) == 5 and 40 < q['sec'] < 85 and q['maxs'] < 60, q
     assert not e, e; await c.close()
 async def tsuzuki(b):
     # 水族館を建てると水の世界がひらく。大水そうは押すたびに上へかいて泳ぐ。集めたお金の数だけ、空の星がふえて残る
@@ -188,7 +193,7 @@ PX = """()=>{const k=__bk,I=k.I,mask=(im,sx,w,h)=>{const c=document.createElemen
 for(const ch of['gear','memo','radio']){const P=mask(I['c_'+ch],0,40,40);for(const n in HIT){const w=n==='kurage'?26:I[n].width,h=I[n].height,O=mask(I[n],0,w,h),o={n,x:100,w,h,y:0};let ghost=0,miss=0,gn=0,mn=0;const oy=n==='kurage'?-32:-h;k.pl.swim=n==='kurage'?1:0;
 for(let px=60;px<100+w+40;px++)for(let py=-h-6;py<=0;py+=2){k.pl.x=px;k.pl.y=py;let v=0;for(let a=0;a<40;a++)for(let b=0;b<40;b++)if(P(a,b)&&O(px-20+a-100,py-38+b-oy))v++;const hit=k.bump(o);if(hit&&!v){gn++}if(!hit&&v>miss)miss=v;if(!hit&&v)mn++}
 out.push([ch,n,'絵が離れているのに当たり',gn,'重なっているのに当たらない最大ドット',miss])}}k.pl.swim=0;return out}"""
-SWG = """()=>{const k=__bk,o={d:0,top:999,n:0};for(let g=0;g<40&&o.n<6;g++){k.warp('fest',60);const a=k.C.swings[0];if(!a)continue;k.C.hits.length=0;k.step();k.pl.x=a.X-14;k.pl.y=a.Y+58;k.pl.vy=-3;k.pl.vx=2;k.pl.on=false;let x=k.pl.x,y=k.pl.y;for(let i=0;i<30;i++){k.step();o.d=Math.max(o.d,Math.abs(k.pl.x-x));x=k.pl.x}if(k.pl.y<-30)o.n++}
+SWG = """()=>{const k=__bk,o={d:0,top:999,n:0};for(let g=0;g<40&&o.n<6;g++){k.SIG.f=1;k.warp('fest',60);const a=k.C.swings[0];if(!a)continue;k.C.hits.length=0;k.step();k.pl.x=a.X-14;k.pl.y=a.Y+58;k.pl.vy=-3;k.pl.vx=2;k.pl.on=false;let x=k.pl.x,y=k.pl.y;for(let i=0;i<30;i++){k.step();o.d=Math.max(o.d,Math.abs(k.pl.x-x));x=k.pl.x}if(k.pl.y<-30)o.n++}
 k.warp('rain',60);k.pl.y=-200;k.pl.vy=-9;k.pl.on=false;for(let i=0;i<60;i++){k.step();o.top=Math.min(o.top,k.G()+k.pl.y)}return o}"""
 async def atari(b):
     c, pg, e = await page(b, (1366, 768)); r = await pg.evaluate(PX); assert len(r) == 33 and all(q[3] == 0 and q[5] < 240 for q in r), r

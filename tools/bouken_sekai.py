@@ -166,4 +166,14 @@ def biru6():
                 for b in range(y - H + 4, y - 4, 6): q = rr.random(); R(d, a, b, 3, 3, ('ffd777' if q < .5 else 'ffeeb0' if q < .7 else 'a8d8ff' if q < .78 else '2a2f58') if on else '2a2f58')
             if i in (1, 5): R(d, x + w // 2, y - H - 3, 1, 3, 'ff6a5a')
     save(im, 'biru6')
-if __name__ == '__main__': sora(); haikei(); yuka(); buhin(); biru6()
+def kishi():
+    """岸の石がき。世界の色にそめる"""
+    for n, a, b in (('yuki', '4a6aa8', 'e0ecff'), ('umi', 'b88a50', 'ffe6b0'), ('momiji', '3e2430', '8a5a50'), ('yuen', '2c1c5c', '9a70d0')):
+        for k in ('bank', 'far_bank'):
+            im = im_(k); px = im.load()
+            for y in range(im.height):
+                for x in range(im.width):
+                    q = px[x, y]
+                    if q[3]: px[x, y] = mix(h(a), h(b), max(0, min(1, (q[0] - 90) / 126)))
+            save(im, f'{k}_{n}')
+if __name__ == '__main__': sora(); haikei(); yuka(); buhin(); biru6(); kishi()
