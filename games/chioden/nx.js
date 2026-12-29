@@ -107,9 +107,18 @@ const clearT=()=>{timers.forEach(clearTimeout);timers=[]};
 const stopLoop=()=>{if(m&&m.raf)cancelAnimationFrame(m.raf)};
 
 /* ---------- 問題えらび ---------- */
+/* 12秒の引き合いに合う問題だけ出す（2026-12-29。前は約1700問から何でも出て、長い・授業っぽい・答えが見え見えの問題がまざっていた）。
+   外した問題も消してはいない（自由対戦・図鑑では今までどおり） */
+const nxGood=q=>{const o=q.options.map(String),t=q.text,L=o.map(x=>x.length);
+ return t.length<=38&&Math.max(...L)<=14
+ &&!o.some(x=>/必ず|だけ|のみ|全て|すべて|自動|完全に|常に|確定|決して|絶対|変わらない|無関係/.test(x))   /* 言い切りの選択肢＝まちがいだと分かる */
+ &&!(L[0]>=7&&L[0]>1.6*Math.max(...L.slice(1)))   /* 正解だけ長い */
+ &&!((q.g===4||q.g===7||q.g===11)&&/\d.*\d|\d+ *(%|％|cm|m|円|回|人|個|枚)|半径|面積|何円/.test(t))   /* 計算 */
+ &&!(q.g===7&&/(こと|もの|額|工程|制度|状態|活動|方法|役割|行為|存在)(は|を何という|を何と呼ぶ)？$/.test(t))   /* 経済の用語あて */
+ &&!/ファイル|データ|プログラ|処理|手法|サーバ|SQL|関数|変数|URL|プロトコル|会計|仕訳|貸借|需要|供給|統計|指標|契約|債券|株|財務|収支|組織|規格|部品|装置|代表的形式|一般に|利率|金利|物価|税引|費用|確率|期待回数|平均|単価|仕組みは|考え方は/.test(t)};
 function pickQs(stage,loop,n=TURNS){
  const want=loop>0?[2,3]:stage<3?[1]:stage<9?[1,2]:[2,3];
- const pool=DATA.questions.filter(q=>want.includes(q.d)&&!q.media&&!q.visual);
+ const all=DATA.questions.filter(q=>want.includes(q.d)&&!q.media&&!q.visual),good=all.filter(nxGood),pool=good.length>=n*3?good:all;
  const seen=new Set(state.history.map(h=>h.id));
  const a=shuffle(pool.filter(q=>!seen.has(q.id))),b=shuffle(pool.filter(q=>seen.has(q.id)));
  const src=a.length>=n*2?a:a.concat(b),out=[];let last=-1;

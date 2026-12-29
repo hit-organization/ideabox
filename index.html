@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261229094757">
+<meta name="ib-build" content="20261229100045">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.26.1">
+<meta name="ib-version" content="2.27.0">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -514,30 +514,29 @@ window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeou
 </div></div>
 <div class="xf" id="xf" role="dialog" aria-label="端末をつなぐ・引き継ぎ"><div class="xbox">
  <h3>端末をつなぐ</h3>
- <div class="xseg x3"><button data-x="link" aria-pressed="true"><small>同じ人の</small>PC・スマホ</button><button data-x="send" aria-pressed="false"><small>機種変更</small>送る</button><button data-x="take" aria-pressed="false"><small>機種変更</small>受け取る</button></div>
+ <div class="xseg" hidden><button data-x="send" aria-pressed="false">送る</button><button data-x="take" aria-pressed="false">受け取る</button></div>
  <div class="xp" data-p="link">
-  <p class="xl">自分のPCとスマホをつなぐと、<b>保管庫・メダル・ゲームの続き</b>がどの端末でも同じになります。端末ごとに最初の1回だけでOK。</p>
-  <p class="xstate" id="lkState"></p>
+  <p class="xl">スマホでもPCでも、<br>同じ続きが使えます。</p>
+  <p class="xstate" id="lkState" hidden></p>
   <button class="xgo gray" id="lkSync" hidden>保管庫をそろえ直す</button><p class="xs" id="lkSyncM" hidden></p>
-  <p class="xs">① つないである端末（どれでも）で「つなぎコードを出す」<br>② 新しい端末で、そのコードを入れて「つなぐ」</p>
   <button class="xgo" id="lkMake">つなぎコードを出す</button>
-  <div class="xtk lkd" id="lkTk" hidden><small>つなぎコード</small><b id="lkCode"></b><small id="lkLeft"></small><button class="xcp" id="lkCopy">コピー</button></div>
-  <div class="xor">新しい端末ではこちら</div>
+  <div class="xtk lkd" id="lkTk" hidden><small>もう1台の「端末をつなぐ」で、<br>このコードを入れてね</small><b id="lkCode"></b><small id="lkLeft"></small><button class="xcp" id="lkCopy">コピー</button></div>
+  <div class="xor">コードがあるとき</div>
   <input id="lkIn" placeholder="XXXX-XXXX" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="つなぎコード">
   <button class="xgo blue" id="lkTake">つなぐ</button>
  </div>
  <div class="xp" data-p="send" hidden>
-  <p class="xl">機種変更のときに、この端末の記録（ゲームの記録もふくむ）を新しい端末へ1回だけ移します。</p>
-  <p class="xs">① 前の端末で「コードを出す」<br>② 新しい端末で合言葉を入れて、ここで「受け取る」</p>
+  <p class="xl">この端末の記録を、<br>新しい端末へ1回だけ移します。</p>
   <button class="xgo" id="xMake">コードを出す</button>
   <div class="xtk" id="xTk" hidden><small>引き継ぎコード</small><b id="xCode"></b><small id="xExp"></small><button class="xcp" id="xCopy">コピー</button></div>
  </div>
  <div class="xp" data-p="take" hidden>
   <input id="xIn" placeholder="XXXX-XXXX" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="引き継ぎコード">
-  <p class="xs">この端末の保管庫などは、受け取った記録に置き換わります。</p>
+  <p class="xs">この端末の記録は、受け取った記録に置き換わります。</p>
   <button class="xgo" id="xTake">受け取る</button>
  </div>
  <p class="xm" id="xMsg" role="status"></p>
+ <button class="xmv" id="xMove">機種変更で、記録を移す</button>
  <button class="xcl" id="xClose">とじる</button>
 </div></div>
 <div class="pview" id="pview" role="dialog" aria-label="紙"><header class="rhead"><button class="backb" id="pvBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>保管庫</button><h2 id="pvTitle"></h2></header><div class="pvbody" id="pvbody"></div><div class="tray2" id="pvtray"></div></div>
@@ -620,7 +619,7 @@ window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeou
    <p class="note" id="cnote" style="margin-top:14px"></p>
   </div>
   <div id="cE" hidden><div class="elec" id="elec"></div></div>
-  <div id="cM" hidden><div class="mem" id="mem"></div><p class="note memnote">タップすると話しかけられます。工房で生まれた部員もここに来ます</p></div>
+  <div id="cM" hidden><div class="mem" id="mem"></div><p class="note memnote">部員にさわると、話せます</p></div>
  </div></div>
 </section>
 <div class="tpage" id="tpage" role="dialog" aria-label="掲示板の紙">
@@ -1666,9 +1665,9 @@ function renderMembers(){const SKYR=IBLook.sky;const B=board(),T=now(),L=chars()
  const info=L.map(c=>{const said=B.flatMap(p=>p.reps.filter(r=>r.by==='c:'+c.id)).sort((a,b)=>b.t-a.t),act=Math.min(1,c.freq*(.45+said.filter(r=>T-r.t<864e5).length*.15)),xp=(AF[c.id]||{}).xp||0;return{c,said,lit:Math.max(1,Math.round(act*5)),xp,lv:lvOf(xp)}});
  const rq=reqToday(),rc=charOf(rq.who);
  const bar=xp=>{const l=lvOf(xp),a=LV[l-1]||0,b2=LV[l]||a;return l>=5?100:Math.round((xp-a)/(b2-a)*100)};
- M.innerHTML=`<div class="pxreq${rq.done?' done':''}"><img src="${rc&&rc.img||''}" alt=""><div><b>今日の頼みごと ・ ${esc(rc?rc.name:'')}</b><p>${esc(rq.s)}</p><em>${rq.done?'達成！ ありがとう':'ごほうび：メダル15・好感度'}</em></div></div>
- <div class="mroom${night?' night':''}" id="mroom">${(shopGet().furn||[]).map(id=>{const x=SHOP.find(y=>y.id===id);return x?`<i class="fu fu-${x.v}"><img src="${gp()}fu_${x.v}.webp" alt=""></i>`:''}).join('')}<span class="msign">AI部員の部屋　${L.length}人</span><div class="mwall"></div><i class="mclock">${String(hr).padStart(2,'0')}:${String(new Date().getMinutes()).padStart(2,'0')}</i><div class="mfloor">${SKYR?roomMembers(info,night):info.map((o,i)=>`<button class="mw lv${o.lv}" data-i="${i}" style="left:${8+((i*37)%80)}%;--d:${(i*.37%1.2).toFixed(2)}s"><i class="mwb" hidden></i>${SPRC[o.c.id]?(night?`<img class="msl" src="img/sleep_${o.c.id}.webp" alt="">`:`<i class="msp2" style="--sp:url(img/spr_${o.c.id}.webp);--fw:${SPRC[o.c.id]}"></i>`):dchHTML(o.c)}<span class="mn">${esc(o.c.name)}</span>${night&&!SPRC[o.c.id]?'<b class="zz">Z<small>z</small></b>':''}</button>`).join('')}</div></div>
- <div class="mlist">${info.map((o,i)=>`<button class="mrow" data-i="${i}"><span class="mrf">${dchHTML(o.c)}</span><span class="mri"><b>${esc(o.c.name)}${o.c.fixed?'':'<em>工房生まれ</em>'}</b><small>${esc(o.said[0]?o.said[0].text:rnd(MLINE[o.c.tone]||['……']))}</small></span><span class="mrl"><b>Lv${o.lv}</b><i><u style="width:${bar(o.xp)}%"></u></i></span></button>`).join('')}</div>`;
+ M.innerHTML=`<div class="pxreq${rq.done?' done':''}"><img src="${rc&&rc.img||''}" alt=""><div><b>${esc(rc?rc.name:'')}の頼みごと</b><p>${esc(rq.s)}</p><em>${rq.done?'達成！ ありがとう':'お礼：メダル15枚'}</em></div></div>
+ <div class="mroom${night?' night':''}" id="mroom">${(shopGet().furn||[]).map(id=>{const x=SHOP.find(y=>y.id===id);return x?`<i class="fu fu-${x.v}"><img src="${gp()}fu_${x.v}.webp" alt=""></i>`:''}).join('')}<div class="mwall"></div><i class="mclock">${String(hr).padStart(2,'0')}:${String(new Date().getMinutes()).padStart(2,'0')}</i><div class="mfloor">${SKYR?roomMembers(info,night):info.map((o,i)=>`<button class="mw lv${o.lv}" data-i="${i}" style="left:${8+((i*37)%80)}%;--d:${(i*.37%1.2).toFixed(2)}s"><i class="mwb" hidden></i>${SPRC[o.c.id]?(night?`<img class="msl" src="img/sleep_${o.c.id}.webp" alt="">`:`<i class="msp2" style="--sp:url(img/spr_${o.c.id}.webp);--fw:${SPRC[o.c.id]}"></i>`):dchHTML(o.c)}<span class="mn">${esc(o.c.name)}</span>${night&&!SPRC[o.c.id]?'<b class="zz">Z<small>z</small></b>':''}</button>`).join('')}</div></div>
+ <div class="mlist">${info.map((o,i)=>`<button class="mrow" data-i="${i}"><span class="mrf">${dchHTML(o.c)}</span><span class="mri"><b>${esc(o.c.name)}${o.c.fixed?'':'<em>工房生まれ</em>'}</b></span><span class="mrl"><b>Lv${o.lv}</b><i><u style="width:${bar(o.xp)}%"></u></i></span></button>`).join('')}</div>`;
  const R=$('#mroom'),W=[...R.querySelectorAll('.mw')];
  const walk=()=>{if(cur!=='club'||ctab!=='m'||document.hidden)return;W.forEach((w,i)=>{if(night||Math.random()<.45)return;let x=0,k=0;do x=10+Math.random()*78;while(++k<20&&W.some(v=>v!==w&&Math.abs((parseFloat(v.style.left)||0)-x)<Math.min(24,90/W.length)));if(k>=20)return;/* 名札が重ならない所へ */const old=parseFloat(w.style.left)||0;w.classList.toggle('flip',x<old);w.classList.add('walk');w.style.left=x+'%';setTimeout(()=>w.classList.remove('walk'),2400)});
   if(!night&&Math.random()<.5){const i=Math.floor(Math.random()*W.length),o=info[i],bb=W[i].querySelector('.mwb');bb.textContent=rnd(MLINE[o.c.tone]||['……']);bb.hidden=false;{const pw=bb.closest('.mfloor').clientWidth,cx=(parseFloat(W[i].style.left)||0)/100*pw+(getComputedStyle(W[i]).translate.startsWith('-')||getComputedStyle(W[i]).transform!=='none'?0:W[i].offsetWidth/2),h=bb.offsetWidth/2+6,dx=Math.max(h,Math.min(pw-h,cx))-cx;bb.style.marginLeft=dx+'px';bb.style.setProperty('--tx',-dx+'px')}setTimeout(()=>bb.hidden=true,2600)}}; /* ふきだしは部屋からはみ出さない */
@@ -2266,9 +2265,9 @@ function codeInput(el,cb){let comp=false;const fix=()=>{const v=el.value.normali
  el.addEventListener('input',e=>{if(comp||e.isComposing)return;fix()});el.addEventListener('blur',fix)}
 /* 引き継ぎ（機種変更・別のブラウザへ） */
 {const X=$('#xf'),msg=t=>$('#xMsg').textContent=t||'';let sure=false;
- const tab=k=>{X.querySelectorAll('.xseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===k));X.querySelectorAll('.xp').forEach(p=>p.hidden=p.dataset.p!==k);msg('');sure=false;$('#xTake').textContent='受け取る'};
- $('#xfOpen').onclick=()=>{click();tab('link');lkPaint();X.classList.add('on')};
- const lkPaint=()=>{const I=window.IBS||{},n=I.linked||1,ok=!!I.pid;$('#lkState').textContent=ok?(n>1?`この端末は、ほかの ${n-1}台とつながっています`:'この端末は、まだどこともつながっていません')+`（つなぎ番号 ${String(I.pid).slice(-6).toUpperCase()}）`:(I.failed?'共有につながれませんでした。電波のよい所で開き直してください':'共有につないでいます…（数秒お待ちください）')};
+ const tab=k=>{X.querySelectorAll('.xseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===k));X.querySelectorAll('.xp').forEach(p=>p.hidden=p.dataset.p!==k);X.querySelector('.xseg').hidden=k==='link';X.querySelector('h3').textContent=k==='link'?'端末をつなぐ':'機種変更';$('#xMove').textContent=k==='link'?'機種変更で、記録を移す':'端末をつなぐ、にもどる';msg('');sure=false;$('#xTake').textContent='受け取る'};
+ $('#xfOpen').onclick=()=>{click();tab('link');lkPaint();if(!$('#lkTk').hidden){$('#lkTk').hidden=true;$('#lkMake').textContent='つなぎコードを出す'}X.classList.add('on')};
+ const lkPaint=()=>{const I=window.IBS||{},n=I.linked||1,ok=!!I.pid;$('#lkState').textContent=ok?(n>1?`${n}台が、つながっています`:''):(I.failed?'電波のよい所で、開き直してください':'つないでいます…');$('#lkState').hidden=ok&&n<2};
  addEventListener('ib-linked',lkPaint);addEventListener('ib-ready',lkPaint);
  {const b=$('#lkSync'),m=$('#lkSyncM');const sh=()=>{b.hidden=!((window.IBS&&IBS.linked)>1&&IBS.pvResync)};addEventListener('ib-linked',sh);addEventListener('ib-ready',sh);setTimeout(sh,1500);
   b.onclick=async()=>{b.disabled=true;b.textContent='そろえています…';try{const r=await IBS.pvResync();m.hidden=false;m.textContent=`そろえました。保管庫は ${r.local}枚です（もう1台でも開き直すと同じになります）`;charin()}catch(e){m.hidden=false;m.textContent='うまくいきませんでした。電波のよい所でもう一度押してください'}b.disabled=false;b.textContent='保管庫をそろえ直す'}}
@@ -2284,6 +2283,7 @@ function codeInput(el,cb){let comp=false;const fix=()=>{const v=el.value.normali
   catch(e){console.warn(e);msg('うまくいきませんでした。もう一度ためしてね。')}b.disabled=false;b.textContent='つなぐ'};
  $('#xClose').onclick=()=>{click();X.classList.remove('on')};
  X.addEventListener('click',e=>{if(e.target===X)X.classList.remove('on')});
+ $('#xMove').onclick=()=>{click();tab(X.querySelector('.xseg').hidden?'send':'link')};
  X.querySelectorAll('.xseg button').forEach(b=>b.onclick=()=>{click();tab(b.dataset.x)});
  $('#xMake').onclick=async()=>{if(!SH()||!IBS.xferMake)return msg('いまは共有につながっていないので使えません。電波のよい所で開き直してね。');
   const b=$('#xMake');b.disabled=true;b.textContent='用意しています…';msg('');
