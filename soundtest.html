@@ -14,7 +14,7 @@ p{color:#c9b896;font-size:14px}
 <button id="t1">① ピッ（ふつうの鳴らし方）</button>
 <button id="t2" class="b">② ピッ（音楽プレーヤー方式）</button>
 <button id="t3" class="g">③ ピッ（マナーモードでも鳴らす方式）</button>
-<button id="t4" style="background:#6a4a20">④ BGM（ホームの曲）</button>
+<button id="t4" style="background:#6a4a20">④ アプリの音（ピアノ）</button>
 <pre id="log"></pre>
 <script>
 const L=[],log=m=>{L.push(m);document.getElementById('log').textContent=L.join('\n')};
@@ -31,6 +31,6 @@ document.getElementById('t2').onclick=()=>{
  const a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.play().then(()=>log('② 鳴らした')).catch(e=>log('② 失敗: '+e));info()};
 document.getElementById('t3').onclick=async()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){log('audioSession失敗: '+e)}const c=ctx();if(!c)return;try{await c.resume()}catch(e){}beep(c);log('③ 鳴らした');info()};
 document.getElementById('t4').onclick=async()=>{const c=ctx();if(!c)return;try{await c.resume()}catch(e){}
- try{const a=await (await fetch('snd/bgm_home.mp3')).arrayBuffer();const b=await new Promise((ok,ng)=>c.decodeAudioData(a,ok,ng));const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start();setTimeout(()=>{try{s.stop()}catch(e){}},4000);log('④ BGMを4秒鳴らした（長さ '+b.duration.toFixed(1)+'秒）')}catch(e){log('④ 失敗: '+e)}info()};
+ try{const a=await (await fetch('snd/win.mp3')).arrayBuffer();const b=await new Promise((ok,ng)=>c.decodeAudioData(a,ok,ng));const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start();setTimeout(()=>{try{s.stop()}catch(e){}},4000);log('④ ピアノを鳴らした（長さ '+b.duration.toFixed(1)+'秒）')}catch(e){log('④ 失敗: '+e)}info()};
 info();
 </script></body></html>

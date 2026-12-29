@@ -139,7 +139,7 @@ let cur = null;
 B.fall = async (idea, wait) => {
   if (!BR.length) return wait(300);
   cur = mine.find(s => s.id === idea.id); if (!cur) { const c = BR.filter(s => { const p = pos(s); return p[0] > 24 && p[0] < W - 24 && Math.abs(p[0] - W / 2) < 280 && p[1] > T[3] + 16 && p[1] < HZ - H * .06 }); cur = { ...(c[Math.random() * c.length | 0] || BR[0]), c: COL[idea.genre] || COL.other } }
-  flash(cur, 62); try { IB.tone('sine', 1320, 1760, .5, .03) } catch (e) { } await wait(620); lamp(1.3, 1700);
+  flash(cur, 62); await wait(620); lamp(1.3, 1700);
   await Promise.race([fly({ ...cur, len: 34, q: 2, n: 4, t: PI / 2, k: .6 }, pos(cur), mouth(), still ? .01 : 1, 0), wait(2500)]); tr = []; lamp(1.6, 900); await wait(90);
 };
 /* 入れる：箱の光が空へのぼって、新しい星になる */

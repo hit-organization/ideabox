@@ -87,11 +87,9 @@ curl -H "Content-Type: application/json" -X POST "ここにウェブフックURL
 `sw.js` はネット優先（つながらないときだけ前回の画面を出す）なので、更新はそのまま届く。キャッシュの名前（CACHE）を変える必要は基本ない。
 アイコンを作り直すときは `icons/` の各サイズのPNGと `favicon.ico` を差し替える。
 
-## BGM
-部屋ごとのBGMは `snd/bgm_*.mp3`（ホーム・保管庫・部室・工房・ゲーム広場）。すべてこのために作ったオリジナル曲で、既存の曲は使っていない。
-作り直すときは `tools/bgm/` で `python3 render.py`（numpy・scipy・ffmpegが必要）。曲の中身は `songs.py`。
-ループのつなぎ目が切れないよう、ファイルの前後に0.5秒ずつ余分を付けてあり、アプリ側で loopStart / loopEnd を指定している（拍数を変えたら index.html の BGM の表 T も直す）。
-右上（ホームでは右下）のスピーカーで消せる。消したかどうかは端末に残る。
+## 音
+BGMは流さない。効果音は `snd/` の6つだけ（押す `press`・紙をめくる `page`・箱に入れる `box`・メダル `coin`・レバー `lever`・うまくいった `win`）。
+素材は Oculus Audio Pack 01（CC BY 4.0、`credits.html` に記載）。`index.html` の `snd('press')` のように呼ぶ。
 
 ## ゲーム
 

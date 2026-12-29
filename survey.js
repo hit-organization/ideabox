@@ -48,7 +48,7 @@
     try { await IBS.surveySend(id, A.slice(), text.replace(/\s+/g, ' ').trim().slice(0, MAX)) }
     catch (e) { console.warn('[IDEA BOX] survey', e); if (!await IBS.surveyDone(id).catch(() => false)) { go.disabled = false; go.textContent = '送る'; return toast('送れませんでした。もう一度ためしてください') } }
     mark(id); menu(); const x = el('button', 'wdgo', 'もどる'); x.id = 'svEnd'; x.onclick = hide;
-    const h = el('h2', 'svq end'); h.append(el('span', '', 'ありがとう'), el('small', '', '次に直すところを、ここから決めます。')); page.replaceChildren(h, x); x.focus({ preventScroll: true }); try { IB.tone && IB.tone('sine', 523, 1046, .5, .04) } catch (e) { }
+    const h = el('h2', 'svq end'); h.append(el('span', '', 'ありがとう'), el('small', '', '次に直すところを、ここから決めます。')); page.replaceChildren(h, x); x.focus({ preventScroll: true }); IB.snd && IB.snd('press')
   }
   row.addEventListener('click', () => { A = []; text = ''; step(0) });
 })();

@@ -29,7 +29,7 @@
     h.append(...S.q.map(v => el('span', '', v))); t.id = 'gwT'; t.maxLength = 140; t.placeholder = S.ph; t.setAttribute('aria-label', S.q.join('')); go.id = 'gwGo'; go.disabled = !S.free; t.oninput = () => { go.disabled = !S.free && !t.value.trim() };
     go.onclick = () => {
       const B = C().board(), q = B.find(v => v.id === pid); if (!q || of(q) !== s) { hide(); return C().open(pid) } go.disabled = true;
-      q.reps.push({ by: C().me(), text: t.value.replace(/\s+/g, ' ').trim() || S.none, k: 'g' + (s + 1), t: Date.now() }); if (s === 2) wait = q.key || q.id; C().save(B); try { IB.tone('sine', 523, 1046, .5, .04) } catch (e) { }
+      q.reps.push({ by: C().me(), text: t.value.replace(/\s+/g, ' ').trim() || S.none, k: 'g' + (s + 1), t: Date.now() }); if (s === 2) wait = q.key || q.id; C().save(B); IB.snd && IB.snd('press')
       C().open(pid); if (s < 2) { hide(); document.querySelector('#tpage .tbody').scrollTo({ top: 0 }); const w = document.querySelector('.gwt .on'); if (w && !matchMedia('(prefers-reduced-motion:reduce)').matches) w.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' }); return }
       const e = el('h2', 'svq end'), b = el('button', 'wdgo', '空を見る'); b.id = 'gwSky'; e.append(el('span', '', 'できた。'), el('small', '', 'この紙は、星になって空に残ります。')); page.replaceChildren(e, b); b.focus({ preventScroll: true });
       b.onclick = () => { page.replaceChildren(); page.hidden = true; document.getElementById('tpage').classList.remove('on'); location.hash = ''; setTimeout(() => { const f = window.IBBox && IBBox.born; wait = ''; if (f && !location.hash) f({ ...q.idea, id: q.key || q.id }, ms => new Promise(r => setTimeout(r, ms))) }, 1500) };
