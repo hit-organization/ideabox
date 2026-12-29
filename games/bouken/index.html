@@ -82,6 +82,7 @@ textarea{width:100%;margin-top:14px;padding:14px 16px;border:0;border-radius:14p
 #snd{position:fixed;z-index:6;right:8px;top:calc(8px + env(safe-area-inset-top));width:48px;height:48px;padding:11px;display:none;background:none;color:#fff6e4;opacity:.9}.menu #snd{display:block}#snd svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#snd .x,#snd.off .w{display:none}#snd.off .x{display:inline}
 .menu .pad{visibility:hidden}
 button:focus-visible{outline:3px solid #ffd896;outline-offset:2px}
+@media(max-width:350px){#kane{padding:0 7px 0 5px;font-size:13px;gap:4px}#kane b{font-size:20px}#kane i{width:21px;height:21px}}
 </style>
 </head>
 <body class="menu">
@@ -89,13 +90,13 @@ button:focus-visible{outline:3px solid #ffd896;outline-offset:2px}
  <div class="stage" id="stage"><canvas id="cv"></canvas><div class="slip" id="s0"></div><div class="slip" id="s1"></div><div id="word" aria-live="polite"></div><div id="hud"><i></i><b id="lt">0</b></div></div>
  <div class="pad"><div class="lr"><button id="bl" aria-label="左"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="br" aria-label="右"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><button class="jp" id="bj">ジャンプ</button></div>
 </div>
-<div class="ov on" id="o0"><canvas id="hm" aria-label="自分の町"></canvas><div class="ue"><img id="logo" src="img/logo.webp" alt="町おこし大冒険"><div class="migi"><div class="kane" id="kane"><i></i><b>0</b>円</div><button id="machi" hidden><span></span> ▶</button></div></div><div id="hs" aria-live="polite"></div><div class="low"><div id="who"></div>
+<div class="ov on" id="o0"><canvas id="hm" aria-label="自分の町"></canvas><div class="ue"><img id="logo" src="img/logo.webp" alt="町おこし大冒険"><div class="migi"><div class="kane" id="kane"><i></i><b>0</b>万円</div><button id="machi" hidden><span></span> ▶</button></div></div><div id="hs" aria-live="polite"></div><div class="low"><div id="who"></div>
  <div class="mati"><button id="son" aria-label="村長"><canvas width="34" height="44"></canvas></button><div class="koe"><div id="fuki" aria-live="polite"></div><div id="man" aria-label="村長の満足度"><small>満足度</small><u><em></em></u></div></div><button id="tsugi" hidden>次の町へ</button></div>
  <div class="ni" id="osu"><button class="btn sub" id="mise">お店</button><button class="btn" id="start">プレイ</button><button class="btn sub" id="kyou">今日の道<small></small></button></div>
  <div class="ni" id="oki"><button class="btn sub" id="yame">やめる</button><button class="btn" id="oke">ここに置く</button></div></div></div>
-<div id="ten"><div class="hako"><div class="atama"><div class="tab"><button>建物</button><button>お店</button><button>かざり</button></div><div class="kane"><i></i><b>0</b>円</div><button class="x" aria-label="とじる">×</button></div><div id="tana"></div></div></div>
-<div class="ov" id="o1"><div class="fin"><div id="kasegi"></div><h1><span id="w0"></span><i>×</i><span id="w1"></span></h1><button class="mx" id="mix">ことばをまぜる</button><p>この2つで、何ができる？</p><textarea id="ta" maxlength="100" rows="3" aria-label="思いついたこと"></textarea></div><div class="low"><button class="btn" id="post" disabled>箱に入れる<small hidden>＋100円</small></button><div class="ni"><button class="btn sub" id="again">もう一回</button><button class="btn sub go" id="home">町へ</button></div><small id="res"></small></div></div>
-<div class="ov" id="o2"><div class="fin"><h1>箱に入れました</h1><p id="done"></p><div id="ryou" hidden>＋100円</div><small>試作なので、箱にはまだ入りません</small></div><div class="low"><button class="btn" id="again2">もう一回</button><button class="btn sub" id="home2">町へ</button></div></div>
+<div id="ten"><div class="hako"><div class="atama"><div class="tab"><button>建物</button><button>お店</button><button>かざり</button></div><div class="kane"><i></i><b>0</b>万円</div><button class="x" aria-label="とじる">×</button></div><div id="tana"></div></div></div>
+<div class="ov" id="o1"><div class="fin"><div id="kasegi"></div><h1><span id="w0"></span><i>×</i><span id="w1"></span></h1><button class="mx" id="mix">ことばをまぜる</button><p>この2つで、何ができる？</p><textarea id="ta" maxlength="100" rows="3" aria-label="思いついたこと"></textarea></div><div class="low"><button class="btn" id="post" disabled>箱に入れる<small hidden>＋100万円</small></button><div class="ni"><button class="btn sub" id="again">もう一回</button><button class="btn sub go" id="home">町へ</button></div><small id="res"></small></div></div>
+<div class="ov" id="o2"><div class="fin"><h1>箱に入れました</h1><p id="done"></p><div id="ryou" hidden>＋100万円</div><small>試作なので、箱にはまだ入りません</small></div><div class="low"><button class="btn" id="again2">もう一回</button><button class="btn sub" id="home2">町へ</button></div></div>
 <button id="snd"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="x" d="M17 9.5l4.5 5M21.5 9.5l-4.5 5"/></svg></button>
 <script src="music.js"></script>
 <script src="worlds.js"></script>

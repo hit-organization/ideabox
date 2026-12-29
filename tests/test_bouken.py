@@ -73,7 +73,7 @@ async def kau(pg, k, ok=True):                                  # お店で買�
 async def machi(b):
     # はじめは何も無い町。走るとお金（＋ごほうび50円）→ お店で買う → 好きな所へ動かして置く。端末に残る
     c, pg, e = await page(b, (390, 844), False); assert await pg.evaluate("__bk.st().done") is None and await pg.locator('#mise').is_hidden() and await pg.locator('#kyou').is_hidden()
-    await pg.click('#start'); assert await pg.evaluate(END, 200) == ['card', 250, 200]; assert await pg.inner_text('#kasegi') == '＋250円'; await pg.evaluate(HOME); assert await pg.inner_text('#fuki') == '木がほしいのう' and await pg.inner_text('#kane b') == '250'
+    await pg.click('#start'); assert await pg.evaluate(END, 200) == ['card', 250, 200]; assert await pg.inner_text('#kasegi') == '＋250万円'; await pg.evaluate(HOME); assert await pg.inner_text('#fuki') == '木がほしいのう' and await pg.inner_text('#kane b') == '250'
     await kau(pg, 'ki'); assert await pg.evaluate("document.body.classList.contains('oku')"); q = await pg.evaluate("[__bk.HM.st().Y,__bk.HM.st().dot]"); y = q[0][1] * q[1] - 14
     await pg.mouse.move(250, 500); await pg.mouse.down(); await pg.mouse.move(100, y, steps=4); await pg.mouse.up(); await pg.click('#oke'); await pg.evaluate(ST); t = await pg.evaluate(T); o = t['t'][0]['i'][0]; assert t['h'] == 220 and o[:2] == ['ki', 1] and abs(o[2] * 390 - 100) < 8 and t['t'][0]['g'] == 1 and t['t'][0]['w'] == 'inu', t
     # 置いた物は、つかんで動かせる。下へ運ぶとしまえて、お金を使わずまた出せる。建物はしまえない
@@ -122,7 +122,7 @@ async def sekai(b):
     # 満足度が半分をこえると、つぎの町のステージが先に開く（はじめの町から世界がふえていく）
     await put(pg, tt(tate(ALL, 2), 0)); assert .5 <= await pg.evaluate('__bk.HM.man()') < 1 and await pg.evaluate("[__bk.st().tt.t[0].y,__bk.st().tt.n]") == [1, 1]; await pg.reload(); await pg.wait_for_function('window.__bk'); await pg.click('#start'); await pg.evaluate('__bk.stop()'); r = await pg.evaluate(G % ('1', 'yuki')); assert r == [['yuki'], 1], r
     # お店は3つの札。動く物はコマに分かれている。背の高い物は、上のボタンにかくれない段まで下がる
-    await put(pg, tt([], 5000, 5, 6)); n = await pg.evaluate("()=>{document.querySelector('#mise').onclick();return [0,1,2].map(j=>{document.querySelectorAll('#ten .tab button')[j].onclick();const b=[...document.querySelectorAll('#tana button')];return b.every(x=>x.innerText.includes('円')&&x.querySelector('canvas').width>5)?b.length:-1})}"); assert n[0] == 8 and sum(n) == 8 + await pg.evaluate('Object.keys(MONO).length') and min(n) > 0, n
+    await put(pg, tt([], 5000, 5, 6)); n = await pg.evaluate("()=>{document.querySelector('#mise').onclick();return [0,1,2].map(j=>{document.querySelectorAll('#ten .tab button')[j].onclick();const b=[...document.querySelectorAll('#tana button')];return b.every(x=>x.innerText.includes('万円')&&x.querySelector('canvas').width>5)?b.length:-1})}"); assert n[0] == 8 and sum(n) == 8 + await pg.evaluate('Object.keys(MONO).length') and min(n) > 0, n
     assert await pg.evaluate("Object.keys(MONO).filter(k=>!__bk.I[MONO[k].i||'m_'+k]||MONO[k].f>1&&!__bk.I['m_'+k+'_'+(MONO[k].f-1)])") == []
     await kau(pg, 'denpa'); await pg.mouse.move(200, 500); await pg.mouse.down(); await pg.mouse.move(200, 150, steps=4); await pg.mouse.up(); await pg.click('#oke'); await pg.evaluate(ST); q = await pg.evaluate("[__bk.HM.st().pos[0][2],__bk.HM.st().dot,__bk.I.m_denpa.height]"); assert q[0] / q[1] - q[2] + 14 > 40, q
     assert not e, e; await c.close()
@@ -174,7 +174,7 @@ async def kyou(b):
         await pg.evaluate("d=>{__bk.stop();Date.now=()=>Date.parse(d+'T03:00:00Z')}", day); await pg.evaluate("document.querySelector('#kyou').onclick();__bk.stop()"); return c, pg, e
     A, B, D = await asyncio.gather(go(['inu'], 1, '2027-01-10'), go(ALL, 3, '2027-01-10'), go(['inu'], 1, '2027-01-11'))
     r = [await x[1].evaluate(BOT, {'pow': 0}) for x in (A, B, D)]; assert r[0]['been'] == r[1]['been'] and r[0]['sec'] == r[1]['sec'] and r[0]['x'] == r[1]['x'], r; assert (r[2]['been'], r[2]['x']) != (r[0]['been'], r[0]['x']); assert all(q['st'] == 'goal' and 40 < q['sec'] < 85 for q in r), r
-    pg = A[1]; k = await pg.evaluate("__bk.st().ky"); assert k['n'] == 1 and k['d'] == '2027-01-10' and k['g'].count('|') == 6 and abs(len(k['g']) - k['t'] / 2) < 20, k; await pg.evaluate("for(let i=0;i<900&&__bk.st().st!=='card';i++)__bk.step()"); g = await pg.evaluate("[__bk.st().tt.h,__bk.st().lights,document.querySelector('#kasegi').textContent]"); assert g[0] == g[1] + 110 and g[2] == f'＋{g[0]}円', g
+    pg = A[1]; k = await pg.evaluate("__bk.st().ky"); assert k['n'] == 1 and k['d'] == '2027-01-10' and k['g'].count('|') == 6 and abs(len(k['g']) - k['t'] / 2) < 20, k; await pg.evaluate("for(let i=0;i<900&&__bk.st().st!=='card';i++)__bk.step()"); g = await pg.evaluate("[__bk.st().tt.h,__bk.st().lights,document.querySelector('#kasegi').textContent]"); assert g[0] == g[1] + 110 and g[2] == f'＋{g[0]}万円', g
     # 同じ動きをすれば、光はぴったり重なる。同じ日に何回走っても花は1つ
     await pg.evaluate("document.querySelector('#again').onclick();__bk.stop()")
     q = await pg.evaluate("B=>{const f=eval('('+B+')'),o=[];for(let i=0;i<120;i++){f({pow:0,max:30,keep:1});const s=__bk.st();if(s.st!=='play')break;if(s.gh)o.push(Math.abs(s.gh[0]-s.x))}__bs.h=__bs.was=0;return o}", BOT); assert len(q) > 100 and max(q) < 30, q

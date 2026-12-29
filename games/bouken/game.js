@@ -173,7 +173,7 @@ const tail=()=>Math.min(14,Math.ceil(lights/10)),save=n=>{try{localStorage.setIt
 /* 花火：空で大きく開く */
 const hana=(x,y)=>{const c=['#ffd27a','#ff8a6a','#9fd8ff','#ffb0d0','#c8f0a0'][Math.random()*5|0];for(let i=0;i<96;i++){const a=i/96*6.283,r=[3.4,2.5,1.6,.8][i%4];parts.push({x,y,vx:pl.vx*.5+Math.cos(a)*r,vy:Math.sin(a)*r,l:52+Math.random()*20,c:i%4===3?'#fff6df':i%4===1?'#fff0b0':c,g:.022,s:3})}flash=3;shake=5;tone('sine',95,45,.5,.09)};
 const hito=()=>{const o=[[pl.x,pl.y]];if(pl.bun)for(let i=1;i<=lvOf('shashin');i++)o.push([pl.x-i*7,pl.y-i*32]);return o};
-/* 走りきったごほうび（円） */
+/* 走りきったごほうび（万円） */
 const HOBI=50;
 const stars=()=>{hoshi+=lights;try{localStorage.setItem(HK,hoshi)}catch(e){}};
 /* 犬：部員の後ろを走り、近くの光を取ってくる */
@@ -287,15 +287,15 @@ const begin=()=>{MU.boot();if(st==='menu'&&HM.st().tn)return;if(done===null){don
 $('#start').onclick=()=>{day=null;begin()};$('#kyou').onclick=()=>{day={};begin()};$('#again').onclick=begin;$('#again2').onclick=begin;
 /* 町へもどる */
 const machiHe=()=>{const n=st==='card'?lights+HOBI+(hana1?60:0)+tasu:0;lights=0;day=null;reset();st='menu';t=0;MU.play('town');show('o0');HM.open(n);tone('triangle',784,523,.2,.05)};$('#home').onclick=$('#home2').onclick=machiHe;
-/* 今日の道を走り終えた：いちばん速ければ残す。その日の1回目は、60円と町の花1つ */
+/* 今日の道を走り終えた：いちばん速ければ残す。その日の1回目は、60万円と町の花1つ */
 function owari(){kaku();const nw=KY.d!==day.d;day.b=nw?0:KY.t;if(nw){hana1=1;TT.h+=60;KY.n++}if(nw||!KY.t||runT<KY.t)Object.assign(KY,{d:day.d,t:runT,w:who,g:rec});try{localStorage.setItem(KK,JSON.stringify(KY))}catch(e){}saveT()}
 $('#who').innerHTML=[['gear','ギア先輩'],['memo','メモ子'],['radio','ラジオ']].map(([k,n])=>`<button data-k="${k}" aria-label="${n}" aria-pressed="${k===who}"><canvas width="40" height="38"></canvas></button>`).join('');
 document.querySelectorAll('#who button').forEach(x=>{const g=x.querySelector('canvas').getContext('2d');g.drawImage(I['c_'+x.dataset.k],0,0,A.w,A.h,0,0,A.w,A.h);x.onclick=()=>{who=x.dataset.k;document.querySelectorAll('#who button').forEach(y=>y.setAttribute('aria-pressed',y===x));tone('triangle',700,700,.06,.05)}});
 let two=[];const mix=()=>{const b=two.join();do two=shuf([...pool]).slice(0,2);while(pool.length>2&&two.join()===b);$('#w0').textContent=two[0]||'';$('#w1').textContent=two[1]||''};
 const BK='ideabox.bouken',fmt=s=>s<60?`${s.toFixed(1)}秒`:`${Math.floor(s/60)}分${(s%60).toFixed(1)}秒`;
-function card(){$('#word').className='';MU.play('end',been.slice(-2));mix();$('#ta').value='';$('#post').disabled=true;const s=runT/60;if(day){two=day.w.slice();$('#w0').textContent=two[0];$('#w1').textContent=two[1]}$('#mix').hidden=!!day;$('#o1 p').textContent=day?'今日はみんな、この2つ。何ができる？':'この2つで、何ができる？';let best=0;if(!day)try{best=+localStorage.getItem(BK)||0;if(!best||s<best)localStorage.setItem(BK,s.toFixed(1))}catch(e){}$('#res').textContent=fmt(s)+(best&&s<best?'　いちばん速い！':'');$('#kasegi').textContent=`＋${lights+HOBI+(hana1?60:0)}円`;if(day){const q=(day.b-runT)/60;$('#res').textContent=hana1?`${fmt(s)}　今日の道 はじめて`:q>0?`${fmt(s)}　今日の自分より ${Math.max(.1,q).toFixed(1)}秒 速い！`:`${fmt(s)}　今日の自分まで あと${Math.max(.1,-q).toFixed(1)}秒`}tasu=0;$('#post small').hidden=!ryou();show('o1');try{P&&P.IB.medal&&P.IB.medal.add(3,'game')}catch(e){}}
+function card(){$('#word').className='';MU.play('end',been.slice(-2));mix();$('#ta').value='';$('#post').disabled=true;const s=runT/60;if(day){two=day.w.slice();$('#w0').textContent=two[0];$('#w1').textContent=two[1]}$('#mix').hidden=!!day;$('#o1 p').textContent=day?'今日はみんな、この2つ。何ができる？':'この2つで、何ができる？';let best=0;if(!day)try{best=+localStorage.getItem(BK)||0;if(!best||s<best)localStorage.setItem(BK,s.toFixed(1))}catch(e){}$('#res').textContent=fmt(s)+(best&&s<best?'　いちばん速い！':'');$('#kasegi').textContent=`＋${lights+HOBI+(hana1?60:0)}万円`;if(day){const q=(day.b-runT)/60;$('#res').textContent=hana1?`${fmt(s)}　今日の道 はじめて`:q>0?`${fmt(s)}　今日の自分より ${Math.max(.1,q).toFixed(1)}秒 速い！`:`${fmt(s)}　今日の自分まで あと${Math.max(.1,-q).toFixed(1)}秒`}tasu=0;$('#post small').hidden=!ryou();show('o1');try{P&&P.IB.medal&&P.IB.medal.add(3,'game')}catch(e){}}
 $('#mix').onclick=()=>{mix();tone('triangle',659,880,.1,.05);['#w0','#w1'].forEach(q=>$(q).animate([{transform:'translateY(-12px)',opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'}))};
-/* アイデア料：その日はじめて箱に入れると100円 */
+/* アイデア料：その日はじめて箱に入れると100万円 */
 let tasu=0;const ryou=()=>TT.a===kyou()?0:100;
 $('#ta').oninput=()=>{$('#post').disabled=!$('#ta').value.trim()};
 $('#post').onclick=()=>{const v=$('#ta').value.trim();if(!v)return;const s=`${two.join(' × ')}\n${v}`;let ok=0;try{if(P&&P.IB.addMine){P.IB.addMine(s,'ideal',{from_game:'bouken'});ok=1}}catch(e){}$('#o2 h1').textContent=ok?'箱に入れました':'思いついたこと';$('#o2 small').hidden=!!ok;$('#done').textContent=v;const o=ryou();$('#ryou').hidden=!o;if(o){TT.a=kyou();TT.h+=o;tasu+=o;saveT()}show('o2');tone('triangle',660,990,.3,.07)};
