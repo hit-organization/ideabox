@@ -82,10 +82,10 @@ async def machi(b):
     x, y = await p('ki'); await drag(x, y, 300, Y(3)); o = (await pg.evaluate(T))['t'][0]['i'][0]; assert o[1] == 3 and abs(o[2] * 390 - 300) < 12, o
     x, y = await p('ki'); await drag(x, y, 200, 800); t = (await pg.evaluate(T))['t'][0]; assert not t['i'] and t['s'] == {'ki': 1}, t; await kau(pg, 'ki'); await pg.click('#oke'); t = await pg.evaluate(T); assert t['h'] == 220 and len(t['t'][0]['i']) == 1 and not t['t'][0]['s'], t
     # 建物は建って、2回まで大きくなる。道にも出てくる
-    await pg.evaluate("document.body.classList.contains('oku')&&document.querySelector('#yame').click()"); await kau(pg, 'inu'); await pg.click('#oke'); await pg.evaluate(ST, 80); t = await pg.evaluate(T); assert t['h'] == 140 and t['t'][0]['g'] == 2 and await pg.evaluate("__bk.MACHI.lv.inu") == 1, t
-    await kau(pg, 'inu'); await pg.evaluate(ST, 80); assert await pg.evaluate("[__bk.st().tt.h,__bk.MACHI.lv.inu]") == [20, 2]; await kau(pg, 'inu'); await pg.evaluate(ST, 80); assert await pg.evaluate("[__bk.st().tt.h,__bk.MACHI.lv.inu]") == [20, 2]   # お金が足りない
+    await pg.evaluate("document.body.classList.contains('oku')&&document.querySelector('#yame').click()"); await kau(pg, 'inu'); await pg.click('#oke'); await pg.evaluate(ST, 80); t = await pg.evaluate(T); assert t['h'] == 140 + 60 and t['t'][0]['g'] == 2 and await pg.evaluate("__bk.MACHI.lv.inu") == 1, t  # 60は村長のおこづかい
+    await kau(pg, 'inu'); await pg.evaluate(ST, 80); assert await pg.evaluate("[__bk.st().tt.h,__bk.MACHI.lv.inu]") == [80, 2]; await kau(pg, 'inu'); await pg.evaluate(ST, 80); assert await pg.evaluate("[__bk.st().tt.h,__bk.MACHI.lv.inu]") == [80, 2]   # お金が足りない
     await pg.evaluate("document.querySelector('#ten .x').click()"); x, y = await p('inu'); await drag(x, y, 200, 800); assert any(o[0] == 'inu' for o in (await pg.evaluate(T))['t'][0]['i'])
-    v = await pg.evaluate(T); await pg.reload(); await pg.wait_for_function('window.__bk'); w = await pg.evaluate(T); assert w['t'][0]['i'] == v['t'][0]['i'] and w['h'] == 20
+    v = await pg.evaluate(T); await pg.reload(); await pg.wait_for_function('window.__bk'); w = await pg.evaluate(T); assert w['t'][0]['i'] == v['t'][0]['i'] and w['h'] == 80
     await pg.evaluate('__bk.stop()'); await pg.click('#start'); await pg.evaluate('__bk.stop()'); assert await pg.evaluate("[__bk.C.deco.some(o=>o.n==='t_inu2'),__bk.I.t_inu2&&__bk.C.deco.some(o=>o.n==='kouji')]") == [True, False]
     # こわれた記録でも動く。前の形（建てた順）の町は、そのままうつる
     for bad in ('{', '{"b":5}', 'null', '{"b":["constructor"],"h":"x","o":7}', '{"t":[{"i":[["constructor",0,0,1],["inu",9,"x",9],["ki"],5]},7,null],"n":99,"m":-3,"h":-5}'):
@@ -94,7 +94,7 @@ async def machi(b):
     assert not e, e; await c.close()
 async def jinsei(b):
     # 満足度：物が増えると上がり、しまうと下がる。いっぱいで次の町へ。行かずに残ってもいい・いつでも行き来できる。お金はどの町でも使える
-    c, pg, e = await page(b, (390, 844), False); I = tate(ALL, 3) + [['hana', 3, .5, 1]]; await put(pg, tt(I[:4], 500)); a = await pg.evaluate('__bk.HM.man()'); await put(pg, tt(I, 500)); z = await pg.evaluate('__bk.HM.man()'); assert 0 < a < z == 1, (a, z)
+    c, pg, e = await page(b, (390, 844), False); I = tate(ALL, 3) + [['hana', 3, .5, 1]]; await put(pg, tt(I[:1], 500)); a = await pg.evaluate('__bk.HM.man()'); await put(pg, tt(I, 500)); z = await pg.evaluate('__bk.HM.man()'); assert 0 < a < z == 1, (a, z)
     assert await pg.evaluate(T + '.n') == 2 and await pg.locator('#tsugi').is_visible(); await pg.click('#kane', force=True); await pg.evaluate("document.querySelector('#tsugi').click()"); await pg.evaluate(ST, 60); t = await pg.evaluate(T); assert t['m'] == 1 and t['h'] == 500 and t['t'][1]['i'] == [] and len(t['t'][0]['i']) == 9, t
     assert await pg.evaluate("__bk.MACHI.lv.inu") == 3; await kau(pg, "yuki"); await pg.click('#oke'); await pg.evaluate(ST); assert (await pg.evaluate(T))['t'][1]['i'][0][0] == 'yuki'; await pg.evaluate("document.querySelector('#yame').click();document.querySelector('#machi').click()"); await pg.evaluate(ST, 60); assert await pg.evaluate(T + '.m') == 0
     # 離れているあいだに、建物の上へお金がたまる。なぞって集める。8時間でいっぱい
@@ -120,7 +120,7 @@ async def sekai(b):
     r = await pg.evaluate("()=>{const k=__bk;k.SIG.f=0;return Object.keys(WORLDS).filter(w=>WORLDS[w].sig2).map(w=>{const W=WORLDS[w],a=W.sig,b=W.sig2;let s='';W.sig=B=>{s+=1;a(B)};W.sig2=B=>{s+=2;b(B)};for(let i=0;i<4;i++)k.warp(w,60);W.sig=a;W.sig2=b;return s}).filter(s=>s!=='1212'&&s!=='2121')}"); assert r == [], r
     r = await pg.evaluate("()=>['sakura','umi'].map(w=>{const k=__bk;k.SIG.f=2;k.warp(w,60);const p=k.C.plats.find(p=>p.fast),e=k.C.gaps.find(g=>g[0]<p.x&&g[1]>p.x);k.K.r=1;k.K.j=0;k.pl.x=p.x+60;k.pl.y=-50;k.pl.vy=0;k.pl.on=false;let w0=0,ok=0;for(let i=0;i<400&&k.pl.x<e[1]+10;i++){k.K.j=i%60<20?1:0;k.step();if(k.pl.y===12)w0++;if(k.pl.fb)ok++}k.K.j=0;k.SIG.f=0;return [w0,ok>100,k.pl.x>e[1]]})"); assert r == [[0, True, True]] * 2, r
     # 満足度が半分をこえると、つぎの町のステージが先に開く（はじめの町から世界がふえていく）
-    await put(pg, tt(tate(ALL, 2), 0)); assert .5 <= await pg.evaluate('__bk.HM.man()') < 1 and await pg.evaluate("[__bk.st().tt.t[0].y,__bk.st().tt.n]") == [1, 1]; await pg.reload(); await pg.wait_for_function('window.__bk'); await pg.click('#start'); await pg.evaluate('__bk.stop()'); r = await pg.evaluate(G % ('1', 'yuki')); assert r == [['yuki'], 1], r
+    await put(pg, tt(tate(ALL, 1), 0)); assert .5 <= await pg.evaluate('__bk.HM.man()') < 1 and await pg.evaluate("[__bk.st().tt.t[0].y,__bk.st().tt.n]") == [1, 1]; await pg.reload(); await pg.wait_for_function('window.__bk'); await pg.click('#start'); await pg.evaluate('__bk.stop()'); r = await pg.evaluate(G % ('1', 'yuki')); assert r == [['yuki'], 1], r
     # お店は3つの札。動く物はコマに分かれている。背の高い物は、上のボタンにかくれない段まで下がる
     await put(pg, tt([], 5000, 5, 6)); n = await pg.evaluate("()=>{document.querySelector('#mise').onclick();return [0,1,2].map(j=>{document.querySelectorAll('#ten .tab button')[j].onclick();const b=[...document.querySelectorAll('#tana button')];return b.every(x=>x.innerText.includes('万円')&&x.querySelector('canvas').width>5)?b.length:-1})}"); assert n[0] == 8 and sum(n) == 8 + await pg.evaluate('Object.keys(MONO).filter(k=>!MONO[k].kin).length') and min(n) > 0, n
     assert await pg.evaluate("Object.keys(MONO).filter(k=>!__bk.I[MONO[k].i||'m_'+k]||MONO[k].f>1&&!__bk.I['m_'+k+'_'+(MONO[k].f-1)])") == []
@@ -174,7 +174,7 @@ async def kin(b):
     t = await pg.evaluate(T); assert t['f'] == 0 and t['k'] == 1 and t['t'][0]['s'].get('kin_neko') == 1, t
     await pg.reload(); await pg.wait_for_function('window.__bk'); assert (await pg.evaluate('__bk.st().tt.k')) == 1
     # 村長のおこづかいは、4分の1で1回だけ。前からの町には、さかのぼって出さない
-    s = tt([['ki', 1, .5, 1], ['ie1', 2, .5, 1]], 1000); s['t'][0].update(w='hanabi', q=0, g=4); await put(pg, s); await kau(pg, 'hanabi'); await pg.click('#oke'); await pg.evaluate(ST, 60); t = await pg.evaluate(T); assert t['h'] == 1000 - 120 + 60 and t['t'][0]['q'] == 1, t
+    s = tt([['ki', 1, .5, 1], ['ie1', 2, .5, 1]], 1000); s['t'][0].update(w='hanabi', q=0, g=4); await put(pg, s); await kau(pg, 'hanabi'); await pg.click('#oke'); await pg.evaluate(ST, 60); t = await pg.evaluate(T); assert t['h'] == 1000 - 120 + 60 and t['t'][0]['q'] == 2, t
     await pg.reload(); await pg.wait_for_function('window.__bk'); await pg.evaluate(ST, 60); assert (await pg.evaluate(T))['h'] == 940
     s = tt(tate(['inu', 'chari', 'fusen', 'hanabi'], 1), 1000); s['t'][0].pop('q', None); await put(pg, s); await pg.evaluate(ST, 60); assert (await pg.evaluate(T))['h'] == 1000
     assert not e, e; await c.close()
