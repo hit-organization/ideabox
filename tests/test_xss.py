@@ -20,6 +20,7 @@ async def main():
       await pg.evaluate("document.querySelectorAll('.room.on button, .room.on .card').forEach((x,i)=>{if(i<40&&!/del|削除|消/.test(x.className+x.textContent))try{x.click()}catch(e){}})");await pg.wait_for_timeout(600)
       print(nav, await pg.evaluate("document.body.innerHTML.includes('＜img')"), await pg.evaluate("document.body.innerHTML.includes('onerror')"))
     print('pwn',await pg.evaluate("window.__pwn"), 'errors',e[:5])
+    assert not e and not await pg.evaluate('window.__pwn'),e
     print('board has evil text',await pg.evaluate("document.body.innerText.includes('＜img')"))
     await b.close()
 asyncio.run(main())

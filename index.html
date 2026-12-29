@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261229143537">
+<meta name="ib-build" content="20261229145444">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -1929,7 +1929,7 @@ function elec0(){let e=ls.get('ideabox.elec',null);if(SH()){const m=mkey(),sc=IB
  if(ePhase()==='pick'){const c=pick5(board()).map(p=>p.id);return {m:mkey(),c,v:null,pick:true}}
  if(!e||e.m!==mkey()){const c=pick5(board()).map(p=>p.id);e={m:mkey(),c,v:null};ls.set('ideabox.elec',e);if(SH()&&e.c.length)IBS.ensureElec(e.m,e.c)}return e}
 function tally(e){const B=boardE(),r=e.c.map(id=>B.find(p=>p.id===id)).filter(Boolean).map(p=>({p,h:SH()?IBS.voteCount(e.m,p.id):(e.v===p.id?1:0),a:0,ai:[]}));
- chars().forEach(c=>{let best=null,bs=-1;r.forEach(x=>{const s=(c.likes.includes(x.p.idea.genre)?3:0)+score(x.p)*.3+(hash(c.id+x.p.id)%10)/10;if(s>bs){bs=s;best=x}});if(best){best.a++;best.ai.push(c.name)}});
+ chars().forEach(c=>{let best=null,bs=-1;r.forEach(x=>{const s=((c.likes||[]).includes(x.p.idea.genre)?3:0)+score(x.p)*.3+(hash(c.id+x.p.id)%10)/10;if(s>bs){bs=s;best=x}});if(best){best.a++;best.ai.push(c.name)}});
  /* 順位は人の票だけ。AI部員の票は「推し」として見せるだけ。同じ票なら反応と返信の多い方が上 */
  r.forEach(x=>x.t=x.h);r.sort((a,b)=>b.t-a.t||score(b.p)-score(a.p)||(a.p.id<b.p.id?-1:1));return r}
 /* 総選挙のスケジュール：1日〜25日12:00が投票、25日12:00に開票 */

@@ -36,7 +36,7 @@ async def rest(b):
 async def game(b,k,name,key,first):
   G=['meta/admin',{'gs':{k:{'on':True,'id':'g1'}},'asks':['g1']}]
   ctx,pg,e=await go(b,W,[M(W),G]);assert await pg.evaluate(HID),'ゲームの回はメニューに出ない'
-  foc="k=>{location.hash='arcade';setTimeout(()=>document.querySelector(`#arow .cab[data-g=${k}]`).scrollIntoView({inline:'center'}),500)}"
+  foc="k=>{location.hash='arcade';let n=0;const t=setInterval(()=>{document.querySelector(`#arow .cab[data-g=${k}]`).scrollIntoView({inline:'center'});if(++n>7)clearInterval(t)},400)}"
   await pg.evaluate(foc,k);await pg.wait_for_function("n=>document.querySelector('#aname').textContent===n",arg=name);await pg.wait_for_timeout(400);assert not await pg.locator('.agask').count(),'遊んでいない人には出ない'
   await pg.evaluate("k=>localStorage.setItem(k,'{}')",key);await pg.evaluate("dispatchEvent(new Event('ib-ask'))");await pg.wait_for_selector('.agask');await pg.wait_for_timeout(300);await pg.screenshot(path=f'{OUT}/survey_g_{k}.png')
   await pg.click('.agask');await pg.wait_for_selector('.svq');assert name in await pg.inner_text('.svq') if k=='chio' else True
