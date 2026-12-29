@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261229091710">
+<meta name="ib-build" content="20261229094757">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.26.0">
+<meta name="ib-version" content="2.26.1">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -516,7 +516,7 @@ window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeou
  <h3>端末をつなぐ</h3>
  <div class="xseg x3"><button data-x="link" aria-pressed="true"><small>同じ人の</small>PC・スマホ</button><button data-x="send" aria-pressed="false"><small>機種変更</small>送る</button><button data-x="take" aria-pressed="false"><small>機種変更</small>受け取る</button></div>
  <div class="xp" data-p="link">
-  <p class="xl">自分のPCとスマホをつなぐと、<b>保管庫・スタンプ・自分の紙</b>がどの端末でも同じになります。端末ごとに最初の1回だけでOK。</p>
+  <p class="xl">自分のPCとスマホをつなぐと、<b>保管庫・メダル・ゲームの続き</b>がどの端末でも同じになります。端末ごとに最初の1回だけでOK。</p>
   <p class="xstate" id="lkState"></p>
   <button class="xgo gray" id="lkSync" hidden>保管庫をそろえ直す</button><p class="xs" id="lkSyncM" hidden></p>
   <p class="xs">① つないである端末（どれでも）で「つなぎコードを出す」<br>② 新しい端末で、そのコードを入れて「つなぐ」</p>
@@ -1804,14 +1804,14 @@ function openShop(){if(document.querySelector('.shop2'))return;const D=document.
  const BX=document.documentElement.classList.contains('boxmode')&&window.IBBox&&IBBox.garland;const TABS=[['deal','今日の掛け値'],['theme',BX?'季節の飾り':'ホームの飾り'],['tool','道具'],['furn','部屋の家具'],['paper','紙の柄'],['ink','インク'],['seal','封ろう'],['plate','ネオン管'],['glass','替えガラス'],['win','窓の電球'],['emb','看板の飾り'],['hat','部員の帽子'],['masc','看板の部員'],['cat','路地の猫'],['gacha','ガチャ']].filter(([k])=>!offSale({k}));let tab='deal';
  const icon=x=>x.k==='theme'?(x.v?`<img class="sic" src="${gp()}d_${x.v}0.webp" alt="">`:'<i class="sic none">なし</i>'):x.k==='furn'?`<img class="sic" src="${gp()}fu_${x.v}.webp" alt="">`:(x.k==='paper'||x.k==='ink'||x.k==='seal')?`<i class="sic sw sw-${x.k} v-${x.v||'std'}">${x.k==='ink'?'あ':x.k==='paper'?'<b>紙</b>':''}</i>`:x.ic?`<img class="sic" src="img/it_${x.ic}.webp" alt=""${x.f?` style="--sf:${x.f};filter:${x.f}"`:''}>`:x.k==='hat'?(x.v?`<img class="sic px" src="img/hat_${x.v}.webp" alt="">`:'<i class="sic none">なし</i>'):x.k==='cat'?`<svg class="sic" viewBox="0 0 64 40"><g fill="${x.v}"><path d="M8 22c0-7 8-11 18-11h14c6 0 9-3 11-6l2-4 3 6 3-5 1 8c2 3 2 8-1 11-2 2-5 3-8 3H22c-7 0-14-1-14-2z"/><path d="M9 21C3 19 1 13 3 7c1-3 4-3 4 0-1 5 0 9 4 11z"/><rect x="14" y="26" width="4" height="12" rx="2"/><rect x="40" y="26" width="4" height="12" rx="2"/><rect x="20" y="26" width="4" height="12" rx="2"/><rect x="46" y="26" width="4" height="12" rx="2"/></g><circle cx="56" cy="13" r="1.4" fill="#ffd34d"/></svg>`:'<i class="sic none">なし</i>';
  /* 札の名前は、ことばの切れ目でだけ折り返す */
- const tagN=n=>esc(n.replace(/一式$/,'').replace('部品ガチャ券','ガチャ券')).replace(/(黄色い|歯車の|本の|大きな|観葉|小さな|ゲーム|星の|古い|AI部員の|今日の1枚|次のお題を|みんなの|ピンクの)(?=.)/g,'$1<wbr>').replace(/（(\d+)）$/,'<wbr>（$1）');
+ const tagN=n=>esc(n.replace(/一式$/,'').replace('部品ガチャ券','ガチャ券')).replace(/(黄色い|歯車の|本の|大きな|観葉|小さな|ゲーム|星の|古い|AI部員の|今日の1枚|次のお題を|みんなの|ピンクの)(?=.)/g,'$1<wbr>').replace(/(?=の(インク|封ろう|紙の柄)$)/,'<wbr>').replace(/（(\d+)）$/,'<wbr>（$1）');
  const tagOf=(x,o)=>{if(x.k==='theme'&&x.v&&!o.own.includes(x.id)&&!decoSeason(x.v)){const D=DECO[x.v];return `<span class="shtag"><small>${tagN(x.n.split('：')[1])}</small><b class="soon">${D.mon[0][0]}月に入荷</b></span>`}if(x.k==='furn'){const own=o.own.includes(x.id),on=(o.furn||[]).includes(x.id),pr=priceOf(x);return `<span class="shtag${on?' eq':''}"><small>${tagN(x.n.split('：')[1])}</small><b>${own?(on?'部屋にある':'部屋に置く'):x.rare?'ガチャ限定':(pr!==x.p?`<s>${x.p}</s>`:'')+`<i class="mdi"></i>${pr}`}</b></span>`}const own=o.own.includes(x.id),eq=(o.eq[x.k]||(SHOP.find(y=>y.k===x.k)||{}).id)===x.id,pr=priceOf(x),deal=pr!==x.p;
   return `<span class="shtag${eq?' eq':''}"><small>${tagN(x.n.split('：')[1]||x.n)}</small><b>${own?(eq?'つけている':'つける'):x.rare?'ガチャ限定':(deal?`<s>${x.p}</s>`:'')+`<i class="mdi"></i>${pr}`}</b></span>`};
  const shelf=(L,o,cush)=>{const rows=[];for(let i=0;i<L.length;i+=3)rows.push(L.slice(i,i+3));return rows.map(r=>`<div class="shf">${r.map(x=>`<button class="si${x.rare?' rare':''}${o.own.includes(x.id)?' own':''}" data-id="${x.id}">${cush?'<img class="cush" src="img/shop_cushion.webp" alt="">':''}${icon(x)}${tagOf(x,o)}</button>`).join('')}<img class="shboard" src="img/shop_shelf.webp" alt=""></div>`).join('')};
  const paint=()=>{const o=shopGet(),M=medalGet();bal();
   D.querySelector('.shtabs').innerHTML=TABS.map(([k,t],i)=>`<button class="shtab${k===tab?' on':''}" data-tab="${k}" style="--np:url(img/shop_np${i%5}.webp)">${t}</button>`).join('');{const T=D.querySelector('.shtabs'),n=T.querySelector('.on');if(n)T.scrollLeft=n.offsetLeft-T.offsetLeft-(T.clientWidth-n.offsetWidth)/2}
   const B=D.querySelector('.shbody');
-  if(tab==='deal'){B.innerHTML=`<p class="shnote">毎日3品だけ3割引き。明日には入れかわる</p>`+shelf(dealDay().map(id=>SHOP.find(x=>x.id===id)),o,true)}
+  if(tab==='deal'){B.innerHTML=`<p class="shnote">毎日3品だけ3割引き。明日には入れかわる</p>`+shelf(dealDay().map(id=>{const x=SHOP.find(q=>q.id===id);return x&&/^(ink|seal|paper)$/.test(x.k)?{...x,n:x.n.replace(/^(.+)：(.+)$/,'$1：$2の$1')}:x}),o,true)}
   else if(tab==='masc'){B.innerHTML=`<p class="shnote">ホームの看板に座る部員を選ぶ（無料）</p>`+(()=>{const L=chars().filter(c=>c.img);const rows=[];const all=[...L.map(c=>({c})),{c:null}];for(let i=0;i<all.length;i+=3)rows.push(all.slice(i,i+3));return rows.map(r=>`<div class="shf">${r.map(({c})=>`<button class="si own" data-masc="${c?esc(c.id):''}"><${c?`img class="sic px" src="${c.img}" alt=""`:'i class="sic none"'}>${c?'':'日がわり</i>'}<span class="shtag${(o.eq.masc||'')===(c?c.id:'')?' eq':''}"><small>${c?esc(c.name):'日がわり'}</small><b>${(o.eq.masc||'')===(c?c.id:'')?'座っている':'座らせる'}</b></span></button>`).join('')}<img class="shboard" src="img/shop_shelf.webp" alt=""></div>`).join('')})()}
   else if(tab==='gacha'){B.innerHTML=`<div class="shga"><p>ガチャ券 <b>${M.tickets||0}</b>枚</p><p class="shnote">ここでしか出ない品：${BX?'星のランプ・金ぱくの紙・金の封ろう・王冠':'金のネオン管・黒曜石のガラス・虹色の電球・歯車の羽・王冠'}</p><button class="shgacha"${(M.tickets||0)?'':' disabled'}>券を入れて回す</button><p class="shnote">券は出勤カードの3日目・7日目でもらえる</p></div>`}
   else if(tab==='tool'){B.innerHTML=`<p class="shnote">使うとなくなる道具。好物はAI部員にあげると好感度が大きく上がる</p><div class="shf">${TOOLS.map(t=>`<button class="si tool" data-tool="${t.id}"><img class="sic" src="${gp()}${t.img}.webp" alt=""><span class="shtag"><small>${tagN(t.n+(t.have?`（${t.have()}）`:''))}</small><b><i class="mdi"></i>${t.p}</b></span></button>`).join('')}<img class="shboard" src="img/shop_shelf.webp" alt=""></div><div class="shf">${TOOLS2.filter(t=>!(BX&&t.id==='t_gold')).map(t=>`<button class="si tool" data-tool="${t.id}"><img class="sic" src="${gp()}${t.img}.webp" alt=""><span class="shtag"><small>${tagN(t.n+(t.have?`（${t.have()}）`:''))}</small><b><i class="mdi"></i>${t.p}</b></span></button>`).join('')}<img class="shboard" src="img/shop_shelf.webp" alt=""></div>`}
@@ -2400,7 +2400,7 @@ function showFused(f){$('#lbox').innerHTML=`<div class="rwrap"><article class="s
  $('#fA').onclick=()=>{$('#lmodal').classList.remove('on');if(lMode==='free'){labL=null;labR=null}renderLab()}}
 /* キャラ誕生 */
 function renderBirth(){const n=myChars().length;
- $('#bA').innerHTML=bA?mini(bA):`<div class="ph" style="color:#9a7433"><svg viewBox="0 0 24 24">${ICS.plus}</svg>紙を選ぶ</div>`;$('#bB').innerHTML=bB?mini(bB):`<div class="ph" style="color:#9a7433"><svg viewBox="0 0 24 24">${ICS.plus}</svg>なくてもOK</div>`;
+ $('#bA').innerHTML=bA?mini(bA):`<div class="ph" style="color:#9a7433"><svg viewBox="0 0 24 24">${ICS.plus}</svg>紙を選ぶ</div>`;$('#bB').innerHTML=bB?mini(bB):`<div class="ph" style="color:#9a7433"><svg viewBox="0 0 24 24">${ICS.plus}</svg>紙を選ぶ</div>`;
  hydrate($('#lB'),findAny);$('#bGo').disabled=n>=5||!bA;$('#bGo').querySelector('span').textContent=n>=5?'満員':'誕生';$('#bGo').classList.toggle('ready',!!bA&&n<5);{const P=$('#lB .bpanel');P.classList.toggle('ready',!!bA&&n<5);P.classList.toggle('need-a',!bA&&n<5);$('#bhint').textContent=n>=5?'棚がいっぱい':bA?'押して誕生！':'まず1枚目を入れる'}
  $('#bcount').textContent=`${n} / 5体`;if(!$('#who').innerHTML.trim()||$('#who .idle'))$('#who').innerHTML='<div class="idle"></div>';
  {const C=myChars();$('#myc').innerHTML='<div class="shelf">'+Array.from({length:5},(_,k)=>{const c=C[k];return c?`<button class="fig" data-fig="${c.id}" style="--d:${k*.3}s">${c.img?`<img src="${c.img}" alt="${esc(c.name)}">`:av(c,70,false)}<span class="ftag">${esc(c.name)}</span></button>`:`<div class="fig empty"><i>?</i><span class="ftag">あき</span></div>`}).join('')+'</div>'}}
@@ -2577,8 +2577,10 @@ $('#aprev').onclick=()=>$('#arow').scrollBy({left:-320,behavior:'smooth'});$('#a
  addEventListener('keydown',e=>{if(cur!=='arcade')return;if(e.key==='Enter'){e.stopImmediatePropagation();go()}},true)}
 
 /* 知王伝で神に勝つと、アイデアボックスのメダルがもらえる（知王伝の本体は変えず、保存データの勝ち記録を見るだけ） */
-function chioPay(){try{const raw=localStorage.getItem('chiouden.gods.r01.v1');if(!raw){const o=medalGet();if(o.chioN===undefined){o.chioN=0;ls.set(MK,o)}return}const R=(JSON.parse(raw).records||[]).filter(r=>r&&r.mode==='cpu'&&r.p>=r.goal);
- const o=medalGet();const first=o.chioN===undefined;const seen=o.chioN||0;o.chioN=R.length;o.chioBeat=o.chioBeat||[];ls.set(MK,o);if(first||R.length<=seen)return;
+/* 勝ちの記録は端末ごと。払いずみの数も端末ごとに覚える（メダル帳は端末どうしで同じになるので、そこに置くと、2台目で勝ってもメダルが出ない・二重に出る） */
+const CHP='chiouden.paid.v1';
+function chioPay(){try{const raw=localStorage.getItem('chiouden.gods.r01.v1'),pd=ls.get(CHP,null);if(!raw){if(pd===null)ls.set(CHP,0);return}const R=(JSON.parse(raw).records||[]).filter(r=>r&&r.mode==='cpu'&&r.p>=r.goal);
+ const o=medalGet(),seen=pd!==null?pd:o.chioN!==undefined?Math.min(o.chioN,R.length):R.length;ls.set(CHP,R.length);if(R.length<=seen)return;
  const nw=R.slice(0,R.length-seen);let got=0,bonus=0;nw.forEach(r=>{got+=medalAdd(5,'chio',$('#mdc'));const op=r.opponent;const o2=medalGet();o2.chioBeat=o2.chioBeat||[];if(op!=null&&!o2.chioBeat.includes(op)){o2.chioBeat.push(op);ls.set(MK,o2);bonus+=medalAdd(15)}});
  toast(got||bonus?`知王伝で勝利！ メダル+${got+bonus}`+(bonus?'（はじめて倒した神のボーナス込み）':''):'知王伝で勝利！ 今日のメダルは上限です（明日またもらえる）')}catch(e){}}
 addEventListener('storage',e=>{if(e.key==='chiouden.gods.r01.v1')chioPay()});setTimeout(chioPay,1500);

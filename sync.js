@@ -11,9 +11,9 @@ const LS = {
 };
 const refresh = () => { try { window.IB && IB.refresh && IB.refresh() } catch (e) { } };
 const clone = o => JSON.parse(JSON.stringify(o));
-/* ---------- 町おこし大冒険の町：端末の記録（localStorage の5つ）を1つにまとめる・2台の町を合わせる ----------
+/* ---------- ゲームの続き（町おこし大冒険の町5つ＋知王伝の進み具合 chio）を1つにまとめる・2台の町を合わせる ----------
    合わせ方：町ごとに進んでいる方を残し、お金・開いた町の数・星・走った日・金の物は多い方。どちらの端末で育てた分も減らさない */
-const BKS = { tate: 'ideabox.bouken.tate', kyou: 'ideabox.bouken.kyou', hoshi: 'ideabox.bouken.hoshi', machi: 'ideabox.bouken.machi', best: 'ideabox.bouken' };
+const BKS = { tate: 'ideabox.bouken.tate', kyou: 'ideabox.bouken.kyou', hoshi: 'ideabox.bouken.hoshi', machi: 'ideabox.bouken.machi', best: 'ideabox.bouken', chio: 'chiouden.nx.v1' };
 const machiGet = () => { const o = {}; for (const k in BKS) { let v = null; try { v = localStorage.getItem(BKS[k]) } catch (e) { } if (v !== null) o[k] = v } return Object.keys(o).length ? o : null };
 const machiSet = o => { for (const k in BKS) if (typeof o[k] === 'string') try { localStorage.setItem(BKS[k], o[k]) } catch (e) { } };
 const machiStr = o => JSON.stringify(Object.keys(BKS).map(k => typeof o[k] === 'string' ? o[k] : null));
@@ -33,6 +33,8 @@ const machiMerge = (a, b) => {   // a＝この端末、b＝あずけ先
   const x = dec(a.kyou || 'null'), y = dec(b.kyou || 'null'); if (x && y) { const z = String(x.d) !== String(y.d) ? (String(x.d) > String(y.d) ? x : y) : num(y.t) && (!num(x.t) || num(y.t) < num(x.t)) ? y : x; o.kyou = JSON.stringify({ ...z, n: Math.max(num(x.n), num(y.n)) }) }
   if (a.hoshi && b.hoshi) o.hoshi = String(Math.max(num(a.hoshi), num(b.hoshi)));
   if (num(a.best) && num(b.best)) o.best = num(b.best) < num(a.best) ? b.best : a.best;
+  // 知王伝：先まで進んだ方。倒した神は両方あわせる
+  const p = obj(dec(a.chio || 'null')), q = obj(dec(b.chio || 'null')); if (a.chio && b.chio) { const g = v => num(v.loop) * 12 + num(v.stage), w = g(q) > g(p) ? q : p, L = v => Array.isArray(v.beaten) ? v.beaten : []; o.chio = JSON.stringify({ ...w, beaten: [...new Set([...L(p), ...L(q)])], best: Math.max(num(p.best), num(q.best)) }) }
   return o;
 };
 const dec = s => { try { return JSON.parse(s) } catch (e) { return null } };
@@ -240,7 +242,7 @@ async function boot() {
       const r = d && dec(d.mj); if (!r || typeof r !== 'object' || (d.u || 0) <= (H.mu || 0)) return;
       const l = machiGet(), h = mHash(r), own = mS && mS.h === h && mS.u === d.u; // own＝いま自分が預けた分が返ってきただけ
       if (!own && asobi()) { mP = d; return }
-      if (!own && h !== H.h._machi && (machiOk(r) || !l)) machiSet(l && l.tate && mHash(l) !== H.h._machi ? machiMerge(l, r) : r);
+      if (!own && h !== H.h._machi) { const ok = !l || !r.tate || machiOk(r) ? r : { ...r, tate: null }; /* こわれた町は受けとらない */ machiSet(l && mHash(l) !== H.h._machi ? machiMerge(l, ok) : ok) }
       H.h._machi = h; H.mu = d.u || 0;
     };
     // 預ける。書く前にあずけ先を見て、まだ受けとっていない町があれば、書かずに先に合わせる（電波のない所で遊んだ端末が、ほかの端末の町を上書きしないように。setDoc だけだと、つながったときに確かめずに上書きする）
@@ -248,7 +250,7 @@ async function boot() {
       if (mS || mP || asobi() && !document.hidden && !force && Date.now() - mL < 3e5) return;   // 遊んでいるあいだは5分に1回まで（書く量の無料枠）
       if (navigator.onLine === false) return;   // 端末には残っているので、つながったら預ける
       for (let n = 0; n < 3; n++) {
-        const o = machiGet(); if (!o || !o.tate) return; const h = mHash(o); if (H.h._machi === h) return;
+        const o = machiGet(); if (!o || !(o.tate || o.chio)) return; const h = mHash(o); if (H.h._machi === h) return;
         const at = doc(col, '_machi'), u = Math.max(Date.now(), (H.mu || 0) + 1); mS = { h, u }; let far = null;
         try { far = await runTransaction(db, async tx => { const g = await tx.get(at), d = g.exists() ? g.data() : null; if (d && (d.u || 0) > (H.mu || 0) && !(d.u === u)) return d; tx.set(at, { mj: JSON.stringify(o), u }); return null }) }
         catch (e) { mS = null; throw e }
@@ -329,7 +331,7 @@ async function boot() {
     // みんなで使う端末を使い終わる：あずけ先に届いたのを確かめてから、この端末の記録だけを消し、次の人が合言葉から始められるようにする
     IBS.leave = async () => {
       if (!ready) throw new Error('not ready');
-      await push(); { const o = machiGet(); if (o && o.tate && mHash(o) !== H.h._machi) throw new Error('machi') } if (F.waitForPendingWrites) await wait(F.waitForPendingWrites(db), 12000);
+      await push(); { const o = machiGet(); if (o && (o.tate || o.chio) && mHash(o) !== H.h._machi) throw new Error('machi') } if (F.waitForPendingWrites) await wait(F.waitForPendingWrites(db), 12000);
       ready = false; clearTimeout(pt); await AU.signOut(auth);
       const drop = s => { try { Object.keys(s).filter(k => /^(ib\.|ideabox|chiouden)/.test(k) && k !== 'ib.shared').forEach(k => s.removeItem(k)) } catch (e) { } };
       drop(localStorage); drop(sessionStorage);

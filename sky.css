@@ -406,4 +406,9 @@ html.sky .ngk p{margin:24px 0 10px!important;font:600 18px/1.4 var(--ui)!importa
 html.sky .gate .gbox h2{color:var(--cream)!important;font:700 27px/1.4 var(--ui)!important}html.sky .gate .gbox p{color:#fff6e4cc!important;font:600 15px/1.9 var(--ui)!important}
 html.sky .gate .gbox input{background:var(--card)!important;color:var(--sumi)!important;box-shadow:none!important}
 html.sky .gate .gbox button{background:linear-gradient(#fff3d2,#f3cb80)!important;color:#1c1206!important;border-radius:99px!important;font:700 20px/1 var(--ui)!important}html.sky .gate .ng{color:var(--glow)!important}
+/* 総点検（2026-12-29）：PCの保管庫は「○枚・新しい順」を紙の列と左でそろえる／PCの出勤カードの×は、ほかの画面と同じ右上／幅320pxの小さい字とボタン */
+@media (min-width:1040px){html.sky.boxmode #vault:not(#_#_#_#_#_#_) #vcount{margin-left:max(0px,calc(50% - 500px))!important}}
+@media (min-aspect-ratio:1/1) and (min-width:900px){html.sky #stc .ngc .ngx:not(#_){position:fixed!important;left:auto!important;right:max(16px,env(safe-area-inset-right))!important}}
+@media (max-width:350px){html.sky .shop2:not(#_#_#_#_#_) .shbell span{font-size:13px!important}html.sky .bxh .bside .bclose:not(#_){flex:none!important;height:44px!important}}
+@media (max-width:350px){html.sky #lab:not(#_#_#_#_#_#_#_#_) :is(.hop em,.hopin .ph){font-size:12px!important;letter-spacing:0!important;white-space:nowrap!important}}
 }

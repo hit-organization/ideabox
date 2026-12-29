@@ -40,8 +40,12 @@ async def main():
     V=json.loads(json.dumps(t));V['t'][2]['g']=5;await B.evaluate(FAR,[sh(ls(V,8)),r['u']+9000]);assert await B.evaluate(G)==t
     W=json.loads(json.dumps(t));W['t'][1]['g']=30;await B.evaluate("t=>localStorage.setItem('ideabox.bouken.tate',JSON.stringify(t))",W);await push(B);assert json.loads((await B.evaluate(R))['o']['tate'])==V
     await B.evaluate("document.getElementById('gview').classList.remove('on')");await B.wait_for_timeout(1000);await push(B);f=await B.evaluate(G);assert f['t'][2]['g']==5 and f['t'][1]['g']==30 and json.loads((await B.evaluate(R))['o']['tate'])==f,f
+    # 知王伝の進み具合も一緒に：先まで進んだ方、倒した神は両方あわせる。町を持っていない人の分も届く
+    await B.evaluate("localStorage.setItem('chiouden.nx.v1',JSON.stringify({stage:3,loop:0,beaten:[1,8,5],best:4}))");r=await B.evaluate(R);await B.evaluate(FAR,[{**r['o'],'chio':json.dumps({'stage':1,'loop':1,'beaten':[1,11],'best':2})},r['u']+20000]);await push(B)
+    q=json.loads((await B.evaluate(R))['o']['chio']);assert q['loop']==1 and q['stage']==1 and sorted(q['beaten'])==[1,5,8,11] and q['best']==4 and await B.evaluate(G)==f,q
+    c4,F1,e4=await dev(b,{'chiouden.nx.v1':json.dumps({'stage':2,'loop':0,'beaten':[1,8],'best':1})});E+=e4;assert json.loads((await F1.evaluate(R))['o']['chio'])['stage']==2;await c4.close()
     # そろえ直しても、こわれた中身が届いても、町は消えない
     await B.evaluate('IBS.pvResync()');assert await B.evaluate(G)==f
-    await B.evaluate(FAR,[{'tate':'{"t":[null,5]}','kyou':'x'},r['u']+99999]);await push(B);assert (await B.evaluate(G))['t'][1]['g']==30 or print(await B.evaluate(G))
+    await B.evaluate(FAR,[{'tate':'{"t":[null,5]}','kyou':'x'},r['u']+199999]);await push(B);assert (await B.evaluate(G))['t'][1]['g']==30 or print(await B.evaluate(G))
     print('errors',E);await b.close();assert not E,E
 asyncio.run(main())
