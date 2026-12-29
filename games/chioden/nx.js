@@ -303,7 +303,7 @@ const drift=()=>(D0+D1*m.stage+D2*m.loop)*(m.curse?1.6:1)/(m.pace||1);
 window.nxStart=()=>{
  const stage=nx.stage,loop=nx.loop,g=godAt(stage);
  m={id:'nx'+Date.now(),stage,loop,god:g,p:0,show:0,vel:0,turn:0,miss:0,qs:pickQs(stage,loop,40),log:[],phase:'answer',kick:0,t:0};
- sfx('ui_ready',.7);go('nxBattle');
+ go('nxBattle');sfx('ui_ready',.7);
 };
 const cursed=()=>m.loop>0?m.turn%2===1:m.turn%4===3;
 function turnStart(){
@@ -602,6 +602,29 @@ render=function(){
  if(state.screen==='nxBattle'){turnStart();m.last=0;cancelAnimationFrame(m.raf);m.raf=requestAnimationFrame(loop)}
  try{syncMusic()}catch(e){}
 };
+/* ---------- 音（2026-12-29 に全部入れ替え） ----------
+   計算で作った曲と効果音は「不快」と言われてやめた。人が作った曲と、録音された音だけを使う（snd/、credits.html）。
+   本体の音の表（AUDIO6）の行き先を差し替えるので、古い画面でも新しい音が鳴る。音を聞いて答える問題の音（R09Media）は問題の中身なので、そのまま */
+const SONG={m_menu:['Snow','0zone0ne',136.2576],m_greek:['Ravenbridge Mansion','Krobonil、0zone0ne',73.715],m_norse:['Overworld','0zone0ne',136.258],m_japan:['Demon Hill','0zone0ne',133.6308],m_egypt:['Egypt','0zone0ne',118.1815]};
+const LAND=['ギリシャ','北欧','日本','エジプト'],landOf=i=>i<4?1:i<7?2:i<10?3:4; /* 曲は神話の土地ごとに1つ。技の音は神ごと */
+const UISE={correct:'yes',wheel_stop:'yes',wrong:'no',timeout:'no',countdown:'tick',wheel:'whoosh',ready:'ready',matchpoint:'ready',ko:'don',award:'up',unlock:'up'};
+const EVSE={win:'win',true_ending:'win',absolute:'win',lose:'lose',vs:'ready',intrusion:'iyo',intrusion_boss:'iyo',unlock:'up',award:'up',rank:'up'};
+for(const id in AUDIO6){const o=AUDIO6[id],g=o.god,mv=/^move_(\d\d)_(\d)$/.exec(id);
+ const f=o.category==='stage'?Object.keys(SONG)[landOf(g)]:o.category==='menu'?'m_menu':o.category==='ending'?'win':mv?'g'+mv[1]+(mv[2]==='0'?'s':''):o.kind==='bgm'?EVSE[id]:UISE[id.slice(3)];
+ o.src=f?`snd/${f}.mp3`:'../../snd/press.wav';o.song=SONG[f]?f:'';delete o.path;delete o.bpm}
+for(const f in SONG)AUDIO6[f]={title:SONG[f][0],kind:'bgm',category:'room',loop:true,duration:SONG[f][2],god:null,src:`snd/${f}.mp3`,song:f}; /* 音の部屋で聞く用（会っていない神の曲も聞ける） */
+FINAL_ASSETS.audio='snd/m_final.mp3';
+synthNote=()=>{};r08Noise=()=>{};
+/* 曲の mp3 は前後に .5 秒ずつ続きが入っている。真ん中だけを切り出してくり返すと、つなぎ目が切れない。ほどいた曲は大きいので2つまで持つ */
+const load6=sound6.load;sound6.load=async function(id){
+ const g=AUDIO6[id]?.song;if(!g)return load6.call(this,id);if(!this.init())throw Error('no audio');
+ const L=this.songs=this.songs||[];let e=L.find(x=>x.g===g);if(e)L.splice(L.indexOf(e),1);
+ else e={g,p:(async()=>{const r=await fetch(AUDIO6[id].src);if(!r.ok)throw Error('missing audio '+id);const b=await this.ctx.decodeAudioData(await r.arrayBuffer()),n=Math.round(SONG[g][2]*b.sampleRate),h=Math.round(b.sampleRate/2),o=this.ctx.createBuffer(b.numberOfChannels,n,b.sampleRate);
+  for(let c=0;c<b.numberOfChannels;c++){const s=b.getChannelData(c).subarray(h,h+n),d=o.getChannelData(c);for(let i=0;i<s.length;i++)d[i]=s[i]*1.5}return o})()};
+ L.push(e);if(L.length>2)L.shift();
+ try{return await e.p}catch(x){const i=L.indexOf(e);if(i>=0)L.splice(i,1);throw x}};
+/* 音の部屋：いま流れる5曲だけ。作った人の名前も出す */
+audio6SoundView=()=>frame('音の部屋','',`<section class="r06-soundroom"><div class="r06-sound-list">${Object.keys(SONG).map((f,i)=>{const on=state.r06Preview?.id===f;return `<article class="r06-track ${on?'playing':''}"><div class="r06-track-icon">♫</div><div><b>${SONG[f][0]}</b><span>${i?LAND[i-1]+'の神　':'はじめの画面　'}曲：${SONG[f][1]}</span></div><button class="${on?'action':'secondary'}" onclick="audio6Listen('${f}')">${on?'■ 停止':'▶ 試聴'}</button></article>`}).join('')}</div></section>`,foot());
 const oldPlan=audio6Plan;
 audio6Plan=function(){
  const s=state.screen;if(!VIEWS[s])return oldPlan();
