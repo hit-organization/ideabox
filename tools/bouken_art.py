@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""町おこし冒険（試作）の絵。全部ドットで描く（1ドット＝1px で保存し、ゲームの中で拡大）。
+"""町おこし大冒険（試作）の絵。全部ドットで描く（1ドット＝1px で保存し、ゲームの中で拡大）。
   python3 tools/bouken_art.py   # games/bouken/img/*.webp と atlas.json
 部員の走る・跳ぶコマは、元のドット絵（img/char_*.webp）から aibu_tug.py の部品で組み立てる。
 場面の絵は「明るい所で見た色」で描く。夜の暗さと明かりはゲーム側で掛ける。

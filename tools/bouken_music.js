@@ -1,4 +1,4 @@
-/* 町おこし冒険の曲を作る道具（tools/bouken_music.py がブラウザで動かす）。楽譜と楽器はここ。
+/* 町おこし大冒険の曲を作る道具（tools/bouken_music.py がブラウザで動かす）。楽譜と楽器はここ。
    全部の曲が同じ速さ・同じ和音・同じ旋律で、世界ごとに楽器だけが違う。だから途中で入れかえても途切れない。
    bed＝その世界の曲。car＝その世界から持っていく楽器（2つ目の世界の曲に重なる） */
 window.MK=(()=>{
@@ -49,6 +49,11 @@ const SONG={
  fest(k){bars((t,[r,n],b)=>{[[0,1,0],[.75,.5,1],[1,.6,1],[1.5,.8,0],[2,.9,0],[2.5,.5,1],[3,.7,1],[3.5,.6,1]].forEach(([q,v,h])=>k.taiko(t+q*Bt,(h?.24:.15)*v,h));if(b%4===3)[3,3.25,3.5,3.75].forEach((q,i)=>k.taiko(t+q*Bt,.10+i*.04,1));for(let i=0;i<8;i++)k.kane(t+i/2*Bt,i%2?.03:.014);[1,3].forEach(q=>k.snare(t+q*Bt,.08));BP.forEach(([q,m],i)=>i%2||k.slap(t+q*Bt,r+(m===10?0:m),.5*Bt,.06))});comp(k,(t,n)=>n.forEach((m,j)=>k.harp(t+j*.008,m,.2,.09,(j-1.5)*.2)));theme((t,m,d)=>{if(d>.4*Bt*2.2)k.flute(Math.max(0,t-.045),m+2,.05,.05,.05);k.flute(t,m,Math.max(d,.2),.15,.05)})},
  eki(k){drive(k,{bass:.15});bars((t,[r,n],b)=>{[0,.25,2,2.25].forEach((q,i)=>k.rail(t+q*Bt,i%2?.12:.17));for(let i=0;i<16;i++)k.hat(t+i/4*Bt,i%4===2?.04:.018,.3);k.pad(t,n,4*Bt,.011,1500)});comp(k,(t,n,i)=>k.stab(t,n,.2,.032,i%2?.25:-.25));theme((t,m,d)=>{k.lead(t,m,d,.075,.05);k.ep(t,m-12,d,.06,-.15)})},
  aqua(k){drive(k,{sn:.1,kick:.36,bass:.12});bars((t,[r,n],b)=>{k.pad(t,n,4*Bt,.016,1500);const u=[n[0],n[2],n[3],n[1]+12,n[2]+12,n[1]+12,n[3],n[2]];u.forEach((m,i)=>{k.harp(t+i/2*Bt,m+12,.4,i%2?.07:.10,(i-3.5)*.16);k.bell(t+(i/2+.25)*Bt,m+24,.12,.016,(3.5-i)*.16)})});theme((t,m,d)=>{k.flute(t,m,Math.max(d,.24),.09,-.05);k.bell(t,m,d,.1,.12)})},
+ yuki(k){drive(k,{sn:.1,kick:.38,bass:.11});bars((t,[r,n],b)=>{k.pad(t,n,4*Bt,.012,1800);for(let i=0;i<16;i++)k.hat(t+i/4*Bt,i%4===0?.05:.026,.35);[0,1,2,3].forEach(q=>k.kane(t+(q+.5)*Bt,.012));[n[0],n[2],n[1],n[3]].forEach((m,i)=>k.bell(t+i*Bt,m+24,.2,.03,(i-1.5)*.4))});comp(k,(t,n)=>n.forEach((m,j)=>k.piano(t,m+12,.25,.045,(j-1.5)*.25)));theme((t,m,d)=>{k.bell(t,m+12,d,.08,.1);k.lead(t,m,d,.055,-.05)})},
+ sakura(k){drive(k,{sn:.08,kick:.34,bass:.1});bars((t,[r,n],b)=>{k.pad(t,n,4*Bt,.012,1300);[n[0],n[1],n[2],n[3],n[2],n[1],n[2],n[3]].forEach((m,i)=>k.harp(t+i/2*Bt,m+(i%4===3?12:0),.3,i%2?.10:.15,(i-3.5)*.14));if(b%2)[0,1,2,3,4,5].forEach(i=>k.harp(t+(3+i/6)*Bt,n[i%4]+12+(i>3?12:0),.2,.05+i*.01,.3))});theme((t,m,d)=>{k.harp(t,m,d,.2,.05);k.flute(t,m,Math.max(d,.24),.10,-.1)})},
+ umi(k){drive(k,{sn:.08,kick:.4,bass:.13});bars((t,[r,n],b)=>{[0,.75,1.5,2,2.75,3.5].forEach((q,i)=>k.marimba(t+q*Bt,n[i%4]+(i>3?12:0),.2,.10,(i-2.5)*.22));for(let i=0;i<16;i++)k.brush(t+i/4*Bt,i%4===2?.05:.018,.3);k.pad(t,n.slice(0,3),4*Bt,.008,1600)});comp(k,(t,n)=>n.forEach((m,j)=>k.harp(t+j*.012,m,.2,.07,(j-1.5)*.25)));theme((t,m,d)=>{k.marimba(t,m,d,.17,.05);k.marimba(t,m+12,d,.06,.2);k.bell(t,m,d,.05,-.15)})},
+ momiji(k){bars((t,[r,n],b)=>{BP.forEach(([q,m],i)=>k.slap(t+q*Bt,r+(m===10?7:m),.36*Bt,.10*(i%2?.7:1)));[0,1.5,2.5].forEach((q,i)=>k.kick(t+q*Bt,.34));[1,3].forEach(q=>k.taiko(t+q*Bt,.13,1));if(b%4===3)[3,3.25,3.5,3.75].forEach((q,i)=>k.taiko(t+q*Bt,.07+i*.03,1));for(let i=0;i<8;i++)k.hat(t+i/2*Bt,i%2?.05:.02);k.pad(t,n,4*Bt,.011,1000)});comp(k,(t,n)=>n.forEach((m,j)=>k.harp(t+j*.01,m,.25,.10,(j-1.5)*.2)));theme((t,m,d)=>{k.reed(t,m,Math.max(d,.2),.06,.08);k.harp(t,m,d,.13,-.12)})},
+ yuen(k){drive(k,{bass:.15,kick:.44,sn:.15});bars((t,[r,n],b)=>{for(let i=0;i<8;i++)k.stab(t+i/2*Bt,i%2?n.slice(1):[n[0]],.13,i%2?.03:.02,i%2?.3:-.3);for(let i=0;i<16;i++)k.bell(t+i/4*Bt,n[[0,1,2,3,2,1][i%6]]+24,.1,.016,(i%4-1.5)*.4);k.kane(t+3*Bt,.02)});theme((t,m,d)=>{k.reed(t,m+12,Math.max(d,.18),.035,.12);k.lead(t,m,d,.075,-.05);k.bell(t,m+12,d,.045,.2)})},
  asa(k){drive(k,{bass:.15,kick:.46,sn:.17});comp(k,(t,n,i)=>{k.stab(t,n,.22,.034,i%2?.25:-.25);n.forEach((m,j)=>k.piano(t,m,.3,.05,(j-1.5)*.2))});bars((t,[,n],b)=>{for(let i=0;i<16;i++)k.bell(t+i/4*Bt,n[i%4]+24,.1,.014,(i%4-1.5)*.4);k.kane(t,.03)});theme((t,m,d)=>{k.lead(t,m,d,.08,.05);k.lead(t,m-(m%12===8||m%12===1?4:5),d,.04,-.2);k.bell(t,m+12,d,.045,.2)})},
  end(k){bars((t,[r,n],b)=>{k.pad(t,n,4*Bt,.014,900);k.bass(t,r,3.6*Bt,.2);[0,1,2,3].forEach((j,i)=>k.piano(t+i*Bt,n[[0,2,3,1][i]],1,.08,(i-1.5)*.2))});theme((t,m,d,b)=>k.piano(t,m,d*1.6,.12,.1))}};
 const CAR={
@@ -57,6 +62,11 @@ const CAR={
  lib(k){bars((t,[,n],b)=>{const u=[...n,...n.map(m=>m+12)];u.forEach((m,i)=>k.harp(t+(b%2?2+i/4:i/4)*Bt,(b%4===3?u[7-i]:m)+(b%2?0:0),.4,.09+i*.008,(i-4)*.16))})},
  fest(k){bars((t,[,n],b)=>{[[2.5,.5],[3,.8],[3.5,.6]].forEach(([q,v])=>k.taiko(t+q*Bt,.13*v,1));if(b%2){k.flute(t+1*Bt,n[3]+12,.45*Bt,.06,.3);k.flute(t+1.5*Bt,n[2]+12,.45*Bt,.055,.3);k.flute(t+2*Bt,n[3]+12,1.6*Bt,.065,.3)}k.kane(t+Bt*3,.014)})},
  aqua(k){bars((t,[,n],b)=>{[0,1,2,3,4,5].forEach(i=>k.bell(t+(b%2?1:2.5)*Bt+i*Bt/4,n[i%4]+12+(i>3?12:0),.3,.05+i*.008,(i-2.5)*.25));k.harp(t+(b%2?3:.5)*Bt,n[3]+12,.5,.10,.3)})},
+ yuki(k){bars((t,[,n],b)=>{for(let i=0;i<8;i++)k.kane(t+i/2*Bt,i%2?.03:.018);[0,1,2].forEach(i=>k.bell(t+(2.5+i/2)*Bt,n[3-i]+24,.4,.05,(i-1)*.4))})},
+ sakura(k){bars((t,[,n],b)=>{const u=b%2?[3,2,1,0]:[0,1,2,3];u.forEach((j,i)=>k.harp(t+(2+i/4)*Bt,n[j]+12,.4,.13,(i-1.5)*.3));k.harp(t+3*Bt,n[b%4]+24,.6,.10,.2)})},
+ umi(k){bars((t,[,n],b)=>{[0,.75,1.5,2.5,3.25].forEach((q,i)=>k.marimba(t+q*Bt,n[(i+b)%4]+12,.2,.12,(i-2)*.3))})},
+ momiji(k){bars((t,[,n],b)=>{[.5,1.5,3.5].forEach(q=>k.taiko(t+q*Bt,.09,1));if(b%2===0)k.reed(t+2*Bt,n[2]+12,1.4*Bt,.035,.3)})},
+ yuen(k){bars((t,[,n],b)=>{for(let i=0;i<6;i++)k.reed(t+(1+i/2)*Bt,n[[0,2,3,2,1,2][i]]+12,.16,.03,(i-2.5)*.25);k.kane(t+3.5*Bt,.03)})},
  eki(k){bars((t,[r,n],b)=>{for(let i=0;i<8;i++)k.harp(t+i/2*Bt,(i%2?n[2]:n[0])+12,.3,i%4?.08:.12,i%2?.5:-.5);for(let i=0;i<16;i++)k.hat(t+i/4*Bt,i%4===0?.05:.024,.3);[0,.25].forEach(q=>k.rail(t+q*Bt,.09))})}};
 const buf={},use=[];
 function make(id){if(buf[id]){use.splice(use.indexOf(id),1);use.push(id);return buf[id]}use.push(id);while(use.length>9){const o=use.shift();delete buf[o]}

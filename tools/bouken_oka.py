@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""町おこし冒険：ホーム（坂の町）の絵。小さな家・町の人・村長・題字・お店で買う物・船・月。
+"""町おこし大冒険：ホーム（坂の町）の絵。小さな家・町の人・村長・題字・お店で買う物・船・月。
   python3 tools/bouken_oka.py   # games/bouken/img/{ie6,hito,logo,fune,tsuki,ki,orb,sonchou}.webp と m_*.webp（お店の物）
 題字の形は tools/bouken_logo.png（黒＝字。Mochiy Pop One, OFL を小さくして2色にした物）。
 """
@@ -54,12 +54,12 @@ def logo():
             if not any((x, y + b + k) in s for k in range(5)): px[x + P, y + P + b] = h('b8482e')
             elif (x, y + b) not in s: px[x + P, y + P + b] = h('5a2030')
     for x, y in on:
-        t = y / 42 if y < 46 else (y - 49) / 62; c = mix(h('fff3c4'), h('ffb63c'), min(1, max(0, t + ((x + y) % 2) * .1))) if y >= 46 else mix(h('ffffff'), h('bfe6ff'), min(1, t + ((x + y) % 2) * .1))
+        t = y / 40 if y < 43 else (y - 47) / 58; c = mix(h('fff3c4'), h('ffb63c'), min(1, max(0, t + ((x + y) % 2) * .1))) if y >= 43 else mix(h('ffffff'), h('bfe6ff'), min(1, t + ((x + y) % 2) * .1))
         if (x, y - 1) not in s: c = h('ffffff')
         px[x + P, y + P] = c
     # 5円玉
-    x, y = P + 128, P + 62
-    d.ellipse((x - 3, y - 3, x + 38, y + 38), fill=h('1b1230')); d.ellipse((x, y, x + 35, y + 35), fill=h('c8701e')); d.ellipse((x, y, x + 35, y + 33), fill=h('ffc23c')); d.ellipse((x + 3, y + 3, x + 32, y + 30), fill=h('ffdf72')); d.arc((x + 4, y + 4, x + 31, y + 29), 180, 300, fill=h('fffbe0'), width=2); d.ellipse((x + 12, y + 11, x + 23, y + 22), fill=h('c8701e')); d.ellipse((x + 13, y + 13, x + 22, y + 22), fill=h('1b1230'))
+    x, y = P + 169, P + 12
+    d.ellipse((x - 2, y - 2, x + 23, y + 24), fill=h('1b1230')); d.ellipse((x, y, x + 21, y + 22), fill=h('c8701e')); d.ellipse((x, y, x + 21, y + 20), fill=h('ffc23c')); d.ellipse((x + 2, y + 2, x + 19, y + 18), fill=h('ffdf72')); d.arc((x + 2, y + 2, x + 19, y + 18), 180, 300, fill=h('fffbe0'), width=2); d.ellipse((x + 7, y + 6, x + 14, y + 13), fill=h('c8701e')); d.ellipse((x + 8, y + 8, x + 13, y + 13), fill=h('1b1230'))
     save(im.crop(im.getbbox()), 'logo'); print(im.getbbox())
 def misc():
     im, d = new(44, 24); d.polygon([(1, 14), (43, 14), (37, 22), (7, 22)], fill=h('3a4478')); d.line((1, 14, 43, 14), fill=h('c8d0ee')); d.rectangle((14, 6, 28, 13), fill=h('8c94bc')); d.rectangle((17, 8, 19, 11), fill=h('ffd777')); d.rectangle((23, 8, 25, 11), fill=h('ffd777')); d.line((32, 1, 32, 13), fill=h('8c94bc')); d.rectangle((31, 0, 33, 2), fill=h('ff7a5a')); save(im, 'fune')

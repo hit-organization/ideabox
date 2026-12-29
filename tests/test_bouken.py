@@ -1,4 +1,4 @@
-"""町おこし冒険：毎回ちがうコースを自動で最後まで走りぬける・5つの世界を全部通る・落ちても止まらない・力が使える・音楽が切りかわる・お金をもらって買った物を町に自由に置ける・村長の満足度がいっぱいで次の町へ行ける・最後にアイデアを箱に入れられる・はみ出さない"""
+"""町おこし大冒険：毎回ちがうコースを自動で最後まで走りぬける・5つの世界を全部通る・落ちても止まらない・力が使える・音楽が切りかわる・お金をもらって買った物を町に自由に置ける・村長の満足度がいっぱいで次の町へ行ける・最後にアイデアを箱に入れられる・はみ出さない"""
 import asyncio, ibtest
 from playwright.async_api import async_playwright
 U = ibtest.U.replace('index.html', 'games/bouken/index.html')
@@ -26,6 +26,11 @@ async def whole(b, pw):
         r = await pg.evaluate(BOT, {'pow': pw}); assert r['st'] == 'goal' and sorted(r['been']) == ['conv', 'eki', 'fest', 'lib', 'rain'], r
         assert 40 < r['sec'] < 80 and r['maxs'] < 60 and r['pool'] >= 5, r; seen.add(r['x']); print(r['lights'], end=' '); await pg.evaluate("document.querySelector('#again').onclick();__bk.stop()")
     assert len(seen) > 1, seen; assert not e, e; await c.close()
+async def zenbu(b):
+    # 新しいステージがまざっても、自動操作でゴールまで行ける。前の世界の力も使う
+    c, pg, e = await page(b, (390, 844), False); seen = set()
+    for m in range(1, 6): await at(pg, tt([], 0, m, 6)); await pg.evaluate("for(let i=0;i<140&&__bk.st().st!=='play';i++)__bk.step()"); r = await pg.evaluate(BOT, {'pow': 1}); assert r['st'] == 'goal' and 40 < r['sec'] < 85 and r['maxs'] < 60, r; seen |= set(r['been']); print(r['lights'], round(r['sec']), end=' ')
+    assert {'yuki', 'sakura', 'umi', 'momiji', 'yuen'} & seen, seen; assert not e, e; await c.close()
 async def rules(b):
     c, pg, e = await page(b, (390, 844))
     # 水に落ちても止まらず、岸へ上がって走りつづける
@@ -55,13 +60,13 @@ PUT = "([t,d,h])=>{localStorage.setItem('ideabox.bouken.tate',JSON.stringify(t))
 END = "n=>{const k=__bk;k.stop();k.warp(null,60);k.lit(n);k.pl.x=k.C.end-4;k.pl.vx=2;k.K.r=1;for(let i=0;i<8;i++)k.step();k.K.r=0;for(let j=0;j<2400&&k.st().st!=='card';j++){k.step();if(j%15===0)k.render()}const s=k.st();return [s.st,s.tt.h,s.hoshi]}"
 HOME = "n=>{document.querySelector('#home').onclick();__bk.stop();for(let i=0;i<(n||1);i++)__bk.step();__bk.render()}"; ST = "n=>{for(let i=0;i<(n||60);i++)__bk.step();__bk.render()}"; T = "__bk.st().tt"
 ALL = ['chari', 'fusen', 'hanabi', 'shashin', 'suberi', 'eki', 'inu', 'aqua']
-def tt(i=(), h=0, m=0, n=1, **k): t = [{'i': [], 's': {}, 'g': 0, 'w': '', 'x': 0} for _ in range(4)]; t[m]['i'] = [list(q) for q in i]; t[m].update(k); return {'h': h, 'm': m, 'n': n, 'z': '', 'u': {}, 't': t}
+def tt(i=(), h=0, m=0, n=1, **k): t = [{'i': [], 's': {}, 'g': 0, 'w': '', 'x': 0} for _ in range(6)]; t[m]['i'] = [list(q) for q in i]; t[m].update(k); return {'h': h, 'm': m, 'n': n, 'z': '', 'u': {}, 't': t}
 def tate(ks, l=1): return [[k, j // 2 % 4, .26 if j % 2 else .74, l] for j, k in enumerate(ks)]
 async def put(pg, t, d=1, st=0): await pg.evaluate(PUT, [t, d, st]); await pg.reload(); await pg.wait_for_function('window.__bk'); await pg.evaluate('__bk.stop()')
 async def at(pg, *a): await put(pg, *a); await pg.click('#start'); await pg.evaluate('__bk.stop()')
 async def kau(pg, k, ok=True):                                  # お店で買う（札を開いて、品物を押す）
     await pg.evaluate("document.querySelector('#mise').onclick()")
-    for j in (0, 1):
+    for j in (0, 1, 2):
         await pg.evaluate("j=>document.querySelectorAll('#ten .tab button')[j].onclick()", j)
         if await pg.evaluate("k=>{const b=document.querySelector(`#tana button[data-k=${k}]`);if(b)b.click();return !!b}", k): break
     else: raise AssertionError(k + ' が無い')
@@ -99,11 +104,28 @@ async def jinsei(b):
     await put(pg, tt(tate(['inu', 'chari', 'eki']) + [['ki', 3, .5, 1], ['hana', 2, .4, 1]], 0)); r = await pg.evaluate("""()=>{const k=__bk,o=document.querySelector('#o0');let s=7;const R=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff,E=(t,x,y)=>o.dispatchEvent(new PointerEvent(t,{pointerId:1,clientX:x,clientY:y,bubbles:true}));for(let n=0;n<400;n++){let x=R()*390,y=R()*844;E('pointerdown',x,y);for(let i=0;i<4;i++){x+=R()*160-80;y+=R()*160-80;E('pointermove',x,y);k.step()}E(R()<.1?'pointercancel':'pointerup',x,y);k.step();if(n%20===0)k.render();const t=k.st().tt.t[0];if(t.i.length+Object.values(t.s).reduce((a,b)=>a+b,0)!==5||k.st().tt.h||!t.i.every(q=>q[1]>=0&&q[1]<4&&q[2]>0&&q[2]<1))return [n,t]}return 0}"""); assert r == 0, r
     # 横長の画面でも同じ場所のまま
     v = (await pg.evaluate(T))['t'][0]['i']; await pg.set_viewport_size({'width': 844, 'height': 390}); await pg.evaluate(ST, 3); assert (await pg.evaluate(T))['t'][0]['i'] == v; assert all(0 < q[1] < 844 and 0 < q[2] < 390 for q in await pg.evaluate('__bk.HM.st().pos')); assert not e, e; await c.close()
+async def sekai(b):
+    # 町をすすめると開くステージ：前の町にいるうちは出ない。着いたら、はじめの分かれ道にかならず出る
+    c, pg, e = await page(b, (390, 844), False); G = "()=>{const k=__bk,s=new Set;let must=1;for(let n=0;n<40;n++){k.gate();const o=k.st().opts;o.forEach(q=>s.add(q));if(%s&&!o.includes('%s'))must=0}return [[...s].filter(q=>WORLDS[q].m).sort(),must]}"
+    await at(pg, tt([], 0)); assert await pg.evaluate(G % ('0', '')) == [[], 1]
+    for m, w in enumerate(('yuki', 'sakura', 'umi', 'momiji', 'yuen'), 1): await at(pg, tt([], 0, m, m + 1)); r = await pg.evaluate(G % ('1', w)); assert r[1] == 1 and w in r[0] and len(r[0]) <= m, (w, r)
+    # 雪山：台をすべって谷をとびこえる。雪玉は自分でころがってくる
+    r = await pg.evaluate("()=>{const k=__bk;k.warp('yuki',60);const w=k.C.wires.find(w=>w.sn);k.K.r=1;k.pl.x=w.x0+20;k.pl.y=k.C.wy(w,k.pl.x)-12;k.pl.vy=2;k.pl.on=false;let g=0;for(let i=0;i<200&&!(g&&k.pl.on);i++){k.step();if(k.pl.gr)g=1}const h=k.C.hits.find(h=>h.rv);h.x=k.pl.x+150;h.y=0;const a=h.x;for(let i=0;i<10;i++){k.pl.x=a-150;k.pl.on=true;k.step()}return [g,k.pl.x>w.x1+60,a-h.x>8]}"); assert r == [1, True, True], r
+    # 桜の川：舟は乗ると進む ／ 紅葉の谷：板はふむと落ちる ／ 南の海：イルカでとぶ ／ 遊園地：線路は6本つづけて乗れる
+    r = await pg.evaluate("()=>{const k=__bk;k.warp('sakura',60);const p=k.C.plats.find(p=>p.su),a=p.x;k.K.r=0;k.pl.x=a;k.pl.y=p.y;k.pl.vy=1;k.pl.on=false;for(let i=0;i<50;i++)k.step();return [p.x-a>30,Math.abs(k.pl.x-p.x)<20,k.pl.on]}"); assert r == [True, True, True], r
+    r = await pg.evaluate("()=>{const k=__bk;k.warp('momiji',60);const p=k.C.plats.find(p=>p.fal);k.pl.x=p.x;k.pl.y=p.y-2;k.pl.vy=1;k.pl.on=false;k.step();k.step();const a=k.pl.on,y=p.y;for(let i=0;i<40;i++)k.step();return [a,p.y-y>20]}"); assert r == [True, True], r
+    r = await pg.evaluate("()=>{const k=__bk;k.warp('umi',60);const s=k.C.springs.find(s=>s.k);k.pl.x=s.x;k.pl.y=-30;k.pl.vy=2;k.pl.on=false;let y=0;for(let i=0;i<50;i++){k.step();y=Math.min(y,k.pl.y)}return y<-60}"); assert r
+    r = await pg.evaluate("()=>{const k=__bk;k.warp('yuen',60);const l=k.C.wires.filter(w=>w.co),w=l[0],s=new Set;k.K.r=1;k.pl.x=w.x0+10;k.pl.y=k.C.wy(w,k.pl.x)-8;k.pl.vy=2;k.pl.on=false;for(let i=0;i<260;i++){k.step();if(k.pl.gr)s.add(k.pl.gr)}return [l.length%6,s.size]}"); assert r == [0, 6], r
+    # お店は3つの札。動く物はコマに分かれている。背の高い物は、上のボタンにかくれない段まで下がる
+    await put(pg, tt([], 5000, 5, 6)); n = await pg.evaluate("()=>{document.querySelector('#mise').onclick();return [0,1,2].map(j=>{document.querySelectorAll('#ten .tab button')[j].onclick();const b=[...document.querySelectorAll('#tana button')];return b.every(x=>x.innerText.includes('円')&&x.querySelector('canvas').width>5)?b.length:-1})}"); assert n[0] == 8 and sum(n) == 8 + await pg.evaluate('Object.keys(MONO).length') and min(n) > 0, n
+    assert await pg.evaluate("Object.keys(MONO).filter(k=>!__bk.I[MONO[k].i||'m_'+k]||MONO[k].f>1&&!__bk.I['m_'+k+'_'+(MONO[k].f-1)])") == []
+    await kau(pg, 'denpa'); await pg.mouse.move(200, 500); await pg.mouse.down(); await pg.mouse.move(200, 150, steps=4); await pg.mouse.up(); await pg.click('#oke'); await pg.evaluate(ST); q = await pg.evaluate("[__bk.HM.st().pos[0][2],__bk.HM.st().dot,__bk.I.m_denpa.height]"); assert q[0] / q[1] - q[2] + 14 > 40, q
+    assert not e, e; await c.close()
 async def ryou(b):
     """4つの町の景色で走れる・置いた物が道に並ぶ・箱の前に住人・アイデア料は1日1回だけ"""
     for m in range(4):
         c, pg, e = await page(b, (390, 844), False)
-        await pg.evaluate("s=>localStorage.setItem('ideabox.bouken.tate',JSON.stringify(s))", {'h': 0, 'm': m, 'n': 4, 'z': '', 'u': {}, 't': [{'i': [['inu', 2, .3, 1], ['ie1', 2, .7, 1], ['bench', 3, .5, 1]], 's': {}, 'g': 0, 'w': '', 'x': 0} for _ in range(4)]})
+        await pg.evaluate("s=>localStorage.setItem('ideabox.bouken.tate',JSON.stringify(s))", {'h': 0, 'm': m, 'n': 4, 'z': '', 'u': {}, 't': [{'i': [['inu', 2, .3, 1], ['ie1', 2, .7, 1], ['bench', 3, .5, 1]], 's': {}, 'g': 0, 'w': '', 'x': 0} for _ in range(6)]})
         await pg.reload(); await pg.wait_for_function('window.__bk'); await pg.evaluate("document.querySelector('#start').click();__bk.stop()")
         for w in ('town', 'asa'):
             if w == 'asa': await pg.evaluate("__bk.warp(null,60)")
@@ -169,7 +191,7 @@ out.push([ch,n,'絵が離れているのに当たり',gn,'重なっているの�
 SWG = """()=>{const k=__bk,o={d:0,top:999,n:0};for(let g=0;g<40&&o.n<6;g++){k.warp('fest',60);const a=k.C.swings[0];if(!a)continue;k.C.hits.length=0;k.step();k.pl.x=a.X-14;k.pl.y=a.Y+58;k.pl.vy=-3;k.pl.vx=2;k.pl.on=false;let x=k.pl.x,y=k.pl.y;for(let i=0;i<30;i++){k.step();o.d=Math.max(o.d,Math.abs(k.pl.x-x));x=k.pl.x}if(k.pl.y<-30)o.n++}
 k.warp('rain',60);k.pl.y=-200;k.pl.vy=-9;k.pl.on=false;for(let i=0;i<60;i++){k.step();o.top=Math.min(o.top,k.G()+k.pl.y)}return o}"""
 async def atari(b):
-    c, pg, e = await page(b, (1366, 768)); r = await pg.evaluate(PX); assert len(r) == 18 and all(q[3] == 0 and q[5] < 240 for q in r), r
+    c, pg, e = await page(b, (1366, 768)); r = await pg.evaluate(PX); assert len(r) == 33 and all(q[3] == 0 and q[5] < 240 for q in r), r
     r = await pg.evaluate(SWG); assert r['n'] and r['d'] < 13 and r['top'] >= 40, r; assert not e, e; await c.close()
 async def flow(b, vp):
     c, pg, e = await page(b, vp, False); assert await pg.evaluate(OVER) == [], (vp, 'はじめ')
@@ -185,6 +207,6 @@ async def flow(b, vp):
     s = await pg.evaluate('__bk.st()'); assert s['stage'] == 0 and s['x'] < 90 and s['w'] == 'town' and s['lights'] == 0, s; assert not e, e; await c.close()
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); await asyncio.gather(whole(b, 0), whole(b, 1), rules(b), music(b), machi(b), jinsei(b), ryou(b), michi(b), tsuzuki(b), kyou(b), atari(b), flow(b, (390, 844)), flow(b, (320, 568)), flow(b, (1366, 768))); await b.close()
+        b = await p.chromium.launch(); await asyncio.gather(whole(b, 0), whole(b, 1), zenbu(b), rules(b), music(b), machi(b), jinsei(b), sekai(b), ryou(b), michi(b), tsuzuki(b), kyou(b), atari(b), flow(b, (390, 844)), flow(b, (320, 568)), flow(b, (1366, 768))); await b.close()
     print('ok')
 asyncio.run(main())

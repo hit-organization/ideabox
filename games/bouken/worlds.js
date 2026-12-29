@@ -1,4 +1,4 @@
-/* 町おこし冒険：世界と、毎回組みかわるコース。
+/* 町おこし大冒険：世界と、毎回組みかわるコース。
    x は1ドット、y は地面が0で上がマイナス。コース C＝{land,gap,plats,springs,pads,wires,boxes,hits,orbs,swings,winds,deco,poles,train,end}
    世界を足すとき：WORLDS に見た目（back/amb/water/色/置き物）と、その世界だけの見せ場 sig を1つ書く。game.js の POW と、曲（tools/bouken_music.js）も。 */
 const GR=.32,JV=5.7,upV=h=>-Math.sqrt(2*GR*h);
@@ -10,9 +10,10 @@ const DECO={
  school:[134,(L,x,a)=>[[44,-82],[116,-82],[196,-82],[256,-48]].forEach(([p,q])=>a(L.glow,x+p-75,q-50,.55)),[[86,0],[8,1],[86,1],[8,2],[60,2],[86,2],[188,0],[266,0],[214,1],[188,2],[240,2],[130,0],[154,0],[130,1],[154,1]].map(([x,r])=>[x,-90+r*34,x===130||x===154?15:19,19])],
  cho_a:[153,(L,x,a)=>a(L.globe,x-59,-215,.55)],cho_b:[153,(L,x,a)=>a(L.globe,x-59,-215,.55)],suiso:[96,(L,x,a)=>a(L.aqua,x-30,-130,1),[[4,-90,94,66],[102,-90,94,66]]],enchu:[124,(L,x,a)=>a(L.aqua,x-107,-150,.7),[[3,-116,40,92]]],isu:[22],bush:[26],bins:[24],tree:[126],torii:[124,(L,x,a)=>a(L.globe,x-10,-150,.7)],desk:[44,(L,x,a)=>a(L.glow,x-30,-80,.8)],case_a:[76],case_b:[122],case_c:[80],case_long:[122],pillar:[100],goal:[56]};
 /* 屋根の上を走れる置き物：[左, 幅, 高さ] */
-const ROOF={store:[2,200,98],yatai0:[4,84,74],yatai1:[4,84,74],yatai2:[4,84,74],yane:[8,204,130],school:[4,292,104],case_long:[0,128,122],suiso:[0,200,96],case_a:[0,84,76]};
+const ROOF={store:[2,200,98],yatai0:[4,84,74],yatai1:[4,84,74],yatai2:[4,84,74],yane:[8,204,130],school:[4,292,104],case_long:[0,128,122],suiso:[0,200,96],case_a:[0,84,76],r_yuki:[2,182,90],r_sakura:[12,186,95],r_umi:[0,200,89],r_momiji:[6,188,99],r_yuen:[2,190,103]};
+Object.assign(DECO,{r_yuki:[92,(L,x,a)=>a(L.store,x-56,-80,.8),[[27,-43,26,20],[67,-43,26,20],[133,-43,26,20],[109,-40,10,10]]],r_sakura:[96,0,[]],r_umi:[90,0,[]],r_momiji:[100,(L,x,a)=>a(L.store,x-50,-80,.5),[[23,-47,28,22],[65,-47,28,22],[149,-47,28,22],[109,-47,24,20]]],r_yuen:[104,(L,x,a)=>a(L.store,x-52,-96,1),[[2,-104,190,38],[10,-66,174,54]]]});
 /* 障害物の当たり判定：絵の形に合わせた四角 [左, 右, 高さ]（絵の左下から）。丸い物は r（中心の高さ c） */
-const HIT={bins:[[2,42,21]],tobi:[[3,41,16],[9,35,32]],bigbook:[[1,25,25]],shingo:[[1,17,27]],fuda:[[1,21,9],[5,17,26]],kurage:{r:9,c:21}};
+const HIT={bins:[[2,42,21]],tobi:[[3,41,16],[9,35,32]],bigbook:[[1,25,25]],shingo:[[1,17,27]],fuda:[[1,21,9],[5,17,26]],kurage:{r:9,c:21},dama:{r:12,c:13},taru:[[1,23,27]],kani:[[4,28,15]],kiri:[[4,24,20]],saku:[[2,30,20]]};
 /* ---------- 自分で建てる建物（8つ × 3段階）。建てると、走る道にも出てくる ----------
    MACHI.list＝建てた順の名前、lv＝段、bag＝つぎに道へ出す順（建てたばかりの物が先）。game.js が端末の記録から入れる。
    足すとき：TATE に名前と一言、道に出る部品なら YARU、絵は tools/bouken_tate.py。名前（キー）は端末に残るので変えない */
@@ -58,6 +59,29 @@ WORLDS.aqua={word:'水族館',amb:[140,172,206],wet:1.2,spr:'sp_isu',plat:['ita'
   for(let g=0;g<3;g++)for(let i=0;i<7;i++){const u=((t*(.7+g*.2)-E.c*.35+g*150)%(E.VW+170)+E.VW+170)%(E.VW+170)-110,x=u+(i*17)%62+Math.sin(t*.03+i)*3,y=E.G-[74,150,118][g]+(i*13)%34+Math.sin(t*.04+i*2)*3;m.drawImage(E.I.sakana,(g*2+(t+i*5>>3&1))*14,0,14,9,Math.round(x),Math.round(y),14,9)}
   for(let i=-((E.c*.7)%230);i<E.VW;i+=230)m.drawImage(E.I.aq_waku,Math.round(i),E.G-318)},under(E){E.tile(E.b,E.I.far_bank,E.c,E.G-10)},
  sig(B){B.flat(70);B.pad(B.x-40);const a=B.x,L=440+180*(MACHI.day?1:MACHI.lv.aqua||1),n=L/26-2;B.flat(L);B.C.tanks.push([a,a+L]);for(let i=0;i<n;i++)B.orb(a+40+i*26,-70-Math.round(44*Math.sin(i*.42)));for(let i=0;i<L/124-1;i++)B.C.hits.push({x:a+150+i*124,y:i%2?-96:-30,y0:i%2?-96:-30,n:'kurage',w:26,h:30,mv:i*1.7,sig:0,hit:0});B.flat(120)}};
+/* ================= 町をすすめると開くステージ（m＝その町へ行けるようになったら出る） ================= */
+const soko=(E,n)=>{E.tile(E.b,E.I.far_bank,E.c,E.G-10)},keshiki=(E,s,n,k=.16)=>{E.sky(s,1);E.tile(E.m,E.I[n],E.c*k,E.G-E.I[n].height)};
+const furu=(E,cs,v=1)=>{const m=E.m;m.globalAlpha=1;for(let i=0;i<34;i++){const u=((i*.618)%1+E.t*.0024*v*(1+i%3*.5))%1,x=(((i*.377)%1+Math.sin(E.t*.01+i)*.03-E.c*.0012*(1+i%2)-u*.2)%1+1)%1*E.VW;m.fillStyle=cs[i%cs.length];m.fillRect(x|0,u*E.G|0,i%3?2:3,2)}};
+/* ---------- 雪山：大きなジャンプ台をすべって、谷をとびこえる。雪玉がころがってくる ---------- */
+WORLDS.yuki={m:1,word:'雪山',amb:[196,206,236],wet:.5,spr:'sp_yuki',plat:['p_yuki',50],hit:['dama',26,26],roof:['r_yuki'],deco:['m_momi','m_yuki','m_momi','lamp'],splash:'#ffffff',floor:'fl_yuki',
+ back(E){keshiki(E,'sky_y','b_yuki');furu(E,['#ffffff'],.8)},under:soko,
+ sig(B){B.flat(50);B.spring(B.x+30,0,158,2.5);B.flat(70);const a=B.x;B.wire(a+8,-142,a+340,-30);const w=B.C.wires[B.C.wires.length-1];w.sl=w.sn=1;w.s=46;for(let i=0;i<9;i++){const x=a+50+i*31;B.orb(x,B.wy(w,x)-16)}B.arc(a+352,250,96,12,-46);B.gap(560);B.flat(170);for(let i=0;i<3;i++){B.hitAt(B.x+60+i*150);B.C.hits[B.C.hits.length-1].rv=1.1;B.arc(B.x+20+i*150,80,44,5,-18)}B.flat(480)}};
+/* ---------- 桜の川：乗ると進む舟を、とびうつる ---------- */
+WORLDS.sakura={m:2,word:'桜の川',amb:[250,232,236],wet:1.2,day:1,spr:'sp_mochi',plat:['p_fune',62],hit:['taru',24,28],roof:['r_sakura'],deco:['m_sakura','m_toro','m_sakura','bush'],splash:'#ffd0e0',floor:'fl_sakura',
+ back(E){keshiki(E,'sky_s','b_sakura');furu(E,['#ffc4d6','#ff9dbb','#ffffff'])},under:soko,
+ sig(B){B.flat(60);const a=B.x;for(let i=0;i<5;i++){const x=a+52+i*150;B.plat(x,-12,{mv:i*1.4,y0:-12,su:1});for(let k=0;k<4;k++)B.orb(x-20+k*20,-34);B.arc(x+74,66,34,4,-58)}B.gap(5*150+40);B.flat(90)}};
+/* ---------- 南の海：イルカの背中で、大きく跳ねる ---------- */
+WORLDS.umi={m:3,word:'南の海',amb:[250,250,244],wet:1.2,day:1,spr:'sp_para',plat:['p_sap',58],hit:['kani',32,20],roof:['r_umi'],deco:['m_yashi','m_para','m_yashi','bush'],splash:'#e8fcff',floor:'fl_umi',
+ back(E){keshiki(E,'sky_u','b_umi',.1)},under(){},
+ sig(B){B.flat(60);const a=B.x,H=[80,120,150,110,160];H.forEach((h,i)=>{const x=a+40+i*138;B.C.springs.push({x,y:-6,h,vx:2.9,f:0,k:1});for(let k=-2;k<3;k++)B.orb(x+70+k*16,-h-10+k*k*5)});B.gap(5*138+16);B.flat(90)}};
+/* ---------- 紅葉の谷：ふむと落ちる、つり橋を走りぬける ---------- */
+WORLDS.momiji={m:4,word:'紅葉の谷',amb:[244,212,190],wet:.7,day:1,spr:'sp_ochi',plat:['ita',44],hit:['kiri',28,22],roof:['r_momiji'],deco:['m_momiji','m_wara','m_momiji','m_kaki'],splash:'#ffd9b0',floor:'fl_momiji',
+ back(E){keshiki(E,'sky_m','b_momiji');furu(E,['#e8602c','#ffc84a','#c83a2c'])},under:soko,
+ sig(B){B.flat(70);B.pad(B.x-34);const a=B.x,n=27,L=n*27;B.pole(a-6);for(let i=0;i<n;i++){if(i===9||i===10||i===18||i===19){B.orb(a+14+i*27,-66);continue}B.plat(a+14+i*27,-4+Math.round(12*Math.sin((i+.5)/n*3.1416)),{fal:1,n:'p_ita',w:26});if(i%2)B.orb(a+14+i*27,-22)}B.gap(L);B.pole(B.x+6);B.rope(a-4,B.x+6);B.flat(90)}};
+/* ---------- 夜の遊園地：ジェットコースターに乗って、上がって落ちる ---------- */
+WORLDS.yuen={m:5,word:'夜の遊園地',amb:[132,104,164],wet:.9,spr:'sp_ball',plat:['p_cup',48],hit:['saku',32,26],roof:['r_yuen'],deco:['m_ilumi','m_neon','m_ilumi','lamp'],splash:'#ffc0e8',floor:'fl_yuen',
+ back(E){keshiki(E,'sky_p','b_yuen');E.stars()},under:soko,
+ sig(B){B.flat(50);B.spring(B.x+30,0,112,2.3);B.flat(70);const a=B.x,Q=[[6,-66],[120,-150],[260,-24],[380,-128],[510,-16],[600,-92],[730,-20]];let z=null;for(let i=0;i<6;i++){B.wire(a+Q[i][0],Q[i][1],a+Q[i+1][0],Q[i+1][1]);const w=B.C.wires[B.C.wires.length-1];w.co=1;if(z)z.nx=w;z=w;for(let k=0;k<5;k++){const x=w.x0+(k+.5)*(w.x1-w.x0)/5;B.orb(x,B.wy(w,x)-18)}}B.arc(a+745,170,70,8,-40);B.gap(860);B.flat(150)}};
 /* ---------- 夜の町：色が全部もどると走れる。集めた光の数だけ、空に星がふえていく ---------- */
 const NIGHT={word:'',amb:[74,82,136],wet:1,spr:'sp_bag',plat:['ita',44],hit:['bins',44,24],roof:['yatai0'],deco:['lamp','tree','bush'],splash:'#bcd4ff',back(E){E.sky('sky_n',1);E.sora();E.city('n',1);E.night();E.wire(1)}};
 /* ---------- 朝の町：色がもどって、箱まで一気に走る ---------- */
@@ -73,7 +97,7 @@ function build(W,x0,lv,kind,rnd){const R=rnd||Math.random,C={land:[[x0-900,x0]],
   spring(x,y,h,vx=0){C.springs.push({x,y,h,vx,f:0})},pad(x){C.pads.push({x,f:0})},wind(x){C.winds.push({x,w:46})},ride(x,n){C.rides.push({x,n,g:0})},wy:(w,x)=>wy(w,x),swing(x,i){C.swings.push({x,i,th:0,om:0,cd:0,hit:0})},pole(x){C.poles.push(x)},rope(a,e){C.ropes.push([a,e])},
   box(x,n,m){for(let i=0;i<n;i++)for(let j=0;j<m-(i%2&&m>1?1:0);j++)C.boxes.push({x:x+i*22,y:-j*20,hit:0})},hitAt(x,y=0,sig=0){C.hits.push({x,y,n:sig?'shingo':W.hit[0],w:sig?18:W.hit[1],h:sig?28:W.hit[2],sig,hit:0})},
   wire(x,y,x1,y1){C.wires.push({x0:x,y0:y,x1,y1,s:Math.round((x1-x)*.07)})}};
- const wy=(w,x)=>{const u=(x-w.x0)/(w.x1-w.x0);return w.y0+(w.y1-w.y0)*u+w.s*4*u*(1-u)};
+ const wy=(w,x)=>{const u=(x-w.x0)/(w.x1-w.x0);if(w.co)return w.y0+(w.y1-w.y0)*(1-Math.cos(u*3.1416))/2;return w.y0+(w.y1-w.y0)*u+w.s*4*u*(1-u)};
  const P={
   dash(){B.flat(40);B.pad(B.x+16);const a=B.x;B.flat(260,1);B.box(a+150,2+Math.floor(R()*3),1+Math.floor(R()*3));for(let i=0;i<5;i++)B.orb(a+50+i*17,-14)},
   hop(){for(let i=0;i<2+(lv>2);i++){B.flat(70+R()*40);const g=62+R()*26+lv*3;B.arc(B.x,g,40);B.gap(Math.round(g))}B.flat(80,1)},
