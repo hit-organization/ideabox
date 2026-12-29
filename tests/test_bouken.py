@@ -207,7 +207,7 @@ async def flow(b, vp):
     await pg.evaluate("for(let i=0;i<900&&__bk.st().st!=='card';i++)__bk.step()")
     await pg.wait_for_selector('#o1.on', timeout=20000); await pg.wait_for_timeout(300); assert await pg.evaluate(OVER) == [], (vp, 'おわり', await pg.evaluate(OVER)); assert await pg.locator('#post').is_disabled()
     w = await pg.inner_text('#o1 h1'); await pg.click('#mix'); w = await pg.inner_text('#o1 h1') != w and await pg.inner_text('#w0'); assert w
-    await pg.fill('#ta', '本を置いていける棚'); await pg.click('#post'); assert '本を置いていける棚' in await pg.inner_text('#o2'); await pg.click('#home2'); await pg.evaluate(ST, 40); assert await pg.evaluate(OVER) == [], (vp, 'ホーム', await pg.evaluate(OVER))
+    await pg.fill('#ta', '本を置いていける棚'); await pg.wait_for_timeout(300); assert vp[0] > vp[1] or await pg.evaluate("document.querySelector('#ta').getBoundingClientRect().top+4>__bk.michiY()"), (vp, '書く所が箱にかぶる'); await pg.click('#post'); await pg.wait_for_selector('#o2.on'); assert '本を置いていける棚' in await pg.inner_text('#o2'); await pg.click('#home2'); await pg.evaluate(ST, 40); assert await pg.evaluate(OVER) == [], (vp, 'ホーム', await pg.evaluate(OVER))
     q = "[...document.querySelectorAll('#ten.on .atama *,#logo,#kane,#fuki,#man,#o0 .btn')].filter(x=>{const r=x.getBoundingClientRect();return r.width&&(r.left<0||r.right>innerWidth||r.top<0||r.bottom>innerHeight||x.scrollWidth>x.clientWidth+2&&x.tagName!=='CANVAS'&&x.clientWidth)}).map(x=>x.id||x.textContent)"; assert await pg.evaluate(q) == [], (vp, await pg.evaluate(q)); await pg.evaluate("document.querySelector('#mise').click()"); await pg.wait_for_timeout(400); assert await pg.evaluate(q) == [], (vp, 'お店', await pg.evaluate(q)); await pg.evaluate("document.querySelector('#ten .x').click()"); await pg.click('#start')
     s = await pg.evaluate('__bk.st()'); assert s['stage'] == 0 and s['x'] < 90 and s['w'] == 'town' and s['lights'] == 0, s; assert not e, e; await c.close()
 async def apuri(b):
@@ -217,7 +217,7 @@ async def apuri(b):
     await pg.wait_for_function("(c=>c&&c.dataset.g==='bouken'&&c.querySelector('.film').naturalWidth>300)(document.querySelector('.cab2.focus'))", timeout=20000); await pg.wait_for_timeout(900); await pg.click('#aplay'); await pg.wait_for_selector('#gview.on')
     f = pg.frame_locator('#gview iframe'); await f.locator('#start').wait_for(timeout=20000); f = next(q for q in pg.frames if 'bouken' in q.url); await f.wait_for_function('window.__bk')
     n = await pg.evaluate('IB.medal.get().day.gp||0'); await f.evaluate("document.querySelector('#start').click();__bk.stop()"); q = await f.evaluate(BOT, {'pow': 0}); assert q['st'] == 'goal', q; await f.evaluate("()=>{for(let i=0;i<2400&&__bk.st().st!=='card';i++)__bk.step()}"); assert await pg.evaluate('IB.medal.get().day.gp') == n + 3
-    await f.fill('#ta', '雨の日だけ開く店'); await f.evaluate("document.querySelector('#post').click()"); assert await f.inner_text('#o2 h1') == '箱に入れました' and not await f.is_visible('#o2 small')
+    await f.fill('#ta', '雨の日だけ開く店'); await f.evaluate("document.querySelector('#post').click()"); await f.wait_for_selector('#o2.on'); assert await f.inner_text('#o2 h1') == '箱に入れました' and not await f.is_visible('#o2 small')
     t = await pg.evaluate("JSON.parse(localStorage.getItem('ideabox.v1'))[0]"); assert t['text'].startswith('雨の日だけ開く店\n（') and ' × ' in t['text'] and t['from_game'] == 'bouken', t
     await pg.click('.gback'); assert await pg.evaluate("document.querySelector('#gview iframe').src") == 'about:blank'; assert not e, e; await c.close()
 async def main():
