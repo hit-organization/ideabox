@@ -6,7 +6,7 @@ IP='Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 
 UA=lambda u:"Object.defineProperty(navigator,'userAgent',{get:()=>%s});"%json.dumps(u)
 FIT="(()=>{const g=document.querySelector('.gate'),b=g.querySelector('.gbox').getBoundingClientRect();return [g.scrollWidth<=innerWidth,b.top,b.bottom,innerHeight,[...g.querySelectorAll('button')].every(x=>x.getBoundingClientRect().height>=44)]})()"
 async def way(b,n,ua,vp,h,extra=''):
-  c,pg,e=await mk(b,'u1',vp=vp,box=True);await c.add_init_script(UA(ua)+extra);await pg.goto(U);await pg.wait_for_selector('.gate');await pg.wait_for_timeout(700);t=await pg.inner_text('.gate');assert h in t,(n,t);await pg.screenshot(path=f'{OUT}/place_{n}.png');f=await pg.evaluate(FIT);assert f[0] and f[4] and f[1]>=0 and f[2]<=f[3],(n,f)
+  c,pg,e=await mk(b,'u1',vp=vp,box=True);await c.add_init_script(UA(ua)+extra);await pg.goto(U);await pg.wait_for_selector('.gate');await pg.wait_for_timeout(700);t=await pg.inner_text('.gate');assert h in t,(n,t);assert not n.startswith('ios') or '表示を増やす' in t;await pg.screenshot(path=f'{OUT}/place_{n}.png');f=await pg.evaluate(FIT);assert f[0] and f[4] and f[1]>=0 and f[2]<=f[3],(n,f)
   if '.sub' and await pg.locator('.gate.way').count():
     assert not await pg.locator('.gate input').count();await pg.click('.gate .sub');await pg.wait_for_selector('.gate input');assert not await pg.locator('.gate .shr').count()
     await pg.fill('.gate input',WORD);await pg.click('.gate button');await pg.wait_for_function('IBS.on',timeout=15000)

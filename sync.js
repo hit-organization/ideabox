@@ -893,7 +893,7 @@ function guidePlace() {
     const sh = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
     g.innerHTML = '<div class="gbox" role="dialog" aria-label="はじめる場所">' + (PLACE.inn
       ? `<h2>ブラウザで<br>開いてね</h2><p>ここで始めると、次に開いたとき<br>別の人になってしまいます。</p><button type="button" class="go">${PLACE.line ? 'ブラウザで開く' : 'リンクをコピー'}</button>`
-      : `<h2>先に、アプリにする</h2><ol><li><span>共有${sh}を押す<small>ないときは「…」の中</small></span></li><li><span>「ホーム画面に追加」</span></li><li><span>増えたアイコンから開く</span></li></ol><p>ここで始めると、あとでアプリにしたとき<br>別の人になってしまいます。</p>`) + '<button type="button" class="sub">このまま始める</button></div>';
+      : `<h2>先に、アプリにする</h2><ol><li><span>共有${sh}を押す<small>ないときは「≡」か「…」の中</small></span></li><li><span>「ホーム画面に追加」<small>ないときは「表示を増やす」</small></span></li><li><span>増えたアイコンから開く</span></li></ol><p>ここで始めると、あとでアプリにしたとき<br>別の人になってしまいます。</p>`) + '<button type="button" class="sub">このまま始める</button></div>';
     document.body.appendChild(g);
     const go = g.querySelector('.go');
     if (go) go.onclick = async () => {
