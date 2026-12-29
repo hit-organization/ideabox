@@ -10,6 +10,12 @@ const send=(d,u,id,x={},r='s1',m=true)=>{const w=writeBatch(d);w.set(doc(d,'ask'
 await c('印なしは送れない',F(send(a,'a','q0',{},'s1',false)));await c('番号付きは送れない',F(send(a,'a','q0',{by:'a'})));await c('長すぎは送れない',F(send(a,'a','q0',{x:'あ'.repeat(201)})));await c('ちがう回は送れない',F(send(a,'a','q0',{},'s2')));
 await c('ほかの人の印では送れない',F(send(a,'b','q0')));await c('まだの人の印は無いと読める',K(getDoc(doc(a,'askdone/s1_a')).then(s=>{if(s.exists())throw 1})));
 await c('アプリと同じ送り方',K(runTransaction(a,async t=>{t.set(doc(a,'ask','q1'),{r:'s1',a:['まあまあ','工房','とくにない'],x:'よい'});t.set(doc(a,'askdone','s1_a'),{r:'s1'})})));await c('2回目は送れない',F(send(a,'a','q2')));await c('bも送れる',K(send(b,'b','q3')));
+// ゲームの感想：asks に並んだ回だけ送れる。アプリの回を止めても、ゲームの回は送れる。3つは別々に1回ずつ
+await e.withSecurityRulesDisabled(x=>setDoc(doc(x.firestore(),'meta/admin'),{asks:['c1','b1']},{merge:true}));
+await c('知王伝の回に送れる',K(send(a,'a','g1',{},'c1')));await c('知王伝の2回目',F(send(a,'a','g2',{},'c1')));await c('町おこしの回に送れる',K(send(a,'a','g3',{},'b1')));await c('並んでいない回',F(send(a,'a','g4',{},'b0')));
+await e.withSecurityRulesDisabled(async x=>{const d=x.firestore(),o=(await getDoc(doc(d,'meta/admin'))).data();await setDoc(doc(d,'meta/admin'),{asks:['b1']});});
+await c('アプリの回が無くてもゲームは送れる',K(send(b,'b','g5',{},'b1')));await c('アプリの回が無ければアプリは送れない',F(send(b,'b','g6',{},'s1')));await c('終わった知王伝',F(send(b,'b','g7',{},'c1')));
+await e.withSecurityRulesDisabled(async x=>{const d=x.firestore();await setDoc(doc(d,'meta/admin'),{survey:{on:true,id:'s1'}})});
 await c('部員は読めない',F(getDocs(query(collection(a,'ask'),where('r','==','s1')))));await c('ほかの人の印は読めない',F(getDoc(doc(a,'askdone/s1_b'))));await c('管理者は読める',K(getDocs(query(collection(ad,'ask'),where('r','==','s1'))).then(s=>{if(s.size!==2)throw 1})));await c('部外者は送れない',F(send(z,'zz','q4')));
 await c('反応を足せる',K(updateDoc(doc(b,'board/p1'),{'rx.like':increment(1)})));await c('返信を足せる',K(updateDoc(doc(a,'board/p1'),{reps:arrayUnion({by:'u:a',text:'y',t:2})})));await c('返信は消せない',F(updateDoc(doc(a,'board/p1'),{reps:[]})));await c('返信は書きかえられない',F(updateDoc(doc(a,'board/p1'),{reps:[{by:'u:b',text:'うそ',t:1},{by:'u:a',text:'y',t:2}]})));
 await c('前の形のままでは書き直せない（新しい形は rules_anon.mjs）',F(setDoc(doc(a,'ideas/i1'),{by:'a',ij:'{"text":"n"}',genre:'other',t:1})));await c('ほかの人の紙は書き直せない',F(setDoc(doc(b,'ideas/i1'),{by:'b',ij:'{}',t:1})));

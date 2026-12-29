@@ -165,11 +165,12 @@ service cloud.firestore {
     // アプリの感想。だれの答えかは残さない（番号も時刻も書けない）。読めるのは管理者だけ。
     // 1人1回：答えと一緒に「答えた印」（askdone）を置く。印は、答えとはつながらない。
     function askmark(r) { return /databases/$(database)/documents/askdone/$(r + '_' + pid()); }
+    // いま集めている回か：アプリは survey、ゲーム（知王伝・町おこし大冒険）は asks に並んだ番号
+    function asking(r, m) { return r in m.get('asks', []) || (m.get(['survey', 'on'], false) == true && m.get(['survey', 'id'], '') == r); }
     match /ask/{id} {
       allow read, delete: if isAdmin();
       allow create: if signedIn() && request.resource.data.keys().hasOnly(['r', 'a', 'x'])
-                    && request.resource.data.r == get(/databases/$(database)/documents/meta/admin).data.survey.id
-                    && get(/databases/$(database)/documents/meta/admin).data.survey.on == true
+                    && asking(request.resource.data.r, get(/databases/$(database)/documents/meta/admin).data)
                     && request.resource.data.a is list && request.resource.data.a.size() == 3
                     && request.resource.data.a[0] is string && request.resource.data.a[0].size() <= 30
                     && request.resource.data.a[1] is string && request.resource.data.a[1].size() <= 30

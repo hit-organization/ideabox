@@ -356,7 +356,7 @@ async function boot() {
      選ぶのは、掲示板の紙と、「お題に選ばれることがある」と書いた画面から箱に入った紙（od:1）だけ */
   let odDocs = {}, odPicks = {}, odTry = 0; const odOk = {}, base = new Map();
   const odLine = t => { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length > 32) t = (t.match(/^[^。！？!?]+[！？!?]?/) || [''])[0]; t = t.replace(/[。.]+$/, ''); return t.length >= 5 && t.length <= 32 ? t : '' };
-  const odAble = x => !!x && x.genre === 'trouble' && x.mode === 'text' && !x.parts && !x.sample && !x.theme && !!odLine(x.text);
+  const odAble = x => !!x && x.genre === 'trouble' && x.mode === 'text' && !x.parts && !x.sample && !x.seed && !x.theme && !!odLine(x.text);
   const odAll = () => { const M = new Map();
     rawIdeas.forEach(x => { if (odAble(x.idea)) M.set(x.id, { id: x.id, t: x.t, n: 0, x: x.idea, ok: !!x.idea.od, me: x.me }) });
     base.forEach(p => { if (/^c:/.test(p.by) || !odAble(p.idea)) return; const id = String(p.idea.id || p.key || p.id); M.set(id, { id, t: p.t, n: +(p.rx || {}).same || 0, x: p.idea, ok: true, me: isMe(p.by) }) });
@@ -432,6 +432,7 @@ async function boot() {
   };
   const delIdea = id => V2 && OWN.i.has(id) ? batch([['del', doc(db, 'ideas', id)], ['del', ownRef('i', id)]]).then(() => OWN.i.delete(id)) : deleteDoc(doc(db, 'ideas', id));
   const denied = e => /permission/.test(String(e && (e.code || e.message)));
+  IBS.postSeed = idea => putIdea(idea, idea.t).then(() => true).catch(e => { console.warn(e); return false }); // はじめの紙（管理画面）
   IBS.postIdea = idea => putIdea(idea, Date.now()).then(() => window.IBNet && IBNet.done(idea.id)).catch(e => { console.warn(e); if (denied(e) && window.IBNet) IBNet.fail(idea.id) });
   // 電波がなくて届かなかった紙を入れる。前に届いた印があるのに箱に無い紙は、消された紙なので入れ直さない
   IBS.flushPosts = async () => {
@@ -845,6 +846,7 @@ async function boot() {
   IBS.surveySend = (r, a, x) => runTransaction(db, async tx => {
     const id = [...crypto.getRandomValues(new Uint8Array(12))].map(n => (n % 36).toString(36)).join('');
     tx.set(doc(db, 'ask', id), { r, a, x }); tx.set(askMark(r), { r }) });
+  IBS.surveyDrop = async r => Promise.all((await getDocs(query(collection(db, 'ask'), where('r', '==', r)))).docs.map(d => deleteDoc(doc(db, 'ask', d.id))));
   IBS.surveyRead = async r => (await getDocs(query(collection(db, 'ask'), where('r', '==', r)))).docs.map(d => ({ id: d.id, ...sane(d.data()) })).sort((a, b) => a.id < b.id ? -1 : 1);
 
   await Promise.race([Promise.all([boardFirst, charsFirst]), new Promise(r => setTimeout(r, 8000))]);

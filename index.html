@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261229140004">
+<meta name="ib-build" content="20261229143537">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.30.2">
+<meta name="ib-version" content="2.31.0">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -909,6 +909,29 @@ const ls0=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')||[]}catch(e){
 function boxNow(){const on=window.IBS&&IBS.on,L=store.get(),own=new Set(L.filter(x=>x.kind!=='drawn').map(x=>x.id)),got=new Set(L.filter(x=>x.kind==='drawn').map(x=>x.from).concat(ls0('ideabox.gotx')));
  const base=on?IBS.pool().concat(IBS.old(),SAMPLES):L.filter(x=>x.kind!=='drawn'&&!x.deleted).concat(SAMPLES);
  return on?base.filter(x=>x&&!own.has(x.id)&&!got.has(x.id)):base.filter(x=>x&&!got.has(x.id)||own.has(x.id))}
+/* はじめの紙（2026-12-29 依頼者「各ジャンル3枚ずつ」）：管理画面のボタンで箱に入れる15枚。部員の紙とまちがえないよう、紙に「はじめの紙」と付く。
+   押した管理者の紙として入る（返ってきた一言はその人に届く）。お題には選ばない。ニュースと流行は、調べて確かめたことだけ */
+const SEEDS=[
+ ['news','2027年1〜3月に値上げ予定の食品は、4445品目。学食の1食を守るには？'],
+ ['news','広島の路面電車が、一部の区間で時速50キロに。早く着いたら何をする？'],
+ ['news','路面電車が広島駅ビルの2階に入って、利用が約1割増えた。次はどこにつなぐ？'],
+ ['trend','傘やペットボトルに付ける「めじるしアクセサリー」が人気。大学で目印がほしい物は？'],
+ ['trend','ぷっくりしたシールが人気。大学生どうしで交換するなら、何がいい？'],
+ ['trend','具を自分で選ぶ麻辣湯が人気。「自分で選べる」にしたら楽しい物は？'],
+ ['trouble','空きコマに、静かに休める場所がない'],
+ ['trouble','充電が切れそうな時にかぎって、コンセントの席が空いていない'],
+ ['trouble','みんなで集めたお金の計算を、いつも同じ人がやっている'],
+ ['ideal','先輩の失敗談を、1分だけ聞ける電話ボックス'],
+ ['ideal','作りすぎたおかずを、同じアパートで分け合える冷蔵庫'],
+ ['ideal','落とし物に、拾った人の一言メモが付いて返ってくる'],
+ ['other','1日だけ、先生と学生が入れかわったら？'],
+ ['other','冬の学校で、いちばんあたたかい場所の地図'],
+ ['other','100円でだれかを笑顔にするなら、何を買う？']
+].map((x,i)=>({id:'hajime'+(i+1),genre:x[0],mode:'text',text:x[1],seed:1}));
+window.IBSeed={all:SEEDS,name:g=>G[g].n,
+ left(){const h=new Set((window.IBS&&IBS.admIdeas?IBS.admIdeas():[]).map(x=>x.id));return SEEDS.filter(x=>!h.has(x.id))},
+ async put(){let n=0;const d=new Date(),date=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;
+  for(const x of this.left()){const t=Date.now(),y={...x,date,t};if(!await IBS.postSeed(y))continue;const L=store.get().filter(z=>z.id!==x.id);L.unshift({...y,kind:'mine',src:'mine'});store.set(L);n++}return n}};
 function stockN(){return boxNow().length}
 window.stockN=stockN;
 /* 引く順番（2026-12-25）：部員の紙が先。4回に1回は、箱の底（前の紙）から。見本は、部員の紙をぜんぶ引いたときだけ */
@@ -1135,8 +1158,8 @@ function pickFx(){const h=location.hash.match(/^#fx-(\w+)$/);if(h){const f=FX.fi
 async function draw(){if(running)return;const idea=pick();if(!idea){press($('#drawBtn'));try{dispatchEvent(new Event('ib-empty'))}catch(e){}return}press($('#drawBtn'));begin();window.IB&&IB.onDraw&&IB.onDraw(idea);
  const fx=pickFx();window.IB&&(IB.lastFx=fx.id);curCat=fx.cat;const td=window.__today;window.__today=false;let q;if(window.IBBox&&IBBox.on())q=await boxDraw(idea);else{await prelude(fx.cat);q=await fx.run(idea)}await revealStd(idea,q,fx.cat);window.IBBox&&IBBox.on()&&IBBox.burst&&IBBox.burst(idea.genre,fx.cat);
  if(td){const sh=$('#sheet');sh.insertAdjacentHTML('beforeend','<span class="tdy">今日の1枚</span>');sh.querySelector('.tdy').animate([{transform:'scale(2) rotate(-20deg)',opacity:0},{transform:'rotate(-8deg)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.4,.4,1)',fill:'both'})}
- {const on=window.IBS&&IBS.on,n=on?boxNow().filter(x=>!x.sample).length:stockN(),dp=deep;
-  if(!(on&&idea.sample))setTimeout(()=>toast(dp?'箱の底から、前の紙が出てきました':n?(on?`まだ引いていない部員の紙は あと${n}枚`:`箱の中、あなたがまだ引いていない紙は あと${n}枚`):on?'部員の紙は、ぜんぶ引きました':'これで箱の紙はぜんぶ引きました！'),900)}
+ {const on=window.IBS&&IBS.on,R=on?boxNow().filter(x=>!x.sample):[],n=on?R.length:stockN(),dp=deep,w=idea.seed||R.some(x=>x.seed)?'紙':'部員の紙';
+  if(!(on&&idea.sample))setTimeout(()=>toast(dp?'箱の底から、前の紙が出てきました':n?(on?`まだ引いていない${w}は あと${n}枚`:`箱の中、あなたがまだ引いていない紙は あと${n}枚`):on?w+'は、ぜんぶ引きました':'これで箱の紙はぜんぶ引きました！'),900)}
  end()}
 /* 合成のヒント：AIの案（あれば）／手作りの型 */
 function faiWords(idea){const t=String(idea.title||''),w=t.split(/[×✕x]/).map(x=>x.trim()).filter(Boolean);const S=idea.src||[];const k=i=>w[i]||String((S[i]||{}).text||'').replace(/[。、！？!?].*$/,'').slice(0,12)||'それ';return[k(0),k(1)]}
@@ -1164,7 +1187,7 @@ function renderIdea(el,idea){el.dataset.s=(n=>n<=12?1:n<=45?2:3)((idea.q||idea.t
  if(pa&&idea.title){el.className='sheet pp fsh g-'+pa[0];const S=idea.src||[];
   el.innerHTML=`<div class="split"><i class="pp g-${pa[0]}"></i><i class="pp g-${pa[1]}"></i></div><span class="gomark">合成！</span><div class="fbody"><span class="fk"><i class="fkm" style="--v:${idea.spark||0}"></i>ひらめき度<b>${idea.spark||0}</b>%</span><h3 class="ftl">${esc(idea.title)}</h3><p class="fq">${esc(idea.q||'')}</p><div class="fai"></div><div class="fsrc">${S.map(x=>`<div class="fs pp g-${x.genre||'other'}"><span>${x.fused?'合成':(G[x.genre]||G.other).n}</span><p>${esc(x.text||'')}</p></div>`).join('<b class="fplus">＋</b>')}</div>${idea.next?`<p class="fnext">${esc(idea.next)}</p>`:''}<span class="fdate">${esc(idea.date||'')}</span></div><div class="back"></div>`;paintFai(el.querySelector('.fai'),idea,idea.ai?'ai':'tpl');return}
  el.className='sheet pp g-'+(pa?pa[0]:g.id)+(idea.pp?' pps-'+idea.pp:'')+(idea.ink?' ink-'+idea.ink:'');
- el.innerHTML=(pa?`<div class="split"><i class="pp g-${pa[0]}"></i><i class="pp g-${pa[1]}"></i></div><span class="gomark">合成！</span>`:'')+(pa?`<span class="gl" style="background:#3b3f44">${G[pa[0]].n} × ${G[pa[1]].n}</span>`:`<span class="gl" style="background:${g.c}">${g.n}${idea.sample?'<em class="smp">見本</em>':''}</span>`)+(idea.theme?`<span class="odtag">お題「${esc(idea.theme)}」</span>`:'')+(idea.mode==='hand'?'<canvas></canvas>':'<div class="tx"></div>')+`<div class="ft"><span>${idea.date?esc(idea.date):''}</span>${idea.sample?'<span class="sample">起業部</span>':''}</div>${idea.seal?`<i class="seal seal-${esc(idea.seal)}"></i>`:''}<div class="back"></div>`;
+ el.innerHTML=(pa?`<div class="split"><i class="pp g-${pa[0]}"></i><i class="pp g-${pa[1]}"></i></div><span class="gomark">合成！</span>`:'')+(pa?`<span class="gl" style="background:#3b3f44">${G[pa[0]].n} × ${G[pa[1]].n}</span>`:`<span class="gl" style="background:${g.c}">${g.n}${idea.sample||idea.seed?`<em class="smp">${idea.sample?'見本':'はじめの紙'}</em>`:''}</span>`)+(idea.theme?`<span class="odtag">お題「${esc(idea.theme)}」</span>`:'')+(idea.mode==='hand'?'<canvas></canvas>':'<div class="tx"></div>')+`<div class="ft"><span>${idea.date?esc(idea.date):''}</span>${idea.sample?'<span class="sample">起業部</span>':''}</div>${idea.seal?`<i class="seal seal-${esc(idea.seal)}"></i>`:''}<div class="back"></div>`;
  if(idea.mode==='hand'){requestAnimationFrame(()=>paintStrokes(el.querySelector('canvas'),idea))}else el.querySelector('.tx').textContent=idea.text}
 function openReader(idea){renderIdea($('#sheet'),idea);$('#reader').classList.add('on');window.IB&&(IB.current=idea,IB.onReader&&IB.onReader(idea))}
 async function unfold(){const s=$('#sheet'),b=s.querySelector('.back');
@@ -1373,7 +1396,7 @@ $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classLi
 
 /* ---- 引いた記録・お気に入り・共有（ホームから） ---- */
 IB.onDraw=idea=>{try{dispatchEvent(new CustomEvent('ib-req',{detail:{t:'draw'}}))}catch(e){}try{setTimeout(()=>IB.medal&&IB.medal.add(1,'draw',document.getElementById('sheet')),2600)}catch(e){}const L=all();if(L.some(x=>x.kind!=='drawn'&&x.id===idea.id))return;const ex=L.find(x=>x.kind==='drawn'&&x.from===idea.id);
- if(ex){ex.t=now();ex.date=dstr()}else L.unshift({id:'d'+now(),kind:'drawn',from:idea.id,genre:idea.genre,mode:idea.mode,text:idea.text,strokes:idea.strokes,ar:idea.ar,parts:idea.parts,sample:idea.sample,date:dstr(),t:now()});saveAll(L)};
+ if(ex){ex.t=now();ex.date=dstr()}else L.unshift({id:'d'+now(),kind:'drawn',from:idea.id,genre:idea.genre,mode:idea.mode,text:idea.text,strokes:idea.strokes,ar:idea.ar,parts:idea.parts,sample:idea.sample,seed:idea.seed,date:dstr(),t:now()});saveAll(L)};
 const ownOf=idea=>all().find(x=>x.id===idea.id||(x.kind==='drawn'&&x.from===idea.id));
 IB.onReader=idea=>{const o=ownOf(idea);$('#rFav').setAttribute('aria-pressed',!!(o&&o.fav))};
 $('#rFav').onclick=()=>{const o=ownOf(IB.current);if(!o)return;const v=!o.fav;upd(o.id,x=>x.fav=v);$('#rFav').setAttribute('aria-pressed',v);pon()};
@@ -1475,7 +1498,7 @@ function av(c,sz=56,bg=true){if(c.img)return bg?`<span class="av avimg" role="im
 const SH=()=>!!(window.IBS&&IBS.on),ME=()=>SH()?IBS.me:'me',isMe=b=>b==='me'||(SH()&&b===IBS.me);
 const board=()=>ls.get('ideabox.board',null)||(SH()?[]:seedBoard());
 const saveBoard=B=>{ls.set('ideabox.board',B);if(SH())IBS.boardSaved(B)};
-const snap=x=>({id:x.id,genre:x.genre,mode:x.mode,text:x.text,strokes:x.strokes,ar:x.ar,parts:x.parts,sample:x.sample,date:x.date,pp:x.pp,ink:x.ink,seal:x.seal});
+const snap=x=>({id:x.id,genre:x.genre,mode:x.mode,text:x.text,strokes:x.strokes,ar:x.ar,parts:x.parts,sample:x.sample,seed:x.seed,date:x.date,pp:x.pp,ink:x.ink,seal:x.seal});
 function seedBoard(){const t=now();const B=SAMPLES.slice(0,6).map((x,i)=>({id:'p'+x.id,key:x.id,idea:snap(x),by:'m',t:t-(i+1)*36e5*5,rx:{like:2+i%3,spark:i%2,same:(i*2)%3},mine:{},reps:[],aiSeen:{},sample:true}));saveBoard(B);return B}
 /* 返信は「切り口」×「キャラの口調」で組み立てる。同じ紙に同じ切り口・同じ文は二度出さない */
 const RWHO=['一人暮らしの1年生','留学生','部活帰りの高校生','子育て中の人','夜勤明けの人','引っ越してきたばかりの人','テスト前の自分','おばあちゃん','バイトリーダー','先生','観光客','雨の日の自分'];
@@ -2566,9 +2589,10 @@ OPEN.arcade=()=>{if(IBLook.sky){setTimeout(()=>OPEN.arcadeFoc&&OPEN.arcadeFoc(),
  let step=1,seen=0;try{seen=+localStorage.getItem(HK)||0}catch(e){}
  const setStep=n=>{step=n;D.classList.remove('st1','st2','st3');if(seen<3)D.classList.add('st'+n)};
  const info=()=>{const cabs=[...row.querySelectorAll('.cab')],i=cabs.findIndex(c=>c.classList.contains('focus'));const c=cabs[i];if(!c)return;const g=REG.find(x=>x.id===c.dataset.g)||{};
-  $('#ainfo').style.setProperty('--ac',g.bc||'#ff9a3c');nm.textContent=g.n||'';sb.innerHTML=g.sub;
+  $('#ainfo').style.setProperty('--ac',g.bc||'#ff9a3c');nm.textContent=g.n||'';if(window.IBAsk&&IBAsk.game(g.id)){sb.innerHTML='<button class="agask">感想を聞かせて</button>';sb.firstChild.onclick=()=>{click();IBAsk.open(g.id)}}else sb.innerHTML=g.sub;
   dots.innerHTML=cabs.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')};
  new MutationObserver(info).observe(row,{subtree:true,attributes:true,attributeFilter:['class']});setTimeout(info,400);
+ addEventListener('ib-ask',info);
  $('#ajoy').addEventListener('pointerup',()=>{if(step===1)setStep(2)});
  $('#acoin').addEventListener('pointerdown',()=>setStep(3));
  $('#aslot').addEventListener('click',()=>{seen++;try{localStorage.setItem(HK,seen)}catch(e){}setStep(1)},true);
@@ -4174,7 +4198,7 @@ html.stb #bgblur{filter:none!important;background:#120b07!important;opacity:1!im
 .ainfo{position:absolute;left:50%;translate:-50% 0;bottom:calc(min(17vh,142px) + 8px + env(safe-area-inset-bottom));z-index:6;width:min(460px,92vw);box-sizing:border-box;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:7px 16px 8px;border-radius:10px;background:linear-gradient(#141317,#0b0a0d);box-shadow:inset 0 0 0 1.5px #6b4a22,inset 0 0 0 3px #1a120a,inset 0 0 18px rgba(255,150,40,.12),0 6px 14px rgba(0,0,0,.55)}
 .ainfo b{font:400 clamp(16px,4.6vw,20px)/1.15 var(--f-sign);color:#fff;text-shadow:0 0 6px var(--ac,#ff9a3c),0 0 14px var(--ac,#ff9a3c);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ainfo span{grid-column:1;font:400 12px/1.3 var(--f-ui);color:#e8d4ab}
-.ainfo span i{font-style:normal;color:#ffcf5a}
+.ainfo span i{font-style:normal;color:#ffcf5a}.agask{min-height:44px;padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:6px;cursor:pointer}
 .ainfo em{grid-column:2;grid-row:1/3;display:flex;gap:5px;font-style:normal}
 .ainfo em i{width:7px;height:7px;border-radius:50%;background:#3a3036;box-shadow:inset 0 1px 1px rgba(0,0,0,.6)}
 .ainfo em i.on{background:var(--ac,#ff9a3c);box-shadow:0 0 6px var(--ac,#ff9a3c)}
@@ -4576,14 +4600,19 @@ html:not([data-hm]) #decoFx{display:none}
  const openAdm=()=>{P.classList.add('on');paint()};
  const close=()=>{P.classList.remove('on')};
  /* アプリの感想：はじめる・終わる・結果を見る。だれの答えかは、ここにも出ない */
- let svR=null;
- const svy=a=>{const s=a.survey||{},Q=window.IBQ||[],R=svR&&svR.id===s.id?svR.L:null;
-  const res=R?(R.length?Q.map((q,i)=>{const o=q.o.map(t=>[t,R.filter(r=>r.a&&r.a[i]===t).length]);return `<h4>${esc(q.t)}</h4>${o.map(([t,n])=>`<div class="svb"><span>${esc(t)}</span><i style="--w:${n/R.length*100}%"></i><b>${n}</b></div>`).join('')}`}).join('')+`<h4>ひとこと</h4>${R.filter(r=>r.x).map(r=>`<p class="svx">${esc(r.x)}</p>`).join('')||'<small>まだありません</small>'}`:'<small>まだ答えがありません</small>'):'';
-  return `<section><h3>アプリの感想</h3><small>左上のメニューに出ます。1人1回。だれの答えかは、ここにも出ません。</small><div class="adrow">${s.on?'<button class="adb gray" id="axSOff">終わる</button>':'<button class="adb" id="axSOn">はじめる</button>'}${s.id?`<button class="adb" id="axSR">${R?`読み直す（${R.length}人）`:'結果を見る'}</button>`:''}${s.on?'<i class="adst on">受付中</i>':''}</div>${res}</section>`};
- const svyOn=()=>{const s=A().survey||{},on=(i,f)=>{const b=$(i);if(b)b.onclick=async()=>{b.disabled=true;try{await f()}catch(e){console.warn(e);toast('できませんでした（ルールを確認）')}paint()}};
-  on('#axSOn',async()=>{if(!await ask('感想を集めますか？',s.id?'新しい回として始めます。前の回の結果は、この画面では見られなくなります。':'全員のメニューに「感想を聞かせて」が出ます。','はじめる'))return;await IBS.surveyRead('test');await IBS.admSet({survey:{on:true,id:'s'+Date.now().toString(36)}});svR=null;toast('はじめました')});
-  on('#axSOff',async()=>{await IBS.admSet({survey:{on:false,id:s.id}});toast('終わりました。結果はここで見られます')});
-  on('#axSR',async()=>{svR={id:s.id,L:await IBS.surveyRead(s.id)}})};
+ /* 感想は3つ：アプリ・知王伝・町おこし大冒険。別々に始める・終わる・見る */
+ const svR={},svS=k=>(k==='app'?A().survey:(A().gs||{})[k])||{};
+ const svy=()=>Object.entries(window.IBQ||{}).map(([k,v])=>{const s=svS(k),R=svR[k]&&svR[k].id===s.id?svR[k].L:null;
+  const res=R?(R.length?v.q.map((q,i)=>{const got=R.map(r=>r.a&&r.a[i]).filter(Boolean),o=[...new Set(q.o.concat(got))].map(t=>[t,got.filter(x=>x===t).length]);return `<h4>${esc(q.t)}</h4>${o.map(([t,n])=>`<div class="svb"><span>${esc(t)}</span><i style="--w:${n/R.length*100}%"></i><b>${n}</b></div>`).join('')}`}).join('')+`<h4>ひとこと</h4>${R.filter(r=>r.x).map(r=>`<p class="svx">${esc(r.x)}</p>`).join('')||'<small>まだありません</small>'}`:'<small>まだ答えがありません</small>'):'';
+  return `<section data-sv="${k}"><h3>感想：${esc(v.n)}</h3><small>${k==='app'?'左上のメニューに出ます。':'遊んだことのある人の、ゲーム広場に出ます。'}1人1回。だれの答えかは、ここにも出ません。</small><div class="adrow">${s.on?`<button class="adb gray" data-off>終わる</button>`:`<button class="adb" data-on>はじめる</button>`}${s.id?`<button class="adb" data-r>${R?`読み直す（${R.length}人）`:'結果を見る'}</button>`:''}${s.on?'<i class="adst on">受付中</i>':''}</div>${res}</section>`}).join('');
+ const svSet=(k,v)=>{const g={...(A().gs||{})};if(k==='app')return IBS.admSet({survey:v});g[k]=v;return IBS.admSet({gs:g,asks:Object.values(g).filter(x=>x&&x.on).map(x=>x.id)})};
+ const svyOn=()=>W.querySelectorAll('[data-sv]').forEach(S=>{const k=S.dataset.sv,s=svS(k),n=IBQ[k].n,on=(q,f)=>{const b=S.querySelector(q);if(b)b.onclick=async()=>{b.disabled=true;try{await f()}catch(e){console.warn(e);toast('できませんでした（ルールを確認）')}paint()}};
+  on('[data-on]',async()=>{if(!await ask(`「${n}」の感想を集めますか？`,s.id?'新しい回として始めます。前の回の結果は、この画面では見られなくなります。':k==='app'?'全員のメニューに「感想を聞かせて」が出ます。':'遊んだことのある人に「感想を聞かせて」が出ます。','はじめる'))return;
+   /* ゲームの回は新しいルールが要る。先に1枚だけ試しに送り、断られたら始めない */
+   if(k!=='app'){const t='try'+Date.now().toString(36),old=A().asks||[];await IBS.admSet({asks:old.concat(t)});let ok=1;try{await IBS.surveySend(t,['','',''],'');await IBS.surveyDrop(t)}catch(e){console.warn(e);ok=0}await IBS.admSet({asks:old});if(!ok){toast('Firebaseのルールを新しい物に貼り直してから、もう一度押してください');return}}
+   await IBS.surveyRead('test');await svSet(k,{on:true,id:(k==='app'?'s':k[0])+Date.now().toString(36)});delete svR[k];toast('はじめました')});
+  on('[data-off]',async()=>{await svSet(k,{on:false,id:s.id});toast('終わりました。結果はここで見られます')});
+  on('[data-r]',async()=>{svR[k]={id:s.id,L:await IBS.surveyRead(s.id)}})});
  /* 匿名の守り：前の形の「だれの物か」の印を、本人しか読めない場所へうつす（1回だけ） */
  let anN=null;
  const anS=()=>`<section><h3>匿名の守り</h3>${IBS.anonOK()?`<small>前からある紙や返信に付いている「だれの物か」の印を外します。紙も返信も票も消えません。1回だけで済みます。</small><div class="adrow"><button class="adb" id="axAN">${anN===null?'残りを数える':anN?`${anN}件をうつす`:'もう一度数える'}</button>${anN===0?'<i class="adst">全部うつし終わっています</i>':''}</div>`:'<small>新しいルールを貼ると使えます。貼ったあと、この画面を開き直してください。</small>'}</section>`;
@@ -4600,8 +4629,9 @@ html:not([data-hm]) #decoFx{display:none}
   ${window.IBFlag?IBFlag.adm():''}
   <section><h3>いまの状態</h3><div class="adkv"><b>この端末の版</b><span>${esc(BUILD)}</span><b>メンテナンス</b><span><i class="adst${m.on?' on':''}">${m.on?'整備中':'ふつう'}</i></span><b>合成AI</b><span><i class="adst${a.aiOff?' on':''}">${a.aiOff?'停止中':'動いている'}</i>${left!=null?`　今日あと${left}回`:''}</span><b>箱の紙</b><span>${I.length}枚</span><b>掲示板</b><span>${B.length}枚</span><b>誕生キャラ</b><span>${C.length}体</span></div></section>
   <section><h3>お知らせ</h3><small>全員のホーム上部に出ます。×で閉じた人には、内容を変えるまで出ません。</small><textarea id="axN" maxlength="300" placeholder="例：12/20の部会で総選挙の結果を発表します">${esc(n.text||'')}</textarea><div class="adrow"><button class="adb" id="axNOn">出す</button><button class="adb gray" id="axNOff">消す</button>${n.on?'<i class="st on">表示中</i>':''}</div></section>
-  ${svy(a)}
+  ${svy()}
   ${anS()}
+  <section><h3>はじめの紙</h3>${(L=>`<small>各ジャンル3枚、全部で15枚を箱に入れます。紙には「はじめの紙」と付きます。返ってきた一言は、押した人に届きます。</small><div class="adrow">${L.length?`<button class="adb" id="axSd">${L.length}枚を箱に入れる</button>`:'<i class="adst">15枚とも入っています</i>'}</div>`)(IBSeed.left())}<details class="adsd"><summary>中身を見る</summary>${IBSeed.all.map((x,i,A)=>`${!i||A[i-1].genre!==x.genre?`<h4>${esc(IBSeed.name(x.genre))}</h4>`:''}<p class="svx">${esc(x.text)}</p>`).join('')}</details></section>
   <section><h3>メンテナンス（緊急停止）</h3><small>オンにすると、管理者以外は「整備中」の画面だけになります。データは消えません。</small><input type="text" id="axM" maxlength="200" placeholder="表示する文（空なら決まった文）" value="${esc(m.msg||'')}"><div class="adrow"><button class="adb red" id="axMOn">止める</button><button class="adb gray" id="axMOff">再開する</button></div></section>
   <section><h3>合成AI</h3><small>無料枠が心配なときや、変な答えが出るときに止められます。止めている間は決まった文が出ます。</small><div class="adrow"><button class="adb ${a.aiOff?'gray':'red'}" id="axAI">${a.aiOff?'AIを再開する':'AIを止める'}</button></div></section>
   <section><h3>全員を最新版にする</h3><small>不具合を直したあとに押すと、古い版を開いている全員の画面が自動で読み直されます（この端末の版が基準）。</small><div class="adrow"><button class="adb" id="axUp">全員を更新</button>${a.minBuild?`<small style="margin:0">前回：${esc(a.minBuild)}</small>`:''}</div></section>
@@ -4612,6 +4642,7 @@ html:not([data-hm]) #decoFx{display:none}
   const set=async(patch,msg)=>{if(busy)return;busy=true;try{await IBS.admSet(patch);toast(msg)}catch(e){toast('保存できませんでした（ルールを確認）')}busy=false;paint()};
   $('#axNOn').onclick=()=>{const v=$('#axN').value.trim();if(!v){toast('文を入れてください');return}set({notice:{on:true,text:v,t:Date.now()}},'お知らせを出しました')};
   $('#axNOff').onclick=()=>set({notice:{on:false,text:'',t:Date.now()}},'お知らせを消しました');
+  if($('#axSd'))$('#axSd').onclick=async()=>{if(busy)return;const n=IBSeed.left().length;if(!await ask('はじめの紙を入れますか？',`${n}枚が箱に入り、部員が引けるようになります。`,'入れる'))return;busy=true;const b=$('#axSd');if(b)b.disabled=true;let k=0;try{k=await IBSeed.put()}catch(e){console.warn(e)}toast(k===n?`${k}枚を箱に入れました`:`${n-k}枚入りませんでした。もう一度押してください`);busy=false;setTimeout(paint,400)};
   $('#axMOn').onclick=async()=>{if(!await ask('全員を止めますか？','管理者以外は「整備中」の画面になります。','止める',true))return;set({maint:{on:true,msg:$('#axM').value.trim(),t:Date.now()}},'メンテナンスにしました')};
   $('#axMOff').onclick=()=>set({maint:{on:false,msg:'',t:Date.now()}},'再開しました');
   $('#axAI').onclick=()=>set({aiOff:!a.aiOff},a.aiOff?'AIを再開しました':'AIを止めました');
