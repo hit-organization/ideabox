@@ -19,7 +19,7 @@ async def main():
     if (base[0]-40)-(base[1]-200)!=90 or sorted(base[2])!=['cat_white','pl_cyan']:bad.append(('額',base))
     await A.click('.thpv .xgo');await A.wait_for_timeout(5000)
     if await A.evaluate(G)!=base or await A.locator('.thpv').count():bad.append('2回目が出た')
-    await A.evaluate("IBS.pvPush()");await A.wait_for_timeout(800)
+    await A.evaluate("IBS.pvPush()");await A.wait_for_function("[...__MOCK.docs.entries()].some(([k,v])=>/_medal$/.test(k)&&JSON.stringify(v).includes('pl_cyan'))",timeout=20000);await A.wait_for_timeout(300)  # 返した記録が、あずけ先に届くまで待つ
     sh=await A.evaluate("JSON.parse(localStorage['ideabox.shop'])")
     if not set(SHOP['own'])<=set(sh['own']) or sh['eq'].get('plate')!='pl_cyan':bad.append(('記録が消えた',sh))
     docs=await A.evaluate("[...__MOCK.docs.entries()]")

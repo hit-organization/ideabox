@@ -227,22 +227,23 @@ async function boot() {
         if (id === '_medal' || id === '_shop' || id === '_aff') {
           const key = { _medal: 'ideabox.medal', _shop: 'ideabox.shop', _aff: 'ideabox.aff' }[id], r = dec(d.ij), l = LS.get(key, null);
           if (r && (!l || (d.u || 0) > (l.u || 0))) { r.u = d.u || 0; LS.set(key, r); changed2 = true }
-          H.h[id] = fnv(strip(LS.get(key, {}))); return;
+          /* 「預けた印」は、あずけ先の中身でつける。端末の中身でつけると、返事が届く直前に端末で変えた分（メダルなど）が、預け済みとまちがわれて届かない */
+          H.h[id] = fnv(strip(r || {})); return;
         }
         if (id === '_gotx') {
           const r = dec(d.ij) || [], l = LS.get('ideabox.gotx', []) || [], m = [...new Set([...l, ...r])].slice(-3000);
-          if (m.length !== l.length) { LS.set('ideabox.gotx', m); changed2 = true } H.h._gotx = fnv(JSON.stringify(m)); return;
+          if (m.length !== l.length) { LS.set('ideabox.gotx', m); changed2 = true } H.h._gotx = fnv(JSON.stringify(m.length > new Set(r).size ? r : m)); return; // 並び順だけの違いでは預け直さない
         }
         if (id === '_stamp') {
           const r = dec(d.ij), l = LS.get(SK, null);
-          if (r) { const m = l ? Object.assign({}, (d.u || 0) > (l.u || 0) ? r : l) : r; m.days = [...new Set([...(r.days || []), ...((l && l.days) || [])])].sort().slice(-400); m.u = Math.max(d.u || 0, (l && l.u) || 0); LS.set(SK, m); H.h._stamp = fnv(strip(m)) }
+          if (r) { const m = l ? Object.assign({}, (d.u || 0) > (l.u || 0) ? r : l) : r; m.days = [...new Set([...(r.days || []), ...((l && l.days) || [])])].sort().slice(-400); m.u = Math.max(d.u || 0, (l && l.u) || 0); LS.set(SK, m); H.h._stamp = fnv(strip(r)) }
           return;
         }
         if (d.del) { if (byId.has(id)) { byId.delete(id); changed = true } H.h[id] = 'del'; return }
         const it = dec(d.ij); if (!it) return;
         const loc = byId.get(id);
         if (!loc || (d.u || 0) > (loc.u || 0)) { it.u = d.u || 0; byId.set(id, it); changed = true }
-        H.h[id] = fnv(strip(byId.get(id)));
+        H.h[id] = fnv(strip(it));
       });
       if (changed) { L = [...byId.values()].sort((a, b) => (b.t || parseInt(String(b.id).replace(/\D/g, '')) || 0) - (a.t || parseInt(String(a.id).replace(/\D/g, '')) || 0)); apply(L); refresh(); try { window.dispatchEvent(new Event('ib-pv')) } catch (e) { } }
       if (changed2) { refresh(); try { window.dispatchEvent(new Event('ib-pv')) } catch (e) { } }
