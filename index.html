@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261229154425">
+<meta name="ib-build" content="20261229160304">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -666,9 +666,9 @@ window.visualViewport&&visualViewport.addEventListener('resize',()=>{clearTimeou
 #lab .kas .kc b{font:700 calc(var(--w)*.15)/1.4 "Shippori Mincho",serif;text-align:center;padding:0 7%;word-break:auto-phrase;text-wrap:balance;transition:opacity .35s}
 #lab .kas .kc[data-s="2"] b{font-size:calc(var(--w)*.118)}#lab .kas .kc[data-s="3"] b{font-size:calc(var(--w)*.092)}
 .kc canvas{width:100%;height:100%}
-.kc.hot::after{content:"";position:absolute;inset:0;background:#fffbea;animation:khot .8s ease-in both}@keyframes khot{from{opacity:0}}
-.klg{position:absolute;z-index:-1;left:50%;top:50%;width:calc(var(--w)*3);aspect-ratio:1;margin:calc(var(--w)*-1.5) 0 0 calc(var(--w)*-1.5);pointer-events:none;background:radial-gradient(closest-side,#ffeec8e0,#ffd58a70 26%,#ffcb7022 52%,#ffcb7000 74%)}
-.kfl{position:fixed;inset:0;z-index:60;pointer-events:none;background:radial-gradient(circle at 50% 42%,#fffaf0,#ffe9b8 45%,#ffd58a)}
+.kc.hot::after{content:"";position:absolute;inset:0;background:#fffbea;animation:khot .8s ease-in both}#lab .kas .kc.hot{box-shadow:0 0 0 1px #fffbea}@keyframes khot{from{opacity:0}}
+.klg{position:absolute;z-index:-1;left:50%;top:50%;width:calc(var(--w)*3);aspect-ratio:1;margin:calc(var(--w)*-1.5) 0 0 calc(var(--w)*-1.5);pointer-events:none;background:radial-gradient(closest-side,#fff3d8,#ffe3aac0 26%,#ffcb7050 46%,#ffcb7000 70%)}
+.kfl{position:fixed;inset:0;z-index:60;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle at 50% 42%,#fffdf6,#fff0cc 40%,#ffd890)}
 /* ボタン：大きいのは1つだけ */
 :is(#lab,#lbox) .kbt{width:min(420px,100%);display:grid;justify-items:center;gap:6px;transition:opacity .25s}
 :is(#lab,#lbox) .kbt button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;min-height:48px;padding:0 18px;display:grid;place-items:center;white-space:nowrap;color:inherit;font:600 17px/1.2 "Shippori Mincho",serif;letter-spacing:.06em;-webkit-tap-highlight-color:transparent}
@@ -2303,19 +2303,20 @@ $('#kNew').onclick=()=>{if(fusing)return;deal();renderLab();shh();comeIn($('#kA'
 let fusing=false;
 /* 光：紙のうしろに置く。だんだん強くなって、最後にはじける */
 function lightOn(st){const g=document.createElement('i');g.className='klg';st.prepend(g);return g}
-const flash=()=>{const f=document.createElement('i');f.className='kfl';document.body.appendChild(f);f.animate([{opacity:0},{opacity:1,offset:.3},{opacity:0}],{duration:900,easing:'ease-out'}).finished.catch(()=>{}).then(()=>f.remove())};
+const flash=()=>{const f=document.createElement('i');f.className='kfl';document.body.appendChild(f);f.animate([{opacity:0},{opacity:1,offset:.22},{opacity:1,offset:.34},{opacity:0}],{duration:900,easing:'linear'}).finished.catch(()=>{}).then(()=>f.remove())};
 async function pull(){if(fusing||!labL||!labR)return;fusing=true;lbegin();const st=$('#kst'),A=$('#kA'),B=$('#kB'),R=$('#lab');R.classList.add('kgoing');click();
- const f=fuse(labL,labR),g=lightOn(st),m=st.getBoundingClientRect(),to=(e,r,z)=>{const q=e.getBoundingClientRect(),x=m.left+m.width/2-q.left-q.width/2,y=m.top+m.height/2-q.top-q.height/2;return{x,y,r,z}},a=to(A,-3,1.12),b=to(B,4,1.12);
+ const f=fuse(labL,labR),g=lightOn(st),m=st.getBoundingClientRect(),/* 紙は transform でずらして置いてあるので、回す・大きくする分のずれを引いて、中心をぴったりまん中に合わせる */
+  at=(e,r,z)=>{const q=e.getBoundingClientRect(),M=new DOMMatrix(getComputedStyle(e).transform),t=r*Math.PI/180,X=M.e,Y=M.f,x=e._x??(e._x=m.left+m.width/2-q.left-q.width/2+X),y=e._y??(e._y=m.top+m.height/2-q.top-q.height/2+Y);return{translate:`${x-z*(X*Math.cos(t)-Y*Math.sin(t))}px ${y-z*(X*Math.sin(t)+Y*Math.cos(t))}px`,rotate:r+'deg',scale:String(z)}},a=at(A,2,1.1),b=at(B,2,1.1),a2=at(A,7,1.32),b2=at(B,-5,1.32);
  // 1) いちど離れて、勢いをつけて、まん中でぶつかる
- const fly=(e,p)=>LA(e,[{translate:'0 0',rotate:'0deg',scale:'1'},{translate:`${-p.x*.35}px ${-p.y*.35}px`,rotate:-p.r*3+'deg',scale:'1.04',offset:.42,easing:'cubic-bezier(.6,0,.9,.4)'},{translate:`${p.x}px ${p.y}px`,rotate:p.r+'deg',scale:String(p.z)}],{duration:760,easing:'cubic-bezier(.3,0,.3,1)'});
- LA(g,[{opacity:0,scale:'.2'},{opacity:.35,scale:'.5'}],{duration:760});shh();await Promise.all([fly(A,a),fly(B,b)]);thud();
+ const fly=(e,p,k)=>LA(e,[{translate:'0 0',rotate:'0deg',scale:'1'},{translate:`${k*18}% ${k*14}%`,rotate:k*5+'deg',scale:'1.03',offset:.42,easing:'cubic-bezier(.6,0,.9,.4)'},p],{duration:760,easing:'cubic-bezier(.3,0,.3,1)'});
+ LA(g,[{opacity:0,scale:'.2'},{opacity:.35,scale:'.5'}],{duration:760});shh();await Promise.all([fly(A,a,-1),fly(B,b,1)]);thud();
  LA(R.querySelector('.rbody'),[{transform:'none'},{transform:'translateY(9px)'},{transform:'translateY(-5px)'},{transform:'none'}],{duration:260,fill:'none'});
  // 2) 重なった紙が光に溶けて、ひとつになる
  A.classList.add('hot');B.classList.add('hot');LA(g,[{opacity:.35,scale:'.5'},{opacity:1,scale:'1.25'}],{duration:900,easing:'ease-in'});
- await Promise.all([LA(A,[{rotate:a.r+'deg'},{rotate:'0deg'}],{duration:900,easing:'ease-in-out'}),LA(B,[{rotate:b.r+'deg'},{rotate:'0deg'}],{duration:900,easing:'ease-in-out'})]);
+ await Promise.all([LA(A,[a,a2],{duration:900,easing:'cubic-bezier(.5,0,.4,1)'}),LA(B,[b,b2],{duration:900,easing:'cubic-bezier(.5,0,.4,1)'})]);
  const L=all();L.unshift(f);saveAll(L);try{dispatchEvent(new CustomEvent('ib-req',{detail:{t:'fuse'}}))}catch(e){}
- if(!(lr&&lr.skip))flash();LA(g,[{opacity:1,scale:'1.25'},{opacity:0,scale:'2.6'}],{duration:420});await lwait(240);
- lend();fusing=false;showFused(f);[A,B].forEach(e=>{e.classList.remove('hot');e.getAnimations().forEach(x=>x.cancel())});g.remove();R.classList.remove('kgoing');setTimeout(()=>{try{IB.medal.add(2,'fuse',$('#fsheet .kq'))}catch(e){}},1800)}
+ if(!(lr&&lr.skip))flash();LA(g,[{opacity:1,scale:'1.25'},{opacity:0,scale:'1.5'}],{duration:420});await lwait(200);
+ lend();fusing=false;showFused(f);[A,B].forEach(e=>e.style.visibility='hidden');setTimeout(()=>{[A,B].forEach(e=>{e.classList.remove('hot');e.style.visibility='';e._x=e._y=null;e.getAnimations().forEach(x=>x.cancel())});g.remove();R.classList.remove('kgoing')},450);setTimeout(()=>{try{IB.medal.add(2,'fuse',$('#fsheet .kq'))}catch(e){}},1800)}
 $('#kGo').onclick=pull;
 function showFused(f){$('#lbox').innerHTML=`<div class="kres"><article class="sheet pp" id="fsheet"></article><div class="kbt"><button class="kgo" id="fW">思いつきを書く</button><p><button id="fA">もう一度</button><button id="fZ">しまう</button><button id="fM">ほか</button></p></div></div>`;
  const s=$('#fsheet');IB.renderIdea(s,f);s.querySelector('.back').remove();$('#lmodal').classList.add('on','kon');fanfare();
