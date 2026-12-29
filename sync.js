@@ -11,6 +11,30 @@ const LS = {
 };
 const refresh = () => { try { window.IB && IB.refresh && IB.refresh() } catch (e) { } };
 const clone = o => JSON.parse(JSON.stringify(o));
+/* ---------- 町おこし大冒険の町：端末の記録（localStorage の5つ）を1つにまとめる・2台の町を合わせる ----------
+   合わせ方：町ごとに進んでいる方を残し、お金・開いた町の数・星・走った日・金の物は多い方。どちらの端末で育てた分も減らさない */
+const BKS = { tate: 'ideabox.bouken.tate', kyou: 'ideabox.bouken.kyou', hoshi: 'ideabox.bouken.hoshi', machi: 'ideabox.bouken.machi', best: 'ideabox.bouken' };
+const machiGet = () => { const o = {}; for (const k in BKS) { let v = null; try { v = localStorage.getItem(BKS[k]) } catch (e) { } if (v !== null) o[k] = v } return Object.keys(o).length ? o : null };
+const machiSet = o => { for (const k in BKS) if (typeof o[k] === 'string') try { localStorage.setItem(BKS[k], o[k]) } catch (e) { } };
+const machiStr = o => JSON.stringify(Object.keys(BKS).map(k => typeof o[k] === 'string' ? o[k] : null));
+const machiOk = o => { const v = dec(o && o.tate || 'null'); return !!v && Array.isArray(v.t) && v.t.length > 0 && v.t.every(t => t && typeof t === 'object') };
+const machiMerge = (a, b) => {   // a＝この端末、b＝あずけ先
+  const o = { ...b, ...a }, num = v => Math.max(0, +v || 0), obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, A = machiOk(a) ? dec(a.tate) : null, B = machiOk(b) ? dec(b.tate) : null;
+  if (A && B) {
+    const its = t => Array.isArray(t && t.i) ? t.i.filter(Array.isArray) : [], ten = t => t ? (t.x ? 1e6 : 0) + (t.y ? 1e5 : 0) + num(t.g) * 20 + its(t).reduce((n, q) => n + 1 + num(q[3]), 0) + Object.values(obj(t.s)).reduce((n, v) => n + num(v), 0) : -1;
+    const kin = T => { const c = {}; T.t.forEach(t => { its(t).forEach(q => { if (/^kin_/.test(q[0])) c[q[0]] = (c[q[0]] || 0) + 1 }); const s = obj(t && t.s); for (const k in s) if (/^kin_/.test(k)) c[k] = (c[k] || 0) + num(s[k]) }); return c };
+    const T = { ...B, ...A, t: [] }; for (let i = 0; i < Math.max(A.t.length, B.t.length); i++) T.t.push(clone(ten(B.t[i]) > ten(A.t[i]) ? B.t[i] : A.t[i] || {}));
+    ['h', 'n', 'k'].forEach(k => { T[k] = Math.max(num(A[k]), num(B[k])) }); T.f = num((num(B.k) > num(A.k) ? B : num(A.k) > num(B.k) ? A : num(B.f) > num(A.f) ? B : A).f);
+    T.a = [A.a, B.a].map(v => typeof v === 'string' ? v : '').sort()[1]; T.u = { ...obj(B.u) }; for (const k in obj(A.u)) T.u[k] = Math.max(num(A.u[k]), num(T.u[k]));
+    T.m = Math.min(num(A.m), Math.max(0, T.n - 1));
+    const ka = kin(A), kb = kin(B), kt = kin(T), to = T.t[T.m]; if (to) for (const k in { ...ka, ...kb }) { const d = Math.max(ka[k] || 0, kb[k] || 0) - (kt[k] || 0); if (d > 0) { to.s = { ...obj(to.s) }; to.s[k] = num(to.s[k]) + d } }
+    o.tate = JSON.stringify(T);
+  } else if (B) o.tate = b.tate;   // こわれていて読めない方は使わない
+  const x = dec(a.kyou || 'null'), y = dec(b.kyou || 'null'); if (x && y) { const z = String(x.d) !== String(y.d) ? (String(x.d) > String(y.d) ? x : y) : num(y.t) && (!num(x.t) || num(y.t) < num(x.t)) ? y : x; o.kyou = JSON.stringify({ ...z, n: Math.max(num(x.n), num(y.n)) }) }
+  if (a.hoshi && b.hoshi) o.hoshi = String(Math.max(num(a.hoshi), num(b.hoshi)));
+  if (num(a.best) && num(b.best)) o.best = num(b.best) < num(a.best) ? b.best : a.best;
+  return o;
+};
 const dec = s => { try { return JSON.parse(s) } catch (e) { return null } };
 // ほかの部員から来たデータは、画面に出す前に「タグとして読まれる文字」を全角にして無害化する（悪意ある書き込み対策）
 const SAFE_IMG = /^img\/[\w\-./]+$/;
@@ -208,6 +232,33 @@ async function boot() {
     const saveH = () => LS.set(HK, H);
     const col = collection(db, 'pv', PID, 'i');
     let ready = false, pt = 0;
+    /* 町（pv の _machi）。H.h._machi＝さいごにそろった中身の印、H.mu＝その時刻。
+       あずけ先だけ変わった→そのまま受けとる／両方変わった→ machiMerge。ゲームを開いているあいだは、ゲームが手に持っている町で上書きされるので、受けとりを待つ（そのあいだは預けない）。
+       中身は ij でなく mj に入れる（ij だと、古い版の端末が紙とまちがえて保管庫に入れる） */
+    let mP = null, mL = 0, mS = null, mA = false; const mHash = o => fnv(machiStr(o)), asobi = () => { const g = document.getElementById('gview'); return !!(g && g.classList.contains('on')) };
+    const machiIn = d => {
+      const r = d && dec(d.mj); if (!r || typeof r !== 'object' || (d.u || 0) <= (H.mu || 0)) return;
+      const l = machiGet(), h = mHash(r), own = mS && mS.h === h && mS.u === d.u; // own＝いま自分が預けた分が返ってきただけ
+      if (!own && asobi()) { mP = d; return }
+      if (!own && h !== H.h._machi && (machiOk(r) || !l)) machiSet(l && l.tate && mHash(l) !== H.h._machi ? machiMerge(l, r) : r);
+      H.h._machi = h; H.mu = d.u || 0;
+    };
+    // 預ける。書く前にあずけ先を見て、まだ受けとっていない町があれば、書かずに先に合わせる（電波のない所で遊んだ端末が、ほかの端末の町を上書きしないように。setDoc だけだと、つながったときに確かめずに上書きする）
+    const machiOut = async force => {
+      if (mS || mP || asobi() && !document.hidden && !force && Date.now() - mL < 3e5) return;   // 遊んでいるあいだは5分に1回まで（書く量の無料枠）
+      if (navigator.onLine === false) return;   // 端末には残っているので、つながったら預ける
+      for (let n = 0; n < 3; n++) {
+        const o = machiGet(); if (!o || !o.tate) return; const h = mHash(o); if (H.h._machi === h) return;
+        const at = doc(col, '_machi'), u = Math.max(Date.now(), (H.mu || 0) + 1); mS = { h, u }; let far = null;
+        try { far = await runTransaction(db, async tx => { const g = await tx.get(at), d = g.exists() ? g.data() : null; if (d && (d.u || 0) > (H.mu || 0) && !(d.u === u)) return d; tx.set(at, { mj: JSON.stringify(o), u }); return null }) }
+        catch (e) { mS = null; throw e }
+        mS = null; if (!far) { H.h._machi = h; H.mu = Math.max(u, H.mu || 0); mL = Date.now(); saveH(); return }
+        machiIn(far); saveH(); if (mP) return;
+      }
+    };
+    // ゲームをとじたら、待たせていた町を受けとって預ける
+    setInterval(() => { const a = asobi(); if (a === mA) return; mA = a; if (a) return; const p = mP; mP = null; if (p) { machiIn(p); saveH() } later() }, 700);
+    window.addEventListener('online', () => later());
     const apply = L => { window.__pvApply = true; try { localStorage.setItem(VK, JSON.stringify(L)) } catch (e) { } window.__pvApply = false };
     // 管理者の「全部リセット」：この人の保管庫（この端末とあずけ先）を空にする
     const RK = 'ideabox.resetAt';
@@ -230,6 +281,7 @@ async function boot() {
           /* 「預けた印」は、あずけ先の中身でつける。端末の中身でつけると、返事が届く直前に端末で変えた分（メダルなど）が、預け済みとまちがわれて届かない */
           H.h[id] = fnv(strip(r || {})); return;
         }
+        if (id === '_machi') { machiIn(d); return }
         if (id === '_gotx') {
           const r = dec(d.ij) || [], l = LS.get('ideabox.gotx', []) || [], m = [...new Set([...l, ...r])].slice(-3000);
           if (m.length !== l.length) { LS.set('ideabox.gotx', m); changed2 = true } H.h._gotx = fnv(JSON.stringify(m.length > new Set(r).size ? r : m)); return; // 並び順だけの違いでは預け直さない
@@ -248,7 +300,7 @@ async function boot() {
       if (changed) { L = [...byId.values()].sort((a, b) => (b.t || parseInt(String(b.id).replace(/\D/g, '')) || 0) - (a.t || parseInt(String(a.id).replace(/\D/g, '')) || 0)); apply(L); refresh(); try { window.dispatchEvent(new Event('ib-pv')) } catch (e) { } }
       if (changed2) { refresh(); try { window.dispatchEvent(new Event('ib-pv')) } catch (e) { } }
       saveH();
-      if (!ready && !(snap.metadata && snap.metadata.fromCache)) { ready = true; IBS.pvReady = true; push() }
+      if (!ready && !(snap.metadata && snap.metadata.fromCache)) { if (!snap.docs.some(d => d.id === '_machi')) { delete H.h._machi; H.mu = 0 } /* 印だけ残って、あずけ先に町が無いときは預け直す */ ready = true; IBS.pvReady = true; push() }
     }, e => console.warn('[IDEA BOX] pv', e));
     async function push() {
       if (!ready || LS.get('ib.member', null) === null) return; // 端末の記録が消えたあとに「全部消した」とあずけ先へ伝えないように
@@ -264,6 +316,7 @@ async function boot() {
       const st = LS.get(SK, null);
       if (st) { const h = fnv(strip(st)); if (H.h._stamp !== h) { st.u = now; LS.set(SK, st); H.h._stamp = h; ups.push(setDoc(doc(col, '_stamp'), { ij: JSON.stringify(st), u: now })) } }
       [['_medal', 'ideabox.medal'], ['_shop', 'ideabox.shop'], ['_aff', 'ideabox.aff']].forEach(([id, key]) => { const o = LS.get(key, null); if (!o) return; const h = fnv(strip(o)); if (H.h[id] !== h) { o.u = now; LS.set(key, o); H.h[id] = h; ups.push(setDoc(doc(col, id), { ij: JSON.stringify(o), u: now })) } });
+      ups.push(machiOut());
       if (touched) apply(L);
       saveH();
       if (ups.length) await Promise.all(ups.map(p => p.catch(e => console.warn('[IDEA BOX] pv push', e))));
@@ -276,7 +329,7 @@ async function boot() {
     // みんなで使う端末を使い終わる：あずけ先に届いたのを確かめてから、この端末の記録だけを消し、次の人が合言葉から始められるようにする
     IBS.leave = async () => {
       if (!ready) throw new Error('not ready');
-      await push(); if (F.waitForPendingWrites) await wait(F.waitForPendingWrites(db), 12000);
+      await push(); { const o = machiGet(); if (o && o.tate && mHash(o) !== H.h._machi) throw new Error('machi') } if (F.waitForPendingWrites) await wait(F.waitForPendingWrites(db), 12000);
       ready = false; clearTimeout(pt); await AU.signOut(auth);
       const drop = s => { try { Object.keys(s).filter(k => /^(ib\.|ideabox|chiouden)/.test(k) && k !== 'ib.shared').forEach(k => s.removeItem(k)) } catch (e) { } };
       drop(localStorage); drop(sessionStorage);
@@ -288,7 +341,7 @@ async function boot() {
       const sn = await getDocs(col);
       let L = LS.get(VK, []) || [];const byId = new Map(L.map(x => [x.id, x]));let remote = 0;
       H = { pid: PID, h: {} };
-      sn.docs.forEach(dd => { const id = dd.id, d = dd.data() || {}; if (id[0] === '_') return; if (d.del) { H.h[id] = 'del'; return } const it = dec(d.ij); if (!it) return; remote++;
+      sn.docs.forEach(dd => { const id = dd.id, d = dd.data() || {}; if (id === '_machi') machiIn(d); if (id[0] === '_') return; if (d.del) { H.h[id] = 'del'; return } const it = dec(d.ij); if (!it) return; remote++;
         const loc = byId.get(id); if (!loc || (d.u || 0) > (loc.u || 0)) { it.u = d.u || 0; byId.set(id, it) } });
       L = [...byId.values()].sort((a, b) => (b.t || parseInt(String(b.id).replace(/\D/g, '')) || 0) - (a.t || parseInt(String(a.id).replace(/\D/g, '')) || 0));
       apply(L); saveH(); ready = true; await push(); refresh(); try { window.dispatchEvent(new Event('ib-pv')) } catch (e) { }

@@ -16,7 +16,9 @@ const run=q=>{const V=(d,f)=>f.split('.').reduce((o,k)=>o==null?o:o[k],d);let L=
 const fire=()=>setTimeout(()=>S.ls.forEach(l=>{try{l.cb(l.r.id&&!l.r.cons?snapDoc(l.r):run(l.r))}catch(e){console.error(e)}}),5);
 export const onSnapshot=(r,cb,er,e2)=>{if(typeof cb!=='function'){cb=er;er=e2}if(window.__OLDRULES&&r.col==='own'){setTimeout(()=>er&&er({code:'permission-denied'}),5);return()=>{}}const l={r,cb};S.ls.push(l);setTimeout(()=>cb(r.id&&!r.cons?snapDoc(r):run(r)),5);return()=>{S.ls=S.ls.filter(x=>x!==l)}};
 export const getDoc=async r=>snapDoc(r);
-export const setDoc=async(r,d,o)=>{if(r.col==='members'&&d.code!==(window.__CODE||'test-aikotoba'))throw new Error('permission-denied');if(r.col==='admins'&&d.code!==(window.__KCODE||'kanri'))throw new Error('permission-denied');if(o&&o.merge&&S.docs.get(r.path))d=Object.assign({},S.docs.get(r.path),d);if(JSON.stringify(d).includes('[['))throw new Error('nested array');S.docs.set(r.path,JSON.parse(JSON.stringify(d)));S.writes++;fire()};
+// 本物と同じく、入れ子の配列だけを断る（文字列の中の [[ はよい）
+const ireko=v=>Array.isArray(v)?v.some(x=>Array.isArray(x)||ireko(x)):!!v&&typeof v==='object'&&Object.values(v).some(ireko);
+export const setDoc=async(r,d,o)=>{if(r.col==='members'&&d.code!==(window.__CODE||'test-aikotoba'))throw new Error('permission-denied');if(r.col==='admins'&&d.code!==(window.__KCODE||'kanri'))throw new Error('permission-denied');if(o&&o.merge&&S.docs.get(r.path))d=Object.assign({},S.docs.get(r.path),d);if(ireko(d))throw new Error('nested array');S.docs.set(r.path,JSON.parse(JSON.stringify(d)));S.writes++;fire()};
 export const updateDoc=async(r,up)=>{const d=S.docs.get(r.path);if(!d)throw new Error('no doc');for(const [k,v] of Object.entries(up)){const ks=k.split('.');let o=d;for(let i=0;i<ks.length-1;i++){o[ks[i]]=o[ks[i]]||{};o=o[ks[i]]}const last=ks[ks.length-1];
  if(v&&v.__inc!==undefined)o[last]=(o[last]||0)+v.__inc;else if(v&&v.__union)o[last]=(o[last]||[]).concat(v.__union.filter(x=>!(o[last]||[]).some(y=>JSON.stringify(y)===JSON.stringify(x))));else o[last]=v}
  S.writes++;fire()};
