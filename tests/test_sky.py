@@ -34,9 +34,9 @@ async def rooms(b,name,vp):
   await go('vault');await pg.wait_for_function("document.querySelector('#vault.on')&&IBBox.sky.view===1",timeout=15000);await pg.wait_for_timeout(900)
   assert await pg.evaluate("(document.querySelector('#vtabs').getBoundingClientRect().top-document.querySelector('#vault .rhead').getBoundingClientRect().bottom)<60"),'保管庫の上に余白がある'
   await go('club');await at('club');assert await pg.evaluate("document.querySelector('.sseats').getBoundingClientRect().height>40&&!!document.querySelector('#cnote').textContent.trim()")
-  for r,q in(('lab','#mach'),):
+  for r,q in(('lab','#kst'),):
     await go(r);await at(r);await pg.wait_for_timeout(700)
-    assert await pg.evaluate("""([r,q])=>{const s=document.querySelector('#'+r+' .sstage'),a=s.getBoundingClientRect(),b=document.querySelector('#'+r+' '+q).getBoundingClientRect();return !s.hidden&&b.bottom>a.top+a.height*.55&&b.bottom<a.top+a.height*.85}""",[r,q]),r
+    assert await pg.evaluate("""([r,q])=>{const s=document.querySelector('#'+r+' .sstage'),a=s.getBoundingClientRect(),b=document.querySelector('#'+r+' '+q).getBoundingClientRect();return !s.hidden&&b.bottom>a.top+a.height*.45&&b.bottom<a.top+a.height*.85}""",[r,q]),r
     await pg.screenshot(path=f'{OUT}/sky_{name}_{r}.png')
   # ゲーム広場：ドームに映画のように映る。動くのは映っている1本だけ
   await go('arcade');await at('arcade');await pg.wait_for_function("(m=>m.complete&&m.naturalWidth>300&&/\\/bouken\\.webp$/.test(m.src))(document.querySelector('.cab2.focus .film'))",timeout=15000);await pg.wait_for_timeout(900)

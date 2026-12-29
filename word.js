@@ -10,7 +10,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const on = () => !!(window.IBS && IBS.on && IBS.words), own = id => IB.store.get().find(x => x.id === id && (x.kind || 'mine') !== 'drawn' && !x.deleted);
   const el = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html || ''; return e };
-  const paper = (idea, small) => { const s = el('div', 'wdp' + (small ? ' s' : '')), a = el('article', ''); s.append(a); IB.renderIdea(a, idea); a.querySelectorAll('.back,.sample,.odtag,.ft,.fai,.fsrc,.fnext,.fdate').forEach(x => x.remove()); return s };
+  const paper = (idea, small) => { const s = el('div', 'wdp' + (small ? ' s' : '')), a = el('article', ''); s.append(a); IB.renderIdea(a, idea); a.querySelectorAll('.back,.sample,.odtag,.ft,.kx,.kxo').forEach(x => x.remove()); return s };
   const page = el('div', 'wdpg'); page.setAttribute('role', 'dialog'); page.hidden = true; document.body.append(page);
   const show = (label, ...kids) => { page.setAttribute('aria-label', label); page.replaceChildren(...kids); page.hidden = false; page.scrollTop = 0 };
   const hide = () => { page.hidden = true; page.replaceChildren() };

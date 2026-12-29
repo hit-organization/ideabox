@@ -30,7 +30,7 @@
     const x = el('button', 'wdx', '✕'); x.setAttribute('aria-label', '閉じる'); x.onclick = hide;
     const q = el('h2', 'anq'), T = odLines(d.raw); T.forEach(t => q.append(el('span', '', t))); q.style.setProperty('--n', Math.max(3, ...T.map(t => t.length)));
     const car = el('div', 'anc'); car.tabIndex = 0;
-    L.forEach(a => { const c = el('div', 'ani wdp'), p = el('article'); c.dataset.id = a.id; if (a.id === d.pick) c.classList.add('pk'); c.append(p); IB.renderIdea(p, a.x); p.querySelectorAll('.back,.sample,.odtag,.ft,.fai,.fsrc,.fnext,.fdate').forEach(e => e.remove());
+    L.forEach(a => { const c = el('div', 'ani wdp'), p = el('article'); c.dataset.id = a.id; if (a.id === d.pick) c.classList.add('pk'); c.append(p); IB.renderIdea(p, a.x); p.querySelectorAll('.back,.sample,.odtag,.ft,.kx,.kxo').forEach(e => e.remove());
       const m = a.id === d.pick ? '「やってみたい」に選ばれました' : a.me ? 'あなたの答え' : ''; if (m) p.append(el('p', 'anm', m)); car.append(c) });
     const n = el('p', 'ann'), go = el('button', 'wdgo'), row = el('div', 'wdr anr');
     const link = (t, f, id) => { const b = el('button', '', t); b.id = id; b.onclick = f; row.append(b) };

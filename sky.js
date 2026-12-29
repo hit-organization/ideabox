@@ -185,13 +185,13 @@ B.travel = async (to, from, swap) => {
   new MutationObserver(roll).observe(R, { attributes: true, attributeFilter: ['class'], subtree: true }); addEventListener('resize', () => setTimeout(fit, 60)); document.addEventListener('visibilitychange', roll);
   new MutationObserver(v => { for (const x of v) for (const n of x.addedNodes) if (n.id === 'gview') new MutationObserver(roll).observe(n, { attributes: true, attributeFilter: ['class'] }) }).observe(document.body, { childList: true }) }
 
-/* 工房・部品屋：会場のまん中の丸い台に、機械や店の人が立つ。絵の台を、物の足もとに合わせる */
-const STAND = [['lab', '#mach,.capwrap']];
+/* 工房・部品屋：会場のまん中の丸い台に、紙や店の人が立つ。絵の台を、物の足もとに合わせる */
+const STAND = [['lab', '#kst,#bst']];
 const stand = (R, sel) => {
   const o = [...R.querySelectorAll(sel)].find(e => e.offsetParent && e.getBoundingClientRect().width); let e = R.querySelector('.sstage'); if (!o) { if (e) e.hidden = true; return }
   if (!e) { e = document.createElement('i'); e.className = 'sstage'; e.setAttribute('aria-hidden', 'true'); (R.querySelector('.inbox') || R).prepend(e) }
   const b = o.getBoundingClientRect(), a = R.getBoundingClientRect();
-  const w = Math.max(b.width * 3.7, 900), k = b.left + b.width / 2 - a.left; e.hidden = false; e.style.cssText = `width:${w}px;height:${w * .4429}px;left:${k - w / 2}px;top:${b.bottom - a.top - w * .4429 * (R.id === 'lab' && o.id === 'mach' ? .725 : .685)}px`;
+  const w = Math.max(b.width * 3.7, 900), k = b.left + b.width / 2 - a.left; e.hidden = false; e.style.cssText = `width:${w}px;height:${w * .4429}px;left:${k - w / 2}px;top:${b.bottom - a.top - w * .4429 * (R.id === 'lab' ? .6 : .685)}px`;
 };
 const stands = () => { for (const [i, q] of STAND) { const R = document.getElementById(i); if (R.classList.contains('on') && R.querySelector('.inbox')) stand(R, q) } const s = document.querySelector('.shop2'); if (s && s.querySelector('.shmc')) stand(s, '.shmc') };
 for (const [i] of STAND) { const R = document.getElementById(i); R.querySelector('.rbody').addEventListener('scroll', stands, { passive: true, capture: true }); new MutationObserver(() => { stands(); setTimeout(stands, 260) }).observe(R, { attributes: true, attributeFilter: ['class', 'hidden'], subtree: true }) }

@@ -13,9 +13,8 @@ async def one(b,vp):
   t=await pg.evaluate(B+"('#toast')");y=await pg.evaluate(B+"('#pvtray')");assert t[1]<=y[0]+1,(vp,'知らせが重なる',t,y)
   await pg.evaluate("document.querySelector('#pview').classList.remove('on');location.hash='club'");await pg.wait_for_selector('#posts .mini');assert not await pg.locator('#egoV').count()
   await pg.evaluate("location.hash='lab'");await pg.wait_for_timeout(1400)
-  for m in('1枚だけ自分で選ぶ','2枚とも機械にまかせる'):
-    await pg.click('#lgmB');await pg.wait_for_timeout(350);await pg.locator('#gsheet').get_by_text(m).click();await pg.wait_for_timeout(400);r=await pg.evaluate("[...document.querySelectorAll('.gsel2 .gbtn')].map(x=>x.getBoundingClientRect()).map(r=>[r.left,r.right,r.bottom])");assert r and all(x[0]>=0 and x[1]<=vp[0] and x[2]<=H for x in r),(vp,m,r)
-  await pg.click('#lever');await pg.wait_for_selector('#fsheet .ftl',timeout=15000);t=await pg.inner_text('#fsheet .ftl');assert '一人暮' not in t or '一人暮らし' in t,t
+  r=await pg.evaluate("[...document.querySelectorAll('#lF .kc,#lF .kbt button')].map(x=>x.getBoundingClientRect()).map(r=>[r.left,r.right,r.top,r.bottom])");assert len(r)==5 and all(x[0]>=-2 and x[1]<=vp[0]+2 and x[3]<=H for x in r) and max(x[3] for x in r[:2])<=r[2][2]+4,(vp,r)
+  await pg.click('#kGo');await pg.wait_for_selector('#fsheet .ftl',timeout=15000);t=await pg.inner_text('#fsheet .ftl');assert '一人暮' not in t or '一人暮らし' in t,t
   assert not e,e;print(vp,'errors',e);await c.close()
 async def rest(b):
   c,pg,e=await mk(b,'u1',[['members/u1',{'t':1}]],vp=(1280,720),box=True);await enter(pg);await pg.wait_for_timeout(1200);await pg.evaluate("document.querySelector('#shopB').click()");await pg.wait_for_selector('.shop2');await pg.wait_for_timeout(1200);await pg.mouse.click(640,360);await pg.wait_for_selector('.shtab',state='visible');await pg.wait_for_timeout(1200)

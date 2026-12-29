@@ -108,6 +108,6 @@
 
   /* 部屋の大きい絵は、ホームにいるあいだに先に読んでおく（開いた瞬間に絵が無い、を防ぐ） */
   // 星空の会場では、部屋で本当に出る絵だけを先に読む（前は使わない段ボールの絵を650KB読んでいた）
-  const early = () => IBLook.sky ? ['stage', 'seats', 'm/lab', 'm/lev_up', 'm/needle', 'm/lab_btn', 'm/capsule', 'm/ui_shelf', 'm/merchant', 'm/bell', 'm/shop_shelf', 'm/shop_tag'].forEach(n => { new Image().src = `img/sky/${n}.webp` }) : ['cab', 'lab', 'lev_up', 'needle', 'capsule', 'lab_btn', 'pap_s', 'ui_shelf', 'mroom_' + ((h => h >= 23 || h < 6)(new Date().getHours()) ? 'night' : 'day'), 'merchant', 'bell', 'shop_shelf', 'shop_tag', 'disc', 'ai_gear', 'ai_memo', 'ai_radio', 'tc_rec'].forEach(n => { new Image().src = `img/craft/${n}.webp` });
+  const early = () => IBLook.sky ? ['stage', 'seats', 'm/merchant', 'm/bell', 'm/shop_shelf', 'm/shop_tag'].forEach(n => { new Image().src = `img/sky/${n}.webp` }) : ['cab', 'pap_s', 'mroom_' + ((h => h >= 23 || h < 6)(new Date().getHours()) ? 'night' : 'day'), 'merchant', 'bell', 'shop_shelf', 'shop_tag', 'disc', 'ai_gear', 'ai_memo', 'ai_radio', 'tc_rec'].forEach(n => { new Image().src = `img/craft/${n}.webp` });
   const soon = () => setTimeout(early, 1500); document.readyState === 'complete' ? soon() : addEventListener('load', soon);
 })();
