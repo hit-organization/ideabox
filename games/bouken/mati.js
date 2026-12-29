@@ -22,8 +22,8 @@ const KIN=[['neko','ねこ'],['ki','木'],['usagi','うさぎ'],['kame','カメ'
 /* sora＝空の色（上から下）、oka＝坂の色（奥から手前）、iro＝物にかける色（夜や夕方）、furu＝空からふる物、umi＝海の色、ki＝うしろの木、ie＝うしろの家の絵 */
 const MATI=[
  {n:'坂の港町',max:140,yoru:1,yama:['#263059','#1f2850'],oka:['#27395e','#2a4164','#2d486a','#304f70'],ten:['#3a5c7c','#22335a'],iro:'#b4a8d8',umi:['#1d2a58','#18234c','#121b3e']},
- {n:'雪の町',max:450,yoru:1,yama:['#3a4a7c','#4d6296'],oka:['#8da2cf','#9fb3db','#b3c5e8','#c8d7f3'],ten:['#e6eefc','#7c91c2'],iro:'#bcc0ea',umi:['#3a5a92','#2c477c','#203666'],furu:'yuki'},
- {n:'桜の町',max:600,sora:['#5a4a9a','#b46aa8','#f29a94','#ffd2a0'],yama:['#8a5a94','#75508a'],oka:['#5c7a62','#66885f','#74985f','#82a662'],ten:['#a8c878','#4c6a54'],iro:'#ffe2dc',umi:['#e79a9a','#b87a9e','#7c5c94'],furu:'sakura',ki:'sakura'},
- {n:'南の島',max:800,sora:['#2f8ee0','#58b6f0','#96d8f6','#d4f2f4'],yama:['#5fb0c4','#4a9c9c'],oka:['#6cbc6c','#8acb6c','#e8d08e','#f2dfa6'],ten:['#fff2c4','#58a45e'],iro:'#ffffff',umi:['#58d0d8','#30acd0','#1c84bc'],ki:'yashi'},
- {n:'紅葉の里',max:900,sora:['#4a4486','#b0628a','#f49a5c','#ffd884'],yama:['#a8749a','#c06a5e'],oka:['#a86a44','#b47a48','#c08c50','#cc9e5c'],ten:['#f7a03c','#8a5436'],iro:'#ffe6cc',umi:['#d88a6a','#9a6a8a','#5c4a80'],furu:'momiji',ki:'momiji'},
- {n:'夜の都',max:1100,yoru:1,yama:['#2a2a62','#232556'],oka:['#2c2f5e','#323666','#383d70','#40467c'],ten:['#5a62a0','#262a54'],iro:'#c0b4e4',umi:['#2a2468','#1e1a50','#141238'],ie:'biru6'}];
+ {n:'雪の町',max:250,yoru:1,yama:['#3a4a7c','#4d6296'],oka:['#8da2cf','#9fb3db','#b3c5e8','#c8d7f3'],ten:['#e6eefc','#7c91c2'],iro:'#bcc0ea',umi:['#3a5a92','#2c477c','#203666'],furu:'yuki'},
+ {n:'桜の町',max:360,sora:['#5a4a9a','#b46aa8','#f29a94','#ffd2a0'],yama:['#8a5a94','#75508a'],oka:['#5c7a62','#66885f','#74985f','#82a662'],ten:['#a8c878','#4c6a54'],iro:'#ffe2dc',umi:['#e79a9a','#b87a9e','#7c5c94'],furu:'sakura',ki:'sakura'},
+ {n:'南の島',max:500,sora:['#2f8ee0','#58b6f0','#96d8f6','#d4f2f4'],yama:['#5fb0c4','#4a9c9c'],oka:['#6cbc6c','#8acb6c','#e8d08e','#f2dfa6'],ten:['#fff2c4','#58a45e'],iro:'#ffffff',umi:['#58d0d8','#30acd0','#1c84bc'],ki:'yashi'},
+ {n:'紅葉の里',max:650,sora:['#4a4486','#b0628a','#f49a5c','#ffd884'],yama:['#a8749a','#c06a5e'],oka:['#a86a44','#b47a48','#c08c50','#cc9e5c'],ten:['#f7a03c','#8a5436'],iro:'#ffe6cc',umi:['#d88a6a','#9a6a8a','#5c4a80'],furu:'momiji',ki:'momiji'},
+ {n:'夜の都',max:900,yoru:1,yama:['#2a2a62','#232556'],oka:['#2c2f5e','#323666','#383d70','#40467c'],ten:['#5a62a0','#262a54'],iro:'#c0b4e4',umi:['#2a2468','#1e1a50','#141238'],ie:'biru6'}];
