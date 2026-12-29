@@ -109,7 +109,9 @@ const stopLoop=()=>{if(m&&m.raf)cancelAnimationFrame(m.raf)};
 /* ---------- 問題えらび ---------- */
 /* 12秒の引き合いに合う問題だけ出す（2026-12-29。前は約1700問から何でも出て、長い・授業っぽい・答えが見え見えの問題がまざっていた）。
    外した問題も消してはいない（自由対戦・図鑑では今までどおり） */
-const nxGood=q=>{const o=q.options.map(String),t=q.text,L=o.map(x=>x.length);
+/* はじめの3柱で出る問題は1問ずつ読んで、用語あて・当たり前すぎる・同じ物が2つある分を外した（2026-12-29） */
+const NXNG=new Set('R09-SAMPLE-003 R09-SAMPLE-032 R09-SAMPLE-037 R13-SAMPLE-007 CH-01-0016 CH-01-0077 CH-01-0108 CH-01-0114 CH-01-0127 CH-01-0130 CH-01-0184 CH-01-0190 CH-01-0205 CH-01-0206 CH-01-0207 CH-01-0210 CH-01-0230 CH-01-0233 CH-01-0234 CH-01-0254 CH-01-0273 CH-01-0299 CH-01-0395 CH-01-0396 CH-03-0161 CH-03-0409 CH-05-0395 CH-07-0040 CH-07-0072 CH-07-0075 CH-08-0105 CH-09-0018 CH-10-0052 CH-11-0017 CH-11-0018 CH-11-0040 CH-11-0094 CH-11-0147 CH-11-0192 CH-12-0001 CH-12-0051 CH-12-0317 CH-13-0076 CH-14-0192 CH-14-0227 CH-14-0348 CH-14-0349 CH-14-0350 CH-15-0162 CH-15-0206 CH-15-0287 GF-Q018 GR08-Q004'.split(' '));
+const nxGood=q=>{if(NXNG.has(q.id))return false;const o=q.options.map(String),t=q.text,L=o.map(x=>x.length);
  return t.length<=38&&Math.max(...L)<=14
  &&!o.some(x=>/必ず|だけ|のみ|全て|すべて|自動|完全に|常に|確定|決して|絶対|変わらない|無関係/.test(x))   /* 言い切りの選択肢＝まちがいだと分かる */
  &&!(L[0]>=7&&L[0]>1.6*Math.max(...L.slice(1)))   /* 正解だけ長い */
