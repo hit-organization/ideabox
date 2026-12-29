@@ -203,6 +203,8 @@ async def flow(b, vp):
     await pg.click('#who button[data-k=radio]'); await pg.click('#start')
     if vp[0] < 800:                                            # 本物のボタンで右へ走る
         q = await pg.locator('#br').bounding_box(); await pg.mouse.move(q['x'] + 20, q['y'] + 20); await pg.mouse.down(); await pg.wait_for_function('__bk.st().x>110', timeout=15000); await pg.mouse.up(); assert await pg.evaluate('__bk.K.r') == 0
+        assert await pg.evaluate("__bk.G()*document.querySelector('#cv').clientHeight/document.querySelector('#cv').height<=document.querySelector('#bj').getBoundingClientRect().top"), (vp, '地面がボタンにかくれる')
+        if vp[1] > vp[0]: y = await pg.evaluate("()=>{const k=__bk;k.stop();const p=k.pl,x=p.x;let m=1;for(let i=0;i<40;i++){p.y=-260;p.vy=0;p.x=x;k.step();m=Math.min(m,(k.G()+p.y)/document.querySelector('#cv').height)}return m}"); assert y > .27, (vp, '字の場所まで飛ぶ', y)
     o = await pg.evaluate(OVER); assert o == [], (vp, '走る', o); await pg.evaluate('__bk.stop();for(let i=0;i<140&&__bk.st().st==="intro";i++)__bk.step()'); r = await pg.evaluate(BOT, {'pow': 1}); assert r['st'] == 'goal', r
     await pg.evaluate("for(let i=0;i<900&&__bk.st().st!=='card';i++)__bk.step()")
     await pg.wait_for_selector('#o1.on', timeout=20000); await pg.wait_for_timeout(300); assert await pg.evaluate(OVER) == [], (vp, 'おわり', await pg.evaluate(OVER)); assert await pg.locator('#post').is_disabled()

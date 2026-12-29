@@ -10,16 +10,17 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;background:#04050c;color:var(--cream);font:700 18px/1.7 var(--ui);overflow:hidden;touch-action:none}
 button{font-family:var(--ui);cursor:pointer;border:0}
-.wrap{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{position:fixed;inset:0;display:flex;flex-direction:column;padding:0}
 .stage{position:relative;flex:1;min-height:0;overflow:hidden}
 #cv{position:absolute;left:50%;top:0;transform:translateX(-50%);display:block;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
-.pad{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 18px}
+/* 走る画面は、画面いっぱい。ボタンは景色の上に置く */
+.pad{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:16px max(20px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));pointer-events:none}.pad button{pointer-events:auto}
 .pad .lr{display:flex;gap:12px}
-.pad button{display:grid;place-items:center;width:80px;height:80px;border-radius:18px;color:var(--cream);background:#fff6e412;box-shadow:inset 0 0 0 1px #fff6e455}
-.pad svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pad button{display:grid;place-items:center;width:80px;height:80px;border-radius:18px;color:var(--ink);background:#fff6e4e6;box-shadow:0 6px 0 #a99bc4,inset 0 2px 0 #fff}
+.pad svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .pad .jp{width:116px;border-radius:22px;font-size:22px;font-weight:900;color:var(--ink);background:var(--gold);box-shadow:0 6px 0 var(--kage),inset 0 2px 0 #fff6}
-.pad button.on{transform:scale(.94);filter:brightness(.85)}
-@media (max-width:350px){.pad{padding:14px 14px 16px}.pad .lr{gap:8px}.pad button{width:72px;height:72px}.pad .jp{width:108px}}
+.pad button.on{transform:translateY(5px);box-shadow:0 1px 0 #a99bc4}.pad .jp.on{box-shadow:0 1px 0 var(--kage)}
+@media (max-width:350px){.pad{padding:14px 14px calc(16px + env(safe-area-inset-bottom))}.pad .lr{gap:8px}.pad button{width:72px;height:72px}.pad .jp{width:108px}}
 @media (min-width:800px) and (hover:hover){.pad{display:none}}
 /* ことばの紙（縦書き） */
 .slip{position:absolute;left:0;top:0;writing-mode:vertical-rl;padding:16px 10px;border-radius:8px;font-size:26px;font-weight:900;line-height:1.2;letter-spacing:.04em;white-space:nowrap;color:var(--ink);background:#fff6e4;box-shadow:0 0 0 3px #ffc84a,0 6px 18px #04050c66;will-change:transform;opacity:0;transition:opacity .15s}
@@ -30,7 +31,7 @@ button{font-family:var(--ui);cursor:pointer;border:0}
 #word small{display:table;margin:4px auto 0;font-size:clamp(19px,5.4vw,26px);font-weight:800;letter-spacing:0;color:#fff}
 #word.on{opacity:1;animation:wi .28s cubic-bezier(.2,1.4,.4,1)}#word.off{opacity:0;transition:opacity .3s}
 @keyframes wi{from{opacity:0;transform:scale(1.14)}to{opacity:1;transform:none}}
-#hud{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:7px;color:#fff6e4;font-size:30px;font-weight:900;line-height:1;paint-order:stroke;-webkit-text-stroke:6px #131a3e;pointer-events:none}.menu #hud{display:none}#hud i{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff,#ffcf5a 55%,#e09a2e);box-shadow:0 0 10px #ffc54a99}#hud i,.kane i{background:url(img/orb.webp) 0 0/auto 100%;border-radius:0;box-shadow:none;image-rendering:pixelated}#hud i{width:27px;height:27px}
+#hud{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:7px;color:#fff6e4;font-size:30px;font-weight:900;line-height:1;paint-order:stroke;-webkit-text-stroke:6px #131a3e;pointer-events:none}.menu #hud{display:none}#hud i{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff,#ffcf5a 55%,#e09a2e);box-shadow:0 0 10px #ffc54a99}#hud i,.kane i{background:url(img/orb.webp) 0 0/auto 100%;border-radius:0;box-shadow:none;image-rendering:pixelated}#hud i{width:27px;height:27px}
 .mx{margin-top:16px;min-height:46px;padding:0 24px;border-radius:12px;font-size:18px;font-weight:800;color:var(--cream);background:#2c3a78;box-shadow:0 4px 0 #1a2350}#res{font-size:19px;font-weight:800;color:#ffd86a}
 /* 2つから1つを選ぶ札 */
 /* はじめ・おわり */

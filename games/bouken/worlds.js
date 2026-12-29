@@ -130,7 +130,7 @@ function build(W,x0,lv,kind,rnd){const R=rnd||Math.random,C={land:[[x0-900,x0]],
   hurd(){B.flat(50);for(let i=0;i<3;i++){B.arc(B.x+20,80,44,5,-18);B.hitAt(B.x+60-W.hit[1]/2);B.flat(118,i===1)}},
   smash(){B.flat(30);B.pad(B.x);B.flat(60);const a=B.x;for(let i=0;i<4;i++)B.box(a+i*78,1+i%2,2+i%2);B.flat(340,1)}};
  if(kind==="town"){C.deco.push({n:'goal',x:100},{n:'lamp',x:186});B.flat(330);for(let i=0;i<7;i++)B.orb(x0+130+i*18,-14);B.pad(x0+150);B.flat(190);}
- else if(kind==='asa'){B.flat(150);P.dash();P.wire();P.dash();B.pad(B.x);B.flat(300);C.deco.push({n:'goal',x:B.x,goal:1});C.goal=B.x+36;B.flat(700);for(let i=0;i<8;i++)B.orb(B.x-920+i*20,-14);
+ else if(kind==='asa'){B.flat(150);P.dash();P.wire();P.dash();B.pad(B.x);B.flat(300);C.deco.push({n:'goal',x:B.x,goal:1});C.goal=B.x+36;B.flat(700);for(let i=0;i<30;i++)B.orb(C.goal-700+i*18,-16-Math.abs(Math.sin(i*.42))*34);
   /* 箱までの道に、自分の町がならぶ */const T=naraberu(C,x0+10,C.goal-190);C.deco=[...C.deco.filter(o=>o.goal||!T.some(q=>o.x<q.x+q.w&&o.x+74>q.x)),...T]}
  else if(kind==='miseru'){B.flat(110);W.sig(B);B.flat(700)}
  else{B.flat(150);const all=['dash','hop','roof','wire','steps','hurd','smash'];for(let i=6;i>0;i--){const j=Math.floor(R()*(i+1));[all[i],all[j]]=[all[j],all[i]]}const L=all.slice(0,2);L.splice(1,0,'sig');
