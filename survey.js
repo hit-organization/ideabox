@@ -11,17 +11,17 @@
       ['また、|開きたいですか？', ['毎日でも', 'ときどき', 'もういいかな']],
       ['いちばん|楽しいのは？', ['紙を入れる', '紙を引く', '部室で話す', '工房で作る', 'ゲーム', 'まだない']],
       ['紙を入れるとき、|困ることは？', ['何を書くか思いつかない', '書くのがめんどう', 'だれかに分かりそうで心配', '反応がなくてさみしい', 'とくにない']]
-    ], w: '直してほしい所や、ほしい物' },
+    ], w: '直してほしい所、ほしい物など' },
     chio: { n: '知王伝', q: [
       ['知王伝、|おもしろかった？', ['すごく', 'まあまあ', 'あまり']],
       ['問題の|むずかしさは？', ['むずかしすぎる', 'ちょうどいい', 'かんたんすぎる']],
       ['いちばん|直してほしいのは？', ['連打がつかれる', '字が読みにくい', 'ルールが分かりにくい', '1回が長い', 'とくにない']]
-    ], w: 'まちがっている問題や、ほしい物' },
+    ], w: '問題のまちがい、ほしい物など' },
     bouken: { n: '町おこし大冒険', q: [
       ['町おこし大冒険、|おもしろかった？', ['すごく', 'まあまあ', 'あまり']],
       ['もっと|ほしいのは？', ['走るコース', '町に置く物', '新しい町', 'みんなと比べる', '今のままでいい']],
       ['いちばん|直してほしいのは？', ['ボタンが押しにくい', '速すぎる', '何をするのか分からない', 'お金がたまりにくい', 'とくにない']]
-    ], w: '直してほしい所や、ほしい物' }
+    ], w: '直してほしい所、ほしい物など' }
   }, MAX = 200, KEY = { app: 'ideabox.asked', chio: 'ideabox.asked.chio', bouken: 'ideabox.asked.bouken' };
   window.IBQ = Object.fromEntries(Object.entries(ALL).map(([k, v]) => [k, { n: v.n, q: v.q.map(([t, o]) => ({ t: t.replace('|', ''), o })) }]));
   const B = window.IBBox; if (!B || !B.on() || !window.IB) return;
@@ -44,10 +44,10 @@
   function step(i, back) {
     const Q = ALL[kind].q;
     const last = i === Q.length, x = el('button', 'wdx', '✕'); x.setAttribute('aria-label', '閉じる'); x.onclick = hide;
-    const h = el('h2', 'svq'), T = last ? ['ひとこと、', 'あれば'] : Q[i][0].split('|'); T.forEach(t => h.append(el('span', '', t))); h.tabIndex = -1;
+    const h = el('h2', 'svq'), T = last ? [(kind === 'app' ? 'アプリ' : ALL[kind].n) + 'を', '良くするために'] : Q[i][0].split('|'); T.forEach(t => h.append(el('span', '', t))); h.tabIndex = -1;
     const n = el('p', 'svn', `${i + 1} / ${Q.length + 1}`), body = [], foot = el('div', 'wdr');
     if (last) {
-      const t = el('textarea', 'wdt'); t.id = 'svT'; t.maxLength = MAX; t.value = text; t.placeholder = ALL[kind].w; t.setAttribute('aria-label', 'ひとこと（書かなくても送れます）'); t.oninput = () => { text = t.value };
+      const t = el('textarea', 'wdt'); t.id = 'svT'; t.maxLength = MAX; t.value = text; t.placeholder = ALL[kind].w; t.setAttribute('aria-label', '自由に書く（書かなくても送れます）'); t.oninput = () => { text = t.value };
       const go = el('button', 'wdgo', '送る'); go.id = 'svGo'; go.onclick = () => send(go);
       body.push(t, el('p', 'svs', '書かなくても送れます。名前は付きません。'), el('div', 'wdsp'), go);
     } else {

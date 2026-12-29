@@ -17,7 +17,7 @@ async def user(b,n,vp):
     assert (await pg.inner_text('.svn')).startswith(str(i+1));await pg.wait_for_function("!document.querySelector('.svp').getAnimations({subtree:true}).some(a=>a.playState==='running')");r=await pg.evaluate("[...document.querySelectorAll('.svp button')].map(b=>b.getBoundingClientRect()).every(r=>r.height>=44&&r.right<=innerWidth)");assert r
     if i==1:await pg.click('#svB');await pg.wait_for_timeout(400);assert await pg.locator('.wdk [aria-pressed=true]').count()==1;await pg.click('.svp .wdk button >> nth=2');await pg.wait_for_timeout(500)
     await pg.click(f'.svp .wdk button >> nth={i}');await pg.wait_for_timeout(500)
-  await pg.fill('#svT','字が\n見やすい');await pg.screenshot(path=f'{OUT}/survey_{n}.png');await pg.click('#svGo');await pg.wait_for_selector('#svEnd')
+  await pg.wait_for_timeout(400);await pg.screenshot(path=f'{OUT}/survey_{n}0.png');await pg.fill('#svT','字が\n見やすい');await pg.screenshot(path=f'{OUT}/survey_{n}.png');await pg.click('#svGo');await pg.wait_for_selector('#svEnd')
   D=await pg.evaluate(DOCS);print(n,D);A=[d for k,d in D if k.startswith('ask/')];assert A==[{'r':'s1','a':['もういいかな','紙を引く','だれかに分かりそうで心配'],'x':'字が 見やすい'}],A
   assert [d for k,d in D if k=='askdone/s1_'+W]==[{'r':'s1'}] and not any(W in k for k,_ in D if k.startswith('ask/'))
   await pg.click('#svEnd');assert await pg.evaluate(HID);print(n,'errors',e);assert not e;await ctx.close()
@@ -42,7 +42,7 @@ async def game(b,k,name,key,first):
   await pg.click('.agask');await pg.wait_for_selector('.svq');assert name in await pg.inner_text('.svq') if k=='chio' else True
   for i in range(3):
     await pg.wait_for_timeout(500);r=await pg.evaluate("[...document.querySelectorAll('.svp .svq span,.svp .wdk button')].every(x=>x.scrollWidth<=x.clientWidth+1)");assert r;await pg.screenshot(path=f'{OUT}/survey_{k}{i}.png');await pg.click('.svp .wdk button >> nth=0')
-  await pg.wait_for_selector('#svGo');await pg.click('#svGo');await pg.wait_for_selector('#svEnd');A=[d for q,d in await pg.evaluate(DOCS) if q.startswith('ask/')];print(k,A);assert len(A)==1 and A[0]['r']=='g1' and A[0]['a'][0]==first and all(len(x)<=30 for x in A[0]['a'])
+  await pg.wait_for_selector('#svGo');await pg.wait_for_timeout(450);t=await pg.inner_text('.svp');assert name in t and '良くするために' in t and '書かなくても' in t;assert await pg.evaluate("[...document.querySelectorAll('.svp .svq span')].every(x=>x.scrollWidth<=x.clientWidth+1)");await pg.screenshot(path=f'{OUT}/survey_{k}3.png');await pg.click('#svGo');await pg.wait_for_selector('#svEnd');A=[d for q,d in await pg.evaluate(DOCS) if q.startswith('ask/')];print(k,A);assert len(A)==1 and A[0]['r']=='g1' and A[0]['a'][0]==first and all(len(x)<=30 for x in A[0]['a'])
   await pg.click('#svEnd');await pg.wait_for_timeout(300);assert not await pg.locator('.agask').count();print(k,'errors',e);assert not e;await ctx.close()
 async def gadm(b):
   ctx,pg,e=await go(b,'k1',[M('k1'),['admins/k1',{'t':1}],['meta/admin',{'survey':{'on':True,'id':'s1'}}]]);AD="window.__MOCK.docs.get('meta/admin')"
