@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261229133510">
+<meta name="ib-build" content="20261229140004">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.30.1">
+<meta name="ib-version" content="2.30.2">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -1912,6 +1912,9 @@ function tally(e){const B=boardE(),r=e.c.map(id=>B.find(p=>p.id===id)).filter(Bo
 /* 総選挙のスケジュール：1日〜25日12:00が投票、25日12:00に開票 */
 const openAt=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),25,12,0,0)};
 const isOpen=()=>ePhase()==='open';
+/* 投票のしめきり（25日12時）まであと何日か。0＝今日。投票の期間でなければ null（月末で数えない） */
+const voteLeft=()=>ePhase()==='vote'?25-new Date().getDate():null;
+const voteTxt=()=>{const d=voteLeft();return d===null?(isOpen()?'月例総選挙 開票できます':'月例総選挙 候補えらび中'):d?`月例総選挙 しめきりまで あと${d}日`:'月例総選挙 今日のお昼12時しめきり！'};
 const hofList=()=>{const L=(ls.get('ideabox.hof',[])||[]).slice();try{if(SH())IBS.hofs().forEach(h=>{if(h&&h.m&&!L.some(x=>x.m===h.m))L.push(h)})}catch(e){}return L.sort((a,b)=>{const k=x=>x.m.split('-').map(Number);const A=k(a),B=k(b);return (B[0]-A[0])||(B[1]-A[1])})};
 const hofKw=x=>String(x.title||x.text||'').split(/[×\n。、！？!?]/)[0].replace(/[「」]/g,'').trim().slice(0,10);
 const elecHide=()=>isOpen()&&ls.get('ideabox.elecSeen','')!==mkey()?mkey():'';
@@ -2023,9 +2026,9 @@ function medalFx(n,from){const C=document.getElementById('mdc');medalPaint();if(
 IB.medal={get:medalGet,add:medalAdd,spend:medalSpend,paint:medalPaint};IB.gameLeft=gameLeft;IB.gamePay=n=>{n=Math.max(0,Math.min(10,n|0));if(!n)return 0;const r=medalAdd(n,'game');if(r)toast(`ゲームでメダル+${r}`);return r};IB.words=n=>{try{const M=new Map();pool().forEach(x=>{const t=String(x.title||x.text||'');const g=(x.parts&&x.parts[0])||x.genre||'other';(t.match(/[一-龠々]{2,6}|[ァ-ヴー]{3,8}/g)||[]).forEach(w=>{if(!KSTOP.has(w)&&!M.has(w))M.set(w,g)})});const L=[...M].map(([w,g])=>({w,g}));for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L.slice(0,n||120)}catch(e){return []}};IB.papers=n=>{try{const L=pool().map(x=>String(x.title||x.text||'').split('\n')[0].trim()).filter(t=>t&&t.length<=40);for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return [...new Set(L)].slice(0,n||60)}catch(e){return []}};
 const ago=t=>{const m=Math.max(0,Math.round((now()-t)/6e4));return m<1?'たった今':m<60?m+'分前':m<1440?Math.round(m/60)+'時間前':Math.round(m/1440)+'日前'};
 function ledText(){if($('#ledt')&&$('#ledt').dataset.busy)return;const sh=window.IBS&&IBS.on?IBS.pool():[];const mine=store.get().filter(x=>(x.kind||'mine')==='mine'&&!x.deleted).length;
- const n=stockN();const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),left=last-d.getDate();
+ const n=stockN();
  const B=board(),reps=B.reduce((k,p)=>k+p.reps.filter(r=>now()-r.t<864e5).length,0);
- const bs=window.IBS&&IBS.boxStat,items=[`アイデア在庫 ${n}枚`,...(bs&&bs.last?[`最後の投稿は ${ago(bs.last)}`]:[]),...(bs&&bs.today?[`今日の投稿 ${bs.today}枚`]:[]),`今週のお題「${THEME}」`,left?`月例総選挙 しめきりまで あと${left}日`:'月例総選挙 本日しめきり！',reps?`部室の掲示板に 新しい返信 ${reps}件`:`部室の掲示板 ${B.length}枚 掲示中`,'ひらめき、1枚どう？'];
+ const bs=window.IBS&&IBS.boxStat,items=[`アイデア在庫 ${n}枚`,...(bs&&bs.last?[`最後の投稿は ${ago(bs.last)}`]:[]),...(bs&&bs.today?[`今日の投稿 ${bs.today}枚`]:[]),`今週のお題「${THEME}」`,voteTxt(),reps?`部室の掲示板に 新しい返信 ${reps}件`:`部室の掲示板 ${B.length}枚 掲示中`,'ひらめき、1枚どう？'];
  const t=$('#ledt');if(!t)return;const txt='★ '+items.join('　★　')+' ★';if(t.textContent!==txt){t.textContent=txt;t.style.setProperty('--ld',Math.max(8,txt.length*.2)+'s')}}
 ledText();setInterval(ledText,30000);if(IB)IB.ledText=ledText;
 {const H=$('#hole'),paint=()=>{const n=stockN();H.classList.toggle('has',n>0);H.dataset.n=n>9?3:n>3?2:1};paint();setInterval(paint,15000);['ib-boxstat','ib-store','ib-posted'].forEach(t=>addEventListener(t,()=>setTimeout(paint,300)));
@@ -2087,13 +2090,12 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
  const seen=()=>ls.get('ideabox.seen',{})||{};
  const markSeen=k=>{const o=seen();o[k]=now();ls.set('ideabox.seen',o)};
  const oc=OPEN.club;OPEN.club=()=>{markSeen('club');oc&&oc()};
- const daysLeft=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate()};
  const voted=()=>{try{if(SH())return !!IBS.myVote(mkey());const e=ls.get('ideabox.elec',null);return !!(e&&e.m===mkey()&&e.v)}catch(e){return true}};
  /* お知らせ：部室の新着（自分以外）と、しめきり間近の総選挙 */
  const news=()=>{const t0=seen().club||0,B=board().filter(p=>!p.sample);
   const np=B.filter(p=>p.t>t0&&!isMe(p.by)).length,nr=B.reduce((k,p)=>k+p.reps.filter(r=>r.t>t0&&!isMe(r.by)).length,0);
   const L=[];if(np+nr)L.push({go:'club',t:np&&nr?`部室に新しい紙${np}枚と返信${nr}件！`:np?`部室に新しい紙が${np}枚！`:`部室に返信${nr}件きてるよ！`});
-  if(daysLeft()<=2&&!voted())L.push({go:'elec',t:daysLeft()?`総選挙あと${daysLeft()}日！まだ投票してないよ`:'総選挙、今日しめきり！投票まだだよ'});return L};
+  const dl=voteLeft();if(dl!==null&&dl<=2&&!voted())L.push({go:'elec',t:dl?`総選挙あと${dl}日！まだ投票してないよ`:'総選挙、今日のお昼しめきり！投票まだだよ'});return L};
  let N=[];const lamp=()=>{N=news();H.classList.toggle('lit',N.length>0);{const b=$('#mdB');if(b)b.hidden=!N.length}H.setAttribute('aria-label',N.length?'お知らせランプ：'+N[0].t:'お知らせランプ（お知らせなし）')};
  lamp();setInterval(lamp,20000);addEventListener('hashchange',()=>setTimeout(lamp,400));setTimeout(()=>{const rf=IB.refresh;IB.refresh=()=>{rf&&rf();setTimeout(()=>{lamp();tvDraw()},400)}},0);
  /* メダル帳（左上のメダル）：残り・ため方・お知らせ */
@@ -2116,7 +2118,7 @@ OPEN.club=()=>{aiTick();renderClub();clubLayout()};
   ()=>{const c=C[Math.floor(Math.random()*C.length)],T={hot:'燃えてるか！？',soft:'むりしないでね',news:'速報、ひらめき入荷',cool:'……用件は？',silly:'カレー食べたい！'};const ln=`${c.name}「${T[c.tone]||'…'}」`;return {h:`<img src="${c.img}" alt=""><div class="cap"><span>${esc(ln)}</span></div>`,s:ln}},
   ()=>{const n=store.get().filter(x=>!x.deleted).length;return {h:`<small>保管中の<br>アイデア</small><b class="big">${n}<em class="u">枚</em></b>`,s:`保管庫に、${n}枚しまってあるよ`}},
   ()=>{const n=stock();return {h:`<small>IDEA在庫</small><b class="big">${n}<em class="u">枚</em></b>`,s:`アイデア在庫、${n}枚あるよ`}},
-  ()=>{const d=daysLeft();return {h:d?`<small>総選挙</small><b class="big"><em>${d}</em></b><small>日でしめきり</small>`:`<small>総選挙</small><b class="big2">本日<br>〆切</b>`,s:d?`総選挙、しめきりまであと${d}日`:'総選挙、今日しめきり！'}},
+  ()=>{const d=voteLeft();return {h:d?`<small>総選挙</small><b class="big"><em>${d}</em></b><small>日でしめきり</small>`:`<small>総選挙</small><b class="big2">${d===0?'本日<br>〆切':isOpen()?'開票':'候補<br>えらび'}</b>`,s:voteTxt()}},
   ()=>{const B=board(),r=B.reduce((k,p)=>k+p.reps.filter(x=>now()-x.t<864e5).length,0);return r?{h:`<small>部室</small><b class="big">${r}</b><small>件の返信</small>`,s:`部室に、きょう${r}件の返信`}:{h:`<small>部室</small><b class="big">${B.length}</b><small>枚 掲示中</small>`,s:`部室の掲示板に、${B.length}枚`}}];
  let last={s:''};
  function tvDraw(){if(!$('#tvch'))return;last=CH[ch]();$('#tvch').innerHTML=last.h;$('#tvosd').textContent='CH '+(ch+1)}

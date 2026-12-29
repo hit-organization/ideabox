@@ -897,7 +897,11 @@ html.boxmode #club:not(#_#_#_#_#_#_#_) .cand .cheer :is(span,b){color:#fff!impor
 html.boxmode #club:not(#_#_#_#_#_#_#_) .cand .vbtn{min-height:60px!important;border-radius:12px!important;font:900 21px/1 var(--ui)!important}
 html.boxmode #club:not(#_#_#_#_#_#_#_) .ecount small{font:700 14px/1.2 var(--ui)!important}html.boxmode #club:not(#_#_#_#_#_#_#_) .stsub{font:700 15px/1.6 var(--ui)!important}
 html.boxmode #club:not(#_#_#_#_#_#_#_) .hof h4{text-shadow:none!important;font:900 20px/1.4 var(--ui)!important}html.boxmode #club:not(#_#_#_#_#_#_#_) .hofe{font:700 14px/1.7 var(--ui)!important}
-@media (min-width:900px){html.boxmode #club:not(#_#_#_#_#_#_#_) .posters2{-webkit-mask-image:linear-gradient(90deg,#0000,#000 14% 86%,#0000);mask-image:linear-gradient(90deg,#0000,#000 14% 86%,#0000)}}
+/* 題名の上と、横の紙が舞台の枠で切れないように */
+html.boxmode #club:not(#_#_#_#_#_#_#_) .stg2{overflow:visible!important}
+/* 広い画面では紙を3枚まるごと並べる（とちゅうで切らない）。それより狭い時は1枚だけ */
+@media (min-width:900px){html.boxmode #club:not(#_#_#_#_#_#_#_) .posters2{width:384px!important;margin-inline:auto!important;padding-inline:2px!important}}
+@media (min-width:1240px){html.boxmode #club:not(#_#_#_#_#_#_#_) .posters2{width:1176px!important;margin-inline:calc(50% - 588px)!important;padding-inline:398px!important}}
 /* AI部員 */
 html.boxmode #club:not(#_#_#_#_#_#_#_) .mrow small,html.boxmode #club:not(#_#_#_#_#_#_#_) .mreq :is(b,em,p,span,small){font-size:14px!important}
 html.boxmode .msheet:not(#_#_#_#_#_#_#_) .msb{padding:22px 20px max(20px,env(safe-area-inset-bottom))!important}
