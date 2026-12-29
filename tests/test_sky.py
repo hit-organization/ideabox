@@ -39,11 +39,11 @@ async def rooms(b,name,vp):
     assert await pg.evaluate("""([r,q])=>{const s=document.querySelector('#'+r+' .sstage'),a=s.getBoundingClientRect(),b=document.querySelector('#'+r+' '+q).getBoundingClientRect();return !s.hidden&&b.bottom>a.top+a.height*.55&&b.bottom<a.top+a.height*.85}""",[r,q]),r
     await pg.screenshot(path=f'{OUT}/sky_{name}_{r}.png')
   # ゲーム広場：ドームに映画のように映る。動くのは映っている1本だけ
-  await go('arcade');await at('arcade');await pg.wait_for_function("(m=>m.complete&&m.naturalWidth>300&&/\\/kake\\.webp$/.test(m.src))(document.querySelector('.cab2.focus .film'))",timeout=15000);await pg.wait_for_timeout(900)
+  await go('arcade');await at('arcade');await pg.wait_for_function("(m=>m.complete&&m.naturalWidth>300&&/\\/bouken\\.webp$/.test(m.src))(document.querySelector('.cab2.focus .film'))",timeout=15000);await pg.wait_for_timeout(900)
   chk=lambda:pg.evaluate('''()=>{const q=x=>document.querySelector(x).getBoundingClientRect(),f=q('.cab2.focus .crt2'),t=q('.cab2.focus .marq2'),h=q('#arcade .rhead'),s=q('.cine b'),p=q('#ainfo');return [t.top>=h.bottom-4,t.bottom<=f.top,f.bottom<=s.top+4,s.bottom<=p.top+4,f.left>=-1&&f.right<=innerWidth+1,f.width>Math.min(innerWidth,innerHeight)*.6].every(Boolean)||JSON.stringify([h.bottom,t.top,t.bottom,f.top,f.bottom,s.top,s.bottom,p.top,f.width])}''')
   assert (await chk())is True,await chk()
   await pg.click('#anext');await pg.wait_for_function("(c=>c.dataset.g==='chio'&&/\\/chio\\.webp$/.test(c.querySelector('.film').src))(document.querySelector('.cab2.focus'))",timeout=15000);await pg.wait_for_timeout(700);assert (await chk())is True,await chk()
-  assert await pg.evaluate("document.querySelectorAll('.film').length===2&&/kake0/.test(document.querySelector('.cab2:not(.focus) .film').src)")
+  assert await pg.evaluate("document.querySelectorAll('.film').length===2&&/bouken0/.test(document.querySelector('.cab2:not(.focus) .film').src)")
   await pg.click('#aplay');await pg.wait_for_selector('#gview.on',timeout=5000);await pg.wait_for_function("/chio0/.test(document.querySelector('.cab2.focus .film').src)",timeout=5000);await pg.click('.gback');await pg.wait_for_timeout(300)
   await go('lab');await at('lab')
   miss=await pg.evaluate('''async()=>{const t=await(await fetch('sky.css')).text(),u=[...new Set([...t.matchAll(/url\\((img\\/[^)]+)\\)/g)].map(m=>m[1]))];const r=await Promise.all(u.map(x=>new Promise(z=>{const i=new Image();i.onload=()=>z(0);i.onerror=()=>z(x);i.src=x})));return u.length<15?['少ない']:r.filter(Boolean)}''');assert not miss,miss

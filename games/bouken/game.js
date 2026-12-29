@@ -298,7 +298,7 @@ $('#mix').onclick=()=>{mix();tone('triangle',659,880,.1,.05);['#w0','#w1'].forEa
 /* アイデア料：その日はじめて箱に入れると100万円 */
 let tasu=0;const ryou=()=>TT.a===kyou()?0:100;
 $('#ta').oninput=()=>{$('#post').disabled=!$('#ta').value.trim()};
-$('#post').onclick=()=>{const v=$('#ta').value.trim();if(!v)return;const s=`${two.join(' × ')}\n${v}`;let ok=0;try{if(P&&P.IB.addMine){P.IB.addMine(s,'ideal',{from_game:'bouken'});ok=1}}catch(e){}$('#o2 h1').textContent=ok?'箱に入れました':'思いついたこと';$('#o2 small').hidden=!!ok;$('#done').textContent=v;const o=ryou();$('#ryou').hidden=!o;if(o){TT.a=kyou();TT.h+=o;tasu+=o;saveT()}show('o2');tone('triangle',660,990,.3,.07)};
+$('#post').onclick=()=>{const v=$('#ta').value.trim();if(!v)return;const s=two.length?`${v}\n（${two.join(' × ')}）`:v;let ok=0;try{if(P&&P.IB.addMine){P.IB.addMine(s,'ideal',{from_game:'bouken'});ok=1}}catch(e){}$('#o2 h1').textContent=ok?'箱に入れました':'思いついたこと';$('#o2 small').hidden=!!ok;$('#done').textContent=v;const o=ryou();$('#ryou').hidden=!o;if(o){TT.a=kyou();TT.h+=o;tasu+=o;saveT()}show('o2');tone('triangle',660,990,.3,.07)};
 const snd=()=>{const b=$('#snd');b.classList.toggle('off',!MU.on);b.setAttribute('aria-label',MU.on?'音楽を消す':'音楽を流す');b.setAttribute('aria-pressed',MU.on)};$('#snd').onclick=()=>{MU.toggle();snd()};snd();
 /* ホーム（oka.js） */
 const HM=OKA({$,I,LT,orb,mk,TT,MACHI,TATE,A,clamp,tone,saveT,machi,hoshi:()=>hoshi,hana:()=>KY.n,asonda:()=>done!==null,menu:()=>st==='menu'});

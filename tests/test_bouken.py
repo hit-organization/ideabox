@@ -210,8 +210,18 @@ async def flow(b, vp):
     await pg.fill('#ta', '本を置いていける棚'); await pg.click('#post'); assert '本を置いていける棚' in await pg.inner_text('#o2'); await pg.click('#home2'); await pg.evaluate(ST, 40); assert await pg.evaluate(OVER) == [], (vp, 'ホーム', await pg.evaluate(OVER))
     q = "[...document.querySelectorAll('#ten.on .atama *,#logo,#kane,#fuki,#man,#o0 .btn')].filter(x=>{const r=x.getBoundingClientRect();return r.width&&(r.left<0||r.right>innerWidth||r.top<0||r.bottom>innerHeight||x.scrollWidth>x.clientWidth+2&&x.tagName!=='CANVAS'&&x.clientWidth)}).map(x=>x.id||x.textContent)"; assert await pg.evaluate(q) == [], (vp, await pg.evaluate(q)); await pg.evaluate("document.querySelector('#mise').click()"); await pg.wait_for_timeout(400); assert await pg.evaluate(q) == [], (vp, 'お店', await pg.evaluate(q)); await pg.evaluate("document.querySelector('#ten .x').click()"); await pg.click('#start')
     s = await pg.evaluate('__bk.st()'); assert s['stage'] == 0 and s['x'] < 90 and s['w'] == 'town' and s['lights'] == 0, s; assert not e, e; await c.close()
+async def apuri(b):
+    """IDEA BOX の中から：ゲームの部屋 → あそぶ → ゴール → 箱に入れる → 保管庫に残る。メダルも入る"""
+    from ibtest import mk, enter, U
+    c, pg, e = await mk(b, 'u1', box=True); await enter(pg, U + '?sky=1'); await pg.wait_for_function('window.IBBox&&IBBox.sky', timeout=20000); await pg.evaluate("document.querySelectorAll('.stc.on').forEach(e=>e.classList.remove('on'));location.hash='arcade'")
+    await pg.wait_for_function("(c=>c&&c.dataset.g==='bouken'&&c.querySelector('.film').naturalWidth>300)(document.querySelector('.cab2.focus'))", timeout=20000); await pg.wait_for_timeout(900); await pg.click('#aplay'); await pg.wait_for_selector('#gview.on')
+    f = pg.frame_locator('#gview iframe'); await f.locator('#start').wait_for(timeout=20000); f = next(q for q in pg.frames if 'bouken' in q.url); await f.wait_for_function('window.__bk')
+    n = await pg.evaluate('IB.medal.get().day.gp||0'); await f.evaluate("document.querySelector('#start').click();__bk.stop()"); q = await f.evaluate(BOT, {'pow': 0}); assert q['st'] == 'goal', q; await f.evaluate("()=>{for(let i=0;i<2400&&__bk.st().st!=='card';i++)__bk.step()}"); assert await pg.evaluate('IB.medal.get().day.gp') == n + 3
+    await f.fill('#ta', '雨の日だけ開く店'); await f.evaluate("document.querySelector('#post').click()"); assert await f.inner_text('#o2 h1') == '箱に入れました' and not await f.is_visible('#o2 small')
+    t = await pg.evaluate("JSON.parse(localStorage.getItem('ideabox.v1'))[0]"); assert t['text'].startswith('雨の日だけ開く店\n（') and ' × ' in t['text'] and t['from_game'] == 'bouken', t
+    await pg.click('.gback'); assert await pg.evaluate("document.querySelector('#gview iframe').src") == 'about:blank'; assert not e, e; await c.close()
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); await asyncio.gather(whole(b, 0), whole(b, 1), zenbu(b), rules(b), music(b), machi(b), jinsei(b), sekai(b), ryou(b), michi(b), tsuzuki(b), kyou(b), atari(b), flow(b, (390, 844)), flow(b, (320, 568)), flow(b, (1366, 768))); await b.close()
+        b = await p.chromium.launch(); await asyncio.gather(whole(b, 0), whole(b, 1), zenbu(b), rules(b), music(b), machi(b), jinsei(b), sekai(b), ryou(b), apuri(b), michi(b), tsuzuki(b), kyou(b), atari(b), flow(b, (390, 844)), flow(b, (320, 568)), flow(b, (1366, 768))); await b.close()
     print('ok')
 asyncio.run(main())

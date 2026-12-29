@@ -21,6 +21,6 @@ async def main():
     await pg.evaluate("location.hash='club'");await pg.wait_for_timeout(800);await pg.click('#ctabs [data-t=m]');await pg.wait_for_timeout(1500);await meas('AI部員の部屋')
     await pg.evaluate("location.hash='arcade'");await pg.wait_for_timeout(1500);await meas('ゲーム広場')
     await pg.click('#aplay');await pg.wait_for_timeout(2500)
-    fr=pg.frame_locator('#gview iframe');await fr.locator('#start').click();await pg.wait_for_timeout(800);await meas('ことばのかけら 実行中')
+    fr=pg.frame_locator('#gview iframe');await fr.locator('#start').click();await pg.wait_for_timeout(800);await meas('町おこし大冒険 実行中')
     await b.close()
 asyncio.run(main())

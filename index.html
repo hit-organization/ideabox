@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ib-build" content="20261228091246">
+<meta name="ib-build" content="20261229053733">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8e0d3">
@@ -21,7 +21,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<meta name="ib-version" content="2.21.1">
+<meta name="ib-version" content="2.22.0">
 <script src="config.js"></script>
 <script>
 /* 初めての端末は、合言葉を通るまでアプリを隠す（共有の設定があるときだけ） */
@@ -2519,9 +2519,9 @@ function makeChar(a,b){const ga=a.parts?a.parts[0]:a.genre,gb=b?(b.parts?b.parts
   interest:[...new Set([a,b].filter(Boolean).map(x=>x.mode==='hand'?'手書きメモ':kw(x.title||x.text)))],from:[a,b].filter(Boolean).map(x=>x.id)}}
 /* ================= ゲーム広場（増やせる登録表） ================= */
 const REG=[
- {id:'kake',n:'ことばのかけら',sub:'走ってことばを集め、<br>アイデアにする',url:'games/kakera/index.html',mc:'linear-gradient(#1d5bd2,#0b2a6e)',bd:'#0f1a3a',bc:'#6ad1ff',msg:'部員になって走って、<br>ことばのかけらを集めて紙にしよう。'},
+ {id:'bouken',n:'町おこし大冒険',sub:'走ってかせいで、<br>自分の町をつくる',url:'games/bouken/index.html',mc:'linear-gradient(#5a3a9a,#1c1450)',bd:'#17123a',bc:'#ffc94a',msg:'部員になって5つの世界を走ろう。<br>かせいだお金で町をつくる。'},
  {id:'chio',n:'知王伝',sub:'クイズに答えて、<br>神と綱引き',url:'games/chioden/index.html',credits:'games/chioden/credits.html',hideDev:true,mc:'linear-gradient(#2f6a3a,#143a1c)',bd:'#10261a',bc:'#6ad17a',msg:'12柱の神々と知恵くらべ！<br>勝つとメダル+5、神のお題で投稿すると+10。'}];
-const MEDAL=(k)=>{const C={chio:['#fff3c4','#e8b53a','#8a5a0c','#5a3a06','知'],ant:['#ffd9b0','#c06a2c','#6a2c0c','#3e1806','ant'],beat:['#e8f8ff','#4fb3ff','#1240a8','#061a4a','beat'],new:['#ffffff','#c9ced6','#6c727c','#3a3f46','？']}[k]||['#fff','#ccc','#777','#333','?'];
+const MEDAL=(k)=>{const C={bouken:['#ffe9c4','#f7a03c','#8a4a0c','#4a2606','町'],chio:['#fff3c4','#e8b53a','#8a5a0c','#5a3a06','知'],ant:['#ffd9b0','#c06a2c','#6a2c0c','#3e1806','ant'],beat:['#e8f8ff','#4fb3ff','#1240a8','#061a4a','beat'],new:['#ffffff','#c9ced6','#6c727c','#3a3f46','？']}[k]||['#fff','#ccc','#777','#333','?'];
  const [a,b,c,d,sym]=C;let m='';
  if(sym==='ant')m='<g fill="'+d+'" opacity=".85"><ellipse cx="50" cy="34" rx="7" ry="6"/><ellipse cx="50" cy="49" rx="6" ry="7"/><ellipse cx="50" cy="66" rx="9" ry="11"/><path d="M44 46l-12-6M44 50l-13 2M44 54l-11 9M56 46l12-6M56 50l13 2M56 54l11 9M47 29l-6-9M53 29l6-9" stroke="'+d+'" stroke-width="2.6" stroke-linecap="round" fill="none"/></g>';
  else if(sym==='beat')m='<path d="M58 18L36 56h13l-7 26 24-40H53z" fill="#fff" opacity=".92" filter="url(#gl)"/>';
@@ -2584,7 +2584,7 @@ function chioPay(){try{const raw=localStorage.getItem('chiouden.gods.r01.v1');if
 addEventListener('storage',e=>{if(e.key==='chiouden.gods.r01.v1')chioPay()});setTimeout(chioPay,1500);
 /* 知王伝で勝つと神から「お題」。ゲームを閉じて、そのお題で投稿画面を開く。投稿するとメダル+10（1日1回） */
 IB.chioOracle=h=>{try{const gv=$('#gview');if(gv&&gv.classList.contains('on')){chioPay();gv.classList.remove('on');gv.querySelector('iframe').src='about:blank'}}catch(e){}window.__chioOdai=Date.now();IB.openPost(h);toast('神のお題で書いてみよう。投稿するとメダル+10')};
-let araf=0;const KIMG=new Image(),CHIO=new Image(),SCRN={kake:new Image(),saka:new Image()};
+let araf=0;const KIMG=new Image(),CHIO=new Image(),SCRN={bouken:new Image(),saka:new Image()};
 function openGame(g){let gv=$('#gview');if(!gv){gv=document.createElement('div');gv.id='gview';gv.className='gview';gv.innerHTML='<div class="gbar"><button class="gback" aria-label="ゲームをやめる"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>やめる</button><button class="gcred">素材クレジット</button></div><iframe title="ゲーム" allow="autoplay; fullscreen"></iframe><div class="gload" role="status"><b></b><p></p><i><u></u></i></div>';document.body.appendChild(gv);
   gv.querySelector('.gback').onclick=()=>{click();chioPay();gv.classList.remove('on');gv.querySelector('iframe').src='about:blank'}}
  const fr=gv.querySelector('iframe'),cb=gv.querySelector('.gcred');
@@ -2599,12 +2599,12 @@ const drawScr=(x,im,W,H,T,k)=>{if(!(im.complete&&im.naturalWidth)){x.fillStyle='
  if(Math.floor(T*1.6+k)%2){x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,H*.86,W,H*.11);x.font=`400 ${H*.075}px "DotGothic16",monospace`;x.fillStyle='#ffd064';x.textAlign='center';x.fillText('あそぶ を押してね',W/2,H*.945)}};
 let atk=0,atl=0;function attract(now){if(cur==='arcade'&&!document.documentElement.classList.contains('sky'))araf=requestAnimationFrame(attract);else return;if(document.hidden||document.documentElement.classList.contains('idle')||(now||0)-atl<33)return;atl=now||0;atk++;const T=performance.now()/1000;$$('#arow .cab').forEach(cab=>{if(!cab.classList.contains('focus')&&atk%4)return;const c=cab.querySelector('canvas'),r=c.getBoundingClientRect();if(!r.width)return;if(c.width!==Math.round(r.width*1.5)){c.width=r.width*1.5;c.height=r.height*1.5}
  const x=c.getContext('2d'),W=c.width,H=c.height,id=cab.dataset.g;x.save();
-if(id==='kake'||id==='saka'){const im=SCRN[id];if(im.complete&&im.naturalWidth){const z=1.04+.03*Math.sin(T*.5),ox=Math.sin(T*.3)*W*.015;x.drawImage(im,W*(1-z)/2+ox,H*(1-z)/2,W*z,H*z)}else{x.fillStyle='#14182a';x.fillRect(0,0,W,H)}
+if(id==='bouken'||id==='saka'){const im=SCRN[id];if(im.complete&&im.naturalWidth){const z=1.04+.03*Math.sin(T*.5),ox=Math.sin(T*.3)*W*.015;x.drawImage(im,W*(1-z)/2+ox,H*(1-z)/2,W*z,H*z)}else{x.fillStyle='#14182a';x.fillRect(0,0,W,H)}
   if(Math.floor(T*1.6)%2){x.fillStyle='rgba(8,8,16,.75)';x.fillRect(0,H*.84,W,H*.12);x.font=`400 ${H*.075}px "DotGothic16",monospace`;x.fillStyle='#ffd064';x.textAlign='center';x.fillText('あそぶ を押してね',W/2,H*.925)}}
  else if(id==='chio'){if(CHIO.complete&&CHIO.naturalWidth){const z=1+.03*Math.sin(T*.4);x.drawImage(CHIO,W*(1-z)/2,H*(1-z)/2,W*z,H*z)}else{x.fillStyle='#14182a';x.fillRect(0,0,W,H)}x.fillStyle='rgba(8,8,16,.92)';x.fillRect(0,H*.855,W,H*.12);if(Math.floor(T*1.6)%2){x.font=`400 ${H*.075}px "DotGothic16",monospace`;x.fillStyle='#ffd064';x.textAlign='center';x.fillText('あそぶ を押してね',W/2,H*.945)}}
  else{const im=x.createImageData(W/3|0,H/3|0);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*90;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}x.putImageData(im,0,0);x.drawImage(c,0,0,W/3,H/3,0,0,W,H)}
  x.restore()})}
-OPEN.arcade=()=>{if(IBLook.sky){setTimeout(()=>OPEN.arcadeFoc&&OPEN.arcadeFoc(),60);return}if(!CHIO.src)CHIO.src='img/chio_screen.webp';if(!SCRN.kake.src){SCRN.kake.src='img/scr_kake.webp'}if(!SCRI.ant.src){SCRI.ant.src='img/scr_ant.webp';SCRI.beat.src='img/scr_saber.webp'}cancelAnimationFrame(araf);araf=requestAnimationFrame(attract);setTimeout(()=>OPEN.arcadeFoc&&OPEN.arcadeFoc(),60)};
+OPEN.arcade=()=>{if(IBLook.sky){setTimeout(()=>OPEN.arcadeFoc&&OPEN.arcadeFoc(),60);return}if(!CHIO.src)CHIO.src='img/chio_screen.webp';if(!SCRN.bouken.src){SCRN.bouken.src='img/sky/g/bouken0.webp'}if(!SCRI.ant.src){SCRI.ant.src='img/scr_ant.webp';SCRI.beat.src='img/scr_saber.webp'}cancelAnimationFrame(araf);araf=requestAnimationFrame(attract);setTimeout(()=>OPEN.arcadeFoc&&OPEN.arcadeFoc(),60)};
 {const row=$('#arow'),D=$('.adeck'),G=$('#aghost'),nm=$('#aname'),sb=$('#asub'),dots=$('#adots'),HK='ideabox.arcHint';
  let step=1,seen=0;try{seen=+localStorage.getItem(HK)||0}catch(e){}
  const setStep=n=>{step=n;D.classList.remove('st1','st2','st3');if(seen<3)D.classList.add('st'+n)};
