@@ -7,7 +7,7 @@ BaseAudioContext.prototype.createOscillator=function(){window.__o++;return co.ca
 AudioBufferSourceNode.prototype.start=function(...a){if(this.buffer&&this.buffer.length>1)window.__s.push(+this.buffer.duration.toFixed(1));return st.apply(this,a)}})()"""
 async def main():
   s=open(ROOT+'/index.html').read() if 'ROOT' in globals() else open('../index.html').read()
-  assert s.count('createOscillator')==1 and 'bgm_' not in s,'合成した音が戻っている'
+  assert 'createOscillator' not in s and 'bgm_' not in s,'合成した音が戻っている'
   async with async_playwright() as p:
     b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']);c,pg,e=await mk(b,'u1',box=True);await c.add_init_script(H);await pg.reload();await enter(pg);ev=pg.evaluate
     await pg.mouse.click(5,400);await pg.wait_for_function("IB.snd.loaded().length===6",timeout=9000)
@@ -17,7 +17,7 @@ async def main():
       await ev('IB.'+f+';IB.'+f);r=await got();assert len(r)==1 and abs(r[0]-n)<.11,(f,r)  # 重ねて呼んでも1回
       await pg.wait_for_timeout(120)
     await ev("document.querySelectorAll('.stc.on').forEach(e=>e.classList.remove('on'));document.querySelector('#bgmb').click()")
-    await pg.wait_for_timeout(100);await got();await ev("IB.click();IB.charin();IB.tone('sine',400,500,.1,.1)");await pg.wait_for_timeout(100)
+    await pg.wait_for_timeout(100);await got();await ev("IB.click();IB.charin();IB.snd('win')");await pg.wait_for_timeout(100)
     assert await got()==[] and await ev('__o')==0
     assert await ev("[localStorage['ideabox.se'],localStorage['ideabox.bgm'],bgmb.getAttribute('aria-label')].join()")=='off,off,音を鳴らす'
     await pg.reload();await enter(pg);assert not await ev('IB.sndOn()');await ev('bgmb.click()');assert await ev("IB.sndOn()&&localStorage['ideabox.bgm']")=='on'

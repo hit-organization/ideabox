@@ -1,5 +1,6 @@
 """町おこし大冒険：毎回ちがうコースを自動で最後まで走りぬける・5つの世界を全部通る・落ちても止まらない・力が使える・音楽が切りかわる・お金をもらって買った物を町に自由に置ける・村長の満足度がいっぱいで次の町へ行ける・最後にアイデアを箱に入れられる・はみ出さない"""
 import asyncio, ibtest
+from ibtest import ROOT
 from playwright.async_api import async_playwright
 U = ibtest.U.replace('index.html', 'games/bouken/index.html')
 BOT = r"""(o)=>{const G=window.__bs=window.__bs||{}; /* 先を見て跳ぶだけの自動操作。o.pow=力も使う */
@@ -49,12 +50,14 @@ async def rules(b):
     assert s['wire'] and s['held'] == 0 and s['train'] > 100 and s['tr'], s
     assert not e, e; await c.close()
 async def music(b):
-    # さわるまで鳴らさない・世界の曲に変わる・1つ前の世界の楽器が重なる・消せて、IDEA BOX と同じ設定に残る
+    # さわるまで鳴らさない・走る曲は1回のあいだ変わらない・次に走ると変わる・おわりは町の曲・消せて、IDEA BOX と同じ設定に残る・効果音は録音だけ
     c, pg, e = await page(b, (390, 844), False); now = lambda *w: pg.wait_for_function("w=>JSON.stringify(MU.info().now.sort())===JSON.stringify(w.sort())", arg=list(w), timeout=20000)
-    assert await pg.evaluate("MU.info().state") is None; await pg.click('#start'); await pg.evaluate('__bk.stop();for(let i=0;i<140&&__bk.st().st!=="play";i++)__bk.step()'); await now('bed:town')
-    go = "()=>{const k=__bk;k.pl.x=k.C.end-8;k.pl.vx=2;k.K.r=1;for(let i=0;i<12;i++)k.step();for(let i=0;i<60;i++)k.step();k.K.r=0;return k.st().been}"
-    a = (await pg.evaluate(go))[0]; await now('bed:' + a); z = (await pg.evaluate(go))[1]; await now('bed:' + z, 'car:' + a)
-    await pg.evaluate("MU.toggle()"); await now(); assert await pg.evaluate("localStorage.getItem('ideabox.bgm')") == 'off'; assert not e, e; await c.close()
+    run = "MU.info().run"; assert await pg.evaluate("MU.info().state") is None and 'createOscillator' not in ''.join(open(f'{ROOT}/games/bouken/{f}.js').read() for f in ('game', 'music', 'oka', 'mati'))
+    await pg.click('#start'); await pg.evaluate('__bk.stop();for(let i=0;i<140&&__bk.st().st!=="play";i++)__bk.step()'); r = await pg.evaluate(run); await now(r); await pg.wait_for_function("MU.info().se.length===10")
+    go = "()=>{const k=__bk;k.pl.x=k.C.end-8;k.pl.vx=2;k.K.r=1;for(let i=0;i<12;i++)k.step();for(let i=0;i<60;i++)k.step();k.K.r=0;return k.st().been.length}"
+    assert await pg.evaluate(go) == 1 and await pg.evaluate(go) == 2; await now(r)
+    await pg.evaluate("MU.play('town')"); await now('town'); assert await pg.evaluate("MU.next()") != r; await pg.evaluate("MU.play('run')"); await now(await pg.evaluate(run))
+    await pg.evaluate("MU.toggle()"); await now(); assert await pg.evaluate("localStorage['ideabox.bgm']+localStorage['ideabox.se']") == 'offoff'; assert not e, e; await c.close()
 PUT = "([t,d,h])=>{localStorage.setItem('ideabox.bouken.tate',JSON.stringify(t));localStorage.setItem('ideabox.bouken.machi',d);localStorage.setItem('ideabox.bouken.hoshi',h)}"
 # お金 n円を持って箱に入り、最後の画面まで進める
 END = "n=>{const k=__bk;k.stop();k.warp(null,60);k.lit(n);k.pl.x=k.C.end-4;k.pl.vx=2;k.K.r=1;for(let i=0;i<8;i++)k.step();k.K.r=0;for(let j=0;j<2400&&k.st().st!=='card';j++){k.step();if(j%15===0)k.render()}const s=k.st();return [s.st,s.tt.h,s.hoshi]}"
