@@ -31,6 +31,7 @@
   /* ---- 2 一言えらぶ・書く ---- */
   function write(idea) {
     IB.click && IB.click();
+    const tm = document.getElementById('toast'); if (tm) tm.style.opacity = 0; // 引いた時の知らせが、この画面の紙にかぶらないように
     const pick = el('div', 'wdk', ['ほしい', 'わたしも困ってる', 'いっしょにやりたい'].map(t => `<button aria-pressed="false">${t}</button>`).join(''));
     const t = el('textarea', 'wdt'); t.id = 'wdT'; t.maxLength = MAX; t.placeholder = `自分の言葉で（${MAX}字まで）`; t.setAttribute('aria-label', t.placeholder);
     const go = el('button', 'wdgo', '箱に入れて届ける'); go.id = 'wdSend'; go.disabled = true;
