@@ -40,6 +40,8 @@ async def mk(b,uid,docs=None,vp=(390,844),box=False,guide=False):
   if not box: init+="try{localStorage.setItem('ideabox.machine','1')}catch(e){};"
   # はじめての案内は test_guide.py で確かめる。ほかのテストでは、もう見た人として始める
   if not guide: init+="try{localStorage.setItem('ideabox.guide','done')}catch(e){};"
+  # IB_NOPHRASE=1 で、iPhone のように phrase.js が働く側で全部のテストを回せる
+  if os.environ.get('IB_NOPHRASE'): init+='window.__noPhrase=1;'
   if docs: init+=f"window.__MOCK={{docs:new Map({json.dumps(docs)}),ls:[],writes:0}};"
   await ctx.add_init_script(init)
   pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
